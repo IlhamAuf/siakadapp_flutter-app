@@ -11,6 +11,14 @@ import '../../features/mahasiswa/presentation/pages/mahasiswa_list_page.dart';
 import '../../features/mata_kuliah/presentation/pages/mata_kuliah_list_page.dart';
 import '../../features/program_studi/presentation/pages/program_studi_list_page.dart';
 import '../../features/tahun_akademik/presentation/pages/tahun_akademik_list_page.dart';
+import '../../features/kelas/presentation/pages/kelas_list_page.dart';
+import '../../features/kelas/presentation/pages/kelas_form_page.dart';
+import '../../features/krs/presentation/pages/krs_list_page.dart';
+import '../../features/krs/presentation/pages/krs_detail_page.dart';
+import '../../features/krs/domain/entities/krs.dart';
+import '../../features/tagihan/presentation/pages/tagihan_list_page.dart';
+import '../../features/tagihan/presentation/pages/tagihan_form_page.dart';
+import '../../features/pembayaran/presentation/pages/pembayaran_list_page.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -69,7 +77,55 @@ class AppRouter {
             path: 'mata-kuliah',
             builder: (context, state) => const MataKuliahListPage(),
           ),
-          // TODO: Add remaining 4 modules: Kelas, KRS, Tagihan, Pembayaran
+          GoRoute(
+            path: 'kelas',
+            builder: (context, state) => const KelasListPage(),
+            routes: [
+              GoRoute(
+                path: 'create',
+                builder: (context, state) => const KelasFormPage(),
+              ),
+              GoRoute(
+                path: 'edit/:id',
+                builder: (context, state) {
+                  final id = int.parse(state.pathParameters['id']!);
+                  return KelasFormPage(kelasId: id);
+                },
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'krs',
+            builder: (context, state) => const KrsListPage(),
+            routes: [
+              GoRoute(
+                path: 'detail/:id',
+                builder: (context, state) {
+                  // We need to pass the KRS object, but for now let's just pass ID
+                  // and fetch it in the detail page if needed, or pass via extra
+                  // For simplicity, assuming we might need to refactor DetailPage to take ID
+                  // But KrsDetailPage takes Krs object.
+                  // Let's use extra for now.
+                  final krs = state.extra as Krs;
+                  return KrsDetailPage(krs: krs);
+                },
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'tagihan',
+            builder: (context, state) => const TagihanListPage(),
+            routes: [
+              GoRoute(
+                path: 'create',
+                builder: (context, state) => const TagihanFormPage(),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'pembayaran',
+            builder: (context, state) => const PembayaranListPage(),
+          ),
         ],
       ),
     ],

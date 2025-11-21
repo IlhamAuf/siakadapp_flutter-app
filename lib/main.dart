@@ -23,6 +23,10 @@ import 'features/program_studi/domain/repositories/program_studi_repository.dart
 import 'features/program_studi/presentation/bloc/program_studi_bloc.dart';
 import 'features/tahun_akademik/domain/repositories/tahun_akademik_repository.dart';
 import 'features/tahun_akademik/presentation/bloc/tahun_akademik_bloc.dart';
+import 'features/kelas/presentation/bloc/kelas_bloc.dart';
+import 'features/krs/presentation/bloc/krs_bloc.dart';
+import 'features/tagihan/presentation/bloc/tagihan_bloc.dart';
+import 'features/pembayaran/presentation/bloc/pembayaran_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -96,6 +100,18 @@ class MyApp extends StatelessWidget {
               create: (context) => TahunAkademikBloc(
                 repository: getIt<TahunAkademikRepository>(),
               )..add(LoadTahunAkademikList()),
+            ),
+            BlocProvider(
+              create: (context) => getIt<KelasBloc>(),
+            ),
+            BlocProvider(
+              create: (context) => getIt<KrsBloc>(),
+            ),
+            BlocProvider(
+              create: (context) => getIt<TagihanBloc>(),
+            ),
+            BlocProvider(
+              create: (context) => getIt<PembayaranBloc>(),
             ),
           ],
           child: MaterialApp.router(

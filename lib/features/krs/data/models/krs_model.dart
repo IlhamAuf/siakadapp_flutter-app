@@ -1,0 +1,65 @@
+import '../../../../features/kelas/data/models/kelas_model.dart';
+import '../../../../features/kelas/domain/entities/kelas.dart';
+import '../../../../features/mahasiswa/data/models/mahasiswa_model.dart';
+import '../../../../features/mahasiswa/domain/entities/mahasiswa.dart';
+import '../../../../features/mata_kuliah/data/models/mata_kuliah_model.dart';
+import '../../../../features/mata_kuliah/domain/entities/mata_kuliah.dart';
+import '../../../../features/tahun_akademik/data/models/tahun_akademik_model.dart';
+import '../../../../features/tahun_akademik/domain/entities/tahun_akademik.dart';
+import '../../domain/entities/krs.dart';
+
+class KrsModel extends Krs {
+  const KrsModel({
+    required super.krsId,
+    required super.mahasiswaId,
+    required super.kelasId,
+    required super.tahunAkademikId,
+    required super.statusPersetujuan,
+    required super.disetujuiOlehDosenPa,
+    super.waktuPengambilan,
+    super.mahasiswa,
+    super.kelas,
+    super.tahunAkademik,
+    super.mataKuliah,
+  });
+
+  factory KrsModel.fromJson(Map<String, dynamic> json) {
+    return KrsModel(
+      krsId: json['krs_id'] as int,
+      mahasiswaId: json['mahasiswa_id'] as int,
+      kelasId: json['kelas_id'] as int,
+      tahunAkademikId: json['tahun_akademik_id'] as int,
+      statusPersetujuan: json['status_persetujuan'] as String,
+      disetujuiOlehDosenPa: (json['disetujui_oleh_dosen_pa'] as bool?) ?? false,
+      waktuPengambilan: json['waktu_pengambilan'] as String?,
+      mahasiswa: json['mahasiswa'] != null
+          ? MahasiswaModel.fromJson(json['mahasiswa'] as Map<String, dynamic>) as Mahasiswa
+          : null,
+      kelas: json['kelas'] != null 
+          ? KelasModel.fromJson(json['kelas'] as Map<String, dynamic>) as Kelas
+          : null,
+      tahunAkademik: json['tahun_akademik'] != null
+          ? TahunAkademikModel.fromJson(json['tahun_akademik'] as Map<String, dynamic>) as TahunAkademik
+          : null,
+      mataKuliah: json['mata_kuliah'] != null
+          ? MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>) as MataKuliah
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'krs_id': krsId,
+      'mahasiswa_id': mahasiswaId,
+      'kelas_id': kelasId,
+      'tahun_akademik_id': tahunAkademikId,
+      'status_persetujuan': statusPersetujuan,
+      'disetujui_oleh_dosen_pa': disetujuiOlehDosenPa,
+      'waktu_pengambilan': waktuPengambilan,
+      'mahasiswa': (mahasiswa as MahasiswaModel?)?.toJson(),
+      'kelas': (kelas as KelasModel?)?.toJson(),
+      'tahun_akademik': (tahunAkademik as TahunAkademikModel?)?.toJson(),
+      'mata_kuliah': (mataKuliah as MataKuliahModel?)?.toJson(),
+    };
+  }
+}

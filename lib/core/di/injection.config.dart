@@ -11,16 +11,16 @@
 import 'package:dio/dio.dart' as _i5;
 import 'package:get_it/get_it.dart' as _i1;
 import 'package:injectable/injectable.dart' as _i2;
-import 'package:siakadapp/core/di/register_module.dart' as _i30;
+import 'package:siakadapp/core/di/register_module.dart' as _i57;
 import 'package:siakadapp/core/network/dio_client.dart' as _i4;
 import 'package:siakadapp/features/auth/data/datasources/auth_local_datasource.dart'
     as _i3;
 import 'package:siakadapp/features/auth/data/datasources/auth_remote_datasource.dart'
-    as _i27;
+    as _i41;
 import 'package:siakadapp/features/auth/data/repositories/auth_repository_impl.dart'
-    as _i29;
+    as _i43;
 import 'package:siakadapp/features/auth/domain/repositories/auth_repository.dart'
-    as _i28;
+    as _i42;
 import 'package:siakadapp/features/dosen/data/datasources/dosen_remote_datasource.dart'
     as _i6;
 import 'package:siakadapp/features/dosen/data/repositories/dosen_repository_impl.dart'
@@ -33,36 +33,87 @@ import 'package:siakadapp/features/fakultas/data/repositories/fakultas_repositor
     as _i11;
 import 'package:siakadapp/features/fakultas/domain/repositories/fakultas_repository.dart'
     as _i10;
-import 'package:siakadapp/features/kurikulum/data/datasources/kurikulum_remote_datasource.dart'
+import 'package:siakadapp/features/kelas/data/datasources/kelas_remote_datasource.dart'
     as _i12;
-import 'package:siakadapp/features/kurikulum/data/repositories/kurikulum_repository_impl.dart'
+import 'package:siakadapp/features/kelas/data/repositories/kelas_repository_impl.dart'
     as _i14;
-import 'package:siakadapp/features/kurikulum/domain/repositories/kurikulum_repository.dart'
+import 'package:siakadapp/features/kelas/domain/repositories/kelas_repository.dart'
     as _i13;
-import 'package:siakadapp/features/mahasiswa/data/datasources/mahasiswa_remote_datasource.dart'
+import 'package:siakadapp/features/kelas/domain/usecases/create_kelas.dart'
+    as _i44;
+import 'package:siakadapp/features/kelas/domain/usecases/delete_kelas.dart'
+    as _i47;
+import 'package:siakadapp/features/kelas/domain/usecases/get_kelas.dart'
+    as _i50;
+import 'package:siakadapp/features/kelas/domain/usecases/update_kelas.dart'
+    as _i39;
+import 'package:siakadapp/features/kelas/presentation/bloc/kelas_bloc.dart'
+    as _i53;
+import 'package:siakadapp/features/krs/data/datasources/krs_remote_datasource.dart'
     as _i15;
-import 'package:siakadapp/features/mahasiswa/data/repositories/mahasiswa_repository_impl.dart'
+import 'package:siakadapp/features/krs/data/repositories/krs_repository_impl.dart'
     as _i17;
-import 'package:siakadapp/features/mahasiswa/domain/repositories/mahasiswa_repository.dart'
+import 'package:siakadapp/features/krs/domain/repositories/krs_repository.dart'
     as _i16;
-import 'package:siakadapp/features/mata_kuliah/data/datasources/mata_kuliah_remote_datasource.dart'
+import 'package:siakadapp/features/krs/domain/usecases/approve_krs.dart'
+    as _i40;
+import 'package:siakadapp/features/krs/domain/usecases/create_krs.dart' as _i45;
+import 'package:siakadapp/features/krs/domain/usecases/delete_krs.dart' as _i48;
+import 'package:siakadapp/features/krs/domain/usecases/get_all_krs.dart'
+    as _i49;
+import 'package:siakadapp/features/krs/presentation/bloc/krs_bloc.dart' as _i54;
+import 'package:siakadapp/features/kurikulum/data/datasources/kurikulum_remote_datasource.dart'
     as _i18;
-import 'package:siakadapp/features/mata_kuliah/data/repositories/mata_kuliah_repository_impl.dart'
+import 'package:siakadapp/features/kurikulum/data/repositories/kurikulum_repository_impl.dart'
     as _i20;
-import 'package:siakadapp/features/mata_kuliah/domain/repositories/mata_kuliah_repository.dart'
+import 'package:siakadapp/features/kurikulum/domain/repositories/kurikulum_repository.dart'
     as _i19;
-import 'package:siakadapp/features/program_studi/data/datasources/program_studi_remote_datasource.dart'
+import 'package:siakadapp/features/mahasiswa/data/datasources/mahasiswa_remote_datasource.dart'
     as _i21;
-import 'package:siakadapp/features/program_studi/data/repositories/program_studi_repository_impl.dart'
+import 'package:siakadapp/features/mahasiswa/data/repositories/mahasiswa_repository_impl.dart'
     as _i23;
-import 'package:siakadapp/features/program_studi/domain/repositories/program_studi_repository.dart'
+import 'package:siakadapp/features/mahasiswa/domain/repositories/mahasiswa_repository.dart'
     as _i22;
-import 'package:siakadapp/features/tahun_akademik/data/datasources/tahun_akademik_remote_datasource.dart'
+import 'package:siakadapp/features/mata_kuliah/data/datasources/mata_kuliah_remote_datasource.dart'
     as _i24;
-import 'package:siakadapp/features/tahun_akademik/data/repositories/tahun_akademik_repository_impl.dart'
+import 'package:siakadapp/features/mata_kuliah/data/repositories/mata_kuliah_repository_impl.dart'
     as _i26;
-import 'package:siakadapp/features/tahun_akademik/domain/repositories/tahun_akademik_repository.dart'
+import 'package:siakadapp/features/mata_kuliah/domain/repositories/mata_kuliah_repository.dart'
     as _i25;
+import 'package:siakadapp/features/pembayaran/data/datasources/pembayaran_remote_datasource.dart'
+    as _i27;
+import 'package:siakadapp/features/pembayaran/data/repositories/pembayaran_repository_impl.dart'
+    as _i29;
+import 'package:siakadapp/features/pembayaran/domain/repositories/pembayaran_repository.dart'
+    as _i28;
+import 'package:siakadapp/features/pembayaran/domain/usecases/get_pembayaran.dart'
+    as _i51;
+import 'package:siakadapp/features/pembayaran/presentation/bloc/pembayaran_bloc.dart'
+    as _i55;
+import 'package:siakadapp/features/program_studi/data/datasources/program_studi_remote_datasource.dart'
+    as _i30;
+import 'package:siakadapp/features/program_studi/data/repositories/program_studi_repository_impl.dart'
+    as _i32;
+import 'package:siakadapp/features/program_studi/domain/repositories/program_studi_repository.dart'
+    as _i31;
+import 'package:siakadapp/features/tagihan/data/datasources/tagihan_remote_datasource.dart'
+    as _i33;
+import 'package:siakadapp/features/tagihan/data/repositories/tagihan_repository_impl.dart'
+    as _i35;
+import 'package:siakadapp/features/tagihan/domain/repositories/tagihan_repository.dart'
+    as _i34;
+import 'package:siakadapp/features/tagihan/domain/usecases/create_tagihan.dart'
+    as _i46;
+import 'package:siakadapp/features/tagihan/domain/usecases/get_tagihan.dart'
+    as _i52;
+import 'package:siakadapp/features/tagihan/presentation/bloc/tagihan_bloc.dart'
+    as _i56;
+import 'package:siakadapp/features/tahun_akademik/data/datasources/tahun_akademik_remote_datasource.dart'
+    as _i36;
+import 'package:siakadapp/features/tahun_akademik/data/repositories/tahun_akademik_repository_impl.dart'
+    as _i38;
+import 'package:siakadapp/features/tahun_akademik/domain/repositories/tahun_akademik_repository.dart'
+    as _i37;
 
 extension GetItInjectableX on _i1.GetIt {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -91,39 +142,95 @@ extension GetItInjectableX on _i1.GetIt {
         () => _i9.FakultasRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
     gh.lazySingleton<_i10.FakultasRepository>(() => _i11.FakultasRepositoryImpl(
         remoteDataSource: gh<_i9.FakultasRemoteDataSource>()));
-    gh.lazySingleton<_i12.KurikulumRemoteDataSource>(
-        () => _i12.KurikulumRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
-    gh.lazySingleton<_i13.KurikulumRepository>(() =>
-        _i14.KurikulumRepositoryImpl(
-            remoteDataSource: gh<_i12.KurikulumRemoteDataSource>()));
-    gh.lazySingleton<_i15.MahasiswaRemoteDataSource>(
-        () => _i15.MahasiswaRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
-    gh.lazySingleton<_i16.MahasiswaRepository>(() =>
-        _i17.MahasiswaRepositoryImpl(
-            remoteDataSource: gh<_i15.MahasiswaRemoteDataSource>()));
-    gh.lazySingleton<_i18.MataKuliahRemoteDataSource>(() =>
-        _i18.MataKuliahRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
-    gh.lazySingleton<_i19.MataKuliahRepository>(() =>
-        _i20.MataKuliahRepositoryImpl(
-            remoteDataSource: gh<_i18.MataKuliahRemoteDataSource>()));
-    gh.lazySingleton<_i21.ProgramStudiRemoteDataSource>(() =>
-        _i21.ProgramStudiRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
-    gh.lazySingleton<_i22.ProgramStudiRepository>(() =>
-        _i23.ProgramStudiRepositoryImpl(
-            remoteDataSource: gh<_i21.ProgramStudiRemoteDataSource>()));
-    gh.lazySingleton<_i24.TahunAkademikRemoteDataSource>(() =>
-        _i24.TahunAkademikRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
-    gh.lazySingleton<_i25.TahunAkademikRepository>(() =>
-        _i26.TahunAkademikRepositoryImpl(
-            remoteDataSource: gh<_i24.TahunAkademikRemoteDataSource>()));
-    gh.lazySingleton<_i27.AuthRemoteDataSource>(
-        () => _i27.AuthRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
-    gh.lazySingleton<_i28.AuthRepository>(() => _i29.AuthRepositoryImpl(
-          remoteDataSource: gh<_i27.AuthRemoteDataSource>(),
+    gh.lazySingleton<_i12.KelasRemoteDataSource>(
+        () => _i12.KelasRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
+    gh.lazySingleton<_i13.KelasRepository>(
+        () => _i14.KelasRepositoryImpl(gh<_i12.KelasRemoteDataSource>()));
+    gh.lazySingleton<_i15.KrsRemoteDataSource>(
+        () => _i15.KrsRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
+    gh.lazySingleton<_i16.KrsRepository>(
+        () => _i17.KrsRepositoryImpl(gh<_i15.KrsRemoteDataSource>()));
+    gh.lazySingleton<_i18.KurikulumRemoteDataSource>(
+        () => _i18.KurikulumRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
+    gh.lazySingleton<_i19.KurikulumRepository>(() =>
+        _i20.KurikulumRepositoryImpl(
+            remoteDataSource: gh<_i18.KurikulumRemoteDataSource>()));
+    gh.lazySingleton<_i21.MahasiswaRemoteDataSource>(
+        () => _i21.MahasiswaRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
+    gh.lazySingleton<_i22.MahasiswaRepository>(() =>
+        _i23.MahasiswaRepositoryImpl(
+            remoteDataSource: gh<_i21.MahasiswaRemoteDataSource>()));
+    gh.lazySingleton<_i24.MataKuliahRemoteDataSource>(() =>
+        _i24.MataKuliahRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
+    gh.lazySingleton<_i25.MataKuliahRepository>(() =>
+        _i26.MataKuliahRepositoryImpl(
+            remoteDataSource: gh<_i24.MataKuliahRemoteDataSource>()));
+    gh.lazySingleton<_i27.PembayaranRemoteDataSource>(() =>
+        _i27.PembayaranRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
+    gh.lazySingleton<_i28.PembayaranRepository>(() =>
+        _i29.PembayaranRepositoryImpl(gh<_i27.PembayaranRemoteDataSource>()));
+    gh.lazySingleton<_i30.ProgramStudiRemoteDataSource>(() =>
+        _i30.ProgramStudiRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
+    gh.lazySingleton<_i31.ProgramStudiRepository>(() =>
+        _i32.ProgramStudiRepositoryImpl(
+            remoteDataSource: gh<_i30.ProgramStudiRemoteDataSource>()));
+    gh.lazySingleton<_i33.TagihanRemoteDataSource>(
+        () => _i33.TagihanRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
+    gh.lazySingleton<_i34.TagihanRepository>(
+        () => _i35.TagihanRepositoryImpl(gh<_i33.TagihanRemoteDataSource>()));
+    gh.lazySingleton<_i36.TahunAkademikRemoteDataSource>(() =>
+        _i36.TahunAkademikRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
+    gh.lazySingleton<_i37.TahunAkademikRepository>(() =>
+        _i38.TahunAkademikRepositoryImpl(
+            remoteDataSource: gh<_i36.TahunAkademikRemoteDataSource>()));
+    gh.lazySingleton<_i39.UpdateKelas>(
+        () => _i39.UpdateKelas(gh<_i13.KelasRepository>()));
+    gh.lazySingleton<_i40.ApproveKrs>(
+        () => _i40.ApproveKrs(gh<_i16.KrsRepository>()));
+    gh.lazySingleton<_i41.AuthRemoteDataSource>(
+        () => _i41.AuthRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
+    gh.lazySingleton<_i42.AuthRepository>(() => _i43.AuthRepositoryImpl(
+          remoteDataSource: gh<_i41.AuthRemoteDataSource>(),
           localDataSource: gh<_i3.AuthLocalDataSource>(),
+        ));
+    gh.lazySingleton<_i44.CreateKelas>(
+        () => _i44.CreateKelas(gh<_i13.KelasRepository>()));
+    gh.lazySingleton<_i45.CreateKrs>(
+        () => _i45.CreateKrs(gh<_i16.KrsRepository>()));
+    gh.lazySingleton<_i46.CreateTagihan>(
+        () => _i46.CreateTagihan(gh<_i34.TagihanRepository>()));
+    gh.lazySingleton<_i47.DeleteKelas>(
+        () => _i47.DeleteKelas(gh<_i13.KelasRepository>()));
+    gh.lazySingleton<_i48.DeleteKrs>(
+        () => _i48.DeleteKrs(gh<_i16.KrsRepository>()));
+    gh.lazySingleton<_i49.GetAllKrs>(
+        () => _i49.GetAllKrs(gh<_i16.KrsRepository>()));
+    gh.lazySingleton<_i50.GetKelas>(
+        () => _i50.GetKelas(gh<_i13.KelasRepository>()));
+    gh.lazySingleton<_i51.GetPembayaran>(
+        () => _i51.GetPembayaran(gh<_i28.PembayaranRepository>()));
+    gh.lazySingleton<_i52.GetTagihan>(
+        () => _i52.GetTagihan(gh<_i34.TagihanRepository>()));
+    gh.factory<_i53.KelasBloc>(() => _i53.KelasBloc(
+          getKelas: gh<_i50.GetKelas>(),
+          createKelas: gh<_i44.CreateKelas>(),
+          updateKelas: gh<_i39.UpdateKelas>(),
+          deleteKelas: gh<_i47.DeleteKelas>(),
+        ));
+    gh.factory<_i54.KrsBloc>(() => _i54.KrsBloc(
+          getAllKrs: gh<_i49.GetAllKrs>(),
+          createKrs: gh<_i45.CreateKrs>(),
+          approveKrs: gh<_i40.ApproveKrs>(),
+          deleteKrs: gh<_i48.DeleteKrs>(),
+        ));
+    gh.factory<_i55.PembayaranBloc>(
+        () => _i55.PembayaranBloc(getPembayaran: gh<_i51.GetPembayaran>()));
+    gh.factory<_i56.TagihanBloc>(() => _i56.TagihanBloc(
+          getTagihan: gh<_i52.GetTagihan>(),
+          createTagihan: gh<_i46.CreateTagihan>(),
         ));
     return this;
   }
 }
 
-class _$RegisterModule extends _i30.RegisterModule {}
+class _$RegisterModule extends _i57.RegisterModule {}

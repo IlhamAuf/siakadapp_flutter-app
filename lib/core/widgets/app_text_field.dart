@@ -13,7 +13,9 @@ class AppTextField extends StatelessWidget {
   final Widget? suffixIcon;
   final int? maxLines;
   final bool enabled;
+  final bool readOnly;
   final void Function(String)? onChanged;
+  final VoidCallback? onTap;
   final List<TextInputFormatter>? inputFormatters;
 
   const AppTextField({
@@ -27,7 +29,9 @@ class AppTextField extends StatelessWidget {
     this.suffixIcon,
     this.maxLines = 1,
     this.enabled = true,
+    this.readOnly = false,
     this.onChanged,
+    this.onTap,
     this.inputFormatters,
     super.key,
   });
@@ -41,7 +45,9 @@ class AppTextField extends StatelessWidget {
       obscureText: obscureText,
       maxLines: obscureText ? 1 : maxLines,
       enabled: enabled,
+      readOnly: readOnly,
       onChanged: onChanged,
+      onTap: onTap,
       inputFormatters: inputFormatters,
       decoration: InputDecoration(
         labelText: label,

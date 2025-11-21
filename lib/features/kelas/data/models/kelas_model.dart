@@ -1,0 +1,48 @@
+import '../../../../features/dosen/data/models/dosen_model.dart';
+import '../../../../features/dosen/domain/entities/dosen.dart';
+import '../../../../features/mata_kuliah/data/models/mata_kuliah_model.dart';
+import '../../../../features/mata_kuliah/domain/entities/mata_kuliah.dart';
+import '../../domain/entities/kelas.dart';
+
+class KelasModel extends Kelas {
+  const KelasModel({
+    required super.kelasId,
+    required super.matakuliahId,
+    required super.tahunAkademikId,
+    required super.dosenId,
+    required super.namaKelas,
+    required super.kuota,
+    super.mataKuliah,
+    super.dosen,
+  });
+
+  factory KelasModel.fromJson(Map<String, dynamic> json) {
+    return KelasModel(
+      kelasId: json['kelas_id'] as int,
+      matakuliahId: json['matakuliah_id'] as int,
+      tahunAkademikId: json['tahun_akademik_id'] as int,
+      dosenId: json['dosen_id'] as int,
+      namaKelas: json['nama_kelas'] as String,
+      kuota: json['kuota'] as int,
+      mataKuliah: json['mata_kuliah'] != null
+          ? MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>) as MataKuliah
+          : null,
+      dosen: json['dosen'] != null 
+          ? DosenModel.fromJson(json['dosen'] as Map<String, dynamic>) as Dosen
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'kelas_id': kelasId,
+      'matakuliah_id': matakuliahId,
+      'tahun_akademik_id': tahunAkademikId,
+      'dosen_id': dosenId,
+      'nama_kelas': namaKelas,
+      'kuota': kuota,
+      'mata_kuliah': (mataKuliah as MataKuliahModel?)?.toJson(),
+      'dosen': (dosen as DosenModel?)?.toJson(),
+    };
+  }
+}
