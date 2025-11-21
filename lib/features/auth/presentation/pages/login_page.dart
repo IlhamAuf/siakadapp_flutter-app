@@ -81,7 +81,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       SizedBox(height: 8.h),
                       Text(
-                        'Admin Panel',
+                        'Login Panel',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               color: Colors.grey,
