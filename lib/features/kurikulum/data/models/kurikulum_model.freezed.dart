@@ -303,3 +303,167 @@ abstract class _KurikulumModel implements KurikulumModel {
   _$$KurikulumModelImplCopyWith<_$KurikulumModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+KurikulumResponse _$KurikulumResponseFromJson(Map<String, dynamic> json) {
+  return _KurikulumResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$KurikulumResponse {
+  List<KurikulumModel> get data => throw _privateConstructorUsedError;
+  String get message => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $KurikulumResponseCopyWith<KurikulumResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $KurikulumResponseCopyWith<$Res> {
+  factory $KurikulumResponseCopyWith(
+          KurikulumResponse value, $Res Function(KurikulumResponse) then) =
+      _$KurikulumResponseCopyWithImpl<$Res, KurikulumResponse>;
+  @useResult
+  $Res call({List<KurikulumModel> data, String message});
+}
+
+/// @nodoc
+class _$KurikulumResponseCopyWithImpl<$Res, $Val extends KurikulumResponse>
+    implements $KurikulumResponseCopyWith<$Res> {
+  _$KurikulumResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_value.copyWith(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<KurikulumModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$KurikulumResponseImplCopyWith<$Res>
+    implements $KurikulumResponseCopyWith<$Res> {
+  factory _$$KurikulumResponseImplCopyWith(_$KurikulumResponseImpl value,
+          $Res Function(_$KurikulumResponseImpl) then) =
+      __$$KurikulumResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({List<KurikulumModel> data, String message});
+}
+
+/// @nodoc
+class __$$KurikulumResponseImplCopyWithImpl<$Res>
+    extends _$KurikulumResponseCopyWithImpl<$Res, _$KurikulumResponseImpl>
+    implements _$$KurikulumResponseImplCopyWith<$Res> {
+  __$$KurikulumResponseImplCopyWithImpl(_$KurikulumResponseImpl _value,
+      $Res Function(_$KurikulumResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_$KurikulumResponseImpl(
+      data: null == data
+          ? _value._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<KurikulumModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$KurikulumResponseImpl implements _KurikulumResponse {
+  const _$KurikulumResponseImpl(
+      {required final List<KurikulumModel> data, required this.message})
+      : _data = data;
+
+  factory _$KurikulumResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$KurikulumResponseImplFromJson(json);
+
+  final List<KurikulumModel> _data;
+  @override
+  List<KurikulumModel> get data {
+    if (_data is EqualUnmodifiableListView) return _data;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_data);
+  }
+
+  @override
+  final String message;
+
+  @override
+  String toString() {
+    return 'KurikulumResponse(data: $data, message: $message)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$KurikulumResponseImpl &&
+            const DeepCollectionEquality().equals(other._data, _data) &&
+            (identical(other.message, message) || other.message == message));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, const DeepCollectionEquality().hash(_data), message);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$KurikulumResponseImplCopyWith<_$KurikulumResponseImpl> get copyWith =>
+      __$$KurikulumResponseImplCopyWithImpl<_$KurikulumResponseImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$KurikulumResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _KurikulumResponse implements KurikulumResponse {
+  const factory _KurikulumResponse(
+      {required final List<KurikulumModel> data,
+      required final String message}) = _$KurikulumResponseImpl;
+
+  factory _KurikulumResponse.fromJson(Map<String, dynamic> json) =
+      _$KurikulumResponseImpl.fromJson;
+
+  @override
+  List<KurikulumModel> get data;
+  @override
+  String get message;
+  @override
+  @JsonKey(ignore: true)
+  _$$KurikulumResponseImplCopyWith<_$KurikulumResponseImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}

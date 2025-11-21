@@ -275,3 +275,169 @@ abstract class _ProgramStudiModel implements ProgramStudiModel {
   _$$ProgramStudiModelImplCopyWith<_$ProgramStudiModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+ProgramStudiResponse _$ProgramStudiResponseFromJson(Map<String, dynamic> json) {
+  return _ProgramStudiResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$ProgramStudiResponse {
+  List<ProgramStudiModel> get data => throw _privateConstructorUsedError;
+  String get message => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $ProgramStudiResponseCopyWith<ProgramStudiResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $ProgramStudiResponseCopyWith<$Res> {
+  factory $ProgramStudiResponseCopyWith(ProgramStudiResponse value,
+          $Res Function(ProgramStudiResponse) then) =
+      _$ProgramStudiResponseCopyWithImpl<$Res, ProgramStudiResponse>;
+  @useResult
+  $Res call({List<ProgramStudiModel> data, String message});
+}
+
+/// @nodoc
+class _$ProgramStudiResponseCopyWithImpl<$Res,
+        $Val extends ProgramStudiResponse>
+    implements $ProgramStudiResponseCopyWith<$Res> {
+  _$ProgramStudiResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_value.copyWith(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<ProgramStudiModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$ProgramStudiResponseImplCopyWith<$Res>
+    implements $ProgramStudiResponseCopyWith<$Res> {
+  factory _$$ProgramStudiResponseImplCopyWith(_$ProgramStudiResponseImpl value,
+          $Res Function(_$ProgramStudiResponseImpl) then) =
+      __$$ProgramStudiResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({List<ProgramStudiModel> data, String message});
+}
+
+/// @nodoc
+class __$$ProgramStudiResponseImplCopyWithImpl<$Res>
+    extends _$ProgramStudiResponseCopyWithImpl<$Res, _$ProgramStudiResponseImpl>
+    implements _$$ProgramStudiResponseImplCopyWith<$Res> {
+  __$$ProgramStudiResponseImplCopyWithImpl(_$ProgramStudiResponseImpl _value,
+      $Res Function(_$ProgramStudiResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_$ProgramStudiResponseImpl(
+      data: null == data
+          ? _value._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<ProgramStudiModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$ProgramStudiResponseImpl implements _ProgramStudiResponse {
+  const _$ProgramStudiResponseImpl(
+      {required final List<ProgramStudiModel> data, required this.message})
+      : _data = data;
+
+  factory _$ProgramStudiResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$ProgramStudiResponseImplFromJson(json);
+
+  final List<ProgramStudiModel> _data;
+  @override
+  List<ProgramStudiModel> get data {
+    if (_data is EqualUnmodifiableListView) return _data;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_data);
+  }
+
+  @override
+  final String message;
+
+  @override
+  String toString() {
+    return 'ProgramStudiResponse(data: $data, message: $message)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$ProgramStudiResponseImpl &&
+            const DeepCollectionEquality().equals(other._data, _data) &&
+            (identical(other.message, message) || other.message == message));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, const DeepCollectionEquality().hash(_data), message);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$ProgramStudiResponseImplCopyWith<_$ProgramStudiResponseImpl>
+      get copyWith =>
+          __$$ProgramStudiResponseImplCopyWithImpl<_$ProgramStudiResponseImpl>(
+              this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$ProgramStudiResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _ProgramStudiResponse implements ProgramStudiResponse {
+  const factory _ProgramStudiResponse(
+      {required final List<ProgramStudiModel> data,
+      required final String message}) = _$ProgramStudiResponseImpl;
+
+  factory _ProgramStudiResponse.fromJson(Map<String, dynamic> json) =
+      _$ProgramStudiResponseImpl.fromJson;
+
+  @override
+  List<ProgramStudiModel> get data;
+  @override
+  String get message;
+  @override
+  @JsonKey(ignore: true)
+  _$$ProgramStudiResponseImplCopyWith<_$ProgramStudiResponseImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}

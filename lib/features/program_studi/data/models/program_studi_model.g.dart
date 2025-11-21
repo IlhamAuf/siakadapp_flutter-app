@@ -27,3 +27,19 @@ Map<String, dynamic> _$$ProgramStudiModelImplToJson(
       'jenjang': instance.jenjang,
       'nama_fakultas': instance.namaFakultas,
     };
+
+_$ProgramStudiResponseImpl _$$ProgramStudiResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$ProgramStudiResponseImpl(
+      data: (json['data'] as List<dynamic>)
+          .map((e) => ProgramStudiModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      message: json['message'] as String,
+    );
+
+Map<String, dynamic> _$$ProgramStudiResponseImplToJson(
+        _$ProgramStudiResponseImpl instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+      'message': instance.message,
+    };

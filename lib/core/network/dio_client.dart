@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import '../../features/auth/data/datasources/auth_local_datasource.dart';
 import '../constants/app_constants.dart';
 import '../error/exceptions.dart';
 
@@ -10,7 +11,9 @@ class DioClient {
 
   Dio get dio => _dio;
 
-  DioClient() {
+  final AuthLocalDataSource _authLocalDataSource;
+
+  DioClient(this._authLocalDataSource) {
     _dio = Dio(
       BaseOptions(
         baseUrl: dotenv.get(AppConstants.envBaseUrl),
@@ -74,14 +77,19 @@ class DioClient {
   }
 
   Future<String?> _getToken() async {
-    // TODO: Implement token retrieval from local storage
-    // Will be implemented when we create auth local datasource
-    return null;
+    try {
+      return await _authLocalDataSource.getToken();
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _clearAuth() async {
-    // TODO: Implement auth clearing
-    // Will be implemented when we create auth local datasource
+    try {
+      await _authLocalDataSource.clearAuth();
+    } catch (_) {
+      // Ignore error
+    }
   }
 
   /// Set authorization token

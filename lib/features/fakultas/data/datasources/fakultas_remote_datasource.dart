@@ -14,7 +14,8 @@ abstract class FakultasRemoteDataSource {
       _FakultasRemoteDataSource;
 
   @GET('/fakultas')
-  Future<List<FakultasModel>> getAllFakultas();
+  @GET('/fakultas')
+  Future<FakultasResponse> getAllFakultas();
 
   @GET('/fakultas/{id}')
   Future<FakultasModel> getFakultasById(@Path('id') int id);

@@ -18,7 +18,7 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     required this.kurikulumRepository,
   }) : super(MataKuliahInitial()) {
     on<LoadMataKuliahList>(_onLoadMataKuliahList);
-    on<LoadKurikulumList>(_onLoadKurikulumList);
+    on<LoadKurikulumOptions>(_onLoadKurikulumOptions);
     on<CreateMataKuliah>(_onCreateMataKuliah);
     on<UpdateMataKuliah>(_onUpdateMataKuliah);
     on<DeleteMataKuliah>(_onDeleteMataKuliah);
@@ -38,8 +38,8 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     );
   }
 
-  Future<void> _onLoadKurikulumList(
-    LoadKurikulumList event,
+  Future<void> _onLoadKurikulumOptions(
+    LoadKurikulumOptions event,
     Emitter<MataKuliahState> emit,
   ) async {
     final result = await kurikulumRepository.getAllKurikulum();

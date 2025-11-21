@@ -14,7 +14,7 @@ abstract class TahunAkademikRemoteDataSource {
       _TahunAkademikRemoteDataSource;
 
   @GET('/tahun-akademik')
-  Future<List<TahunAkademikModel>> getAllTahunAkademik();
+  Future<TahunAkademikResponse> getAllTahunAkademik();
 
   @GET('/tahun-akademik/{id}')
   Future<TahunAkademikModel> getTahunAkademikById(@Path('id') int id);

@@ -25,3 +25,14 @@ class MahasiswaModel with _$MahasiswaModel {
   factory MahasiswaModel.fromJson(Map<String, dynamic> json) =>
       _$MahasiswaModelFromJson(json);
 }
+
+@freezed
+class MahasiswaResponse with _$MahasiswaResponse {
+  const factory MahasiswaResponse({
+    required List<MahasiswaModel> data,
+    required String message,
+  }) = _MahasiswaResponse;
+
+  factory MahasiswaResponse.fromJson(Map<String, dynamic> json) =>
+      _$MahasiswaResponseFromJson(json);
+}

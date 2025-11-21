@@ -19,13 +19,13 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<List<DosenModel>> getAllDosen() async {
+  Future<DosenResponse> getAllDosen() async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<DosenModel>>(Options(
+        .fetch<Map<String, dynamic>>(_setStreamType<DosenResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -41,9 +41,7 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) => DosenModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = DosenResponse.fromJson(_result.data!);
     return value;
   }
 
@@ -75,13 +73,13 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
   }
 
   @override
-  Future<List<DosenModel>> getDosenByProdi(int prodiId) async {
+  Future<DosenResponse> getDosenByProdi(int prodiId) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<DosenModel>>(Options(
+        .fetch<Map<String, dynamic>>(_setStreamType<DosenResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -97,9 +95,7 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) => DosenModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = DosenResponse.fromJson(_result.data!);
     return value;
   }
 

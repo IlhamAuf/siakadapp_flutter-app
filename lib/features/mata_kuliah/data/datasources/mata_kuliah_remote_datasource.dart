@@ -14,13 +14,13 @@ abstract class MataKuliahRemoteDataSource {
       _MataKuliahRemoteDataSource;
 
   @GET('/mata-kuliah')
-  Future<List<MataKuliahModel>> getAllMataKuliah();
+  Future<MataKuliahResponse> getAllMataKuliah();
 
   @GET('/mata-kuliah/{id}')
   Future<MataKuliahModel> getMataKuliahById(@Path('id') int id);
 
   @GET('/mata-kuliah/kurikulum/{kurikulum_id}')
-  Future<List<MataKuliahModel>> getMataKuliahByKurikulum(
+  Future<MataKuliahResponse> getMataKuliahByKurikulum(
     @Path('kurikulum_id') int kurikulumId,
   );
 

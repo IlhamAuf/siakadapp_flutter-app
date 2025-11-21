@@ -14,13 +14,13 @@ abstract class KurikulumRemoteDataSource {
       _KurikulumRemoteDataSource;
 
   @GET('/kurikulum')
-  Future<List<KurikulumModel>> getAllKurikulum();
+  Future<KurikulumResponse> getAllKurikulum();
 
   @GET('/kurikulum/{id}')
   Future<KurikulumModel> getKurikulumById(@Path('id') int id);
 
   @GET('/kurikulum/prodi/{prodi_id}')
-  Future<List<KurikulumModel>> getKurikulumByProdi(
+  Future<KurikulumResponse> getKurikulumByProdi(
     @Path('prodi_id') int prodiId,
   );
 

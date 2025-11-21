@@ -18,3 +18,14 @@ class DosenModel with _$DosenModel {
   factory DosenModel.fromJson(Map<String, dynamic> json) =>
       _$DosenModelFromJson(json);
 }
+
+@freezed
+class DosenResponse with _$DosenResponse {
+  const factory DosenResponse({
+    required List<DosenModel> data,
+    required String message,
+  }) = _DosenResponse;
+
+  factory DosenResponse.fromJson(Map<String, dynamic> json) =>
+      _$DosenResponseFromJson(json);
+}

@@ -277,3 +277,171 @@ abstract class _TahunAkademikModel implements TahunAkademikModel {
   _$$TahunAkademikModelImplCopyWith<_$TahunAkademikModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+TahunAkademikResponse _$TahunAkademikResponseFromJson(
+    Map<String, dynamic> json) {
+  return _TahunAkademikResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$TahunAkademikResponse {
+  List<TahunAkademikModel> get data => throw _privateConstructorUsedError;
+  String get message => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $TahunAkademikResponseCopyWith<TahunAkademikResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $TahunAkademikResponseCopyWith<$Res> {
+  factory $TahunAkademikResponseCopyWith(TahunAkademikResponse value,
+          $Res Function(TahunAkademikResponse) then) =
+      _$TahunAkademikResponseCopyWithImpl<$Res, TahunAkademikResponse>;
+  @useResult
+  $Res call({List<TahunAkademikModel> data, String message});
+}
+
+/// @nodoc
+class _$TahunAkademikResponseCopyWithImpl<$Res,
+        $Val extends TahunAkademikResponse>
+    implements $TahunAkademikResponseCopyWith<$Res> {
+  _$TahunAkademikResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_value.copyWith(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<TahunAkademikModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$TahunAkademikResponseImplCopyWith<$Res>
+    implements $TahunAkademikResponseCopyWith<$Res> {
+  factory _$$TahunAkademikResponseImplCopyWith(
+          _$TahunAkademikResponseImpl value,
+          $Res Function(_$TahunAkademikResponseImpl) then) =
+      __$$TahunAkademikResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({List<TahunAkademikModel> data, String message});
+}
+
+/// @nodoc
+class __$$TahunAkademikResponseImplCopyWithImpl<$Res>
+    extends _$TahunAkademikResponseCopyWithImpl<$Res,
+        _$TahunAkademikResponseImpl>
+    implements _$$TahunAkademikResponseImplCopyWith<$Res> {
+  __$$TahunAkademikResponseImplCopyWithImpl(_$TahunAkademikResponseImpl _value,
+      $Res Function(_$TahunAkademikResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_$TahunAkademikResponseImpl(
+      data: null == data
+          ? _value._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<TahunAkademikModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$TahunAkademikResponseImpl implements _TahunAkademikResponse {
+  const _$TahunAkademikResponseImpl(
+      {required final List<TahunAkademikModel> data, required this.message})
+      : _data = data;
+
+  factory _$TahunAkademikResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$TahunAkademikResponseImplFromJson(json);
+
+  final List<TahunAkademikModel> _data;
+  @override
+  List<TahunAkademikModel> get data {
+    if (_data is EqualUnmodifiableListView) return _data;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_data);
+  }
+
+  @override
+  final String message;
+
+  @override
+  String toString() {
+    return 'TahunAkademikResponse(data: $data, message: $message)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$TahunAkademikResponseImpl &&
+            const DeepCollectionEquality().equals(other._data, _data) &&
+            (identical(other.message, message) || other.message == message));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, const DeepCollectionEquality().hash(_data), message);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$TahunAkademikResponseImplCopyWith<_$TahunAkademikResponseImpl>
+      get copyWith => __$$TahunAkademikResponseImplCopyWithImpl<
+          _$TahunAkademikResponseImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$TahunAkademikResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _TahunAkademikResponse implements TahunAkademikResponse {
+  const factory _TahunAkademikResponse(
+      {required final List<TahunAkademikModel> data,
+      required final String message}) = _$TahunAkademikResponseImpl;
+
+  factory _TahunAkademikResponse.fromJson(Map<String, dynamic> json) =
+      _$TahunAkademikResponseImpl.fromJson;
+
+  @override
+  List<TahunAkademikModel> get data;
+  @override
+  String get message;
+  @override
+  @JsonKey(ignore: true)
+  _$$TahunAkademikResponseImplCopyWith<_$TahunAkademikResponseImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}

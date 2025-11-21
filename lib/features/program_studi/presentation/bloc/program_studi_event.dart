@@ -9,7 +9,7 @@ abstract class ProgramStudiEvent extends Equatable {
 
 class LoadProgramStudiList extends ProgramStudiEvent {}
 
-class LoadFakultasList extends ProgramStudiEvent {}
+class LoadFakultasOptions extends ProgramStudiEvent {}
 
 class CreateProgramStudi extends ProgramStudiEvent {
   final int fakultasId;

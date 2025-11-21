@@ -19,13 +19,13 @@ class _TahunAkademikRemoteDataSource implements TahunAkademikRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<List<TahunAkademikModel>> getAllTahunAkademik() async {
+  Future<TahunAkademikResponse> getAllTahunAkademik() async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
-    final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<TahunAkademikModel>>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<TahunAkademikResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -41,10 +41,7 @@ class _TahunAkademikRemoteDataSource implements TahunAkademikRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) =>
-            TahunAkademikModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = TahunAkademikResponse.fromJson(_result.data!);
     return value;
   }
 

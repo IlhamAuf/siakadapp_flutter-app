@@ -19,13 +19,13 @@ class _ProgramStudiRemoteDataSource implements ProgramStudiRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<List<ProgramStudiModel>> getAllProgramStudi() async {
+  Future<ProgramStudiResponse> getAllProgramStudi() async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
-    final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<ProgramStudiModel>>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<ProgramStudiResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -41,10 +41,7 @@ class _ProgramStudiRemoteDataSource implements ProgramStudiRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) =>
-            ProgramStudiModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = ProgramStudiResponse.fromJson(_result.data!);
     return value;
   }
 
@@ -76,14 +73,13 @@ class _ProgramStudiRemoteDataSource implements ProgramStudiRemoteDataSource {
   }
 
   @override
-  Future<List<ProgramStudiModel>> getProgramStudiByFakultas(
-      int fakultasId) async {
+  Future<ProgramStudiResponse> getProgramStudiByFakultas(int fakultasId) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
-    final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<ProgramStudiModel>>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<ProgramStudiResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -99,10 +95,7 @@ class _ProgramStudiRemoteDataSource implements ProgramStudiRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) =>
-            ProgramStudiModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = ProgramStudiResponse.fromJson(_result.data!);
     return value;
   }
 

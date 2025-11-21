@@ -27,3 +27,19 @@ Map<String, dynamic> _$$TahunAkademikModelImplToJson(
       'status_krs': instance.statusKrs,
       'status_penilaian': instance.statusPenilaian,
     };
+
+_$TahunAkademikResponseImpl _$$TahunAkademikResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$TahunAkademikResponseImpl(
+      data: (json['data'] as List<dynamic>)
+          .map((e) => TahunAkademikModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      message: json['message'] as String,
+    );
+
+Map<String, dynamic> _$$TahunAkademikResponseImplToJson(
+        _$TahunAkademikResponseImpl instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+      'message': instance.message,
+    };

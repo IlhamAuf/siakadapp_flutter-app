@@ -14,13 +14,13 @@ abstract class ProgramStudiRemoteDataSource {
       _ProgramStudiRemoteDataSource;
 
   @GET('/program-studi')
-  Future<List<ProgramStudiModel>> getAllProgramStudi();
+  Future<ProgramStudiResponse> getAllProgramStudi();
 
   @GET('/program-studi/{id}')
   Future<ProgramStudiModel> getProgramStudiById(@Path('id') int id);
 
   @GET('/program-studi/fakultas/{fakultas_id}')
-  Future<List<ProgramStudiModel>> getProgramStudiByFakultas(
+  Future<ProgramStudiResponse> getProgramStudiByFakultas(
     @Path('fakultas_id') int fakultasId,
   );
 

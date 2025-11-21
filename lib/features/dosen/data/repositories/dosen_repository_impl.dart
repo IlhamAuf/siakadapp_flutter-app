@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/repositories/dosen_repository.dart';
@@ -7,6 +8,7 @@ import '../datasources/dosen_remote_datasource.dart';
 import '../models/dosen_model.dart';
 import '../models/dosen_request.dart';
 
+@LazySingleton(as: DosenRepository)
 class DosenRepositoryImpl implements DosenRepository {
   final DosenRemoteDataSource remoteDataSource;
 
@@ -15,8 +17,8 @@ class DosenRepositoryImpl implements DosenRepository {
   @override
   Future<Either<Failure, List<DosenModel>>> getAllDosen() async {
     try {
-      final result = await remoteDataSource.getAllDosen();
-      return Right(result);
+      final response = await remoteDataSource.getAllDosen();
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -39,8 +41,8 @@ class DosenRepositoryImpl implements DosenRepository {
   @override
   Future<Either<Failure, List<DosenModel>>> getDosenByProdi(int prodiId) async {
     try {
-      final result = await remoteDataSource.getDosenByProdi(prodiId);
-      return Right(result);
+      final response = await remoteDataSource.getDosenByProdi(prodiId);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

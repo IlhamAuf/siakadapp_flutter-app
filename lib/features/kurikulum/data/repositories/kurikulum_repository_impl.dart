@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/repositories/kurikulum_repository.dart';
@@ -7,6 +8,7 @@ import '../datasources/kurikulum_remote_datasource.dart';
 import '../models/kurikulum_model.dart';
 import '../models/kurikulum_request.dart';
 
+@LazySingleton(as: KurikulumRepository)
 class KurikulumRepositoryImpl implements KurikulumRepository {
   final KurikulumRemoteDataSource remoteDataSource;
 
@@ -15,8 +17,8 @@ class KurikulumRepositoryImpl implements KurikulumRepository {
   @override
   Future<Either<Failure, List<KurikulumModel>>> getAllKurikulum() async {
     try {
-      final result = await remoteDataSource.getAllKurikulum();
-      return Right(result);
+      final response = await remoteDataSource.getAllKurikulum();
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -41,8 +43,8 @@ class KurikulumRepositoryImpl implements KurikulumRepository {
     int prodiId,
   ) async {
     try {
-      final result = await remoteDataSource.getKurikulumByProdi(prodiId);
-      return Right(result);
+      final response = await remoteDataSource.getKurikulumByProdi(prodiId);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

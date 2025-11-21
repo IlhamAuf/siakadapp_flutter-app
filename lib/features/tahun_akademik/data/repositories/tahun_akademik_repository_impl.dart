@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/repositories/tahun_akademik_repository.dart';
@@ -7,6 +8,7 @@ import '../datasources/tahun_akademik_remote_datasource.dart';
 import '../models/tahun_akademik_model.dart';
 import '../models/tahun_akademik_request.dart';
 
+@LazySingleton(as: TahunAkademikRepository)
 class TahunAkademikRepositoryImpl implements TahunAkademikRepository {
   final TahunAkademikRemoteDataSource remoteDataSource;
 
@@ -16,8 +18,8 @@ class TahunAkademikRepositoryImpl implements TahunAkademikRepository {
   Future<Either<Failure, List<TahunAkademikModel>>>
       getAllTahunAkademik() async {
     try {
-      final result = await remoteDataSource.getAllTahunAkademik();
-      return Right(result);
+      final response = await remoteDataSource.getAllTahunAkademik();
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

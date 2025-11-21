@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/repositories/program_studi_repository.dart';
@@ -7,6 +8,7 @@ import '../datasources/program_studi_remote_datasource.dart';
 import '../models/program_studi_model.dart';
 import '../models/program_studi_request.dart';
 
+@LazySingleton(as: ProgramStudiRepository)
 class ProgramStudiRepositoryImpl implements ProgramStudiRepository {
   final ProgramStudiRemoteDataSource remoteDataSource;
 
@@ -15,8 +17,8 @@ class ProgramStudiRepositoryImpl implements ProgramStudiRepository {
   @override
   Future<Either<Failure, List<ProgramStudiModel>>> getAllProgramStudi() async {
     try {
-      final result = await remoteDataSource.getAllProgramStudi();
-      return Right(result);
+      final response = await remoteDataSource.getAllProgramStudi();
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -41,9 +43,9 @@ class ProgramStudiRepositoryImpl implements ProgramStudiRepository {
     int fakultasId,
   ) async {
     try {
-      final result =
+      final response =
           await remoteDataSource.getProgramStudiByFakultas(fakultasId);
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

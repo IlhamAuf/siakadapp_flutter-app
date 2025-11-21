@@ -19,13 +19,13 @@ class _MahasiswaRemoteDataSource implements MahasiswaRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<List<MahasiswaModel>> getAllMahasiswa() async {
+  Future<MahasiswaResponse> getAllMahasiswa() async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<MahasiswaModel>>(Options(
+        .fetch<Map<String, dynamic>>(_setStreamType<MahasiswaResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -41,9 +41,7 @@ class _MahasiswaRemoteDataSource implements MahasiswaRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) => MahasiswaModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = MahasiswaResponse.fromJson(_result.data!);
     return value;
   }
 
@@ -75,13 +73,13 @@ class _MahasiswaRemoteDataSource implements MahasiswaRemoteDataSource {
   }
 
   @override
-  Future<List<MahasiswaModel>> getMahasiswaByProdi(int prodiId) async {
+  Future<MahasiswaResponse> getMahasiswaByProdi(int prodiId) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<MahasiswaModel>>(Options(
+        .fetch<Map<String, dynamic>>(_setStreamType<MahasiswaResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -97,20 +95,18 @@ class _MahasiswaRemoteDataSource implements MahasiswaRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) => MahasiswaModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = MahasiswaResponse.fromJson(_result.data!);
     return value;
   }
 
   @override
-  Future<List<MahasiswaModel>> getMahasiswaByAngkatan(int angkatan) async {
+  Future<MahasiswaResponse> getMahasiswaByAngkatan(int angkatan) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<MahasiswaModel>>(Options(
+        .fetch<Map<String, dynamic>>(_setStreamType<MahasiswaResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -126,9 +122,7 @@ class _MahasiswaRemoteDataSource implements MahasiswaRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) => MahasiswaModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = MahasiswaResponse.fromJson(_result.data!);
     return value;
   }
 

@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/repositories/mata_kuliah_repository.dart';
@@ -7,6 +8,7 @@ import '../datasources/mata_kuliah_remote_datasource.dart';
 import '../models/mata_kuliah_model.dart';
 import '../models/mata_kuliah_request.dart';
 
+@LazySingleton(as: MataKuliahRepository)
 class MataKuliahRepositoryImpl implements MataKuliahRepository {
   final MataKuliahRemoteDataSource remoteDataSource;
 
@@ -15,8 +17,8 @@ class MataKuliahRepositoryImpl implements MataKuliahRepository {
   @override
   Future<Either<Failure, List<MataKuliahModel>>> getAllMataKuliah() async {
     try {
-      final result = await remoteDataSource.getAllMataKuliah();
-      return Right(result);
+      final response = await remoteDataSource.getAllMataKuliah();
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -41,9 +43,9 @@ class MataKuliahRepositoryImpl implements MataKuliahRepository {
     int kurikulumId,
   ) async {
     try {
-      final result =
+      final response =
           await remoteDataSource.getMataKuliahByKurikulum(kurikulumId);
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

@@ -18,7 +18,7 @@ class ProgramStudiBloc extends Bloc<ProgramStudiEvent, ProgramStudiState> {
     required this.fakultasRepository,
   }) : super(ProgramStudiInitial()) {
     on<LoadProgramStudiList>(_onLoadProgramStudiList);
-    on<LoadFakultasList>(_onLoadFakultasList);
+    on<LoadFakultasOptions>(_onLoadFakultasOptions);
     on<CreateProgramStudi>(_onCreateProgramStudi);
     on<UpdateProgramStudi>(_onUpdateProgramStudi);
     on<DeleteProgramStudi>(_onDeleteProgramStudi);
@@ -38,8 +38,8 @@ class ProgramStudiBloc extends Bloc<ProgramStudiEvent, ProgramStudiState> {
     );
   }
 
-  Future<void> _onLoadFakultasList(
-    LoadFakultasList event,
+  Future<void> _onLoadFakultasOptions(
+    LoadFakultasOptions event,
     Emitter<ProgramStudiState> emit,
   ) async {
     final result = await fakultasRepository.getAllFakultas();

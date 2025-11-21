@@ -14,13 +14,13 @@ abstract class DosenRemoteDataSource {
       _DosenRemoteDataSource;
 
   @GET('/dosen')
-  Future<List<DosenModel>> getAllDosen();
+  Future<DosenResponse> getAllDosen();
 
   @GET('/dosen/{id}')
   Future<DosenModel> getDosenById(@Path('id') int id);
 
   @GET('/dosen/prodi/{prodi_id}')
-  Future<List<DosenModel>> getDosenByProdi(@Path('prodi_id') int prodiId);
+  Future<DosenResponse> getDosenByProdi(@Path('prodi_id') int prodiId);
 
   @POST('/dosen')
   Future<DosenModel> createDosen(@Body() DosenRequest request);

@@ -9,6 +9,20 @@ import 'features/auth/data/datasources/auth_local_datasource.dart';
 import 'features/auth/data/datasources/auth_remote_datasource.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/dosen/domain/repositories/dosen_repository.dart';
+import 'features/dosen/presentation/bloc/dosen_bloc.dart';
+import 'features/fakultas/domain/repositories/fakultas_repository.dart';
+import 'features/fakultas/presentation/bloc/fakultas_bloc.dart';
+import 'features/kurikulum/domain/repositories/kurikulum_repository.dart';
+import 'features/kurikulum/presentation/bloc/kurikulum_bloc.dart';
+import 'features/mahasiswa/domain/repositories/mahasiswa_repository.dart';
+import 'features/mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
+import 'features/mata_kuliah/domain/repositories/mata_kuliah_repository.dart';
+import 'features/mata_kuliah/presentation/bloc/mata_kuliah_bloc.dart';
+import 'features/program_studi/domain/repositories/program_studi_repository.dart';
+import 'features/program_studi/presentation/bloc/program_studi_bloc.dart';
+import 'features/tahun_akademik/domain/repositories/tahun_akademik_repository.dart';
+import 'features/tahun_akademik/presentation/bloc/tahun_akademik_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,6 +55,47 @@ class MyApp extends StatelessWidget {
                   localDataSource: getIt<AuthLocalDataSource>(),
                 ),
               )..add(CheckAuthStatus()),
+            ),
+            BlocProvider(
+              create: (context) => FakultasBloc(
+                repository: getIt<FakultasRepository>(),
+              )..add(LoadFakultasList()),
+            ),
+            BlocProvider(
+              create: (context) => ProgramStudiBloc(
+                repository: getIt<ProgramStudiRepository>(),
+                fakultasRepository: getIt<FakultasRepository>(),
+              )..add(LoadProgramStudiList()),
+            ),
+            BlocProvider(
+              create: (context) => DosenBloc(
+                repository: getIt<DosenRepository>(),
+                prodiRepository: getIt<ProgramStudiRepository>(),
+              )..add(LoadDosenList()),
+            ),
+            BlocProvider(
+              create: (context) => MahasiswaBloc(
+                repository: getIt<MahasiswaRepository>(),
+                prodiRepository: getIt<ProgramStudiRepository>(),
+                dosenRepository: getIt<DosenRepository>(),
+              )..add(LoadMahasiswaList()),
+            ),
+            BlocProvider(
+              create: (context) => MataKuliahBloc(
+                repository: getIt<MataKuliahRepository>(),
+                kurikulumRepository: getIt<KurikulumRepository>(),
+              )..add(LoadMataKuliahList()),
+            ),
+            BlocProvider(
+              create: (context) => KurikulumBloc(
+                repository: getIt<KurikulumRepository>(),
+                prodiRepository: getIt<ProgramStudiRepository>(),
+              )..add(LoadKurikulumList()),
+            ),
+            BlocProvider(
+              create: (context) => TahunAkademikBloc(
+                repository: getIt<TahunAkademikRepository>(),
+              )..add(LoadTahunAkademikList()),
             ),
           ],
           child: MaterialApp.router(

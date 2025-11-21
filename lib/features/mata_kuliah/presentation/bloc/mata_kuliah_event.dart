@@ -9,7 +9,7 @@ abstract class MataKuliahEvent extends Equatable {
 
 class LoadMataKuliahList extends MataKuliahEvent {}
 
-class LoadKurikulumList extends MataKuliahEvent {}
+class LoadKurikulumOptions extends MataKuliahEvent {}
 
 class CreateMataKuliah extends MataKuliahEvent {
   final int kurikulumId;

@@ -207,3 +207,167 @@ abstract class _FakultasModel implements FakultasModel {
   _$$FakultasModelImplCopyWith<_$FakultasModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+FakultasResponse _$FakultasResponseFromJson(Map<String, dynamic> json) {
+  return _FakultasResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$FakultasResponse {
+  List<FakultasModel> get data => throw _privateConstructorUsedError;
+  String get message => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $FakultasResponseCopyWith<FakultasResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $FakultasResponseCopyWith<$Res> {
+  factory $FakultasResponseCopyWith(
+          FakultasResponse value, $Res Function(FakultasResponse) then) =
+      _$FakultasResponseCopyWithImpl<$Res, FakultasResponse>;
+  @useResult
+  $Res call({List<FakultasModel> data, String message});
+}
+
+/// @nodoc
+class _$FakultasResponseCopyWithImpl<$Res, $Val extends FakultasResponse>
+    implements $FakultasResponseCopyWith<$Res> {
+  _$FakultasResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_value.copyWith(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<FakultasModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$FakultasResponseImplCopyWith<$Res>
+    implements $FakultasResponseCopyWith<$Res> {
+  factory _$$FakultasResponseImplCopyWith(_$FakultasResponseImpl value,
+          $Res Function(_$FakultasResponseImpl) then) =
+      __$$FakultasResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({List<FakultasModel> data, String message});
+}
+
+/// @nodoc
+class __$$FakultasResponseImplCopyWithImpl<$Res>
+    extends _$FakultasResponseCopyWithImpl<$Res, _$FakultasResponseImpl>
+    implements _$$FakultasResponseImplCopyWith<$Res> {
+  __$$FakultasResponseImplCopyWithImpl(_$FakultasResponseImpl _value,
+      $Res Function(_$FakultasResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_$FakultasResponseImpl(
+      data: null == data
+          ? _value._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<FakultasModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$FakultasResponseImpl implements _FakultasResponse {
+  const _$FakultasResponseImpl(
+      {required final List<FakultasModel> data, required this.message})
+      : _data = data;
+
+  factory _$FakultasResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$FakultasResponseImplFromJson(json);
+
+  final List<FakultasModel> _data;
+  @override
+  List<FakultasModel> get data {
+    if (_data is EqualUnmodifiableListView) return _data;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_data);
+  }
+
+  @override
+  final String message;
+
+  @override
+  String toString() {
+    return 'FakultasResponse(data: $data, message: $message)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$FakultasResponseImpl &&
+            const DeepCollectionEquality().equals(other._data, _data) &&
+            (identical(other.message, message) || other.message == message));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, const DeepCollectionEquality().hash(_data), message);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$FakultasResponseImplCopyWith<_$FakultasResponseImpl> get copyWith =>
+      __$$FakultasResponseImplCopyWithImpl<_$FakultasResponseImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$FakultasResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _FakultasResponse implements FakultasResponse {
+  const factory _FakultasResponse(
+      {required final List<FakultasModel> data,
+      required final String message}) = _$FakultasResponseImpl;
+
+  factory _FakultasResponse.fromJson(Map<String, dynamic> json) =
+      _$FakultasResponseImpl.fromJson;
+
+  @override
+  List<FakultasModel> get data;
+  @override
+  String get message;
+  @override
+  @JsonKey(ignore: true)
+  _$$FakultasResponseImplCopyWith<_$FakultasResponseImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}

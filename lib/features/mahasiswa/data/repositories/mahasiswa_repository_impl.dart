@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/repositories/mahasiswa_repository.dart';
@@ -7,6 +8,7 @@ import '../datasources/mahasiswa_remote_datasource.dart';
 import '../models/mahasiswa_model.dart';
 import '../models/mahasiswa_request.dart';
 
+@LazySingleton(as: MahasiswaRepository)
 class MahasiswaRepositoryImpl implements MahasiswaRepository {
   final MahasiswaRemoteDataSource remoteDataSource;
 
@@ -15,8 +17,8 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
   @override
   Future<Either<Failure, List<MahasiswaModel>>> getAllMahasiswa() async {
     try {
-      final result = await remoteDataSource.getAllMahasiswa();
-      return Right(result);
+      final response = await remoteDataSource.getAllMahasiswa();
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -41,8 +43,8 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
     int prodiId,
   ) async {
     try {
-      final result = await remoteDataSource.getMahasiswaByProdi(prodiId);
-      return Right(result);
+      final response = await remoteDataSource.getMahasiswaByProdi(prodiId);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -55,8 +57,8 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
     int angkatan,
   ) async {
     try {
-      final result = await remoteDataSource.getMahasiswaByAngkatan(angkatan);
-      return Right(result);
+      final response = await remoteDataSource.getMahasiswaByAngkatan(angkatan);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

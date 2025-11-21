@@ -19,13 +19,13 @@ class _KurikulumRemoteDataSource implements KurikulumRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<List<KurikulumModel>> getAllKurikulum() async {
+  Future<KurikulumResponse> getAllKurikulum() async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<KurikulumModel>>(Options(
+        .fetch<Map<String, dynamic>>(_setStreamType<KurikulumResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -41,9 +41,7 @@ class _KurikulumRemoteDataSource implements KurikulumRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) => KurikulumModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = KurikulumResponse.fromJson(_result.data!);
     return value;
   }
 
@@ -75,13 +73,13 @@ class _KurikulumRemoteDataSource implements KurikulumRemoteDataSource {
   }
 
   @override
-  Future<List<KurikulumModel>> getKurikulumByProdi(int prodiId) async {
+  Future<KurikulumResponse> getKurikulumByProdi(int prodiId) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<KurikulumModel>>(Options(
+        .fetch<Map<String, dynamic>>(_setStreamType<KurikulumResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -97,9 +95,7 @@ class _KurikulumRemoteDataSource implements KurikulumRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) => KurikulumModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = KurikulumResponse.fromJson(_result.data!);
     return value;
   }
 

@@ -14,18 +14,18 @@ abstract class MahasiswaRemoteDataSource {
       _MahasiswaRemoteDataSource;
 
   @GET('/mahasiswa')
-  Future<List<MahasiswaModel>> getAllMahasiswa();
+  Future<MahasiswaResponse> getAllMahasiswa();
 
   @GET('/mahasiswa/{id}')
   Future<MahasiswaModel> getMahasiswaById(@Path('id') int id);
 
   @GET('/mahasiswa/prodi/{prodi_id}')
-  Future<List<MahasiswaModel>> getMahasiswaByProdi(
+  Future<MahasiswaResponse> getMahasiswaByProdi(
     @Path('prodi_id') int prodiId,
   );
 
   @GET('/mahasiswa/angkatan/{angkatan}')
-  Future<List<MahasiswaModel>> getMahasiswaByAngkatan(
+  Future<MahasiswaResponse> getMahasiswaByAngkatan(
     @Path('angkatan') int angkatan,
   );
 

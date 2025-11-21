@@ -33,3 +33,19 @@ Map<String, dynamic> _$$MataKuliahModelImplToJson(
       'deskripsi': instance.deskripsi,
       'nama_kurikulum': instance.namaKurikulum,
     };
+
+_$MataKuliahResponseImpl _$$MataKuliahResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$MataKuliahResponseImpl(
+      data: (json['data'] as List<dynamic>)
+          .map((e) => MataKuliahModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      message: json['message'] as String,
+    );
+
+Map<String, dynamic> _$$MataKuliahResponseImplToJson(
+        _$MataKuliahResponseImpl instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+      'message': instance.message,
+    };

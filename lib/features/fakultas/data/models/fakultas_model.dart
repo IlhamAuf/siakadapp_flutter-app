@@ -14,3 +14,14 @@ class FakultasModel with _$FakultasModel {
   factory FakultasModel.fromJson(Map<String, dynamic> json) =>
       _$FakultasModelFromJson(json);
 }
+
+@freezed
+class FakultasResponse with _$FakultasResponse {
+  const factory FakultasResponse({
+    required List<FakultasModel> data,
+    required String message,
+  }) = _FakultasResponse;
+
+  factory FakultasResponse.fromJson(Map<String, dynamic> json) =>
+      _$FakultasResponseFromJson(json);
+}

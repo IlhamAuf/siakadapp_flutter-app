@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/repositories/fakultas_repository.dart';
@@ -7,6 +8,7 @@ import '../datasources/fakultas_remote_datasource.dart';
 import '../models/fakultas_model.dart';
 import '../models/fakultas_request.dart';
 
+@LazySingleton(as: FakultasRepository)
 class FakultasRepositoryImpl implements FakultasRepository {
   final FakultasRemoteDataSource remoteDataSource;
 
@@ -15,8 +17,8 @@ class FakultasRepositoryImpl implements FakultasRepository {
   @override
   Future<Either<Failure, List<FakultasModel>>> getAllFakultas() async {
     try {
-      final result = await remoteDataSource.getAllFakultas();
-      return Right(result);
+      final response = await remoteDataSource.getAllFakultas();
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

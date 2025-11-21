@@ -33,7 +33,7 @@ class _ProgramStudiFormPageState extends State<ProgramStudiFormPage> {
       _jenjangController.text = widget.programStudi!.jenjang;
       _selectedFakultasId = widget.programStudi!.fakultasId;
     }
-    context.read<ProgramStudiBloc>().add(LoadFakultasList());
+    context.read<ProgramStudiBloc>().add(LoadFakultasOptions());
   }
 
   @override

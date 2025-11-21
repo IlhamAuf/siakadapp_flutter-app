@@ -28,3 +28,19 @@ Map<String, dynamic> _$$KurikulumModelImplToJson(
       'status_kurikulum': instance.statusKurikulum,
       'nama_prodi': instance.namaProdi,
     };
+
+_$KurikulumResponseImpl _$$KurikulumResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$KurikulumResponseImpl(
+      data: (json['data'] as List<dynamic>)
+          .map((e) => KurikulumModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      message: json['message'] as String,
+    );
+
+Map<String, dynamic> _$$KurikulumResponseImplToJson(
+        _$KurikulumResponseImpl instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+      'message': instance.message,
+    };

@@ -42,3 +42,19 @@ Map<String, dynamic> _$$MahasiswaModelImplToJson(
       'nama_prodi': instance.namaProdi,
       'nama_dosen_pa': instance.namaDosenPa,
     };
+
+_$MahasiswaResponseImpl _$$MahasiswaResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$MahasiswaResponseImpl(
+      data: (json['data'] as List<dynamic>)
+          .map((e) => MahasiswaModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      message: json['message'] as String,
+    );
+
+Map<String, dynamic> _$$MahasiswaResponseImplToJson(
+        _$MahasiswaResponseImpl instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+      'message': instance.message,
+    };

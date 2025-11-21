@@ -17,3 +17,14 @@ class TahunAkademikModel with _$TahunAkademikModel {
   factory TahunAkademikModel.fromJson(Map<String, dynamic> json) =>
       _$TahunAkademikModelFromJson(json);
 }
+
+@freezed
+class TahunAkademikResponse with _$TahunAkademikResponse {
+  const factory TahunAkademikResponse({
+    required List<TahunAkademikModel> data,
+    required String message,
+  }) = _TahunAkademikResponse;
+
+  factory TahunAkademikResponse.fromJson(Map<String, dynamic> json) =>
+      _$TahunAkademikResponseFromJson(json);
+}

@@ -41,7 +41,7 @@ class _MataKuliahFormPageState extends State<MataKuliahFormPage> {
       _selectedKurikulumId = widget.mataKuliah!.kurikulumId;
       _selectedTipeMk = widget.mataKuliah!.tipeMk;
     }
-    context.read<MataKuliahBloc>().add(LoadKurikulumList());
+    context.read<MataKuliahBloc>().add(LoadKurikulumOptions());
   }
 
   @override

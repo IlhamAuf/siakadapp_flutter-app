@@ -20,3 +20,14 @@ class MataKuliahModel with _$MataKuliahModel {
   factory MataKuliahModel.fromJson(Map<String, dynamic> json) =>
       _$MataKuliahModelFromJson(json);
 }
+
+@freezed
+class MataKuliahResponse with _$MataKuliahResponse {
+  const factory MataKuliahResponse({
+    required List<MataKuliahModel> data,
+    required String message,
+  }) = _MataKuliahResponse;
+
+  factory MataKuliahResponse.fromJson(Map<String, dynamic> json) =>
+      _$MataKuliahResponseFromJson(json);
+}

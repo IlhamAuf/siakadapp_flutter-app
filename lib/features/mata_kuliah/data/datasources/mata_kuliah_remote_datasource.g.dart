@@ -19,13 +19,13 @@ class _MataKuliahRemoteDataSource implements MataKuliahRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<List<MataKuliahModel>> getAllMataKuliah() async {
+  Future<MataKuliahResponse> getAllMataKuliah() async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<MataKuliahModel>>(Options(
+        .fetch<Map<String, dynamic>>(_setStreamType<MataKuliahResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -41,9 +41,7 @@ class _MataKuliahRemoteDataSource implements MataKuliahRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) => MataKuliahModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = MataKuliahResponse.fromJson(_result.data!);
     return value;
   }
 
@@ -75,14 +73,13 @@ class _MataKuliahRemoteDataSource implements MataKuliahRemoteDataSource {
   }
 
   @override
-  Future<List<MataKuliahModel>> getMataKuliahByKurikulum(
-      int kurikulumId) async {
+  Future<MataKuliahResponse> getMataKuliahByKurikulum(int kurikulumId) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<MataKuliahModel>>(Options(
+        .fetch<Map<String, dynamic>>(_setStreamType<MataKuliahResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -98,9 +95,7 @@ class _MataKuliahRemoteDataSource implements MataKuliahRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) => MataKuliahModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = MataKuliahResponse.fromJson(_result.data!);
     return value;
   }
 
