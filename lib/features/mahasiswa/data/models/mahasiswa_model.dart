@@ -1,0 +1,27 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'mahasiswa_model.freezed.dart';
+part 'mahasiswa_model.g.dart';
+
+@freezed
+class MahasiswaModel with _$MahasiswaModel {
+  const factory MahasiswaModel({
+    @JsonKey(name: 'mahasiswa_id') required int mahasiswaId,
+    @JsonKey(name: 'prodi_id') required int prodiId,
+    @JsonKey(name: 'dosen_pa_id') int? dosenPaId,
+    required String nim,
+    @JsonKey(name: 'nama_mahasiswa') required String namaMahasiswa,
+    required int angkatan,
+    required String email,
+    @JsonKey(name: 'no_telp') required String noTelp,
+    required String alamat,
+    @JsonKey(name: 'status_mahasiswa') required String statusMahasiswa,
+    @JsonKey(name: 'ipk_kumulatif') double? ipkKumulatif,
+    @JsonKey(name: 'total_sks_lulus') int? totalSksLulus,
+    @JsonKey(name: 'nama_prodi') String? namaProdi,
+    @JsonKey(name: 'nama_dosen_pa') String? namaDosenPa,
+  }) = _MahasiswaModel;
+
+  factory MahasiswaModel.fromJson(Map<String, dynamic> json) =>
+      _$MahasiswaModelFromJson(json);
+}

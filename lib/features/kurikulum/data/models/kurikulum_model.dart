@@ -1,0 +1,20 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'kurikulum_model.freezed.dart';
+part 'kurikulum_model.g.dart';
+
+@freezed
+class KurikulumModel with _$KurikulumModel {
+  const factory KurikulumModel({
+    @JsonKey(name: 'kurikulum_id') required int kurikulumId,
+    @JsonKey(name: 'prodi_id') required int prodiId,
+    @JsonKey(name: 'kode_kurikulum') required String kodeKurikulum,
+    @JsonKey(name: 'nama_kurikulum') required String namaKurikulum,
+    @JsonKey(name: 'tahun_mulai') required int tahunMulai,
+    @JsonKey(name: 'status_kurikulum') required bool statusKurikulum,
+    @JsonKey(name: 'nama_prodi') String? namaProdi,
+  }) = _KurikulumModel;
+
+  factory KurikulumModel.fromJson(Map<String, dynamic> json) =>
+      _$KurikulumModelFromJson(json);
+}

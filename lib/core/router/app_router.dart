@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/dashboard/presentation/pages/admin_dashboard_page.dart';
+import '../../features/dosen/presentation/pages/dosen_list_page.dart';
+import '../../features/fakultas/presentation/pages/fakultas_list_page.dart';
+import '../../features/kurikulum/presentation/pages/kurikulum_list_page.dart';
+import '../../features/mahasiswa/presentation/pages/mahasiswa_list_page.dart';
+import '../../features/mata_kuliah/presentation/pages/mata_kuliah_list_page.dart';
+import '../../features/program_studi/presentation/pages/program_studi_list_page.dart';
+import '../../features/tahun_akademik/presentation/pages/tahun_akademik_list_page.dart';
+
+class AppRouter {
+  static final GoRouter router = GoRouter(
+    initialLocation: '/login',
+    redirect: (context, state) {
+      final authBloc = context.read<AuthBloc>();
+      final authState = authBloc.state;
+      
+      final isLoggingIn = state.matchedLocation == '/login';
+      final isLoggedIn = authState is AuthSuccess;
+
+      if (!isLoggedIn && !isLoggingIn) {
+        return '/login';
+      }
+
+      if (isLoggedIn && isLoggingIn) {
+        return '/dashboard';
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: '/dashboard',
+        builder: (context, state) => const AdminDashboardPage(),
+        routes: [
+          GoRoute(
+            path: 'fakultas',
+            builder: (context, state) => const FakultasListPage(),
+          ),
+          GoRoute(
+            path: 'program-studi',
+            builder: (context, state) => const ProgramStudiListPage(),
+          ),
+          GoRoute(
+            path: 'kurikulum',
+            builder: (context, state) => const KurikulumListPage(),
+          ),
+          GoRoute(
+            path: 'dosen',
+            builder: (context, state) => const DosenListPage(),
+          ),
+          GoRoute(
+            path: 'mahasiswa',
+            builder: (context, state) => const MahasiswaListPage(),
+          ),
+          GoRoute(
+            path: 'tahun-akademik',
+            builder: (context, state) => const TahunAkademikListPage(),
+          ),
+          GoRoute(
+            path: 'mata-kuliah',
+            builder: (context, state) => const MataKuliahListPage(),
+          ),
+          // TODO: Add remaining 4 modules: Kelas, KRS, Tagihan, Pembayaran
+        ],
+      ),
+    ],
+  );
+}

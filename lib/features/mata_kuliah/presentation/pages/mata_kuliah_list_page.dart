@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_error_widget.dart';
+import '../../../../core/widgets/app_loading.dart';
+import '../../../kurikulum/data/repositories/kurikulum_repository_impl.dart';
+import '../../data/repositories/mata_kuliah_repository_impl.dart';
+import '../bloc/mata_kuliah_bloc.dart';
+import '../widgets/mata_kuliah_card.dart';
+import 'mata_kuliah_form_page.dart';
+
+class MataKuliahListPage extends StatelessWidget {
+  const MataKuliahListPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => MataKuliahBloc(
+        repository: MataKuliahRepositoryImpl(remoteDataSource: getIt()),
+        kurikulumRepository: KurikulumRepositoryImpl(remoteDataSource: getIt()),
+      )..add(LoadMataKuliahList()),
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Daftar Mata Kuliah')),
+        body: BlocConsumer<MataKuliahBloc, MataKuliahState>(
+          listener: (context, state) {
+            if (state is MataKuliahOperationSuccess) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: Colors.green,
+                ),
+              );
+            } else if (state is MataKuliahError) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
+          },
+          builder: (context, state) {
+            if (state is MataKuliahLoading) {
+              return const AppLoading(message: 'Memuat data mata kuliah...');
+            }
+
+            if (state is MataKuliahError) {
+              return AppErrorWidget(
+                message: state.message,
+                onRetry: () =>
+                    context.read<MataKuliahBloc>().add(LoadMataKuliahList()),
+              );
+            }
+
+            if (state is MataKuliahLoaded) {
+              if (state.mataKuliahList.isEmpty) {
+                return const AppEmptyState(
+                  message: 'Belum ada data mata kuliah',
+                  icon: Icons.menu_book_outlined,
+                );
+              }
+
+              return RefreshIndicator(
+                onRefresh: () async {
+                  context.read<MataKuliahBloc>().add(LoadMataKuliahList());
+                },
+                child: ListView.builder(
+                  padding: EdgeInsets.all(16.w),
+                  itemCount: state.mataKuliahList.length,
+                  itemBuilder: (context, index) {
+                    final mataKuliah = state.mataKuliahList[index];
+                    return MataKuliahCard(
+                      mataKuliah: mataKuliah,
+                      onEdit: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BlocProvider.value(
+                              value: context.read<MataKuliahBloc>(),
+                              child: MataKuliahFormPage(mataKuliah: mataKuliah),
+                            ),
+                          ),
+                        );
+                      },
+                      onDelete: () => _showDeleteConfirmation(
+                        context,
+                        mataKuliah.matakuliahId,
+                      ),
+                    );
+                  },
+                ),
+              );
+            }
+
+            return const SizedBox();
+          },
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BlocProvider.value(
+                  value: context.read<MataKuliahBloc>(),
+                  child: const MataKuliahFormPage(),
+                ),
+              ),
+            );
+          },
+          child: const Icon(Icons.add),
+        ),
+      ),
+    );
+  }
+
+  void _showDeleteConfirmation(BuildContext context, int id) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Mata Kuliah'),
+        content:
+            const Text('Apakah Anda yakin ingin menghapus mata kuliah ini?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              context.read<MataKuliahBloc>().add(DeleteMataKuliah(id));
+            },
+            child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+}
