@@ -9,3 +9,14 @@ abstract class PembayaranEvent extends Equatable {
 }
 
 class GetPembayaranList extends PembayaranEvent {}
+
+class LoadPembayaranForm extends PembayaranEvent {}
+
+class CreatePembayaranEvent extends PembayaranEvent {
+  final Pembayaran pembayaran;
+
+  const CreatePembayaranEvent(this.pembayaran);
+
+  @override
+  List<Object> get props => [pembayaran];
+}

@@ -1,7 +1,8 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import '../../../../core/error/failures.dart';
 import '../../../../core/error/exceptions.dart';
+import '../../../../core/error/failures.dart';
 import '../../domain/entities/tagihan.dart';
 import '../../domain/repositories/tagihan_repository.dart';
 import '../datasources/tagihan_remote_datasource.dart';
@@ -20,8 +21,10 @@ class TagihanRepositoryImpl implements TagihanRepository {
         return const Right([]);
       }
       return Right(List<Tagihan>.from(response.data!));
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
     }
   }
 
@@ -30,8 +33,10 @@ class TagihanRepositoryImpl implements TagihanRepository {
     try {
       final response = await remoteDataSource.getTagihanById(id);
       return Right(response.data!);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
     }
   }
 
@@ -43,8 +48,10 @@ class TagihanRepositoryImpl implements TagihanRepository {
         return const Right([]);
       }
       return Right(List<Tagihan>.from(response.data!));
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
     }
   }
 
@@ -60,8 +67,10 @@ class TagihanRepositoryImpl implements TagihanRepository {
         'tanggal_jatuh_tempo': tagihan.tanggalJatuhTempo,
       });
       return Right(response.data!);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
     }
   }
 
@@ -78,8 +87,10 @@ class TagihanRepositoryImpl implements TagihanRepository {
         'status_pembayaran': tagihan.statusPembayaran,
       });
       return Right(response.data!);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
     }
   }
 
@@ -88,8 +99,27 @@ class TagihanRepositoryImpl implements TagihanRepository {
     try {
       await remoteDataSource.deleteTagihan(id);
       return const Right(null);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
     }
+  }
+
+  Failure _handleDioError(DioException e) {
+    if (e.response?.statusCode == 401) {
+      return const UnauthorizedFailure();
+    } else if (e.response?.statusCode == 404) {
+      return const NotFoundFailure();
+    } else if (e.response?.statusCode == 400) {
+      return ValidationFailure(
+        (e.response?.data?['message'] as String?) ?? 'Data tidak valid',
+      );
+    } else if (e.error is NetworkException) {
+      return const NetworkFailure();
+    }
+    return ServerFailure(
+      (e.response?.data?['message'] as String?) ?? 'Terjadi kesalahan pada server',
+    );
   }
 }

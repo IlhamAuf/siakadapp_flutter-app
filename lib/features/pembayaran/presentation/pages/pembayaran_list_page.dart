@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_loading.dart';
 import '../bloc/pembayaran_bloc.dart';
 import '../bloc/pembayaran_event.dart';
 import '../bloc/pembayaran_state.dart';
+import 'pembayaran_form_page.dart';
 
 class PembayaranListPage extends StatelessWidget {
   const PembayaranListPage({super.key});
@@ -15,9 +16,7 @@ class PembayaranListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => PembayaranBloc(
-        getPembayaran: getIt(),
-      )..add(GetPembayaranList()),
+      create: (context) => getIt<PembayaranBloc>()..add(GetPembayaranList()),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Daftar Pembayaran'),
@@ -88,12 +87,14 @@ class PembayaranListPage extends StatelessWidget {
           },
         ),
         floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Fitur tambah pembayaran manual akan segera tersedia'),
-              ),
+          onPressed: () async {
+            final result = await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const PembayaranFormPage()),
             );
+            if (result == true) {
+              context.read<PembayaranBloc>().add(GetPembayaranList());
+            }
           },
           child: const Icon(Icons.add),
         ),

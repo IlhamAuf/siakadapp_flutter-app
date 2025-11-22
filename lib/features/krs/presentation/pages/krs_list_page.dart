@@ -9,6 +9,7 @@ import '../bloc/krs_bloc.dart';
 import '../bloc/krs_event.dart';
 import '../bloc/krs_state.dart';
 import 'krs_detail_page.dart';
+import 'krs_form_page.dart';
 
 class KrsListPage extends StatelessWidget {
   const KrsListPage({super.key});
@@ -16,12 +17,7 @@ class KrsListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => KrsBloc(
-        getAllKrs: getIt(),
-        createKrs: getIt(),
-        approveKrs: getIt(),
-        deleteKrs: getIt(),
-      )..add(GetKrsList()),
+      create: (context) => getIt<KrsBloc>()..add(GetKrsList()),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Daftar KRS'),
@@ -109,12 +105,14 @@ class KrsListPage extends StatelessWidget {
           },
         ),
         floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Fitur tambah KRS akan tersedia di halaman detail mahasiswa'),
-              ),
+          onPressed: () async {
+            final result = await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const KrsFormPage()),
             );
+            if (result == true) {
+              context.read<KrsBloc>().add(GetKrsList());
+            }
           },
           child: const Icon(Icons.add),
         ),

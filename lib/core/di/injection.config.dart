@@ -234,6 +234,9 @@ extension GetItInjectableX on _i1.GetIt {
           createKrs: gh<_i45.CreateKrs>(),
           approveKrs: gh<_i40.ApproveKrs>(),
           deleteKrs: gh<_i48.DeleteKrs>(),
+          mahasiswaRepository: gh<_i22.MahasiswaRepository>(),
+          kelasRepository: gh<_i13.KelasRepository>(),
+          tahunAkademikRepository: gh<_i37.TahunAkademikRepository>(),
         ));
     gh.factory<_i56.MahasiswaBloc>(() => _i56.MahasiswaBloc(
           repository: gh<_i22.MahasiswaRepository>(),
@@ -244,8 +247,12 @@ extension GetItInjectableX on _i1.GetIt {
           repository: gh<_i25.MataKuliahRepository>(),
           kurikulumRepository: gh<_i19.KurikulumRepository>(),
         ));
-    gh.factory<_i58.PembayaranBloc>(
-        () => _i58.PembayaranBloc(getPembayaran: gh<_i52.GetPembayaran>()));
+    gh.factory<_i58.PembayaranBloc>(() => _i58.PembayaranBloc(
+          getPembayaran: gh<_i52.GetPembayaran>(),
+          pembayaranRepository: gh<_i28.PembayaranRepository>(),
+          mahasiswaRepository: gh<_i22.MahasiswaRepository>(),
+          tagihanRepository: gh<_i34.TagihanRepository>(),
+        ));
     gh.factory<_i59.TagihanBloc>(() => _i59.TagihanBloc(
           getTagihan: gh<_i53.GetTagihan>(),
           createTagihan: gh<_i46.CreateTagihan>(),

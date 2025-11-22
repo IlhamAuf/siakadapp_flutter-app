@@ -10,6 +10,8 @@ abstract class KrsEvent extends Equatable {
 
 class GetKrsList extends KrsEvent {}
 
+class LoadKrsForm extends KrsEvent {}
+
 class CreateKrsEvent extends KrsEvent {
   final Krs krs;
 
