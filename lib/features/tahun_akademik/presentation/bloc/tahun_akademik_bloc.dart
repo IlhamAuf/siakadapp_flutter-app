@@ -4,9 +4,12 @@ import '../../../../core/error/failures.dart';
 import '../../data/models/tahun_akademik_model.dart';
 import '../../domain/repositories/tahun_akademik_repository.dart';
 
+import 'package:injectable/injectable.dart';
+
 part 'tahun_akademik_event.dart';
 part 'tahun_akademik_state.dart';
 
+@injectable
 class TahunAkademikBloc extends Bloc<TahunAkademikEvent, TahunAkademikState> {
   final TahunAkademikRepository repository;
 

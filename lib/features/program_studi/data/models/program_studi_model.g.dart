@@ -43,3 +43,17 @@ Map<String, dynamic> _$$ProgramStudiResponseImplToJson(
       'data': instance.data,
       'message': instance.message,
     };
+
+_$SingleProgramStudiResponseImpl _$$SingleProgramStudiResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$SingleProgramStudiResponseImpl(
+      data: ProgramStudiModel.fromJson(json['data'] as Map<String, dynamic>),
+      message: json['message'] as String,
+    );
+
+Map<String, dynamic> _$$SingleProgramStudiResponseImplToJson(
+        _$SingleProgramStudiResponseImpl instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+      'message': instance.message,
+    };

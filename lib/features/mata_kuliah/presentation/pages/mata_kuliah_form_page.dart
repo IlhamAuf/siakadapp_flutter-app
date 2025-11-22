@@ -107,12 +107,33 @@ class _MataKuliahFormPageState extends State<MataKuliahFormPage> {
       ),
       body: BlocConsumer<MataKuliahBloc, MataKuliahState>(
         listener: (context, state) {
-          if (state is MataKuliahOperationSuccess) {
-            Navigator.pop(context);
+          if (state.status == MataKuliahStatus.success && state.message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message!),
+                backgroundColor: Colors.green,
+              ),
+            );
+            if (isEdit) {
+              Navigator.pop(context);
+            } else {
+              _kodeMkController.clear();
+              _namaMkController.clear();
+              _sksController.clear();
+              _semesterController.clear();
+              _deskripsiController.clear();
+            }
+          } else if (state.status == MataKuliahStatus.failure && state.message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message!),
+                backgroundColor: Colors.red,
+              ),
+            );
           }
         },
         builder: (context, state) {
-          final isLoading = state is MataKuliahLoading;
+          final isLoading = state.status == MataKuliahStatus.loading;
 
           return SingleChildScrollView(
             padding: EdgeInsets.all(16.w),
@@ -121,101 +142,67 @@ class _MataKuliahFormPageState extends State<MataKuliahFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (state is MataKuliahFormReady)
-                    DropdownButtonFormField<int>(
-                      value: _selectedKurikulumId,
-                      decoration: const InputDecoration(
-                        labelText: 'Kurikulum',
-                        prefixIcon: Icon(Icons.book),
-                        border: OutlineInputBorder(),
-                      ),
-                      items: state.kurikulumList.map((kurikulum) {
-                        return DropdownMenuItem(
-                          value: kurikulum.kurikulumId,
-                          child: Text(kurikulum.namaKurikulum),
-                        );
-                      }).toList(),
-                      onChanged: isLoading
-                          ? null
-                          : (value) =>
-                              setState(() => _selectedKurikulumId = value),
-                      validator: (value) {
-                        if (value == null) return 'Kurikulum harus dipilih';
-                        return null;
-                      },
+                  DropdownButtonFormField<int>(
+                    value: _selectedKurikulumId,
+                    decoration: const InputDecoration(
+                      labelText: 'Kurikulum',
+                      prefixIcon: Icon(Icons.book),
+                      border: OutlineInputBorder(),
                     ),
+                    items: state.kurikulumList.map((kurikulum) {
+                      return DropdownMenuItem(
+                        value: kurikulum.kurikulumId,
+                        child: Text(kurikulum.namaKurikulum),
+                      );
+                    }).toList(),
+                    onChanged: isLoading
+                        ? null
+                        : (value) =>
+                            setState(() => _selectedKurikulumId = value),
+                    validator: (value) {
+                      if (value == null) return 'Kurikulum harus dipilih';
+                      return null;
+                    },
+                  ),
                   SizedBox(height: 16.h),
                   AppTextField(
                     label: 'Kode Mata Kuliah',
-                    hint: 'Contoh: MK001',
                     controller: _kodeMkController,
                     enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.code),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Kode harus diisi';
-                      }
-                      return null;
-                    },
                   ),
                   SizedBox(height: 16.h),
                   AppTextField(
                     label: 'Nama Mata Kuliah',
-                    hint: 'Contoh: Pemrograman Web',
                     controller: _namaMkController,
                     enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.subject),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Nama harus diisi';
-                      }
-                      return null;
-                    },
                   ),
                   SizedBox(height: 16.h),
-                  AppTextField(
-                    label: 'SKS',
-                    hint: 'Contoh: 3',
-                    controller: _sksController,
-                    enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.numbers),
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'SKS harus diisi';
-                      }
-                      final sks = int.tryParse(value);
-                      if (sks == null || sks < 1 || sks > 6) {
-                        return 'SKS harus antara 1-6';
-                      }
-                      return null;
-                    },
-                  ),
-                  SizedBox(height: 16.h),
-                  AppTextField(
-                    label: 'Semester Wajib',
-                    hint: 'Contoh: 3',
-                    controller: _semesterController,
-                    enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.calendar_month),
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Semester harus diisi';
-                      }
-                      final semester = int.tryParse(value);
-                      if (semester == null || semester < 1 || semester > 8) {
-                        return 'Semester harus antara 1-8';
-                      }
-                      return null;
-                    },
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppTextField(
+                          label: 'SKS',
+                          controller: _sksController,
+                          keyboardType: TextInputType.number,
+                          enabled: !isLoading,
+                        ),
+                      ),
+                      SizedBox(width: 16.w),
+                      Expanded(
+                        child: AppTextField(
+                          label: 'Semester',
+                          controller: _semesterController,
+                          keyboardType: TextInputType.number,
+                          enabled: !isLoading,
+                        ),
+                      ),
+                    ],
                   ),
                   SizedBox(height: 16.h),
                   DropdownButtonFormField<String>(
                     value: _selectedTipeMk,
                     decoration: const InputDecoration(
                       labelText: 'Tipe Mata Kuliah',
-                      prefixIcon: Icon(Icons.category),
                       border: OutlineInputBorder(),
                     ),
                     items: _tipeMkList.map((tipe) {
@@ -230,12 +217,10 @@ class _MataKuliahFormPageState extends State<MataKuliahFormPage> {
                   ),
                   SizedBox(height: 16.h),
                   AppTextField(
-                    label: 'Deskripsi (Opsional)',
-                    hint: 'Deskripsi mata kuliah...',
+                    label: 'Deskripsi',
                     controller: _deskripsiController,
+                    maxLines: 3,
                     enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.description),
-                    maxLines: 4,
                   ),
                   SizedBox(height: 32.h),
                   AppButton(

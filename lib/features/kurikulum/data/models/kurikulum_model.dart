@@ -29,3 +29,14 @@ class KurikulumResponse with _$KurikulumResponse {
   factory KurikulumResponse.fromJson(Map<String, dynamic> json) =>
       _$KurikulumResponseFromJson(json);
 }
+
+@freezed
+class SingleKurikulumResponse with _$SingleKurikulumResponse {
+  const factory SingleKurikulumResponse({
+    required KurikulumModel data,
+    required String message,
+  }) = _SingleKurikulumResponse;
+
+  factory SingleKurikulumResponse.fromJson(Map<String, dynamic> json) =>
+      _$SingleKurikulumResponseFromJson(json);
+}

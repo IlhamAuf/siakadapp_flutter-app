@@ -1,54 +1,34 @@
 part of 'mata_kuliah_bloc.dart';
 
-abstract class MataKuliahState extends Equatable {
-  const MataKuliahState();
+enum MataKuliahStatus { initial, loading, success, failure }
 
-  @override
-  List<Object?> get props => [];
-}
-
-class MataKuliahInitial extends MataKuliahState {}
-
-class MataKuliahLoading extends MataKuliahState {}
-
-class MataKuliahLoaded extends MataKuliahState {
+class MataKuliahState extends Equatable {
+  final MataKuliahStatus status;
   final List<MataKuliahModel> mataKuliahList;
-
-  const MataKuliahLoaded(this.mataKuliahList);
-
-  @override
-  List<Object?> get props => [mataKuliahList];
-}
-
-class MataKuliahFormReady extends MataKuliahState {
   final List<KurikulumModel> kurikulumList;
+  final String? message;
 
-  const MataKuliahFormReady({required this.kurikulumList});
+  const MataKuliahState({
+    this.status = MataKuliahStatus.initial,
+    this.mataKuliahList = const [],
+    this.kurikulumList = const [],
+    this.message,
+  });
 
-  MataKuliahFormReady copyWith({List<KurikulumModel>? kurikulumList}) {
-    return MataKuliahFormReady(
+  MataKuliahState copyWith({
+    MataKuliahStatus? status,
+    List<MataKuliahModel>? mataKuliahList,
+    List<KurikulumModel>? kurikulumList,
+    String? message,
+  }) {
+    return MataKuliahState(
+      status: status ?? this.status,
+      mataKuliahList: mataKuliahList ?? this.mataKuliahList,
       kurikulumList: kurikulumList ?? this.kurikulumList,
+      message: message,
     );
   }
 
   @override
-  List<Object?> get props => [kurikulumList];
-}
-
-class MataKuliahOperationSuccess extends MataKuliahState {
-  final String message;
-
-  const MataKuliahOperationSuccess(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class MataKuliahError extends MataKuliahState {
-  final String message;
-
-  const MataKuliahError(this.message);
-
-  @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [status, mataKuliahList, kurikulumList, message];
 }

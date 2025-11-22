@@ -49,3 +49,17 @@ Map<String, dynamic> _$$MataKuliahResponseImplToJson(
       'data': instance.data,
       'message': instance.message,
     };
+
+_$SingleMataKuliahResponseImpl _$$SingleMataKuliahResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$SingleMataKuliahResponseImpl(
+      data: MataKuliahModel.fromJson(json['data'] as Map<String, dynamic>),
+      message: json['message'] as String,
+    );
+
+Map<String, dynamic> _$$SingleMataKuliahResponseImplToJson(
+        _$SingleMataKuliahResponseImpl instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+      'message': instance.message,
+    };

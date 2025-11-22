@@ -8,9 +8,12 @@ import '../../../program_studi/domain/repositories/program_studi_repository.dart
 import '../../data/models/mahasiswa_model.dart';
 import '../../domain/repositories/mahasiswa_repository.dart';
 
+import 'package:injectable/injectable.dart';
+
 part 'mahasiswa_event.dart';
 part 'mahasiswa_state.dart';
 
+@injectable
 class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
   final MahasiswaRepository repository;
   final ProgramStudiRepository prodiRepository;
@@ -20,7 +23,7 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
     required this.repository,
     required this.prodiRepository,
     required this.dosenRepository,
-  }) : super(MahasiswaInitial()) {
+  }) : super(const MahasiswaState()) {
     on<LoadMahasiswaList>(_onLoadMahasiswaList);
     on<LoadFormData>(_onLoadFormData);
     on<CreateMahasiswa>(_onCreateMahasiswa);
@@ -32,13 +35,19 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
     LoadMahasiswaList event,
     Emitter<MahasiswaState> emit,
   ) async {
-    emit(MahasiswaLoading());
+    emit(state.copyWith(status: MahasiswaStatus.loading));
 
     final result = await repository.getAllMahasiswa();
 
     result.fold(
-      (failure) => emit(MahasiswaError(_mapFailureToMessage(failure))),
-      (mahasiswaList) => emit(MahasiswaLoaded(mahasiswaList)),
+      (failure) => emit(state.copyWith(
+        status: MahasiswaStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (mahasiswaList) => emit(state.copyWith(
+        status: MahasiswaStatus.success,
+        mahasiswaList: mahasiswaList,
+      )),
     );
   }
 
@@ -46,30 +55,44 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
     LoadFormData event,
     Emitter<MahasiswaState> emit,
   ) async {
+    emit(state.copyWith(status: MahasiswaStatus.loading));
+
     final prodiResult = await prodiRepository.getAllProgramStudi();
     final dosenResult = await dosenRepository.getAllDosen();
 
+    List<ProgramStudiModel> prodiList = state.prodiList;
+    List<DosenModel> dosenList = state.dosenList;
+    String? errorMessage;
+
     prodiResult.fold(
-      (failure) => null,
-      (prodiList) {
-        dosenResult.fold(
-          (failure) => null,
-          (dosenList) {
-            emit(MahasiswaFormReady(
-              prodiList: prodiList,
-              dosenList: dosenList,
-            ));
-          },
-        );
-      },
+      (failure) => errorMessage = _mapFailureToMessage(failure),
+      (list) => prodiList = list,
     );
+
+    dosenResult.fold(
+      (failure) => errorMessage = _mapFailureToMessage(failure),
+      (list) => dosenList = list,
+    );
+
+    if (errorMessage != null) {
+      emit(state.copyWith(
+        status: MahasiswaStatus.failure,
+        message: errorMessage,
+      ));
+    } else {
+      emit(state.copyWith(
+        status: MahasiswaStatus.success,
+        prodiList: prodiList,
+        dosenList: dosenList,
+      ));
+    }
   }
 
   Future<void> _onCreateMahasiswa(
     CreateMahasiswa event,
     Emitter<MahasiswaState> emit,
   ) async {
-    emit(MahasiswaLoading());
+    emit(state.copyWith(status: MahasiswaStatus.loading));
 
     final result = await repository.createMahasiswa(
       prodiId: event.prodiId,
@@ -84,9 +107,15 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
     );
 
     result.fold(
-      (failure) => emit(MahasiswaError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: MahasiswaStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (mahasiswa) {
-        emit(MahasiswaOperationSuccess('Mahasiswa berhasil ditambahkan'));
+        emit(state.copyWith(
+          status: MahasiswaStatus.success,
+          message: 'Mahasiswa berhasil ditambahkan',
+        ));
         add(LoadMahasiswaList());
       },
     );
@@ -96,7 +125,7 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
     UpdateMahasiswa event,
     Emitter<MahasiswaState> emit,
   ) async {
-    emit(MahasiswaLoading());
+    emit(state.copyWith(status: MahasiswaStatus.loading));
 
     final result = await repository.updateMahasiswa(
       id: event.id,
@@ -112,9 +141,15 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
     );
 
     result.fold(
-      (failure) => emit(MahasiswaError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: MahasiswaStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (mahasiswa) {
-        emit(MahasiswaOperationSuccess('Mahasiswa berhasil diperbarui'));
+        emit(state.copyWith(
+          status: MahasiswaStatus.success,
+          message: 'Mahasiswa berhasil diperbarui',
+        ));
         add(LoadMahasiswaList());
       },
     );
@@ -124,14 +159,20 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
     DeleteMahasiswa event,
     Emitter<MahasiswaState> emit,
   ) async {
-    emit(MahasiswaLoading());
+    emit(state.copyWith(status: MahasiswaStatus.loading));
 
     final result = await repository.deleteMahasiswa(event.id);
 
     result.fold(
-      (failure) => emit(MahasiswaError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: MahasiswaStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (_) {
-        emit(MahasiswaOperationSuccess('Mahasiswa berhasil dihapus'));
+        emit(state.copyWith(
+          status: MahasiswaStatus.success,
+          message: 'Mahasiswa berhasil dihapus',
+        ));
         add(LoadMahasiswaList());
       },
     );

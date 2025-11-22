@@ -29,3 +29,14 @@ class DosenResponse with _$DosenResponse {
   factory DosenResponse.fromJson(Map<String, dynamic> json) =>
       _$DosenResponseFromJson(json);
 }
+
+@freezed
+class SingleDosenResponse with _$SingleDosenResponse {
+  const factory SingleDosenResponse({
+    required DosenModel data,
+    required String message,
+  }) = _SingleDosenResponse;
+
+  factory SingleDosenResponse.fromJson(Map<String, dynamic> json) =>
+      _$SingleDosenResponseFromJson(json);
+}

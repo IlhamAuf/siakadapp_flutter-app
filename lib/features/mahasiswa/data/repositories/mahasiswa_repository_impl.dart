@@ -79,7 +79,7 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
     required String statusMahasiswa,
   }) async {
     try {
-      final result = await remoteDataSource.createMahasiswa(
+      final response = await remoteDataSource.createMahasiswa(
         MahasiswaRequest(
           prodiId: prodiId,
           dosenPaId: dosenPaId,
@@ -92,7 +92,7 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
           statusMahasiswa: statusMahasiswa,
         ),
       );
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -114,7 +114,7 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
     required String statusMahasiswa,
   }) async {
     try {
-      final result = await remoteDataSource.updateMahasiswa(
+      final response = await remoteDataSource.updateMahasiswa(
         id,
         MahasiswaRequest(
           prodiId: prodiId,
@@ -128,7 +128,7 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
           statusMahasiswa: statusMahasiswa,
         ),
       );
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

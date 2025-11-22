@@ -27,79 +27,75 @@ class KurikulumListPage extends StatelessWidget {
         ),
         body: BlocConsumer<KurikulumBloc, KurikulumState>(
           listener: (context, state) {
-            if (state is KurikulumOperationSuccess) {
+            if (state.status == KurikulumStatus.success && state.message != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.message!),
                   backgroundColor: Colors.green,
                 ),
               );
-            } else if (state is KurikulumError) {
+            } else if (state.status == KurikulumStatus.failure && state.message != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.message!),
                   backgroundColor: Colors.red,
                 ),
               );
             }
           },
           builder: (context, state) {
-            if (state is KurikulumLoading) {
+            if (state.status == KurikulumStatus.loading && state.kurikulumList.isEmpty) {
               return const AppLoading(message: 'Memuat data kurikulum...');
             }
 
-            if (state is KurikulumError) {
+            if (state.status == KurikulumStatus.failure && state.kurikulumList.isEmpty) {
               return AppErrorWidget(
-                message: state.message,
+                message: state.message ?? 'Terjadi kesalahan',
                 onRetry: () {
                   context.read<KurikulumBloc>().add(LoadKurikulumList());
                 },
               );
             }
 
-            if (state is KurikulumLoaded) {
-              if (state.kurikulumList.isEmpty) {
-                return const AppEmptyState(
-                  message: 'Belum ada data kurikulum',
-                  icon: Icons.book_outlined,
-                );
-              }
-
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<KurikulumBloc>().add(LoadKurikulumList());
-                },
-                child: ListView.builder(
-                  padding: EdgeInsets.all(16.w),
-                  itemCount: state.kurikulumList.length,
-                  itemBuilder: (context, index) {
-                    final kurikulum = state.kurikulumList[index];
-                    return KurikulumCard(
-                      kurikulum: kurikulum,
-                      onEdit: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => BlocProvider.value(
-                              value: context.read<KurikulumBloc>(),
-                              child: KurikulumFormPage(kurikulum: kurikulum),
-                            ),
-                          ),
-                        );
-                      },
-                      onDelete: () {
-                        _showDeleteConfirmation(
-                          context,
-                          kurikulum.kurikulumId,
-                        );
-                      },
-                    );
-                  },
-                ),
+            if (state.kurikulumList.isEmpty) {
+              return const AppEmptyState(
+                message: 'Belum ada data kurikulum',
+                icon: Icons.book_outlined,
               );
             }
 
-            return const SizedBox();
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<KurikulumBloc>().add(LoadKurikulumList());
+              },
+              child: ListView.builder(
+                padding: EdgeInsets.all(16.w),
+                itemCount: state.kurikulumList.length,
+                itemBuilder: (context, index) {
+                  final kurikulum = state.kurikulumList[index];
+                  return KurikulumCard(
+                    kurikulum: kurikulum,
+                    onEdit: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => BlocProvider.value(
+                            value: context.read<KurikulumBloc>(),
+                            child: KurikulumFormPage(kurikulum: kurikulum),
+                          ),
+                        ),
+                      );
+                    },
+                    onDelete: () {
+                      _showDeleteConfirmation(
+                        context,
+                        kurikulum.kurikulumId,
+                      );
+                    },
+                  );
+                },
+              ),
+            );
           },
         ),
         floatingActionButton: FloatingActionButton(

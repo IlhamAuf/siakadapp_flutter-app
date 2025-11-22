@@ -59,7 +59,7 @@ class DosenRepositoryImpl implements DosenRepository {
     required String noTelp,
   }) async {
     try {
-      final result = await remoteDataSource.createDosen(
+      final response = await remoteDataSource.createDosen(
         DosenRequest(
           prodiId: prodiId,
           nidn: nidn,
@@ -68,7 +68,7 @@ class DosenRepositoryImpl implements DosenRepository {
           noTelp: noTelp,
         ),
       );
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -86,7 +86,7 @@ class DosenRepositoryImpl implements DosenRepository {
     required String noTelp,
   }) async {
     try {
-      final result = await remoteDataSource.updateDosen(
+      final response = await remoteDataSource.updateDosen(
         id,
         DosenRequest(
           prodiId: prodiId,
@@ -96,7 +96,7 @@ class DosenRepositoryImpl implements DosenRepository {
           noTelp: noTelp,
         ),
       );
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

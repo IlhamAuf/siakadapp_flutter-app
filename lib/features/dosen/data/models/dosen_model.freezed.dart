@@ -454,3 +454,171 @@ abstract class _DosenResponse implements DosenResponse {
   _$$DosenResponseImplCopyWith<_$DosenResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+SingleDosenResponse _$SingleDosenResponseFromJson(Map<String, dynamic> json) {
+  return _SingleDosenResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$SingleDosenResponse {
+  DosenModel get data => throw _privateConstructorUsedError;
+  String get message => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $SingleDosenResponseCopyWith<SingleDosenResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $SingleDosenResponseCopyWith<$Res> {
+  factory $SingleDosenResponseCopyWith(
+          SingleDosenResponse value, $Res Function(SingleDosenResponse) then) =
+      _$SingleDosenResponseCopyWithImpl<$Res, SingleDosenResponse>;
+  @useResult
+  $Res call({DosenModel data, String message});
+
+  $DosenModelCopyWith<$Res> get data;
+}
+
+/// @nodoc
+class _$SingleDosenResponseCopyWithImpl<$Res, $Val extends SingleDosenResponse>
+    implements $SingleDosenResponseCopyWith<$Res> {
+  _$SingleDosenResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_value.copyWith(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as DosenModel,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $DosenModelCopyWith<$Res> get data {
+    return $DosenModelCopyWith<$Res>(_value.data, (value) {
+      return _then(_value.copyWith(data: value) as $Val);
+    });
+  }
+}
+
+/// @nodoc
+abstract class _$$SingleDosenResponseImplCopyWith<$Res>
+    implements $SingleDosenResponseCopyWith<$Res> {
+  factory _$$SingleDosenResponseImplCopyWith(_$SingleDosenResponseImpl value,
+          $Res Function(_$SingleDosenResponseImpl) then) =
+      __$$SingleDosenResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({DosenModel data, String message});
+
+  @override
+  $DosenModelCopyWith<$Res> get data;
+}
+
+/// @nodoc
+class __$$SingleDosenResponseImplCopyWithImpl<$Res>
+    extends _$SingleDosenResponseCopyWithImpl<$Res, _$SingleDosenResponseImpl>
+    implements _$$SingleDosenResponseImplCopyWith<$Res> {
+  __$$SingleDosenResponseImplCopyWithImpl(_$SingleDosenResponseImpl _value,
+      $Res Function(_$SingleDosenResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_$SingleDosenResponseImpl(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as DosenModel,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$SingleDosenResponseImpl implements _SingleDosenResponse {
+  const _$SingleDosenResponseImpl({required this.data, required this.message});
+
+  factory _$SingleDosenResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$SingleDosenResponseImplFromJson(json);
+
+  @override
+  final DosenModel data;
+  @override
+  final String message;
+
+  @override
+  String toString() {
+    return 'SingleDosenResponse(data: $data, message: $message)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$SingleDosenResponseImpl &&
+            (identical(other.data, data) || other.data == data) &&
+            (identical(other.message, message) || other.message == message));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, data, message);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$SingleDosenResponseImplCopyWith<_$SingleDosenResponseImpl> get copyWith =>
+      __$$SingleDosenResponseImplCopyWithImpl<_$SingleDosenResponseImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$SingleDosenResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _SingleDosenResponse implements SingleDosenResponse {
+  const factory _SingleDosenResponse(
+      {required final DosenModel data,
+      required final String message}) = _$SingleDosenResponseImpl;
+
+  factory _SingleDosenResponse.fromJson(Map<String, dynamic> json) =
+      _$SingleDosenResponseImpl.fromJson;
+
+  @override
+  DosenModel get data;
+  @override
+  String get message;
+  @override
+  @JsonKey(ignore: true)
+  _$$SingleDosenResponseImplCopyWith<_$SingleDosenResponseImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}

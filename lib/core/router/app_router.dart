@@ -18,6 +18,7 @@ import '../../features/krs/presentation/pages/krs_detail_page.dart';
 import '../../features/krs/domain/entities/krs.dart';
 import '../../features/tagihan/presentation/pages/tagihan_list_page.dart';
 import '../../features/tagihan/presentation/pages/tagihan_form_page.dart';
+import '../../features/kelas/domain/entities/kelas.dart';
 import '../../features/pembayaran/presentation/pages/pembayaran_list_page.dart';
 
 class AppRouter {
@@ -88,8 +89,8 @@ class AppRouter {
               GoRoute(
                 path: 'edit/:id',
                 builder: (context, state) {
-                  final id = int.parse(state.pathParameters['id']!);
-                  return KelasFormPage(kelasId: id);
+                  final kelas = state.extra as Kelas;
+                  return KelasFormPage(kelas: kelas);
                 },
               ),
             ],

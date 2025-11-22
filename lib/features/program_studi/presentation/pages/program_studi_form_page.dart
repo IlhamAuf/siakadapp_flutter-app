@@ -87,12 +87,31 @@ class _ProgramStudiFormPageState extends State<ProgramStudiFormPage> {
       ),
       body: BlocConsumer<ProgramStudiBloc, ProgramStudiState>(
         listener: (context, state) {
-          if (state is ProgramStudiOperationSuccess) {
-            Navigator.pop(context);
+          if (state.status == ProgramStudiStatus.success && state.message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message!),
+                backgroundColor: Colors.green,
+              ),
+            );
+            if (isEdit) {
+              Navigator.pop(context);
+            } else {
+              _kodeController.clear();
+              _namaController.clear();
+              _jenjangController.clear();
+            }
+          } else if (state.status == ProgramStudiStatus.failure && state.message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message!),
+                backgroundColor: Colors.red,
+              ),
+            );
           }
         },
         builder: (context, state) {
-          final isLoading = state is ProgramStudiLoading;
+          final isLoading = state.status == ProgramStudiStatus.loading;
 
           return SingleChildScrollView(
             padding: EdgeInsets.all(16.w),
@@ -101,73 +120,44 @@ class _ProgramStudiFormPageState extends State<ProgramStudiFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (state is ProgramStudiFormReady)
-                    DropdownButtonFormField<int>(
-                      value: _selectedFakultasId,
-                      decoration: const InputDecoration(
-                        labelText: 'Fakultas',
-                        prefixIcon: Icon(Icons.business),
-                        border: OutlineInputBorder(),
-                      ),
-                      items: state.fakultasList.map((fakultas) {
-                        return DropdownMenuItem(
-                          value: fakultas.fakultasId,
-                          child: Text(fakultas.namaFakultas),
-                        );
-                      }).toList(),
-                      onChanged: isLoading
-                          ? null
-                          : (value) =>
-                              setState(() => _selectedFakultasId = value),
-                      validator: (value) {
-                        if (value == null) return 'Fakultas harus dipilih';
-                        return null;
-                      },
+                  DropdownButtonFormField<int>(
+                    value: _selectedFakultasId,
+                    decoration: const InputDecoration(
+                      labelText: 'Fakultas',
+                      prefixIcon: Icon(Icons.apartment),
+                      border: OutlineInputBorder(),
                     ),
-                  SizedBox(height: 16.h),
-                  AppTextField(
-                    label: 'Kode Program Studi',
-                    hint: 'Contoh: TI',
-                    controller: _kodeController,
-                    enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.code),
+                    items: state.fakultasList.map((fakultas) {
+                      return DropdownMenuItem(
+                        value: fakultas.fakultasId,
+                        child: Text(fakultas.namaFakultas),
+                      );
+                    }).toList(),
+                    onChanged: isLoading
+                        ? null
+                        : (value) => setState(() => _selectedFakultasId = value),
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Kode harus diisi';
-                      }
-                      if (value.length > 10) {
-                        return 'Maksimal 10 karakter';
-                      }
+                      if (value == null) return 'Fakultas harus dipilih';
                       return null;
                     },
                   ),
                   SizedBox(height: 16.h),
                   AppTextField(
-                    label: 'Nama Program Studi',
-                    hint: 'Contoh: Teknik Informatika',
+                    label: 'Kode Prodi',
+                    controller: _kodeController,
+                    enabled: !isLoading,
+                  ),
+                  SizedBox(height: 16.h),
+                  AppTextField(
+                    label: 'Nama Prodi',
                     controller: _namaController,
                     enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.school),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Nama harus diisi';
-                      }
-                      return null;
-                    },
                   ),
                   SizedBox(height: 16.h),
                   AppTextField(
                     label: 'Jenjang',
-                    hint: 'Contoh: S1',
                     controller: _jenjangController,
                     enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.stairs),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Jenjang harus diisi';
-                      }
-                      return null;
-                    },
                   ),
                   SizedBox(height: 32.h),
                   AppButton(

@@ -135,7 +135,7 @@ class __$$ApiResponseImplCopyWithImpl<T, $Res>
 @JsonSerializable(genericArgumentFactories: true)
 class _$ApiResponseImpl<T> implements _ApiResponse<T> {
   const _$ApiResponseImpl(
-      {required this.status,
+      {this.status = 'success',
       required this.message,
       this.data,
       final Map<String, dynamic>? errors})
@@ -146,6 +146,7 @@ class _$ApiResponseImpl<T> implements _ApiResponse<T> {
       _$$ApiResponseImplFromJson(json, fromJsonT);
 
   @override
+  @JsonKey()
   final String status;
   @override
   final String message;
@@ -201,7 +202,7 @@ class _$ApiResponseImpl<T> implements _ApiResponse<T> {
 
 abstract class _ApiResponse<T> implements ApiResponse<T> {
   const factory _ApiResponse(
-      {required final String status,
+      {final String status,
       required final String message,
       final T? data,
       final Map<String, dynamic>? errors}) = _$ApiResponseImpl<T>;

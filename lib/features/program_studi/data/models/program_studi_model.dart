@@ -28,3 +28,14 @@ class ProgramStudiResponse with _$ProgramStudiResponse {
   factory ProgramStudiResponse.fromJson(Map<String, dynamic> json) =>
       _$ProgramStudiResponseFromJson(json);
 }
+
+@freezed
+class SingleProgramStudiResponse with _$SingleProgramStudiResponse {
+  const factory SingleProgramStudiResponse({
+    required ProgramStudiModel data,
+    required String message,
+  }) = _SingleProgramStudiResponse;
+
+  factory SingleProgramStudiResponse.fromJson(Map<String, dynamic> json) =>
+      _$SingleProgramStudiResponseFromJson(json);
+}

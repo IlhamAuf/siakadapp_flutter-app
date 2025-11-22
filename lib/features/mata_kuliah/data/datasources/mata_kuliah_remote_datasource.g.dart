@@ -100,13 +100,14 @@ class _MataKuliahRemoteDataSource implements MataKuliahRemoteDataSource {
   }
 
   @override
-  Future<MataKuliahModel> createMataKuliah(MataKuliahRequest request) async {
+  Future<SingleMataKuliahResponse> createMataKuliah(
+      MataKuliahRequest request) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = request;
-    final _result = await _dio
-        .fetch<Map<String, dynamic>>(_setStreamType<MataKuliahModel>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<SingleMataKuliahResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -122,12 +123,12 @@ class _MataKuliahRemoteDataSource implements MataKuliahRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = MataKuliahModel.fromJson(_result.data!);
+    final value = SingleMataKuliahResponse.fromJson(_result.data!);
     return value;
   }
 
   @override
-  Future<MataKuliahModel> updateMataKuliah(
+  Future<SingleMataKuliahResponse> updateMataKuliah(
     int id,
     MataKuliahRequest request,
   ) async {
@@ -135,8 +136,8 @@ class _MataKuliahRemoteDataSource implements MataKuliahRemoteDataSource {
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = request;
-    final _result = await _dio
-        .fetch<Map<String, dynamic>>(_setStreamType<MataKuliahModel>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<SingleMataKuliahResponse>(Options(
       method: 'PUT',
       headers: _headers,
       extra: _extra,
@@ -152,7 +153,7 @@ class _MataKuliahRemoteDataSource implements MataKuliahRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = MataKuliahModel.fromJson(_result.data!);
+    final value = SingleMataKuliahResponse.fromJson(_result.data!);
     return value;
   }
 

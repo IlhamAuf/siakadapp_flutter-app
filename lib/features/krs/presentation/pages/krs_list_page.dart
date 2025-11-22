@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_loading.dart';
 import '../bloc/krs_bloc.dart';
 import '../bloc/krs_event.dart';
 import '../bloc/krs_state.dart';
+import 'krs_detail_page.dart';
 
 class KrsListPage extends StatelessWidget {
   const KrsListPage({super.key});
@@ -109,7 +110,11 @@ class KrsListPage extends StatelessWidget {
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: () {
-            // TODO: Navigate to create page
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Fitur tambah KRS akan tersedia di halaman detail mahasiswa'),
+              ),
+            );
           },
           child: const Icon(Icons.add),
         ),

@@ -31,3 +31,14 @@ class MataKuliahResponse with _$MataKuliahResponse {
   factory MataKuliahResponse.fromJson(Map<String, dynamic> json) =>
       _$MataKuliahResponseFromJson(json);
 }
+
+@freezed
+class SingleMataKuliahResponse with _$SingleMataKuliahResponse {
+  const factory SingleMataKuliahResponse({
+    required MataKuliahModel data,
+    required String message,
+  }) = _SingleMataKuliahResponse;
+
+  factory SingleMataKuliahResponse.fromJson(Map<String, dynamic> json) =>
+      _$SingleMataKuliahResponseFromJson(json);
+}

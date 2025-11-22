@@ -23,10 +23,10 @@ abstract class DosenRemoteDataSource {
   Future<DosenResponse> getDosenByProdi(@Path('prodi_id') int prodiId);
 
   @POST('/dosen')
-  Future<DosenModel> createDosen(@Body() DosenRequest request);
+  Future<SingleDosenResponse> createDosen(@Body() DosenRequest request);
 
   @PUT('/dosen/{id}')
-  Future<DosenModel> updateDosen(
+  Future<SingleDosenResponse> updateDosen(
     @Path('id') int id,
     @Body() DosenRequest request,
   );

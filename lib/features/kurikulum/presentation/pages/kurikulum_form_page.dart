@@ -91,12 +91,31 @@ class _KurikulumFormPageState extends State<KurikulumFormPage> {
       ),
       body: BlocConsumer<KurikulumBloc, KurikulumState>(
         listener: (context, state) {
-          if (state is KurikulumOperationSuccess) {
-            Navigator.pop(context);
+          if (state.status == KurikulumStatus.success && state.message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message!),
+                backgroundColor: Colors.green,
+              ),
+            );
+            if (isEdit) {
+              Navigator.pop(context);
+            } else {
+              _kodeController.clear();
+              _namaController.clear();
+              _tahunController.clear();
+            }
+          } else if (state.status == KurikulumStatus.failure && state.message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message!),
+                backgroundColor: Colors.red,
+              ),
+            );
           }
         },
         builder: (context, state) {
-          final isLoading = state is KurikulumLoading;
+          final isLoading = state.status == KurikulumStatus.loading;
 
           return SingleChildScrollView(
             padding: EdgeInsets.all(16.w),
@@ -105,79 +124,49 @@ class _KurikulumFormPageState extends State<KurikulumFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (state is KurikulumFormReady)
-                    DropdownButtonFormField<int>(
-                      value: _selectedProdiId,
-                      decoration: const InputDecoration(
-                        labelText: 'Program Studi',
-                        prefixIcon: Icon(Icons.school),
-                        border: OutlineInputBorder(),
-                      ),
-                      items: state.prodiList.map((prodi) {
-                        return DropdownMenuItem(
-                          value: prodi.prodiId,
-                          child: Text(prodi.namaProdi),
-                        );
-                      }).toList(),
-                      onChanged: isLoading
-                          ? null
-                          : (value) => setState(() => _selectedProdiId = value),
-                      validator: (value) {
-                        if (value == null) return 'Program Studi harus dipilih';
-                        return null;
-                      },
+                  DropdownButtonFormField<int>(
+                    value: _selectedProdiId,
+                    decoration: const InputDecoration(
+                      labelText: 'Program Studi',
+                      prefixIcon: Icon(Icons.school),
+                      border: OutlineInputBorder(),
                     ),
+                    items: state.prodiList.map((prodi) {
+                      return DropdownMenuItem(
+                        value: prodi.prodiId,
+                        child: Text(prodi.namaProdi),
+                      );
+                    }).toList(),
+                    onChanged: isLoading
+                        ? null
+                        : (value) => setState(() => _selectedProdiId = value),
+                    validator: (value) {
+                      if (value == null) return 'Program Studi harus dipilih';
+                      return null;
+                    },
+                  ),
                   SizedBox(height: 16.h),
                   AppTextField(
                     label: 'Kode Kurikulum',
-                    hint: 'Contoh: K2020',
                     controller: _kodeController,
                     enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.code),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Kode harus diisi';
-                      }
-                      return null;
-                    },
                   ),
                   SizedBox(height: 16.h),
                   AppTextField(
                     label: 'Nama Kurikulum',
-                    hint: 'Contoh: Kurikulum 2020',
                     controller: _namaController,
                     enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.book),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Nama harus diisi';
-                      }
-                      return null;
-                    },
                   ),
                   SizedBox(height: 16.h),
                   AppTextField(
                     label: 'Tahun Mulai',
-                    hint: 'Contoh: 2020',
                     controller: _tahunController,
-                    enabled: !isLoading,
-                    prefixIcon: const Icon(Icons.calendar_today),
                     keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Tahun harus diisi';
-                      }
-                      final tahun = int.tryParse(value);
-                      if (tahun == null || tahun < 2000 || tahun > 2100) {
-                        return 'Tahun tidak valid';
-                      }
-                      return null;
-                    },
+                    enabled: !isLoading,
                   ),
                   SizedBox(height: 16.h),
                   SwitchListTile(
                     title: const Text('Status Aktif'),
-                    subtitle: Text(_statusAktif ? 'Aktif' : 'Tidak Aktif'),
                     value: _statusAktif,
                     onChanged: isLoading
                         ? null

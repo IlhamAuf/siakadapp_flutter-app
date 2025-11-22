@@ -100,13 +100,14 @@ class _KurikulumRemoteDataSource implements KurikulumRemoteDataSource {
   }
 
   @override
-  Future<KurikulumModel> createKurikulum(KurikulumRequest request) async {
+  Future<SingleKurikulumResponse> createKurikulum(
+      KurikulumRequest request) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = request;
-    final _result = await _dio
-        .fetch<Map<String, dynamic>>(_setStreamType<KurikulumModel>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<SingleKurikulumResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -122,12 +123,12 @@ class _KurikulumRemoteDataSource implements KurikulumRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = KurikulumModel.fromJson(_result.data!);
+    final value = SingleKurikulumResponse.fromJson(_result.data!);
     return value;
   }
 
   @override
-  Future<KurikulumModel> updateKurikulum(
+  Future<SingleKurikulumResponse> updateKurikulum(
     int id,
     KurikulumRequest request,
   ) async {
@@ -135,8 +136,8 @@ class _KurikulumRemoteDataSource implements KurikulumRemoteDataSource {
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = request;
-    final _result = await _dio
-        .fetch<Map<String, dynamic>>(_setStreamType<KurikulumModel>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<SingleKurikulumResponse>(Options(
       method: 'PUT',
       headers: _headers,
       extra: _extra,
@@ -152,7 +153,7 @@ class _KurikulumRemoteDataSource implements KurikulumRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = KurikulumModel.fromJson(_result.data!);
+    final value = SingleKurikulumResponse.fromJson(_result.data!);
     return value;
   }
 

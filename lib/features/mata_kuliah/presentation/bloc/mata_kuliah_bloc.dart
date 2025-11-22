@@ -6,9 +6,12 @@ import '../../../kurikulum/domain/repositories/kurikulum_repository.dart';
 import '../../data/models/mata_kuliah_model.dart';
 import '../../domain/repositories/mata_kuliah_repository.dart';
 
+import 'package:injectable/injectable.dart';
+
 part 'mata_kuliah_event.dart';
 part 'mata_kuliah_state.dart';
 
+@injectable
 class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
   final MataKuliahRepository repository;
   final KurikulumRepository kurikulumRepository;
@@ -16,7 +19,7 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
   MataKuliahBloc({
     required this.repository,
     required this.kurikulumRepository,
-  }) : super(MataKuliahInitial()) {
+  }) : super(const MataKuliahState()) {
     on<LoadMataKuliahList>(_onLoadMataKuliahList);
     on<LoadKurikulumOptions>(_onLoadKurikulumOptions);
     on<CreateMataKuliah>(_onCreateMataKuliah);
@@ -28,13 +31,19 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     LoadMataKuliahList event,
     Emitter<MataKuliahState> emit,
   ) async {
-    emit(MataKuliahLoading());
+    emit(state.copyWith(status: MataKuliahStatus.loading));
 
     final result = await repository.getAllMataKuliah();
 
     result.fold(
-      (failure) => emit(MataKuliahError(_mapFailureToMessage(failure))),
-      (mataKuliahList) => emit(MataKuliahLoaded(mataKuliahList)),
+      (failure) => emit(state.copyWith(
+        status: MataKuliahStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (mataKuliahList) => emit(state.copyWith(
+        status: MataKuliahStatus.success,
+        mataKuliahList: mataKuliahList,
+      )),
     );
   }
 
@@ -42,18 +51,19 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     LoadKurikulumOptions event,
     Emitter<MataKuliahState> emit,
   ) async {
+    emit(state.copyWith(status: MataKuliahStatus.loading));
+
     final result = await kurikulumRepository.getAllKurikulum();
 
     result.fold(
-      (failure) => null,
-      (kurikulumList) {
-        if (state is MataKuliahFormReady) {
-          emit((state as MataKuliahFormReady)
-              .copyWith(kurikulumList: kurikulumList));
-        } else {
-          emit(MataKuliahFormReady(kurikulumList: kurikulumList));
-        }
-      },
+      (failure) => emit(state.copyWith(
+        status: MataKuliahStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (kurikulumList) => emit(state.copyWith(
+        status: MataKuliahStatus.success,
+        kurikulumList: kurikulumList,
+      )),
     );
   }
 
@@ -61,7 +71,7 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     CreateMataKuliah event,
     Emitter<MataKuliahState> emit,
   ) async {
-    emit(MataKuliahLoading());
+    emit(state.copyWith(status: MataKuliahStatus.loading));
 
     final result = await repository.createMataKuliah(
       kurikulumId: event.kurikulumId,
@@ -74,9 +84,15 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     );
 
     result.fold(
-      (failure) => emit(MataKuliahError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: MataKuliahStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (mataKuliah) {
-        emit(MataKuliahOperationSuccess('Mata Kuliah berhasil ditambahkan'));
+        emit(state.copyWith(
+          status: MataKuliahStatus.success,
+          message: 'Mata Kuliah berhasil ditambahkan',
+        ));
         add(LoadMataKuliahList());
       },
     );
@@ -86,7 +102,7 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     UpdateMataKuliah event,
     Emitter<MataKuliahState> emit,
   ) async {
-    emit(MataKuliahLoading());
+    emit(state.copyWith(status: MataKuliahStatus.loading));
 
     final result = await repository.updateMataKuliah(
       id: event.id,
@@ -100,9 +116,15 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     );
 
     result.fold(
-      (failure) => emit(MataKuliahError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: MataKuliahStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (mataKuliah) {
-        emit(MataKuliahOperationSuccess('Mata Kuliah berhasil diperbarui'));
+        emit(state.copyWith(
+          status: MataKuliahStatus.success,
+          message: 'Mata Kuliah berhasil diperbarui',
+        ));
         add(LoadMataKuliahList());
       },
     );
@@ -112,14 +134,20 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     DeleteMataKuliah event,
     Emitter<MataKuliahState> emit,
   ) async {
-    emit(MataKuliahLoading());
+    emit(state.copyWith(status: MataKuliahStatus.loading));
 
     final result = await repository.deleteMataKuliah(event.id);
 
     result.fold(
-      (failure) => emit(MataKuliahError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: MataKuliahStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (_) {
-        emit(MataKuliahOperationSuccess('Mata Kuliah berhasil dihapus'));
+        emit(state.copyWith(
+          status: MataKuliahStatus.success,
+          message: 'Mata Kuliah berhasil dihapus',
+        ));
         add(LoadMataKuliahList());
       },
     );

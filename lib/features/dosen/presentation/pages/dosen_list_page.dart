@@ -25,73 +25,69 @@ class DosenListPage extends StatelessWidget {
         appBar: AppBar(title: const Text('Daftar Dosen')),
         body: BlocConsumer<DosenBloc, DosenState>(
           listener: (context, state) {
-            if (state is DosenOperationSuccess) {
+            if (state.status == DosenStatus.success && state.message != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.message!),
                   backgroundColor: Colors.green,
                 ),
               );
-            } else if (state is DosenError) {
+            } else if (state.status == DosenStatus.failure && state.message != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.message!),
                   backgroundColor: Colors.red,
                 ),
               );
             }
           },
           builder: (context, state) {
-            if (state is DosenLoading) {
+            if (state.status == DosenStatus.loading && state.dosenList.isEmpty) {
               return const AppLoading(message: 'Memuat data dosen...');
             }
 
-            if (state is DosenError) {
+            if (state.status == DosenStatus.failure && state.dosenList.isEmpty) {
               return AppErrorWidget(
-                message: state.message,
+                message: state.message ?? 'Terjadi kesalahan',
                 onRetry: () => context.read<DosenBloc>().add(LoadDosenList()),
               );
             }
 
-            if (state is DosenLoaded) {
-              if (state.dosenList.isEmpty) {
-                return const AppEmptyState(
-                  message: 'Belum ada data dosen',
-                  icon: Icons.person_outlined,
-                );
-              }
-
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<DosenBloc>().add(LoadDosenList());
-                },
-                child: ListView.builder(
-                  padding: EdgeInsets.all(16.w),
-                  itemCount: state.dosenList.length,
-                  itemBuilder: (context, index) {
-                    final dosen = state.dosenList[index];
-                    return DosenCard(
-                      dosen: dosen,
-                      onEdit: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => BlocProvider.value(
-                              value: context.read<DosenBloc>(),
-                              child: DosenFormPage(dosen: dosen),
-                            ),
-                          ),
-                        );
-                      },
-                      onDelete: () =>
-                          _showDeleteConfirmation(context, dosen.dosenId),
-                    );
-                  },
-                ),
+            if (state.dosenList.isEmpty) {
+              return const AppEmptyState(
+                message: 'Belum ada data dosen',
+                icon: Icons.person_outlined,
               );
             }
 
-            return const SizedBox();
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<DosenBloc>().add(LoadDosenList());
+              },
+              child: ListView.builder(
+                padding: EdgeInsets.all(16.w),
+                itemCount: state.dosenList.length,
+                itemBuilder: (context, index) {
+                  final dosen = state.dosenList[index];
+                  return DosenCard(
+                    dosen: dosen,
+                    onEdit: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => BlocProvider.value(
+                            value: context.read<DosenBloc>(),
+                            child: DosenFormPage(dosen: dosen),
+                          ),
+                        ),
+                      );
+                    },
+                    onDelete: () =>
+                        _showDeleteConfirmation(context, dosen.dosenId),
+                  );
+                },
+              ),
+            );
           },
         ),
         floatingActionButton: FloatingActionButton(

@@ -16,7 +16,7 @@ class ProgramStudiBloc extends Bloc<ProgramStudiEvent, ProgramStudiState> {
   ProgramStudiBloc({
     required this.repository,
     required this.fakultasRepository,
-  }) : super(ProgramStudiInitial()) {
+  }) : super(const ProgramStudiState()) {
     on<LoadProgramStudiList>(_onLoadProgramStudiList);
     on<LoadFakultasOptions>(_onLoadFakultasOptions);
     on<CreateProgramStudi>(_onCreateProgramStudi);
@@ -28,13 +28,19 @@ class ProgramStudiBloc extends Bloc<ProgramStudiEvent, ProgramStudiState> {
     LoadProgramStudiList event,
     Emitter<ProgramStudiState> emit,
   ) async {
-    emit(ProgramStudiLoading());
+    emit(state.copyWith(status: ProgramStudiStatus.loading));
 
     final result = await repository.getAllProgramStudi();
 
     result.fold(
-      (failure) => emit(ProgramStudiError(_mapFailureToMessage(failure))),
-      (prodiList) => emit(ProgramStudiLoaded(prodiList)),
+      (failure) => emit(state.copyWith(
+        status: ProgramStudiStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (prodiList) => emit(state.copyWith(
+        status: ProgramStudiStatus.success,
+        prodiList: prodiList,
+      )),
     );
   }
 
@@ -42,18 +48,19 @@ class ProgramStudiBloc extends Bloc<ProgramStudiEvent, ProgramStudiState> {
     LoadFakultasOptions event,
     Emitter<ProgramStudiState> emit,
   ) async {
+    emit(state.copyWith(status: ProgramStudiStatus.loading));
+
     final result = await fakultasRepository.getAllFakultas();
 
     result.fold(
-      (failure) => null,
-      (fakultasList) {
-        if (state is ProgramStudiFormReady) {
-          emit((state as ProgramStudiFormReady)
-              .copyWith(fakultasList: fakultasList));
-        } else {
-          emit(ProgramStudiFormReady(fakultasList: fakultasList));
-        }
-      },
+      (failure) => emit(state.copyWith(
+        status: ProgramStudiStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (fakultasList) => emit(state.copyWith(
+        status: ProgramStudiStatus.success,
+        fakultasList: fakultasList,
+      )),
     );
   }
 
@@ -61,7 +68,7 @@ class ProgramStudiBloc extends Bloc<ProgramStudiEvent, ProgramStudiState> {
     CreateProgramStudi event,
     Emitter<ProgramStudiState> emit,
   ) async {
-    emit(ProgramStudiLoading());
+    emit(state.copyWith(status: ProgramStudiStatus.loading));
 
     final result = await repository.createProgramStudi(
       fakultasId: event.fakultasId,
@@ -71,9 +78,15 @@ class ProgramStudiBloc extends Bloc<ProgramStudiEvent, ProgramStudiState> {
     );
 
     result.fold(
-      (failure) => emit(ProgramStudiError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: ProgramStudiStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (prodi) {
-        emit(ProgramStudiOperationSuccess('Program Studi berhasil ditambahkan'));
+        emit(state.copyWith(
+          status: ProgramStudiStatus.success,
+          message: 'Program Studi berhasil ditambahkan',
+        ));
         add(LoadProgramStudiList());
       },
     );
@@ -83,7 +96,7 @@ class ProgramStudiBloc extends Bloc<ProgramStudiEvent, ProgramStudiState> {
     UpdateProgramStudi event,
     Emitter<ProgramStudiState> emit,
   ) async {
-    emit(ProgramStudiLoading());
+    emit(state.copyWith(status: ProgramStudiStatus.loading));
 
     final result = await repository.updateProgramStudi(
       id: event.id,
@@ -94,9 +107,15 @@ class ProgramStudiBloc extends Bloc<ProgramStudiEvent, ProgramStudiState> {
     );
 
     result.fold(
-      (failure) => emit(ProgramStudiError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: ProgramStudiStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (prodi) {
-        emit(ProgramStudiOperationSuccess('Program Studi berhasil diperbarui'));
+        emit(state.copyWith(
+          status: ProgramStudiStatus.success,
+          message: 'Program Studi berhasil diperbarui',
+        ));
         add(LoadProgramStudiList());
       },
     );
@@ -106,14 +125,20 @@ class ProgramStudiBloc extends Bloc<ProgramStudiEvent, ProgramStudiState> {
     DeleteProgramStudi event,
     Emitter<ProgramStudiState> emit,
   ) async {
-    emit(ProgramStudiLoading());
+    emit(state.copyWith(status: ProgramStudiStatus.loading));
 
     final result = await repository.deleteProgramStudi(event.id);
 
     result.fold(
-      (failure) => emit(ProgramStudiError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: ProgramStudiStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (_) {
-        emit(ProgramStudiOperationSuccess('Program Studi berhasil dihapus'));
+        emit(state.copyWith(
+          status: ProgramStudiStatus.success,
+          message: 'Program Studi berhasil dihapus',
+        ));
         add(LoadProgramStudiList());
       },
     );

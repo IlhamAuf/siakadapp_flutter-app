@@ -1,54 +1,34 @@
 part of 'dosen_bloc.dart';
 
-abstract class DosenState extends Equatable {
-  const DosenState();
+enum DosenStatus { initial, loading, success, failure }
 
-  @override
-  List<Object?> get props => [];
-}
-
-class DosenInitial extends DosenState {}
-
-class DosenLoading extends DosenState {}
-
-class DosenLoaded extends DosenState {
+class DosenState extends Equatable {
+  final DosenStatus status;
   final List<DosenModel> dosenList;
-
-  const DosenLoaded(this.dosenList);
-
-  @override
-  List<Object?> get props => [dosenList];
-}
-
-class DosenFormReady extends DosenState {
   final List<ProgramStudiModel> prodiList;
+  final String? message;
 
-  const DosenFormReady({required this.prodiList});
+  const DosenState({
+    this.status = DosenStatus.initial,
+    this.dosenList = const [],
+    this.prodiList = const [],
+    this.message,
+  });
 
-  DosenFormReady copyWith({List<ProgramStudiModel>? prodiList}) {
-    return DosenFormReady(
+  DosenState copyWith({
+    DosenStatus? status,
+    List<DosenModel>? dosenList,
+    List<ProgramStudiModel>? prodiList,
+    String? message,
+  }) {
+    return DosenState(
+      status: status ?? this.status,
+      dosenList: dosenList ?? this.dosenList,
       prodiList: prodiList ?? this.prodiList,
+      message: message,
     );
   }
 
   @override
-  List<Object?> get props => [prodiList];
-}
-
-class DosenOperationSuccess extends DosenState {
-  final String message;
-
-  const DosenOperationSuccess(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class DosenError extends DosenState {
-  final String message;
-
-  const DosenError(this.message);
-
-  @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [status, dosenList, prodiList, message];
 }

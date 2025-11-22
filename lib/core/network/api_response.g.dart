@@ -11,7 +11,7 @@ _$ApiResponseImpl<T> _$$ApiResponseImplFromJson<T>(
   T Function(Object? json) fromJsonT,
 ) =>
     _$ApiResponseImpl<T>(
-      status: json['status'] as String,
+      status: json['status'] as String? ?? 'success',
       message: json['message'] as String,
       data: _$nullableGenericFromJson(json['data'], fromJsonT),
       errors: json['errors'] as Map<String, dynamic>?,

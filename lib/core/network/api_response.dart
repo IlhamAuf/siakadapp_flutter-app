@@ -7,7 +7,7 @@ part 'api_response.g.dart';
 @Freezed(genericArgumentFactories: true)
 class ApiResponse<T> with _$ApiResponse<T> {
   const factory ApiResponse({
-    required String status,
+    @Default('success') String status,
     required String message,
     T? data,
     Map<String, dynamic>? errors,

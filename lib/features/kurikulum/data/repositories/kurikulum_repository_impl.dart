@@ -61,7 +61,7 @@ class KurikulumRepositoryImpl implements KurikulumRepository {
     required bool statusKurikulum,
   }) async {
     try {
-      final result = await remoteDataSource.createKurikulum(
+      final response = await remoteDataSource.createKurikulum(
         KurikulumRequest(
           prodiId: prodiId,
           kodeKurikulum: kodeKurikulum,
@@ -70,7 +70,7 @@ class KurikulumRepositoryImpl implements KurikulumRepository {
           statusKurikulum: statusKurikulum,
         ),
       );
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -88,7 +88,7 @@ class KurikulumRepositoryImpl implements KurikulumRepository {
     required bool statusKurikulum,
   }) async {
     try {
-      final result = await remoteDataSource.updateKurikulum(
+      final response = await remoteDataSource.updateKurikulum(
         id,
         KurikulumRequest(
           prodiId: prodiId,
@@ -98,7 +98,7 @@ class KurikulumRepositoryImpl implements KurikulumRepository {
           statusKurikulum: statusKurikulum,
         ),
       );
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

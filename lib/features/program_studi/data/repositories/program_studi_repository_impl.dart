@@ -61,7 +61,7 @@ class ProgramStudiRepositoryImpl implements ProgramStudiRepository {
     required String jenjang,
   }) async {
     try {
-      final result = await remoteDataSource.createProgramStudi(
+      final response = await remoteDataSource.createProgramStudi(
         ProgramStudiRequest(
           fakultasId: fakultasId,
           kodeProdi: kodeProdi,
@@ -69,7 +69,7 @@ class ProgramStudiRepositoryImpl implements ProgramStudiRepository {
           jenjang: jenjang,
         ),
       );
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -86,7 +86,7 @@ class ProgramStudiRepositoryImpl implements ProgramStudiRepository {
     required String jenjang,
   }) async {
     try {
-      final result = await remoteDataSource.updateProgramStudi(
+      final response = await remoteDataSource.updateProgramStudi(
         id,
         ProgramStudiRequest(
           fakultasId: fakultasId,
@@ -95,7 +95,7 @@ class ProgramStudiRepositoryImpl implements ProgramStudiRepository {
           jenjang: jenjang,
         ),
       );
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

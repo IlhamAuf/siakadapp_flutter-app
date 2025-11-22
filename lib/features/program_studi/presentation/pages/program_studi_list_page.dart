@@ -25,75 +25,71 @@ class ProgramStudiListPage extends StatelessWidget {
         appBar: AppBar(title: const Text('Daftar Program Studi')),
         body: BlocConsumer<ProgramStudiBloc, ProgramStudiState>(
           listener: (context, state) {
-            if (state is ProgramStudiOperationSuccess) {
+            if (state.status == ProgramStudiStatus.success && state.message != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.message!),
                   backgroundColor: Colors.green,
                 ),
               );
-            } else if (state is ProgramStudiError) {
+            } else if (state.status == ProgramStudiStatus.failure && state.message != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.message!),
                   backgroundColor: Colors.red,
                 ),
               );
             }
           },
           builder: (context, state) {
-            if (state is ProgramStudiLoading) {
+            if (state.status == ProgramStudiStatus.loading && state.prodiList.isEmpty) {
               return const AppLoading(message: 'Memuat data program studi...');
             }
 
-            if (state is ProgramStudiError) {
+            if (state.status == ProgramStudiStatus.failure && state.prodiList.isEmpty) {
               return AppErrorWidget(
-                message: state.message,
+                message: state.message ?? 'Terjadi kesalahan',
                 onRetry: () => context
                     .read<ProgramStudiBloc>()
                     .add(LoadProgramStudiList()),
               );
             }
 
-            if (state is ProgramStudiLoaded) {
-              if (state.prodiList.isEmpty) {
-                return const AppEmptyState(
-                  message: 'Belum ada data program studi',
-                  icon: Icons.school_outlined,
-                );
-              }
-
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<ProgramStudiBloc>().add(LoadProgramStudiList());
-                },
-                child: ListView.builder(
-                  padding: EdgeInsets.all(16.w),
-                  itemCount: state.prodiList.length,
-                  itemBuilder: (context, index) {
-                    final prodi = state.prodiList[index];
-                    return ProgramStudiCard(
-                      programStudi: prodi,
-                      onEdit: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => BlocProvider.value(
-                              value: context.read<ProgramStudiBloc>(),
-                              child: ProgramStudiFormPage(programStudi: prodi),
-                            ),
-                          ),
-                        );
-                      },
-                      onDelete: () =>
-                          _showDeleteConfirmation(context, prodi.prodiId),
-                    );
-                  },
-                ),
+            if (state.prodiList.isEmpty) {
+              return const AppEmptyState(
+                message: 'Belum ada data program studi',
+                icon: Icons.school_outlined,
               );
             }
 
-            return const SizedBox();
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<ProgramStudiBloc>().add(LoadProgramStudiList());
+              },
+              child: ListView.builder(
+                padding: EdgeInsets.all(16.w),
+                itemCount: state.prodiList.length,
+                itemBuilder: (context, index) {
+                  final prodi = state.prodiList[index];
+                  return ProgramStudiCard(
+                    programStudi: prodi,
+                    onEdit: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => BlocProvider.value(
+                            value: context.read<ProgramStudiBloc>(),
+                            child: ProgramStudiFormPage(programStudi: prodi),
+                          ),
+                        ),
+                      );
+                    },
+                    onDelete: () =>
+                        _showDeleteConfirmation(context, prodi.prodiId),
+                  );
+                },
+              ),
+            );
           },
         ),
         floatingActionButton: FloatingActionButton(

@@ -100,13 +100,13 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
   }
 
   @override
-  Future<DosenModel> createDosen(DosenRequest request) async {
+  Future<SingleDosenResponse> createDosen(DosenRequest request) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = request;
-    final _result = await _dio
-        .fetch<Map<String, dynamic>>(_setStreamType<DosenModel>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<SingleDosenResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -122,12 +122,12 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = DosenModel.fromJson(_result.data!);
+    final value = SingleDosenResponse.fromJson(_result.data!);
     return value;
   }
 
   @override
-  Future<DosenModel> updateDosen(
+  Future<SingleDosenResponse> updateDosen(
     int id,
     DosenRequest request,
   ) async {
@@ -135,8 +135,8 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = request;
-    final _result = await _dio
-        .fetch<Map<String, dynamic>>(_setStreamType<DosenModel>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<SingleDosenResponse>(Options(
       method: 'PUT',
       headers: _headers,
       extra: _extra,
@@ -152,7 +152,7 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = DosenModel.fromJson(_result.data!);
+    final value = SingleDosenResponse.fromJson(_result.data!);
     return value;
   }
 

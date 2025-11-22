@@ -77,9 +77,6 @@ class PembayaranListPage extends StatelessWidget {
                           ],
                         ),
                         trailing: const Icon(Icons.check_circle, color: Colors.green),
-                        onTap: () {
-                          // TODO: Navigate to detail page
-                        },
                       ),
                     );
                   },
@@ -89,6 +86,16 @@ class PembayaranListPage extends StatelessWidget {
 
             return const SizedBox();
           },
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Fitur tambah pembayaran manual akan segera tersedia'),
+              ),
+            );
+          },
+          child: const Icon(Icons.add),
         ),
       ),
     );

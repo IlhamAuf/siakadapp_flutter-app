@@ -27,76 +27,72 @@ class MahasiswaListPage extends StatelessWidget {
         appBar: AppBar(title: const Text('Daftar Mahasiswa')),
         body: BlocConsumer<MahasiswaBloc, MahasiswaState>(
           listener: (context, state) {
-            if (state is MahasiswaOperationSuccess) {
+            if (state.status == MahasiswaStatus.success && state.message != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.message!),
                   backgroundColor: Colors.green,
                 ),
               );
-            } else if (state is MahasiswaError) {
+            } else if (state.status == MahasiswaStatus.failure && state.message != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.message!),
                   backgroundColor: Colors.red,
                 ),
               );
             }
           },
           builder: (context, state) {
-            if (state is MahasiswaLoading) {
+            if (state.status == MahasiswaStatus.loading && state.mahasiswaList.isEmpty) {
               return const AppLoading(message: 'Memuat data mahasiswa...');
             }
 
-            if (state is MahasiswaError) {
+            if (state.status == MahasiswaStatus.failure && state.mahasiswaList.isEmpty) {
               return AppErrorWidget(
-                message: state.message,
+                message: state.message ?? 'Terjadi kesalahan',
                 onRetry: () =>
                     context.read<MahasiswaBloc>().add(LoadMahasiswaList()),
               );
             }
 
-            if (state is MahasiswaLoaded) {
-              if (state.mahasiswaList.isEmpty) {
-                return const AppEmptyState(
-                  message: 'Belum ada data mahasiswa',
-                  icon: Icons.school_outlined,
-                );
-              }
-
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<MahasiswaBloc>().add(LoadMahasiswaList());
-                },
-                child: ListView.builder(
-                  padding: EdgeInsets.all(16.w),
-                  itemCount: state.mahasiswaList.length,
-                  itemBuilder: (context, index) {
-                    final mahasiswa = state.mahasiswaList[index];
-                    return MahasiswaCard(
-                      mahasiswa: mahasiswa,
-                      onEdit: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => BlocProvider.value(
-                              value: context.read<MahasiswaBloc>(),
-                              child: MahasiswaFormPage(mahasiswa: mahasiswa),
-                            ),
-                          ),
-                        );
-                      },
-                      onDelete: () => _showDeleteConfirmation(
-                        context,
-                        mahasiswa.mahasiswaId,
-                      ),
-                    );
-                  },
-                ),
+            if (state.mahasiswaList.isEmpty) {
+              return const AppEmptyState(
+                message: 'Belum ada data mahasiswa',
+                icon: Icons.school_outlined,
               );
             }
 
-            return const SizedBox();
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<MahasiswaBloc>().add(LoadMahasiswaList());
+              },
+              child: ListView.builder(
+                padding: EdgeInsets.all(16.w),
+                itemCount: state.mahasiswaList.length,
+                itemBuilder: (context, index) {
+                  final mahasiswa = state.mahasiswaList[index];
+                  return MahasiswaCard(
+                    mahasiswa: mahasiswa,
+                    onEdit: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => BlocProvider.value(
+                            value: context.read<MahasiswaBloc>(),
+                            child: MahasiswaFormPage(mahasiswa: mahasiswa),
+                          ),
+                        ),
+                      );
+                    },
+                    onDelete: () => _showDeleteConfirmation(
+                      context,
+                      mahasiswa.mahasiswaId,
+                    ),
+                  );
+                },
+              ),
+            );
           },
         ),
         floatingActionButton: FloatingActionButton(

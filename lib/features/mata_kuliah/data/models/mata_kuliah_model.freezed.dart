@@ -506,3 +506,177 @@ abstract class _MataKuliahResponse implements MataKuliahResponse {
   _$$MataKuliahResponseImplCopyWith<_$MataKuliahResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+SingleMataKuliahResponse _$SingleMataKuliahResponseFromJson(
+    Map<String, dynamic> json) {
+  return _SingleMataKuliahResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$SingleMataKuliahResponse {
+  MataKuliahModel get data => throw _privateConstructorUsedError;
+  String get message => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $SingleMataKuliahResponseCopyWith<SingleMataKuliahResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $SingleMataKuliahResponseCopyWith<$Res> {
+  factory $SingleMataKuliahResponseCopyWith(SingleMataKuliahResponse value,
+          $Res Function(SingleMataKuliahResponse) then) =
+      _$SingleMataKuliahResponseCopyWithImpl<$Res, SingleMataKuliahResponse>;
+  @useResult
+  $Res call({MataKuliahModel data, String message});
+
+  $MataKuliahModelCopyWith<$Res> get data;
+}
+
+/// @nodoc
+class _$SingleMataKuliahResponseCopyWithImpl<$Res,
+        $Val extends SingleMataKuliahResponse>
+    implements $SingleMataKuliahResponseCopyWith<$Res> {
+  _$SingleMataKuliahResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_value.copyWith(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as MataKuliahModel,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $MataKuliahModelCopyWith<$Res> get data {
+    return $MataKuliahModelCopyWith<$Res>(_value.data, (value) {
+      return _then(_value.copyWith(data: value) as $Val);
+    });
+  }
+}
+
+/// @nodoc
+abstract class _$$SingleMataKuliahResponseImplCopyWith<$Res>
+    implements $SingleMataKuliahResponseCopyWith<$Res> {
+  factory _$$SingleMataKuliahResponseImplCopyWith(
+          _$SingleMataKuliahResponseImpl value,
+          $Res Function(_$SingleMataKuliahResponseImpl) then) =
+      __$$SingleMataKuliahResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({MataKuliahModel data, String message});
+
+  @override
+  $MataKuliahModelCopyWith<$Res> get data;
+}
+
+/// @nodoc
+class __$$SingleMataKuliahResponseImplCopyWithImpl<$Res>
+    extends _$SingleMataKuliahResponseCopyWithImpl<$Res,
+        _$SingleMataKuliahResponseImpl>
+    implements _$$SingleMataKuliahResponseImplCopyWith<$Res> {
+  __$$SingleMataKuliahResponseImplCopyWithImpl(
+      _$SingleMataKuliahResponseImpl _value,
+      $Res Function(_$SingleMataKuliahResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_$SingleMataKuliahResponseImpl(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as MataKuliahModel,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$SingleMataKuliahResponseImpl implements _SingleMataKuliahResponse {
+  const _$SingleMataKuliahResponseImpl(
+      {required this.data, required this.message});
+
+  factory _$SingleMataKuliahResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$SingleMataKuliahResponseImplFromJson(json);
+
+  @override
+  final MataKuliahModel data;
+  @override
+  final String message;
+
+  @override
+  String toString() {
+    return 'SingleMataKuliahResponse(data: $data, message: $message)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$SingleMataKuliahResponseImpl &&
+            (identical(other.data, data) || other.data == data) &&
+            (identical(other.message, message) || other.message == message));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, data, message);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$SingleMataKuliahResponseImplCopyWith<_$SingleMataKuliahResponseImpl>
+      get copyWith => __$$SingleMataKuliahResponseImplCopyWithImpl<
+          _$SingleMataKuliahResponseImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$SingleMataKuliahResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _SingleMataKuliahResponse implements SingleMataKuliahResponse {
+  const factory _SingleMataKuliahResponse(
+      {required final MataKuliahModel data,
+      required final String message}) = _$SingleMataKuliahResponseImpl;
+
+  factory _SingleMataKuliahResponse.fromJson(Map<String, dynamic> json) =
+      _$SingleMataKuliahResponseImpl.fromJson;
+
+  @override
+  MataKuliahModel get data;
+  @override
+  String get message;
+  @override
+  @JsonKey(ignore: true)
+  _$$SingleMataKuliahResponseImplCopyWith<_$SingleMataKuliahResponseImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}

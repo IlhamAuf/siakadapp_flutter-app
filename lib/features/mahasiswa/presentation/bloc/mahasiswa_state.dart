@@ -1,52 +1,38 @@
 part of 'mahasiswa_bloc.dart';
 
-abstract class MahasiswaState extends Equatable {
-  const MahasiswaState();
+enum MahasiswaStatus { initial, loading, success, failure }
 
-  @override
-  List<Object?> get props => [];
-}
-
-class MahasiswaInitial extends MahasiswaState {}
-
-class MahasiswaLoading extends MahasiswaState {}
-
-class MahasiswaLoaded extends MahasiswaState {
+class MahasiswaState extends Equatable {
+  final MahasiswaStatus status;
   final List<MahasiswaModel> mahasiswaList;
-
-  const MahasiswaLoaded(this.mahasiswaList);
-
-  @override
-  List<Object?> get props => [mahasiswaList];
-}
-
-class MahasiswaFormReady extends MahasiswaState {
   final List<ProgramStudiModel> prodiList;
   final List<DosenModel> dosenList;
+  final String? message;
 
-  const MahasiswaFormReady({
-    required this.prodiList,
-    required this.dosenList,
+  const MahasiswaState({
+    this.status = MahasiswaStatus.initial,
+    this.mahasiswaList = const [],
+    this.prodiList = const [],
+    this.dosenList = const [],
+    this.message,
   });
 
-  @override
-  List<Object?> get props => [prodiList, dosenList];
-}
-
-class MahasiswaOperationSuccess extends MahasiswaState {
-  final String message;
-
-  const MahasiswaOperationSuccess(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class MahasiswaError extends MahasiswaState {
-  final String message;
-
-  const MahasiswaError(this.message);
+  MahasiswaState copyWith({
+    MahasiswaStatus? status,
+    List<MahasiswaModel>? mahasiswaList,
+    List<ProgramStudiModel>? prodiList,
+    List<DosenModel>? dosenList,
+    String? message,
+  }) {
+    return MahasiswaState(
+      status: status ?? this.status,
+      mahasiswaList: mahasiswaList ?? this.mahasiswaList,
+      prodiList: prodiList ?? this.prodiList,
+      dosenList: dosenList ?? this.dosenList,
+      message: message,
+    );
+  }
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [status, mahasiswaList, prodiList, dosenList, message];
 }

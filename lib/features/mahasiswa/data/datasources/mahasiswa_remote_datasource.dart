@@ -30,10 +30,10 @@ abstract class MahasiswaRemoteDataSource {
   );
 
   @POST('/mahasiswa')
-  Future<MahasiswaModel> createMahasiswa(@Body() MahasiswaRequest request);
+  Future<SingleMahasiswaResponse> createMahasiswa(@Body() MahasiswaRequest request);
 
   @PUT('/mahasiswa/{id}')
-  Future<MahasiswaModel> updateMahasiswa(
+  Future<SingleMahasiswaResponse> updateMahasiswa(
     @Path('id') int id,
     @Body() MahasiswaRequest request,
   );

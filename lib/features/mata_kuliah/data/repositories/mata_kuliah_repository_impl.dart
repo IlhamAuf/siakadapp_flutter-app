@@ -64,7 +64,7 @@ class MataKuliahRepositoryImpl implements MataKuliahRepository {
     String? deskripsi,
   }) async {
     try {
-      final result = await remoteDataSource.createMataKuliah(
+      final response = await remoteDataSource.createMataKuliah(
         MataKuliahRequest(
           kurikulumId: kurikulumId,
           kodeMk: kodeMk,
@@ -75,7 +75,7 @@ class MataKuliahRepositoryImpl implements MataKuliahRepository {
           deskripsi: deskripsi,
         ),
       );
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -95,7 +95,7 @@ class MataKuliahRepositoryImpl implements MataKuliahRepository {
     String? deskripsi,
   }) async {
     try {
-      final result = await remoteDataSource.updateMataKuliah(
+      final response = await remoteDataSource.updateMataKuliah(
         id,
         MataKuliahRequest(
           kurikulumId: kurikulumId,
@@ -107,7 +107,7 @@ class MataKuliahRepositoryImpl implements MataKuliahRepository {
           deskripsi: deskripsi,
         ),
       );
-      return Right(result);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

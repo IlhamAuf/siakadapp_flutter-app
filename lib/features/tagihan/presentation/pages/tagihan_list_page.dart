@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_loading.dart';
 import '../bloc/tagihan_bloc.dart';
 import '../bloc/tagihan_event.dart';
 import '../bloc/tagihan_state.dart';
+import 'tagihan_form_page.dart';
 
 class TagihanListPage extends StatelessWidget {
   const TagihanListPage({super.key});
@@ -108,7 +109,15 @@ class TagihanListPage extends StatelessWidget {
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: () {
-            // TODO: Navigate to create page
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BlocProvider.value(
+                  value: context.read<TagihanBloc>(),
+                  child: const TagihanFormPage(),
+                ),
+              ),
+            );
           },
           child: const Icon(Icons.add),
         ),

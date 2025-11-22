@@ -25,10 +25,10 @@ abstract class MataKuliahRemoteDataSource {
   );
 
   @POST('/mata-kuliah')
-  Future<MataKuliahModel> createMataKuliah(@Body() MataKuliahRequest request);
+  Future<SingleMataKuliahResponse> createMataKuliah(@Body() MataKuliahRequest request);
 
   @PUT('/mata-kuliah/{id}')
-  Future<MataKuliahModel> updateMataKuliah(
+  Future<SingleMataKuliahResponse> updateMataKuliah(
     @Path('id') int id,
     @Body() MataKuliahRequest request,
   );

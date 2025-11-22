@@ -16,7 +16,7 @@ class KurikulumBloc extends Bloc<KurikulumEvent, KurikulumState> {
   KurikulumBloc({
     required this.repository,
     required this.prodiRepository,
-  }) : super(KurikulumInitial()) {
+  }) : super(const KurikulumState()) {
     on<LoadKurikulumList>(_onLoadKurikulumList);
     on<LoadProdiList>(_onLoadProdiList);
     on<CreateKurikulum>(_onCreateKurikulum);
@@ -28,13 +28,19 @@ class KurikulumBloc extends Bloc<KurikulumEvent, KurikulumState> {
     LoadKurikulumList event,
     Emitter<KurikulumState> emit,
   ) async {
-    emit(KurikulumLoading());
+    emit(state.copyWith(status: KurikulumStatus.loading));
 
     final result = await repository.getAllKurikulum();
 
     result.fold(
-      (failure) => emit(KurikulumError(_mapFailureToMessage(failure))),
-      (kurikulumList) => emit(KurikulumLoaded(kurikulumList)),
+      (failure) => emit(state.copyWith(
+        status: KurikulumStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (kurikulumList) => emit(state.copyWith(
+        status: KurikulumStatus.success,
+        kurikulumList: kurikulumList,
+      )),
     );
   }
 
@@ -42,17 +48,19 @@ class KurikulumBloc extends Bloc<KurikulumEvent, KurikulumState> {
     LoadProdiList event,
     Emitter<KurikulumState> emit,
   ) async {
+    emit(state.copyWith(status: KurikulumStatus.loading));
+
     final result = await prodiRepository.getAllProgramStudi();
 
     result.fold(
-      (failure) => null,
-      (prodiList) {
-        if (state is KurikulumFormReady) {
-          emit((state as KurikulumFormReady).copyWith(prodiList: prodiList));
-        } else {
-          emit(KurikulumFormReady(prodiList: prodiList));
-        }
-      },
+      (failure) => emit(state.copyWith(
+        status: KurikulumStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (prodiList) => emit(state.copyWith(
+        status: KurikulumStatus.success,
+        prodiList: prodiList,
+      )),
     );
   }
 
@@ -60,7 +68,7 @@ class KurikulumBloc extends Bloc<KurikulumEvent, KurikulumState> {
     CreateKurikulum event,
     Emitter<KurikulumState> emit,
   ) async {
-    emit(KurikulumLoading());
+    emit(state.copyWith(status: KurikulumStatus.loading));
 
     final result = await repository.createKurikulum(
       prodiId: event.prodiId,
@@ -71,9 +79,15 @@ class KurikulumBloc extends Bloc<KurikulumEvent, KurikulumState> {
     );
 
     result.fold(
-      (failure) => emit(KurikulumError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: KurikulumStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (kurikulum) {
-        emit(KurikulumOperationSuccess('Kurikulum berhasil ditambahkan'));
+        emit(state.copyWith(
+          status: KurikulumStatus.success,
+          message: 'Kurikulum berhasil ditambahkan',
+        ));
         add(LoadKurikulumList());
       },
     );
@@ -83,7 +97,7 @@ class KurikulumBloc extends Bloc<KurikulumEvent, KurikulumState> {
     UpdateKurikulum event,
     Emitter<KurikulumState> emit,
   ) async {
-    emit(KurikulumLoading());
+    emit(state.copyWith(status: KurikulumStatus.loading));
 
     final result = await repository.updateKurikulum(
       id: event.id,
@@ -95,9 +109,15 @@ class KurikulumBloc extends Bloc<KurikulumEvent, KurikulumState> {
     );
 
     result.fold(
-      (failure) => emit(KurikulumError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: KurikulumStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (kurikulum) {
-        emit(KurikulumOperationSuccess('Kurikulum berhasil diperbarui'));
+        emit(state.copyWith(
+          status: KurikulumStatus.success,
+          message: 'Kurikulum berhasil diperbarui',
+        ));
         add(LoadKurikulumList());
       },
     );
@@ -107,14 +127,20 @@ class KurikulumBloc extends Bloc<KurikulumEvent, KurikulumState> {
     DeleteKurikulum event,
     Emitter<KurikulumState> emit,
   ) async {
-    emit(KurikulumLoading());
+    emit(state.copyWith(status: KurikulumStatus.loading));
 
     final result = await repository.deleteKurikulum(event.id);
 
     result.fold(
-      (failure) => emit(KurikulumError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: KurikulumStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (_) {
-        emit(KurikulumOperationSuccess('Kurikulum berhasil dihapus'));
+        emit(state.copyWith(
+          status: KurikulumStatus.success,
+          message: 'Kurikulum berhasil dihapus',
+        ));
         add(LoadKurikulumList());
       },
     );

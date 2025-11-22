@@ -633,3 +633,177 @@ abstract class _MahasiswaResponse implements MahasiswaResponse {
   _$$MahasiswaResponseImplCopyWith<_$MahasiswaResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+SingleMahasiswaResponse _$SingleMahasiswaResponseFromJson(
+    Map<String, dynamic> json) {
+  return _SingleMahasiswaResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$SingleMahasiswaResponse {
+  MahasiswaModel get data => throw _privateConstructorUsedError;
+  String get message => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $SingleMahasiswaResponseCopyWith<SingleMahasiswaResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $SingleMahasiswaResponseCopyWith<$Res> {
+  factory $SingleMahasiswaResponseCopyWith(SingleMahasiswaResponse value,
+          $Res Function(SingleMahasiswaResponse) then) =
+      _$SingleMahasiswaResponseCopyWithImpl<$Res, SingleMahasiswaResponse>;
+  @useResult
+  $Res call({MahasiswaModel data, String message});
+
+  $MahasiswaModelCopyWith<$Res> get data;
+}
+
+/// @nodoc
+class _$SingleMahasiswaResponseCopyWithImpl<$Res,
+        $Val extends SingleMahasiswaResponse>
+    implements $SingleMahasiswaResponseCopyWith<$Res> {
+  _$SingleMahasiswaResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_value.copyWith(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as MahasiswaModel,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $MahasiswaModelCopyWith<$Res> get data {
+    return $MahasiswaModelCopyWith<$Res>(_value.data, (value) {
+      return _then(_value.copyWith(data: value) as $Val);
+    });
+  }
+}
+
+/// @nodoc
+abstract class _$$SingleMahasiswaResponseImplCopyWith<$Res>
+    implements $SingleMahasiswaResponseCopyWith<$Res> {
+  factory _$$SingleMahasiswaResponseImplCopyWith(
+          _$SingleMahasiswaResponseImpl value,
+          $Res Function(_$SingleMahasiswaResponseImpl) then) =
+      __$$SingleMahasiswaResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({MahasiswaModel data, String message});
+
+  @override
+  $MahasiswaModelCopyWith<$Res> get data;
+}
+
+/// @nodoc
+class __$$SingleMahasiswaResponseImplCopyWithImpl<$Res>
+    extends _$SingleMahasiswaResponseCopyWithImpl<$Res,
+        _$SingleMahasiswaResponseImpl>
+    implements _$$SingleMahasiswaResponseImplCopyWith<$Res> {
+  __$$SingleMahasiswaResponseImplCopyWithImpl(
+      _$SingleMahasiswaResponseImpl _value,
+      $Res Function(_$SingleMahasiswaResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_$SingleMahasiswaResponseImpl(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as MahasiswaModel,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$SingleMahasiswaResponseImpl implements _SingleMahasiswaResponse {
+  const _$SingleMahasiswaResponseImpl(
+      {required this.data, required this.message});
+
+  factory _$SingleMahasiswaResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$SingleMahasiswaResponseImplFromJson(json);
+
+  @override
+  final MahasiswaModel data;
+  @override
+  final String message;
+
+  @override
+  String toString() {
+    return 'SingleMahasiswaResponse(data: $data, message: $message)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$SingleMahasiswaResponseImpl &&
+            (identical(other.data, data) || other.data == data) &&
+            (identical(other.message, message) || other.message == message));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, data, message);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$SingleMahasiswaResponseImplCopyWith<_$SingleMahasiswaResponseImpl>
+      get copyWith => __$$SingleMahasiswaResponseImplCopyWithImpl<
+          _$SingleMahasiswaResponseImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$SingleMahasiswaResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _SingleMahasiswaResponse implements SingleMahasiswaResponse {
+  const factory _SingleMahasiswaResponse(
+      {required final MahasiswaModel data,
+      required final String message}) = _$SingleMahasiswaResponseImpl;
+
+  factory _SingleMahasiswaResponse.fromJson(Map<String, dynamic> json) =
+      _$SingleMahasiswaResponseImpl.fromJson;
+
+  @override
+  MahasiswaModel get data;
+  @override
+  String get message;
+  @override
+  @JsonKey(ignore: true)
+  _$$SingleMahasiswaResponseImplCopyWith<_$SingleMahasiswaResponseImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}

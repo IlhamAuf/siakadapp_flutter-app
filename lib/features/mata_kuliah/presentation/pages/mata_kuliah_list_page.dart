@@ -25,76 +25,72 @@ class MataKuliahListPage extends StatelessWidget {
         appBar: AppBar(title: const Text('Daftar Mata Kuliah')),
         body: BlocConsumer<MataKuliahBloc, MataKuliahState>(
           listener: (context, state) {
-            if (state is MataKuliahOperationSuccess) {
+            if (state.status == MataKuliahStatus.success && state.message != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.message!),
                   backgroundColor: Colors.green,
                 ),
               );
-            } else if (state is MataKuliahError) {
+            } else if (state.status == MataKuliahStatus.failure && state.message != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.message!),
                   backgroundColor: Colors.red,
                 ),
               );
             }
           },
           builder: (context, state) {
-            if (state is MataKuliahLoading) {
+            if (state.status == MataKuliahStatus.loading && state.mataKuliahList.isEmpty) {
               return const AppLoading(message: 'Memuat data mata kuliah...');
             }
 
-            if (state is MataKuliahError) {
+            if (state.status == MataKuliahStatus.failure && state.mataKuliahList.isEmpty) {
               return AppErrorWidget(
-                message: state.message,
+                message: state.message ?? 'Terjadi kesalahan',
                 onRetry: () =>
                     context.read<MataKuliahBloc>().add(LoadMataKuliahList()),
               );
             }
 
-            if (state is MataKuliahLoaded) {
-              if (state.mataKuliahList.isEmpty) {
-                return const AppEmptyState(
-                  message: 'Belum ada data mata kuliah',
-                  icon: Icons.menu_book_outlined,
-                );
-              }
-
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<MataKuliahBloc>().add(LoadMataKuliahList());
-                },
-                child: ListView.builder(
-                  padding: EdgeInsets.all(16.w),
-                  itemCount: state.mataKuliahList.length,
-                  itemBuilder: (context, index) {
-                    final mataKuliah = state.mataKuliahList[index];
-                    return MataKuliahCard(
-                      mataKuliah: mataKuliah,
-                      onEdit: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => BlocProvider.value(
-                              value: context.read<MataKuliahBloc>(),
-                              child: MataKuliahFormPage(mataKuliah: mataKuliah),
-                            ),
-                          ),
-                        );
-                      },
-                      onDelete: () => _showDeleteConfirmation(
-                        context,
-                        mataKuliah.matakuliahId,
-                      ),
-                    );
-                  },
-                ),
+            if (state.mataKuliahList.isEmpty) {
+              return const AppEmptyState(
+                message: 'Belum ada data mata kuliah',
+                icon: Icons.menu_book_outlined,
               );
             }
 
-            return const SizedBox();
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<MataKuliahBloc>().add(LoadMataKuliahList());
+              },
+              child: ListView.builder(
+                padding: EdgeInsets.all(16.w),
+                itemCount: state.mataKuliahList.length,
+                itemBuilder: (context, index) {
+                  final mataKuliah = state.mataKuliahList[index];
+                  return MataKuliahCard(
+                    mataKuliah: mataKuliah,
+                    onEdit: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => BlocProvider.value(
+                            value: context.read<MataKuliahBloc>(),
+                            child: MataKuliahFormPage(mataKuliah: mataKuliah),
+                          ),
+                        ),
+                      );
+                    },
+                    onDelete: () => _showDeleteConfirmation(
+                      context,
+                      mataKuliah.matakuliahId,
+                    ),
+                  );
+                },
+              ),
+            );
           },
         ),
         floatingActionButton: FloatingActionButton(

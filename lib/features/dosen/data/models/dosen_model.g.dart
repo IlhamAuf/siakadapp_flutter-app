@@ -41,3 +41,17 @@ Map<String, dynamic> _$$DosenResponseImplToJson(_$DosenResponseImpl instance) =>
       'data': instance.data,
       'message': instance.message,
     };
+
+_$SingleDosenResponseImpl _$$SingleDosenResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$SingleDosenResponseImpl(
+      data: DosenModel.fromJson(json['data'] as Map<String, dynamic>),
+      message: json['message'] as String,
+    );
+
+Map<String, dynamic> _$$SingleDosenResponseImplToJson(
+        _$SingleDosenResponseImpl instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+      'message': instance.message,
+    };

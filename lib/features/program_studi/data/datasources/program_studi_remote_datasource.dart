@@ -25,12 +25,12 @@ abstract class ProgramStudiRemoteDataSource {
   );
 
   @POST('/program-studi')
-  Future<ProgramStudiModel> createProgramStudi(
+  Future<SingleProgramStudiResponse> createProgramStudi(
     @Body() ProgramStudiRequest request,
   );
 
   @PUT('/program-studi/{id}')
-  Future<ProgramStudiModel> updateProgramStudi(
+  Future<SingleProgramStudiResponse> updateProgramStudi(
     @Path('id') int id,
     @Body() ProgramStudiRequest request,
   );

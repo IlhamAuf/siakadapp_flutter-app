@@ -72,7 +72,16 @@ class _FakultasFormPageState extends State<FakultasFormPage> {
       body: BlocConsumer<FakultasBloc, FakultasState>(
         listener: (context, state) {
           if (state is FakultasOperationSuccess) {
-            Navigator.pop(context);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+            if (isEdit) {
+              Navigator.pop(context);
+            } else {
+              // Create mode: Clear form
+              _kodeFakultasController.clear();
+              _namaFakultasController.clear();
+            }
           }
         },
         builder: (context, state) {

@@ -6,9 +6,12 @@ import '../../../program_studi/domain/repositories/program_studi_repository.dart
 import '../../data/models/dosen_model.dart';
 import '../../domain/repositories/dosen_repository.dart';
 
+import 'package:injectable/injectable.dart';
+
 part 'dosen_event.dart';
 part 'dosen_state.dart';
 
+@injectable
 class DosenBloc extends Bloc<DosenEvent, DosenState> {
   final DosenRepository repository;
   final ProgramStudiRepository prodiRepository;
@@ -16,7 +19,7 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
   DosenBloc({
     required this.repository,
     required this.prodiRepository,
-  }) : super(DosenInitial()) {
+  }) : super(const DosenState()) {
     on<LoadDosenList>(_onLoadDosenList);
     on<LoadProdiList>(_onLoadProdiList);
     on<CreateDosen>(_onCreateDosen);
@@ -28,13 +31,19 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     LoadDosenList event,
     Emitter<DosenState> emit,
   ) async {
-    emit(DosenLoading());
+    emit(state.copyWith(status: DosenStatus.loading));
 
     final result = await repository.getAllDosen();
 
     result.fold(
-      (failure) => emit(DosenError(_mapFailureToMessage(failure))),
-      (dosenList) => emit(DosenLoaded(dosenList)),
+      (failure) => emit(state.copyWith(
+        status: DosenStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (dosenList) => emit(state.copyWith(
+        status: DosenStatus.success,
+        dosenList: dosenList,
+      )),
     );
   }
 
@@ -42,17 +51,19 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     LoadProdiList event,
     Emitter<DosenState> emit,
   ) async {
+    emit(state.copyWith(status: DosenStatus.loading));
+
     final result = await prodiRepository.getAllProgramStudi();
 
     result.fold(
-      (failure) => null,
-      (prodiList) {
-        if (state is DosenFormReady) {
-          emit((state as DosenFormReady).copyWith(prodiList: prodiList));
-        } else {
-          emit(DosenFormReady(prodiList: prodiList));
-        }
-      },
+      (failure) => emit(state.copyWith(
+        status: DosenStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (prodiList) => emit(state.copyWith(
+        status: DosenStatus.success,
+        prodiList: prodiList,
+      )),
     );
   }
 
@@ -60,7 +71,7 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     CreateDosen event,
     Emitter<DosenState> emit,
   ) async {
-    emit(DosenLoading());
+    emit(state.copyWith(status: DosenStatus.loading));
 
     final result = await repository.createDosen(
       prodiId: event.prodiId,
@@ -71,9 +82,15 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     );
 
     result.fold(
-      (failure) => emit(DosenError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: DosenStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (dosen) {
-        emit(DosenOperationSuccess('Dosen berhasil ditambahkan'));
+        emit(state.copyWith(
+          status: DosenStatus.success,
+          message: 'Dosen berhasil ditambahkan',
+        ));
         add(LoadDosenList());
       },
     );
@@ -83,7 +100,7 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     UpdateDosen event,
     Emitter<DosenState> emit,
   ) async {
-    emit(DosenLoading());
+    emit(state.copyWith(status: DosenStatus.loading));
 
     final result = await repository.updateDosen(
       id: event.id,
@@ -95,9 +112,15 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     );
 
     result.fold(
-      (failure) => emit(DosenError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: DosenStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (dosen) {
-        emit(DosenOperationSuccess('Dosen berhasil diperbarui'));
+        emit(state.copyWith(
+          status: DosenStatus.success,
+          message: 'Dosen berhasil diperbarui',
+        ));
         add(LoadDosenList());
       },
     );
@@ -107,14 +130,20 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     DeleteDosen event,
     Emitter<DosenState> emit,
   ) async {
-    emit(DosenLoading());
+    emit(state.copyWith(status: DosenStatus.loading));
 
     final result = await repository.deleteDosen(event.id);
 
     result.fold(
-      (failure) => emit(DosenError(_mapFailureToMessage(failure))),
+      (failure) => emit(state.copyWith(
+        status: DosenStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
       (_) {
-        emit(DosenOperationSuccess('Dosen berhasil dihapus'));
+        emit(state.copyWith(
+          status: DosenStatus.success,
+          message: 'Dosen berhasil dihapus',
+        ));
         add(LoadDosenList());
       },
     );

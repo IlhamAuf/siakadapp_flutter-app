@@ -100,14 +100,14 @@ class _ProgramStudiRemoteDataSource implements ProgramStudiRemoteDataSource {
   }
 
   @override
-  Future<ProgramStudiModel> createProgramStudi(
+  Future<SingleProgramStudiResponse> createProgramStudi(
       ProgramStudiRequest request) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = request;
-    final _result = await _dio
-        .fetch<Map<String, dynamic>>(_setStreamType<ProgramStudiModel>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<SingleProgramStudiResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -123,12 +123,12 @@ class _ProgramStudiRemoteDataSource implements ProgramStudiRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = ProgramStudiModel.fromJson(_result.data!);
+    final value = SingleProgramStudiResponse.fromJson(_result.data!);
     return value;
   }
 
   @override
-  Future<ProgramStudiModel> updateProgramStudi(
+  Future<SingleProgramStudiResponse> updateProgramStudi(
     int id,
     ProgramStudiRequest request,
   ) async {
@@ -136,8 +136,8 @@ class _ProgramStudiRemoteDataSource implements ProgramStudiRemoteDataSource {
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = request;
-    final _result = await _dio
-        .fetch<Map<String, dynamic>>(_setStreamType<ProgramStudiModel>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<SingleProgramStudiResponse>(Options(
       method: 'PUT',
       headers: _headers,
       extra: _extra,
@@ -153,7 +153,7 @@ class _ProgramStudiRemoteDataSource implements ProgramStudiRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = ProgramStudiModel.fromJson(_result.data!);
+    final value = SingleProgramStudiResponse.fromJson(_result.data!);
     return value;
   }
 

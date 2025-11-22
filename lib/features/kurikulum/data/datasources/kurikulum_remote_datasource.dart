@@ -25,10 +25,10 @@ abstract class KurikulumRemoteDataSource {
   );
 
   @POST('/kurikulum')
-  Future<KurikulumModel> createKurikulum(@Body() KurikulumRequest request);
+  Future<SingleKurikulumResponse> createKurikulum(@Body() KurikulumRequest request);
 
   @PUT('/kurikulum/{id}')
-  Future<KurikulumModel> updateKurikulum(
+  Future<SingleKurikulumResponse> updateKurikulum(
     @Path('id') int id,
     @Body() KurikulumRequest request,
   );

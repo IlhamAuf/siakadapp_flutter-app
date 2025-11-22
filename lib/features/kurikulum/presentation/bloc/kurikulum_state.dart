@@ -1,54 +1,34 @@
 part of 'kurikulum_bloc.dart';
 
-abstract class KurikulumState extends Equatable {
-  const KurikulumState();
+enum KurikulumStatus { initial, loading, success, failure }
 
-  @override
-  List<Object?> get props => [];
-}
-
-class KurikulumInitial extends KurikulumState {}
-
-class KurikulumLoading extends KurikulumState {}
-
-class KurikulumLoaded extends KurikulumState {
+class KurikulumState extends Equatable {
+  final KurikulumStatus status;
   final List<KurikulumModel> kurikulumList;
-
-  const KurikulumLoaded(this.kurikulumList);
-
-  @override
-  List<Object?> get props => [kurikulumList];
-}
-
-class KurikulumFormReady extends KurikulumState {
   final List<ProgramStudiModel> prodiList;
+  final String? message;
 
-  const KurikulumFormReady({required this.prodiList});
+  const KurikulumState({
+    this.status = KurikulumStatus.initial,
+    this.kurikulumList = const [],
+    this.prodiList = const [],
+    this.message,
+  });
 
-  KurikulumFormReady copyWith({List<ProgramStudiModel>? prodiList}) {
-    return KurikulumFormReady(
+  KurikulumState copyWith({
+    KurikulumStatus? status,
+    List<KurikulumModel>? kurikulumList,
+    List<ProgramStudiModel>? prodiList,
+    String? message,
+  }) {
+    return KurikulumState(
+      status: status ?? this.status,
+      kurikulumList: kurikulumList ?? this.kurikulumList,
       prodiList: prodiList ?? this.prodiList,
+      message: message,
     );
   }
 
   @override
-  List<Object?> get props => [prodiList];
-}
-
-class KurikulumOperationSuccess extends KurikulumState {
-  final String message;
-
-  const KurikulumOperationSuccess(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class KurikulumError extends KurikulumState {
-  final String message;
-
-  const KurikulumError(this.message);
-
-  @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [status, kurikulumList, prodiList, message];
 }

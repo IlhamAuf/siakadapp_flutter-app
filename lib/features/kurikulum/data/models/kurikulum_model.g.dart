@@ -44,3 +44,17 @@ Map<String, dynamic> _$$KurikulumResponseImplToJson(
       'data': instance.data,
       'message': instance.message,
     };
+
+_$SingleKurikulumResponseImpl _$$SingleKurikulumResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$SingleKurikulumResponseImpl(
+      data: KurikulumModel.fromJson(json['data'] as Map<String, dynamic>),
+      message: json['message'] as String,
+    );
+
+Map<String, dynamic> _$$SingleKurikulumResponseImplToJson(
+        _$SingleKurikulumResponseImpl instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+      'message': instance.message,
+    };

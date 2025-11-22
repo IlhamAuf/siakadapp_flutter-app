@@ -118,12 +118,30 @@ class _MahasiswaFormPageState extends State<MahasiswaFormPage> {
       ),
       body: BlocConsumer<MahasiswaBloc, MahasiswaState>(
         listener: (context, state) {
-          if (state is MahasiswaOperationSuccess) {
-            Navigator.pop(context);
+          if (state.status == MahasiswaStatus.success && state.message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message!)),
+            );
+            if (isEdit) {
+              Navigator.pop(context);
+            } else {
+              // Create mode: Clear form
+              _nimController.clear();
+              _namaController.clear();
+              _angkatanController.clear();
+              _emailController.clear();
+              _telpController.clear();
+              _alamatController.clear();
+              // Keep dropdown selections
+            }
+          } else if (state.status == MahasiswaStatus.failure && state.message != null) {
+             ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message!)),
+            );
           }
         },
         builder: (context, state) {
-          final isLoading = state is MahasiswaLoading;
+          final isLoading = state.status == MahasiswaStatus.loading;
 
           return SingleChildScrollView(
             padding: EdgeInsets.all(16.w),
@@ -132,51 +150,53 @@ class _MahasiswaFormPageState extends State<MahasiswaFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (state is MahasiswaFormReady) ...[
-                    DropdownButtonFormField<int>(
-                      value: _selectedProdiId,
-                      decoration: const InputDecoration(
-                        labelText: 'Program Studi',
-                        prefixIcon: Icon(Icons.school),
-                        border: OutlineInputBorder(),
+                  DropdownButtonFormField<int>(
+                    value: _selectedProdiId,
+                    decoration: const InputDecoration(
+                      labelText: 'Program Studi',
+                      prefixIcon: Icon(Icons.school),
+                      border: OutlineInputBorder(),
+                    ),
+                    items: state.prodiList.map((prodi) {
+                      return DropdownMenuItem(
+                        value: prodi.prodiId,
+                        child: Text(prodi.namaProdi),
+                      );
+                    }).toList(),
+                    onChanged: isLoading
+                        ? null
+                        : (value) => setState(() => _selectedProdiId = value),
+                    validator: (value) {
+                      if (value == null) return 'Program Studi harus dipilih';
+                      return null;
+                    },
+                  ),
+                  SizedBox(height: 16.h),
+                  DropdownButtonFormField<int>(
+                    value: _selectedDosenPaId,
+                    decoration: const InputDecoration(
+                      labelText: 'Dosen PA (Opsional)',
+                      prefixIcon: Icon(Icons.supervisor_account),
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      const DropdownMenuItem<int>(
+                        value: null,
+                        child: Text('- Pilih Dosen PA -'),
                       ),
-                      items: state.prodiList.map((prodi) {
+                      ...state.dosenList.map((dosen) {
                         return DropdownMenuItem(
-                          value: prodi.prodiId,
-                          child: Text(prodi.namaProdi),
+                          value: dosen.dosenId,
+                          child: Text(dosen.namaDosen),
                         );
-                      }).toList(),
-                      onChanged: isLoading
-                          ? null
-                          : (value) => setState(() => _selectedProdiId = value),
-                    ),
-                    SizedBox(height: 16.h),
-                    DropdownButtonFormField<int>(
-                      value: _selectedDosenPaId,
-                      decoration: const InputDecoration(
-                        labelText: 'Dosen PA (Opsional)',
-                        prefixIcon: Icon(Icons.supervisor_account),
-                        border: OutlineInputBorder(),
-                      ),
-                      items: [
-                        const DropdownMenuItem<int>(
-                          value: null,
-                          child: Text('- Pilih Dosen PA -'),
-                        ),
-                        ...state.dosenList.map((dosen) {
-                          return DropdownMenuItem(
-                            value: dosen.dosenId,
-                            child: Text(dosen.namaDosen),
-                          );
-                        }),
-                      ],
-                      onChanged: isLoading
-                          ? null
-                          : (value) =>
-                              setState(() => _selectedDosenPaId = value),
-                    ),
-                    SizedBox(height: 16.h),
-                  ],
+                      }),
+                    ],
+                    onChanged: isLoading
+                        ? null
+                        : (value) =>
+                            setState(() => _selectedDosenPaId = value),
+                  ),
+                  SizedBox(height: 16.h),
                   AppTextField(
                     label: 'NIM',
                     hint: 'Contoh: 2020110001',
