@@ -133,7 +133,7 @@ class _KrsRemoteDataSource implements KrsRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/krs',
+              '/mahasiswa/krs',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -167,7 +167,7 @@ class _KrsRemoteDataSource implements KrsRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/krs/${id}/approve',
+              '/dosen/krs/${id}/approve',
               queryParameters: queryParameters,
               data: _data,
             )

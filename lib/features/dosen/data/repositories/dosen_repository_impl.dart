@@ -15,9 +15,9 @@ class DosenRepositoryImpl implements DosenRepository {
   DosenRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<Either<Failure, List<DosenModel>>> getAllDosen() async {
+  Future<Either<Failure, List<DosenModel>>> getAllDosen({String? query}) async {
     try {
-      final response = await remoteDataSource.getAllDosen();
+      final response = await remoteDataSource.getAllDosen(query);
       return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
@@ -123,13 +123,17 @@ class DosenRepositoryImpl implements DosenRepository {
       return const NotFoundFailure();
     } else if (e.response?.statusCode == 400) {
       return ValidationFailure(
-        (e.response?.data?['message'] as String?) ?? 'Data tidak valid',
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Data tidak valid',
       );
     } else if (e.error is NetworkException) {
       return const NetworkFailure();
     }
     return ServerFailure(
-      (e.response?.data?['message'] as String?) ?? 'Terjadi kesalahan pada server',
+      (e.response?.data?['error'] as String?) ??
+      (e.response?.data?['message'] as String?) ??
+      'Terjadi kesalahan pada server',
     );
   }
 }

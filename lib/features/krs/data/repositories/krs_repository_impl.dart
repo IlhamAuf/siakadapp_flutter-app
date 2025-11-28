@@ -62,8 +62,6 @@ class KrsRepositoryImpl implements KrsRepository {
         'mahasiswa_id': krs.mahasiswaId,
         'kelas_id': krs.kelasId,
         'tahun_akademik_id': krs.tahunAkademikId,
-        'status_persetujuan': krs.statusPersetujuan,
-        'disetujui_oleh_dosen_pa': krs.disetujuiOlehDosenPa,
       });
       return Right(response.data!);
     } on DioException catch (e) {
@@ -76,10 +74,7 @@ class KrsRepositoryImpl implements KrsRepository {
   @override
   Future<Either<Failure, Krs>> approveKrs(int id, String statusPersetujuan, bool disetujuiOlehDosenPa) async {
     try {
-      final response = await remoteDataSource.approveKrs(id, {
-        'status_persetujuan': statusPersetujuan,
-        'disetujui_oleh_dosen_pa': disetujuiOlehDosenPa,
-      });
+      final response = await remoteDataSource.approveKrs(id, {});
       return Right(response.data!);
     } on DioException catch (e) {
       return Left(_handleDioError(e));

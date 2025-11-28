@@ -19,9 +19,10 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<DosenResponse> getAllDosen() async {
+  Future<DosenResponse> getAllDosen(String? query) async {
     const _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'q': query};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio

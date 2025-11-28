@@ -7,7 +7,16 @@ abstract class MahasiswaEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadMahasiswaList extends MahasiswaEvent {}
+class LoadMahasiswaList extends MahasiswaEvent {
+  final int? page;
+  final int? perPage;
+  final String? query;
+
+  const LoadMahasiswaList({this.page, this.perPage, this.query});
+
+  @override
+  List<Object?> get props => [page, perPage, query];
+}
 
 class LoadFormData extends MahasiswaEvent {}
 

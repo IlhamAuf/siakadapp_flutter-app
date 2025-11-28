@@ -32,8 +32,8 @@ mixin _$MahasiswaModel {
   int get angkatan => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
   @JsonKey(name: 'no_telp')
-  String get noTelp => throw _privateConstructorUsedError;
-  String get alamat => throw _privateConstructorUsedError;
+  String? get noTelp => throw _privateConstructorUsedError;
+  String? get alamat => throw _privateConstructorUsedError;
   @JsonKey(name: 'status_mahasiswa')
   String get statusMahasiswa => throw _privateConstructorUsedError;
   @JsonKey(name: 'ipk_kumulatif')
@@ -65,8 +65,8 @@ abstract class $MahasiswaModelCopyWith<$Res> {
       @JsonKey(name: 'nama_mahasiswa') String namaMahasiswa,
       int angkatan,
       String email,
-      @JsonKey(name: 'no_telp') String noTelp,
-      String alamat,
+      @JsonKey(name: 'no_telp') String? noTelp,
+      String? alamat,
       @JsonKey(name: 'status_mahasiswa') String statusMahasiswa,
       @JsonKey(name: 'ipk_kumulatif') double? ipkKumulatif,
       @JsonKey(name: 'total_sks_lulus') int? totalSksLulus,
@@ -94,8 +94,8 @@ class _$MahasiswaModelCopyWithImpl<$Res, $Val extends MahasiswaModel>
     Object? namaMahasiswa = null,
     Object? angkatan = null,
     Object? email = null,
-    Object? noTelp = null,
-    Object? alamat = null,
+    Object? noTelp = freezed,
+    Object? alamat = freezed,
     Object? statusMahasiswa = null,
     Object? ipkKumulatif = freezed,
     Object? totalSksLulus = freezed,
@@ -131,14 +131,14 @@ class _$MahasiswaModelCopyWithImpl<$Res, $Val extends MahasiswaModel>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as String,
-      noTelp: null == noTelp
+      noTelp: freezed == noTelp
           ? _value.noTelp
           : noTelp // ignore: cast_nullable_to_non_nullable
-              as String,
-      alamat: null == alamat
+              as String?,
+      alamat: freezed == alamat
           ? _value.alamat
           : alamat // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       statusMahasiswa: null == statusMahasiswa
           ? _value.statusMahasiswa
           : statusMahasiswa // ignore: cast_nullable_to_non_nullable
@@ -179,8 +179,8 @@ abstract class _$$MahasiswaModelImplCopyWith<$Res>
       @JsonKey(name: 'nama_mahasiswa') String namaMahasiswa,
       int angkatan,
       String email,
-      @JsonKey(name: 'no_telp') String noTelp,
-      String alamat,
+      @JsonKey(name: 'no_telp') String? noTelp,
+      String? alamat,
       @JsonKey(name: 'status_mahasiswa') String statusMahasiswa,
       @JsonKey(name: 'ipk_kumulatif') double? ipkKumulatif,
       @JsonKey(name: 'total_sks_lulus') int? totalSksLulus,
@@ -206,8 +206,8 @@ class __$$MahasiswaModelImplCopyWithImpl<$Res>
     Object? namaMahasiswa = null,
     Object? angkatan = null,
     Object? email = null,
-    Object? noTelp = null,
-    Object? alamat = null,
+    Object? noTelp = freezed,
+    Object? alamat = freezed,
     Object? statusMahasiswa = null,
     Object? ipkKumulatif = freezed,
     Object? totalSksLulus = freezed,
@@ -243,14 +243,14 @@ class __$$MahasiswaModelImplCopyWithImpl<$Res>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as String,
-      noTelp: null == noTelp
+      noTelp: freezed == noTelp
           ? _value.noTelp
           : noTelp // ignore: cast_nullable_to_non_nullable
-              as String,
-      alamat: null == alamat
+              as String?,
+      alamat: freezed == alamat
           ? _value.alamat
           : alamat // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       statusMahasiswa: null == statusMahasiswa
           ? _value.statusMahasiswa
           : statusMahasiswa // ignore: cast_nullable_to_non_nullable
@@ -286,8 +286,8 @@ class _$MahasiswaModelImpl implements _MahasiswaModel {
       @JsonKey(name: 'nama_mahasiswa') required this.namaMahasiswa,
       required this.angkatan,
       required this.email,
-      @JsonKey(name: 'no_telp') required this.noTelp,
-      required this.alamat,
+      @JsonKey(name: 'no_telp') this.noTelp,
+      this.alamat,
       @JsonKey(name: 'status_mahasiswa') required this.statusMahasiswa,
       @JsonKey(name: 'ipk_kumulatif') this.ipkKumulatif,
       @JsonKey(name: 'total_sks_lulus') this.totalSksLulus,
@@ -317,9 +317,9 @@ class _$MahasiswaModelImpl implements _MahasiswaModel {
   final String email;
   @override
   @JsonKey(name: 'no_telp')
-  final String noTelp;
+  final String? noTelp;
   @override
-  final String alamat;
+  final String? alamat;
   @override
   @JsonKey(name: 'status_mahasiswa')
   final String statusMahasiswa;
@@ -414,8 +414,8 @@ abstract class _MahasiswaModel implements MahasiswaModel {
       @JsonKey(name: 'nama_mahasiswa') required final String namaMahasiswa,
       required final int angkatan,
       required final String email,
-      @JsonKey(name: 'no_telp') required final String noTelp,
-      required final String alamat,
+      @JsonKey(name: 'no_telp') final String? noTelp,
+      final String? alamat,
       @JsonKey(name: 'status_mahasiswa') required final String statusMahasiswa,
       @JsonKey(name: 'ipk_kumulatif') final double? ipkKumulatif,
       @JsonKey(name: 'total_sks_lulus') final int? totalSksLulus,
@@ -446,9 +446,9 @@ abstract class _MahasiswaModel implements MahasiswaModel {
   String get email;
   @override
   @JsonKey(name: 'no_telp')
-  String get noTelp;
+  String? get noTelp;
   @override
-  String get alamat;
+  String? get alamat;
   @override
   @JsonKey(name: 'status_mahasiswa')
   String get statusMahasiswa;
@@ -478,6 +478,7 @@ MahasiswaResponse _$MahasiswaResponseFromJson(Map<String, dynamic> json) {
 mixin _$MahasiswaResponse {
   List<MahasiswaModel> get data => throw _privateConstructorUsedError;
   String get message => throw _privateConstructorUsedError;
+  PaginationMeta? get pagination => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -491,7 +492,8 @@ abstract class $MahasiswaResponseCopyWith<$Res> {
           MahasiswaResponse value, $Res Function(MahasiswaResponse) then) =
       _$MahasiswaResponseCopyWithImpl<$Res, MahasiswaResponse>;
   @useResult
-  $Res call({List<MahasiswaModel> data, String message});
+  $Res call(
+      {List<MahasiswaModel> data, String message, PaginationMeta? pagination});
 }
 
 /// @nodoc
@@ -509,6 +511,7 @@ class _$MahasiswaResponseCopyWithImpl<$Res, $Val extends MahasiswaResponse>
   $Res call({
     Object? data = null,
     Object? message = null,
+    Object? pagination = freezed,
   }) {
     return _then(_value.copyWith(
       data: null == data
@@ -519,6 +522,10 @@ class _$MahasiswaResponseCopyWithImpl<$Res, $Val extends MahasiswaResponse>
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
+      pagination: freezed == pagination
+          ? _value.pagination
+          : pagination // ignore: cast_nullable_to_non_nullable
+              as PaginationMeta?,
     ) as $Val);
   }
 }
@@ -531,7 +538,8 @@ abstract class _$$MahasiswaResponseImplCopyWith<$Res>
       __$$MahasiswaResponseImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<MahasiswaModel> data, String message});
+  $Res call(
+      {List<MahasiswaModel> data, String message, PaginationMeta? pagination});
 }
 
 /// @nodoc
@@ -547,6 +555,7 @@ class __$$MahasiswaResponseImplCopyWithImpl<$Res>
   $Res call({
     Object? data = null,
     Object? message = null,
+    Object? pagination = freezed,
   }) {
     return _then(_$MahasiswaResponseImpl(
       data: null == data
@@ -557,6 +566,10 @@ class __$$MahasiswaResponseImplCopyWithImpl<$Res>
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
+      pagination: freezed == pagination
+          ? _value.pagination
+          : pagination // ignore: cast_nullable_to_non_nullable
+              as PaginationMeta?,
     ));
   }
 }
@@ -565,7 +578,9 @@ class __$$MahasiswaResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$MahasiswaResponseImpl implements _MahasiswaResponse {
   const _$MahasiswaResponseImpl(
-      {required final List<MahasiswaModel> data, required this.message})
+      {required final List<MahasiswaModel> data,
+      required this.message,
+      this.pagination})
       : _data = data;
 
   factory _$MahasiswaResponseImpl.fromJson(Map<String, dynamic> json) =>
@@ -581,10 +596,12 @@ class _$MahasiswaResponseImpl implements _MahasiswaResponse {
 
   @override
   final String message;
+  @override
+  final PaginationMeta? pagination;
 
   @override
   String toString() {
-    return 'MahasiswaResponse(data: $data, message: $message)';
+    return 'MahasiswaResponse(data: $data, message: $message, pagination: $pagination)';
   }
 
   @override
@@ -593,13 +610,15 @@ class _$MahasiswaResponseImpl implements _MahasiswaResponse {
         (other.runtimeType == runtimeType &&
             other is _$MahasiswaResponseImpl &&
             const DeepCollectionEquality().equals(other._data, _data) &&
-            (identical(other.message, message) || other.message == message));
+            (identical(other.message, message) || other.message == message) &&
+            (identical(other.pagination, pagination) ||
+                other.pagination == pagination));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, const DeepCollectionEquality().hash(_data), message);
+  int get hashCode => Object.hash(runtimeType,
+      const DeepCollectionEquality().hash(_data), message, pagination);
 
   @JsonKey(ignore: true)
   @override
@@ -619,7 +638,8 @@ class _$MahasiswaResponseImpl implements _MahasiswaResponse {
 abstract class _MahasiswaResponse implements MahasiswaResponse {
   const factory _MahasiswaResponse(
       {required final List<MahasiswaModel> data,
-      required final String message}) = _$MahasiswaResponseImpl;
+      required final String message,
+      final PaginationMeta? pagination}) = _$MahasiswaResponseImpl;
 
   factory _MahasiswaResponse.fromJson(Map<String, dynamic> json) =
       _$MahasiswaResponseImpl.fromJson;
@@ -628,6 +648,8 @@ abstract class _MahasiswaResponse implements MahasiswaResponse {
   List<MahasiswaModel> get data;
   @override
   String get message;
+  @override
+  PaginationMeta? get pagination;
   @override
   @JsonKey(ignore: true)
   _$$MahasiswaResponseImplCopyWith<_$MahasiswaResponseImpl> get copyWith =>

@@ -63,7 +63,6 @@ class TagihanRepositoryImpl implements TagihanRepository {
         'tahun_akademik_id': tagihan.tahunAkademikId,
         'jumlah_tagihan': tagihan.jumlahTagihan,
         'deskripsi': tagihan.deskripsi,
-        'tanggal_terbit': tagihan.tanggalTerbit,
         'tanggal_jatuh_tempo': tagihan.tanggalJatuhTempo,
       });
       return Right(response.data!);
@@ -82,7 +81,6 @@ class TagihanRepositoryImpl implements TagihanRepository {
         'tahun_akademik_id': tagihan.tahunAkademikId,
         'jumlah_tagihan': tagihan.jumlahTagihan,
         'deskripsi': tagihan.deskripsi,
-        'tanggal_terbit': tagihan.tanggalTerbit,
         'tanggal_jatuh_tempo': tagihan.tanggalJatuhTempo,
         'status_pembayaran': tagihan.statusPembayaran,
       });
@@ -113,7 +111,9 @@ class TagihanRepositoryImpl implements TagihanRepository {
       return const NotFoundFailure();
     } else if (e.response?.statusCode == 400) {
       return ValidationFailure(
-        (e.response?.data?['message'] as String?) ?? 'Data tidak valid',
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Data tidak valid',
       );
     } else if (e.error is NetworkException) {
       return const NetworkFailure();

@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../../core/network/models/pagination_meta.dart';
+
 part 'mahasiswa_model.freezed.dart';
 part 'mahasiswa_model.g.dart';
 
@@ -13,8 +15,8 @@ class MahasiswaModel with _$MahasiswaModel {
     @JsonKey(name: 'nama_mahasiswa') required String namaMahasiswa,
     required int angkatan,
     required String email,
-    @JsonKey(name: 'no_telp') required String noTelp,
-    required String alamat,
+    @JsonKey(name: 'no_telp') String? noTelp,
+    String? alamat,
     @JsonKey(name: 'status_mahasiswa') required String statusMahasiswa,
     @JsonKey(name: 'ipk_kumulatif') double? ipkKumulatif,
     @JsonKey(name: 'total_sks_lulus') int? totalSksLulus,
@@ -31,6 +33,7 @@ class MahasiswaResponse with _$MahasiswaResponse {
   const factory MahasiswaResponse({
     required List<MahasiswaModel> data,
     required String message,
+    PaginationMeta? pagination,
   }) = _MahasiswaResponse;
 
   factory MahasiswaResponse.fromJson(Map<String, dynamic> json) =>

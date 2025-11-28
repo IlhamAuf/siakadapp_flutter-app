@@ -1,0 +1,7 @@
+import 'package:dartz/dartz.dart';
+import '../../../../core/error/failures.dart';
+import '../entities/berita.dart';
+
+abstract class BeritaRepository {
+  Future<Either<Failure, List<Berita>>> getAllBerita(String? query);
+}

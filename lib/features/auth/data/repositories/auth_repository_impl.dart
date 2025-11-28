@@ -52,7 +52,9 @@ class AuthRepositoryImpl implements AuthRepository {
         return const Left(NetworkFailure());
       }
       return Left(ServerFailure(
-        (e.response?.data?['message'] as String?) ?? 'Terjadi kesalahan pada server',
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Terjadi kesalahan pada server',
       ));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
@@ -109,7 +111,9 @@ class AuthRepositoryImpl implements AuthRepository {
         return const Left(UnauthorizedFailure());
       }
       return Left(ServerFailure(
-        (e.response?.data?['message'] as String?) ?? 'Terjadi kesalahan pada server',
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Terjadi kesalahan pada server',
       ));
     } catch (e) {
       return Left(ServerFailure(e.toString()));

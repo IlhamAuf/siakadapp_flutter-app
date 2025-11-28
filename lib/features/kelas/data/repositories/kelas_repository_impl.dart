@@ -1,5 +1,7 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
+import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/kelas.dart';
 import '../../domain/repositories/kelas_repository.dart';
@@ -20,6 +22,8 @@ class KelasRepositoryImpl implements KelasRepository {
         return const Right([]);
       }
       return Right(List<Kelas>.from(response.data!));
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -30,6 +34,8 @@ class KelasRepositoryImpl implements KelasRepository {
     try {
       final response = await remoteDataSource.getKelasById(id);
       return Right(response.data!);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -48,6 +54,8 @@ class KelasRepositoryImpl implements KelasRepository {
       );
       final response = await remoteDataSource.createKelas(model.toJson());
       return Right(response.data!);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -66,6 +74,8 @@ class KelasRepositoryImpl implements KelasRepository {
       );
       final response = await remoteDataSource.updateKelas(kelas.kelasId, model.toJson());
       return Right(response.data!);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -76,8 +86,31 @@ class KelasRepositoryImpl implements KelasRepository {
     try {
       await remoteDataSource.deleteKelas(id);
       return const Right(null);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
+  }
+
+  Failure _handleDioError(DioException e) {
+    if (e.response?.statusCode == 401) {
+      return const UnauthorizedFailure();
+    } else if (e.response?.statusCode == 404) {
+      return const NotFoundFailure();
+    } else if (e.response?.statusCode == 400) {
+      return ValidationFailure(
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Data tidak valid',
+      );
+    } else if (e.error is NetworkException) {
+      return const NetworkFailure();
+    }
+    return ServerFailure(
+      (e.response?.data?['error'] as String?) ??
+      (e.response?.data?['message'] as String?) ??
+      'Terjadi kesalahan pada server',
+    );
   }
 }

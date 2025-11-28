@@ -3,7 +3,11 @@ import '../../../../core/error/failures.dart';
 import '../../data/models/mahasiswa_model.dart';
 
 abstract class MahasiswaRepository {
-  Future<Either<Failure, List<MahasiswaModel>>> getAllMahasiswa();
+  Future<Either<Failure, List<MahasiswaModel>>> getAllMahasiswa({
+    int? page,
+    int? perPage,
+    String? query,
+  });
   Future<Either<Failure, MahasiswaModel>> getMahasiswaById(int id);
   Future<Either<Failure, List<MahasiswaModel>>> getMahasiswaByProdi(
     int prodiId,

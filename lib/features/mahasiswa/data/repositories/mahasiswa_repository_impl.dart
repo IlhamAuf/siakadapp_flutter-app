@@ -15,9 +15,17 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
   MahasiswaRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<Either<Failure, List<MahasiswaModel>>> getAllMahasiswa() async {
+  Future<Either<Failure, List<MahasiswaModel>>> getAllMahasiswa({
+    int? page,
+    int? perPage,
+    String? query,
+  }) async {
     try {
-      final response = await remoteDataSource.getAllMahasiswa();
+      final response = await remoteDataSource.getAllMahasiswa(
+        page: page,
+        perPage: perPage,
+        query: query,
+      );
       return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
@@ -155,13 +163,17 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
       return const NotFoundFailure();
     } else if (e.response?.statusCode == 400) {
       return ValidationFailure(
-        (e.response?.data?['message'] as String?) ?? 'Data tidak valid',
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Data tidak valid',
       );
     } else if (e.error is NetworkException) {
       return const NetworkFailure();
     }
     return ServerFailure(
-      (e.response?.data?['message'] as String?) ?? 'Terjadi kesalahan pada server',
+      (e.response?.data?['error'] as String?) ??
+      (e.response?.data?['message'] as String?) ??
+      'Terjadi kesalahan pada server',
     );
   }
 }

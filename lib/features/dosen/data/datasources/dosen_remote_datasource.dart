@@ -14,7 +14,7 @@ abstract class DosenRemoteDataSource {
       _DosenRemoteDataSource;
 
   @GET('/dosen')
-  Future<DosenResponse> getAllDosen();
+  Future<DosenResponse> getAllDosen(@Query('q') String? query);
 
   @GET('/dosen/{id}')
   Future<DosenModel> getDosenById(@Path('id') int id);

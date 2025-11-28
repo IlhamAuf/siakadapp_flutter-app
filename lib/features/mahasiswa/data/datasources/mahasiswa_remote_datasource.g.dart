@@ -19,9 +19,18 @@ class _MahasiswaRemoteDataSource implements MahasiswaRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<MahasiswaResponse> getAllMahasiswa() async {
+  Future<MahasiswaResponse> getAllMahasiswa({
+    int? page,
+    int? perPage,
+    String? query,
+  }) async {
     const _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'page': page,
+      r'per_page': perPage,
+      r'q': query,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio

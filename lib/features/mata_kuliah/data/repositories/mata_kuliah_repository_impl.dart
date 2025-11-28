@@ -15,9 +15,9 @@ class MataKuliahRepositoryImpl implements MataKuliahRepository {
   MataKuliahRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<Either<Failure, List<MataKuliahModel>>> getAllMataKuliah() async {
+  Future<Either<Failure, List<MataKuliahModel>>> getAllMataKuliah({String? query}) async {
     try {
-      final response = await remoteDataSource.getAllMataKuliah();
+      final response = await remoteDataSource.getAllMataKuliah(query);
       return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
@@ -134,13 +134,17 @@ class MataKuliahRepositoryImpl implements MataKuliahRepository {
       return const NotFoundFailure();
     } else if (e.response?.statusCode == 400) {
       return ValidationFailure(
-        (e.response?.data?['message'] as String?) ?? 'Data tidak valid',
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Data tidak valid',
       );
     } else if (e.error is NetworkException) {
       return const NetworkFailure();
     }
     return ServerFailure(
-      (e.response?.data?['message'] as String?) ?? 'Terjadi kesalahan pada server',
+      (e.response?.data?['error'] as String?) ??
+      (e.response?.data?['message'] as String?) ??
+      'Terjadi kesalahan pada server',
     );
   }
 }

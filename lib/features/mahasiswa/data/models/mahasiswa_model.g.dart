@@ -15,8 +15,8 @@ _$MahasiswaModelImpl _$$MahasiswaModelImplFromJson(Map<String, dynamic> json) =>
       namaMahasiswa: json['nama_mahasiswa'] as String,
       angkatan: (json['angkatan'] as num).toInt(),
       email: json['email'] as String,
-      noTelp: json['no_telp'] as String,
-      alamat: json['alamat'] as String,
+      noTelp: json['no_telp'] as String?,
+      alamat: json['alamat'] as String?,
       statusMahasiswa: json['status_mahasiswa'] as String,
       ipkKumulatif: (json['ipk_kumulatif'] as num?)?.toDouble(),
       totalSksLulus: (json['total_sks_lulus'] as num?)?.toInt(),
@@ -50,6 +50,9 @@ _$MahasiswaResponseImpl _$$MahasiswaResponseImplFromJson(
           .map((e) => MahasiswaModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       message: json['message'] as String,
+      pagination: json['pagination'] == null
+          ? null
+          : PaginationMeta.fromJson(json['pagination'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$$MahasiswaResponseImplToJson(
@@ -57,6 +60,7 @@ Map<String, dynamic> _$$MahasiswaResponseImplToJson(
     <String, dynamic>{
       'data': instance.data,
       'message': instance.message,
+      'pagination': instance.pagination,
     };
 
 _$SingleMahasiswaResponseImpl _$$SingleMahasiswaResponseImplFromJson(

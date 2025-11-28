@@ -14,7 +14,11 @@ abstract class MahasiswaRemoteDataSource {
       _MahasiswaRemoteDataSource;
 
   @GET('/mahasiswa')
-  Future<MahasiswaResponse> getAllMahasiswa();
+  Future<MahasiswaResponse> getAllMahasiswa({
+    @Query('page') int? page,
+    @Query('per_page') int? perPage,
+    @Query('q') String? query,
+  });
 
   @GET('/mahasiswa/{id}')
   Future<MahasiswaModel> getMahasiswaById(@Path('id') int id);

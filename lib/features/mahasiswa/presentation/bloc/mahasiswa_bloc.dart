@@ -35,19 +35,44 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
     LoadMahasiswaList event,
     Emitter<MahasiswaState> emit,
   ) async {
-    emit(state.copyWith(status: MahasiswaStatus.loading));
+    if (state.hasReachedMax && event.page != 1 && event.query == null) return;
 
-    final result = await repository.getAllMahasiswa();
+    if (event.page == 1 || event.query != null) {
+      emit(state.copyWith(status: MahasiswaStatus.loading));
+    }
+
+    final result = await repository.getAllMahasiswa(
+      page: event.page ?? 1,
+      perPage: event.perPage ?? 10,
+      query: event.query,
+    );
 
     result.fold(
       (failure) => emit(state.copyWith(
         status: MahasiswaStatus.failure,
         message: _mapFailureToMessage(failure),
       )),
-      (mahasiswaList) => emit(state.copyWith(
-        status: MahasiswaStatus.success,
-        mahasiswaList: mahasiswaList,
-      )),
+      (mahasiswaList) {
+        final isSearch = event.query != null && event.query!.isNotEmpty;
+        final isFirstPage = event.page == 1 || event.page == null;
+        
+        // Assuming backend returns empty list when no more data
+        final hasReachedMax = mahasiswaList.isEmpty; 
+        
+        List<MahasiswaModel> updatedList;
+        if (isFirstPage || isSearch) {
+          updatedList = mahasiswaList;
+        } else {
+          updatedList = List.of(state.mahasiswaList)..addAll(mahasiswaList);
+        }
+
+        emit(state.copyWith(
+          status: MahasiswaStatus.success,
+          mahasiswaList: updatedList,
+          hasReachedMax: hasReachedMax,
+          currentPage: event.page ?? 1,
+        ));
+      },
     );
   }
 

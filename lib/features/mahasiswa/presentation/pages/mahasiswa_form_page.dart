@@ -45,8 +45,8 @@ class _MahasiswaFormPageState extends State<MahasiswaFormPage> {
       _namaController.text = widget.mahasiswa!.namaMahasiswa;
       _angkatanController.text = widget.mahasiswa!.angkatan.toString();
       _emailController.text = widget.mahasiswa!.email;
-      _telpController.text = widget.mahasiswa!.noTelp;
-      _alamatController.text = widget.mahasiswa!.alamat;
+      _telpController.text = widget.mahasiswa!.noTelp ?? '';
+      _alamatController.text = widget.mahasiswa!.alamat ?? '';
       _selectedProdiId = widget.mahasiswa!.prodiId;
       _selectedDosenPaId = widget.mahasiswa!.dosenPaId;
       _selectedStatus = widget.mahasiswa!.statusMahasiswa;

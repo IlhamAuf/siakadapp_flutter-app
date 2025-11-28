@@ -125,13 +125,17 @@ class KurikulumRepositoryImpl implements KurikulumRepository {
       return const NotFoundFailure();
     } else if (e.response?.statusCode == 400) {
       return ValidationFailure(
-        (e.response?.data?['message'] as String?) ?? 'Data tidak valid',
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Data tidak valid',
       );
     } else if (e.error is NetworkException) {
       return const NetworkFailure();
     }
     return ServerFailure(
-      (e.response?.data?['message'] as String?) ?? 'Terjadi kesalahan pada server',
+      (e.response?.data?['error'] as String?) ??
+      (e.response?.data?['message'] as String?) ??
+      'Terjadi kesalahan pada server',
     );
   }
 }

@@ -3,7 +3,7 @@ import '../../../../core/error/failures.dart';
 import '../../data/models/dosen_model.dart';
 
 abstract class DosenRepository {
-  Future<Either<Failure, List<DosenModel>>> getAllDosen();
+  Future<Either<Failure, List<DosenModel>>> getAllDosen({String? query});
   Future<Either<Failure, DosenModel>> getDosenById(int id);
   Future<Either<Failure, List<DosenModel>>> getDosenByProdi(int prodiId);
   Future<Either<Failure, DosenModel>> createDosen({

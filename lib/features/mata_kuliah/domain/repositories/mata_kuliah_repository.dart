@@ -3,7 +3,7 @@ import '../../../../core/error/failures.dart';
 import '../../data/models/mata_kuliah_model.dart';
 
 abstract class MataKuliahRepository {
-  Future<Either<Failure, List<MataKuliahModel>>> getAllMataKuliah();
+  Future<Either<Failure, List<MataKuliahModel>>> getAllMataKuliah({String? query});
   Future<Either<Failure, MataKuliahModel>> getMataKuliahById(int id);
   Future<Either<Failure, List<MataKuliahModel>>> getMataKuliahByKurikulum(
     int kurikulumId,

@@ -21,10 +21,10 @@ abstract class KrsRemoteDataSource {
   @GET('/krs/mahasiswa/{mahasiswaId}')
   Future<ApiResponse<List<KrsModel>>> getKrsByMahasiswa(@Path('mahasiswaId') int mahasiswaId);
 
-  @POST('/krs')
+  @POST('/mahasiswa/krs')
   Future<ApiResponse<KrsModel>> createKrs(@Body() Map<String, dynamic> body);
 
-  @PUT('/krs/{id}/approve')
+  @PUT('/dosen/krs/{id}/approve')
   Future<ApiResponse<KrsModel>> approveKrs(
     @Path('id') int id,
     @Body() Map<String, dynamic> body,
