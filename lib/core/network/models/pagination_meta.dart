@@ -1,15 +1,6 @@
-// Force rebuild
-import 'package:json_annotation/json_annotation.dart';
-
-part 'pagination_meta.g.dart';
-
-@JsonSerializable()
 class PaginationMeta {
-  @JsonKey(name: 'current_page')
   final int currentPage;
-  @JsonKey(name: 'per_page')
   final int perPage;
-  @JsonKey(name: 'total_data')
   final int totalData;
 
   PaginationMeta({
@@ -18,8 +9,19 @@ class PaginationMeta {
     required this.totalData,
   });
 
-  factory PaginationMeta.fromJson(Map<String, dynamic> json) =>
-      _$PaginationMetaFromJson(json);
+  factory PaginationMeta.fromJson(Map<String, dynamic> json) {
+    return PaginationMeta(
+      currentPage: json['current_page'] as int,
+      perPage: json['per_page'] as int,
+      totalData: json['total_data'] as int,
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$PaginationMetaToJson(this);
+  Map<String, dynamic> toJson() {
+    return {
+      'current_page': currentPage,
+      'per_page': perPage,
+      'total_data': totalData,
+    };
+  }
 }

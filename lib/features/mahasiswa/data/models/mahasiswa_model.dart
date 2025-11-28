@@ -31,7 +31,7 @@ class MahasiswaModel with _$MahasiswaModel {
 @freezed
 class MahasiswaResponse with _$MahasiswaResponse {
   const factory MahasiswaResponse({
-    required List<MahasiswaModel> data,
+    @Default([]) List<MahasiswaModel> data,
     required String message,
     PaginationMeta? pagination,
   }) = _MahasiswaResponse;

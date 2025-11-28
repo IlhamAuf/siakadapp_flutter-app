@@ -60,7 +60,7 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
         final hasReachedMax = mahasiswaList.isEmpty; 
         
         List<MahasiswaModel> updatedList;
-        if (isFirstPage || isSearch) {
+        if (isFirstPage) {
           updatedList = mahasiswaList;
         } else {
           updatedList = List.of(state.mahasiswaList)..addAll(mahasiswaList);

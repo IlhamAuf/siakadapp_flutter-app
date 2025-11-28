@@ -578,7 +578,7 @@ class __$$MahasiswaResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$MahasiswaResponseImpl implements _MahasiswaResponse {
   const _$MahasiswaResponseImpl(
-      {required final List<MahasiswaModel> data,
+      {final List<MahasiswaModel> data = const [],
       required this.message,
       this.pagination})
       : _data = data;
@@ -588,6 +588,7 @@ class _$MahasiswaResponseImpl implements _MahasiswaResponse {
 
   final List<MahasiswaModel> _data;
   @override
+  @JsonKey()
   List<MahasiswaModel> get data {
     if (_data is EqualUnmodifiableListView) return _data;
     // ignore: implicit_dynamic_type
@@ -637,7 +638,7 @@ class _$MahasiswaResponseImpl implements _MahasiswaResponse {
 
 abstract class _MahasiswaResponse implements MahasiswaResponse {
   const factory _MahasiswaResponse(
-      {required final List<MahasiswaModel> data,
+      {final List<MahasiswaModel> data,
       required final String message,
       final PaginationMeta? pagination}) = _$MahasiswaResponseImpl;
 

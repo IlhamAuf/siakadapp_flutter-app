@@ -46,9 +46,10 @@ Map<String, dynamic> _$$MahasiswaModelImplToJson(
 _$MahasiswaResponseImpl _$$MahasiswaResponseImplFromJson(
         Map<String, dynamic> json) =>
     _$MahasiswaResponseImpl(
-      data: (json['data'] as List<dynamic>)
-          .map((e) => MahasiswaModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      data: (json['data'] as List<dynamic>?)
+              ?.map((e) => MahasiswaModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
       message: json['message'] as String,
       pagination: json['pagination'] == null
           ? null
