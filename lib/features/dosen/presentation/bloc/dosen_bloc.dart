@@ -33,7 +33,7 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
   ) async {
     emit(state.copyWith(status: DosenStatus.loading));
 
-    final result = await repository.getAllDosen();
+    final result = await repository.getAllDosen(query: event.query);
 
     result.fold(
       (failure) => emit(state.copyWith(

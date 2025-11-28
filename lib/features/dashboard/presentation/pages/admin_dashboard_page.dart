@@ -95,6 +95,12 @@ class AdminDashboardPage extends StatelessWidget {
               title: AppStrings.pembayaran,
               onTap: () => context.go('/dashboard/pembayaran'),
             ),
+            _buildMenuCard(
+              context,
+              icon: Icons.newspaper,
+              title: AppStrings.berita,
+              onTap: () => context.go('/dashboard/berita'),
+            ),
           ],
         ),
       ),

@@ -24,14 +24,14 @@ class KrsListPage extends StatelessWidget {
         ),
         body: BlocConsumer<KrsBloc, KrsState>(
           listener: (context, state) {
-            if (state is KrsSuccess) {
+            if (state.status == KrsStatus.success) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(state.message),
                   backgroundColor: Colors.green,
                 ),
               );
-            } else if (state is KrsError) {
+            } else if (state.status == KrsStatus.failure) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(state.message),
@@ -41,11 +41,11 @@ class KrsListPage extends StatelessWidget {
             }
           },
           builder: (context, state) {
-            if (state is KrsLoading) {
+            if (state.status == KrsStatus.loading) {
               return const AppLoading(message: 'Memuat data KRS...');
             }
 
-            if (state is KrsError) {
+            if (state.status == KrsStatus.failure) {
               return AppErrorWidget(
                 message: state.message,
                 onRetry: () {
@@ -54,7 +54,7 @@ class KrsListPage extends StatelessWidget {
               );
             }
 
-            if (state is KrsLoaded) {
+            if (state.status == KrsStatus.loaded || state.status == KrsStatus.success) {
               if (state.krsList.isEmpty) {
                 return const AppEmptyState(
                   message: 'Belum ada data KRS',

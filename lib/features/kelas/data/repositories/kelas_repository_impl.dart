@@ -44,15 +44,14 @@ class KelasRepositoryImpl implements KelasRepository {
   @override
   Future<Either<Failure, Kelas>> createKelas(Kelas kelas) async {
     try {
-      final model = KelasModel(
-        kelasId: kelas.kelasId,
-        matakuliahId: kelas.matakuliahId,
-        tahunAkademikId: kelas.tahunAkademikId,
-        dosenId: kelas.dosenId,
-        namaKelas: kelas.namaKelas,
-        kuota: kelas.kuota,
-      );
-      final response = await remoteDataSource.createKelas(model.toJson());
+      final data = {
+        'matakuliah_id': kelas.matakuliahId,
+        'tahun_akademik_id': kelas.tahunAkademikId,
+        'dosen_id': kelas.dosenId,
+        'nama_kelas': kelas.namaKelas,
+        'kuota': kelas.kuota,
+      };
+      final response = await remoteDataSource.createKelas(data);
       return Right(response.data!);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
@@ -64,15 +63,14 @@ class KelasRepositoryImpl implements KelasRepository {
   @override
   Future<Either<Failure, Kelas>> updateKelas(Kelas kelas) async {
     try {
-      final model = KelasModel(
-        kelasId: kelas.kelasId,
-        matakuliahId: kelas.matakuliahId,
-        tahunAkademikId: kelas.tahunAkademikId,
-        dosenId: kelas.dosenId,
-        namaKelas: kelas.namaKelas,
-        kuota: kelas.kuota,
-      );
-      final response = await remoteDataSource.updateKelas(kelas.kelasId, model.toJson());
+      final data = {
+        'matakuliah_id': kelas.matakuliahId,
+        'tahun_akademik_id': kelas.tahunAkademikId,
+        'dosen_id': kelas.dosenId,
+        'nama_kelas': kelas.namaKelas,
+        'kuota': kelas.kuota,
+      };
+      final response = await remoteDataSource.updateKelas(kelas.kelasId, data);
       return Right(response.data!);
     } on DioException catch (e) {
       return Left(_handleDioError(e));

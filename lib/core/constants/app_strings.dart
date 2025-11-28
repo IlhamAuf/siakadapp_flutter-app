@@ -139,4 +139,9 @@ class AppStrings {
   static const String successCreate = 'Data berhasil ditambahkan';
   static const String successUpdate = 'Data berhasil diperbarui';
   static const String successDelete = 'Data berhasil dihapus';
+  // Berita
+  static const String berita = 'Berita';
+  static const String beritaList = 'Daftar Berita';
+  static const String addBerita = 'Tambah Berita';
+  static const String judulBerita = 'Judul Berita';
 }

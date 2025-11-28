@@ -33,7 +33,7 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
   ) async {
     emit(state.copyWith(status: MataKuliahStatus.loading));
 
-    final result = await repository.getAllMataKuliah();
+    final result = await repository.getAllMataKuliah(query: event.query);
 
     result.fold(
       (failure) => emit(state.copyWith(

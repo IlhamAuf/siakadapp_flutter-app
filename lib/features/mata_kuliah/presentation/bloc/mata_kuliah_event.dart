@@ -7,7 +7,14 @@ abstract class MataKuliahEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadMataKuliahList extends MataKuliahEvent {}
+class LoadMataKuliahList extends MataKuliahEvent {
+  final String? query;
+
+  const LoadMataKuliahList({this.query});
+
+  @override
+  List<Object?> get props => [query];
+}
 
 class LoadKurikulumOptions extends MataKuliahEvent {}
 

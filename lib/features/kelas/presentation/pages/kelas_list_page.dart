@@ -22,6 +22,8 @@ class KelasListPage extends StatelessWidget {
         createKelas: getIt(),
         updateKelas: getIt(),
         deleteKelas: getIt(),
+        mataKuliahRepository: getIt(),
+        dosenRepository: getIt(),
       )..add(GetKelasEvent()),
       child: Scaffold(
         appBar: AppBar(

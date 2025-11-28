@@ -11,7 +11,7 @@
 import 'package:dio/dio.dart' as _i5;
 import 'package:get_it/get_it.dart' as _i1;
 import 'package:injectable/injectable.dart' as _i2;
-import 'package:siakadapp/core/di/register_module.dart' as _i70;
+import 'package:siakadapp/core/di/register_module.dart' as _i71;
 import 'package:siakadapp/core/network/dio_client.dart' as _i4;
 import 'package:siakadapp/features/absensi/data/datasources/absensi_remote_datasource.dart'
     as _i43;
@@ -33,6 +33,8 @@ import 'package:siakadapp/features/berita/data/repositories/berita_repository_im
     as _i52;
 import 'package:siakadapp/features/berita/domain/repositories/berita_repository.dart'
     as _i51;
+import 'package:siakadapp/features/berita/presentation/bloc/berita_bloc.dart'
+    as _i70;
 import 'package:siakadapp/features/dosen/data/datasources/dosen_remote_datasource.dart'
     as _i6;
 import 'package:siakadapp/features/dosen/data/repositories/dosen_repository_impl.dart'
@@ -258,6 +260,8 @@ extension GetItInjectableX on _i1.GetIt {
           createKelas: gh<_i53.CreateKelas>(),
           updateKelas: gh<_i42.UpdateKelas>(),
           deleteKelas: gh<_i56.DeleteKelas>(),
+          mataKuliahRepository: gh<_i25.MataKuliahRepository>(),
+          dosenRepository: gh<_i7.DosenRepository>(),
         ));
     gh.factory<_i64.KrsBloc>(() => _i64.KrsBloc(
           getAllKrs: gh<_i59.GetAllKrs>(),
@@ -289,8 +293,10 @@ extension GetItInjectableX on _i1.GetIt {
         ));
     gh.factory<_i69.TahunAkademikBloc>(() =>
         _i69.TahunAkademikBloc(repository: gh<_i37.TahunAkademikRepository>()));
+    gh.factory<_i70.BeritaBloc>(
+        () => _i70.BeritaBloc(repository: gh<_i51.BeritaRepository>()));
     return this;
   }
 }
 
-class _$RegisterModule extends _i70.RegisterModule {}
+class _$RegisterModule extends _i71.RegisterModule {}

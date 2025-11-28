@@ -7,7 +7,14 @@ abstract class DosenEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadDosenList extends DosenEvent {}
+class LoadDosenList extends DosenEvent {
+  final String? query;
+
+  const LoadDosenList({this.query});
+
+  @override
+  List<Object?> get props => [query];
+}
 
 class LoadProdiList extends DosenEvent {}
 

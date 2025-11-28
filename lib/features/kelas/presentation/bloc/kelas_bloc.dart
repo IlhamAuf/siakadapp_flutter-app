@@ -7,6 +7,10 @@ import '../../domain/usecases/create_kelas.dart';
 import '../../domain/usecases/delete_kelas.dart';
 import '../../domain/usecases/get_kelas.dart';
 import '../../domain/usecases/update_kelas.dart';
+import '../../../mata_kuliah/domain/repositories/mata_kuliah_repository.dart';
+import '../../../dosen/domain/repositories/dosen_repository.dart';
+import '../../../mata_kuliah/domain/entities/mata_kuliah.dart';
+import '../../../dosen/domain/entities/dosen.dart';
 
 import 'kelas_event.dart';
 import 'kelas_state.dart';
@@ -18,11 +22,16 @@ class KelasBloc extends Bloc<KelasEvent, KelasState> {
   final UpdateKelas updateKelas;
   final DeleteKelas deleteKelas;
 
+  final MataKuliahRepository mataKuliahRepository;
+  final DosenRepository dosenRepository;
+
   KelasBloc({
     required this.getKelas,
     required this.createKelas,
     required this.updateKelas,
     required this.deleteKelas,
+    required this.mataKuliahRepository,
+    required this.dosenRepository,
   }) : super(KelasInitial()) {
     on<GetKelasEvent>(_onGetKelas);
     on<CreateKelasEvent>(_onCreateKelas);
@@ -32,10 +41,88 @@ class KelasBloc extends Bloc<KelasEvent, KelasState> {
 
   Future<void> _onGetKelas(GetKelasEvent event, Emitter<KelasState> emit) async {
     emit(KelasLoading());
-    final result = await getKelas(NoParams());
-    result.fold(
-      (failure) => emit(KelasError(failure.message)),
-      (data) => emit(KelasLoaded(data)),
+    
+    // 1. Fetch Kelas List
+    final kelasResult = await getKelas(NoParams());
+    
+    await kelasResult.fold(
+      (failure) async => emit(KelasError(failure.message)),
+      (kelasList) async {
+        // 2. Fetch Related Data
+        final mataKuliahResult = await mataKuliahRepository.getAllMataKuliah();
+        final dosenResult = await dosenRepository.getAllDosen();
+        
+        List<MataKuliah> allMataKuliah = [];
+        List<Dosen> allDosen = [];
+        
+        mataKuliahResult.fold((_) {}, (list) {
+          allMataKuliah = list.map((model) => MataKuliah(
+            matakuliahId: model.matakuliahId,
+            kurikulumId: model.kurikulumId,
+            kodeMk: model.kodeMk,
+            namaMk: model.namaMk,
+            sks: model.sks,
+            semesterWajib: model.semesterWajib,
+            tipeMk: model.tipeMk,
+            deskripsi: model.deskripsi,
+            namaKurikulum: model.namaKurikulum,
+          )).toList();
+        });
+        
+        dosenResult.fold((_) {}, (list) {
+          allDosen = list.map((model) => Dosen(
+            dosenId: model.dosenId,
+            prodiId: model.prodiId,
+            nidn: model.nidn,
+            namaDosen: model.namaDosen,
+            email: model.email,
+            noTelp: model.noTelp,
+            namaProdi: model.namaProdi,
+          )).toList();
+        });
+        
+        // 3. Map Data to Kelas
+        final List<Kelas> enrichedKelasList = kelasList.map((kelas) {
+          final mataKuliah = allMataKuliah.firstWhere(
+            (mk) => mk.matakuliahId == kelas.matakuliahId,
+            orElse: () => const MataKuliah(
+              matakuliahId: 0, 
+              kurikulumId: 0, 
+              kodeMk: '-', 
+              namaMk: '-', 
+              sks: 0, 
+              semesterWajib: 0, 
+              tipeMk: '-', 
+              deskripsi: '-'
+            ),
+          );
+          
+          final dosen = allDosen.firstWhere(
+            (d) => d.dosenId == kelas.dosenId,
+            orElse: () => const Dosen(
+              dosenId: 0, 
+              prodiId: 0, 
+              nidn: '-', 
+              namaDosen: '-', 
+              email: '-', 
+              noTelp: '-'
+            ),
+          );
+
+          return Kelas(
+            kelasId: kelas.kelasId,
+            matakuliahId: kelas.matakuliahId,
+            tahunAkademikId: kelas.tahunAkademikId,
+            dosenId: kelas.dosenId,
+            namaKelas: kelas.namaKelas,
+            kuota: kelas.kuota,
+            mataKuliah: mataKuliah,
+            dosen: dosen,
+          );
+        }).toList();
+
+        emit(KelasLoaded(enrichedKelasList));
+      },
     );
   }
 

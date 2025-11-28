@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,90 +21,142 @@ class DosenListPage extends StatelessWidget {
       create: (context) => DosenBloc(
         repository: DosenRepositoryImpl(remoteDataSource: getIt()),
         prodiRepository: ProgramStudiRepositoryImpl(remoteDataSource: getIt()),
-      )..add(LoadDosenList()),
-      child: Scaffold(
-        appBar: AppBar(title: const Text('Daftar Dosen')),
-        body: BlocConsumer<DosenBloc, DosenState>(
-          listener: (context, state) {
-            if (state.status == DosenStatus.success && state.message != null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message!),
-                  backgroundColor: Colors.green,
+      )..add(const LoadDosenList()),
+      child: const DosenListView(),
+    );
+  }
+}
+
+class DosenListView extends StatefulWidget {
+  const DosenListView({super.key});
+
+  @override
+  State<DosenListView> createState() => _DosenListViewState();
+}
+
+class _DosenListViewState extends State<DosenListView> {
+  final _searchController = TextEditingController();
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      context.read<DosenBloc>().add(LoadDosenList(query: query));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Daftar Dosen'),
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(60.h),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'Cari Dosen...',
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
-              );
-            } else if (state.status == DosenStatus.failure && state.message != null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message!),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            }
-          },
-          builder: (context, state) {
-            if (state.status == DosenStatus.loading && state.dosenList.isEmpty) {
-              return const AppLoading(message: 'Memuat data dosen...');
-            }
+                filled: true,
+                fillColor: Colors.white,
+              ),
+              onChanged: _onSearchChanged,
+            ),
+          ),
+        ),
+      ),
+      body: BlocConsumer<DosenBloc, DosenState>(
+        listener: (context, state) {
+          if (state.status == DosenStatus.success && state.message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message!),
+                backgroundColor: Colors.green,
+              ),
+            );
+          } else if (state.status == DosenStatus.failure && state.message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message!),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          if (state.status == DosenStatus.loading && state.dosenList.isEmpty) {
+            return const AppLoading(message: 'Memuat data dosen...');
+          }
 
-            if (state.status == DosenStatus.failure && state.dosenList.isEmpty) {
-              return AppErrorWidget(
-                message: state.message ?? 'Terjadi kesalahan',
-                onRetry: () => context.read<DosenBloc>().add(LoadDosenList()),
-              );
-            }
+          if (state.status == DosenStatus.failure && state.dosenList.isEmpty) {
+            return AppErrorWidget(
+              message: state.message ?? 'Terjadi kesalahan',
+              onRetry: () => context.read<DosenBloc>().add(const LoadDosenList()),
+            );
+          }
 
-            if (state.dosenList.isEmpty) {
-              return const AppEmptyState(
-                message: 'Belum ada data dosen',
-                icon: Icons.person_outlined,
-              );
-            }
+          if (state.dosenList.isEmpty) {
+            return const AppEmptyState(
+              message: 'Belum ada data dosen',
+              icon: Icons.person_outlined,
+            );
+          }
 
-            return RefreshIndicator(
-              onRefresh: () async {
-                context.read<DosenBloc>().add(LoadDosenList());
-              },
-              child: ListView.builder(
-                padding: EdgeInsets.all(16.w),
-                itemCount: state.dosenList.length,
-                itemBuilder: (context, index) {
-                  final dosen = state.dosenList[index];
-                  return DosenCard(
-                    dosen: dosen,
-                    onEdit: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: context.read<DosenBloc>(),
-                            child: DosenFormPage(dosen: dosen),
-                          ),
+          return RefreshIndicator(
+            onRefresh: () async {
+              context.read<DosenBloc>().add(LoadDosenList(query: _searchController.text));
+            },
+            child: ListView.builder(
+              padding: EdgeInsets.all(16.w),
+              itemCount: state.dosenList.length,
+              itemBuilder: (context, index) {
+                final dosen = state.dosenList[index];
+                return DosenCard(
+                  dosen: dosen,
+                  onEdit: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => BlocProvider.value(
+                          value: context.read<DosenBloc>(),
+                          child: DosenFormPage(dosen: dosen),
                         ),
-                      );
-                    },
-                    onDelete: () =>
-                        _showDeleteConfirmation(context, dosen.dosenId),
-                  );
-                },
+                      ),
+                    );
+                  },
+                  onDelete: () =>
+                      _showDeleteConfirmation(context, dosen.dosenId),
+                );
+              },
+            ),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => BlocProvider.value(
+                value: context.read<DosenBloc>(),
+                child: const DosenFormPage(),
               ),
-            );
-          },
-        ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => BlocProvider.value(
-                  value: context.read<DosenBloc>(),
-                  child: const DosenFormPage(),
-                ),
-              ),
-            );
-          },
-          child: const Icon(Icons.add),
-        ),
+            ),
+          );
+        },
+        child: const Icon(Icons.add),
       ),
     );
   }
