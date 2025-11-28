@@ -7,11 +7,13 @@ part 'berita_model.g.dart';
 @freezed
 class BeritaModel with _$BeritaModel {
   const factory BeritaModel({
-    @JsonKey(name: 'berita_id') required int beritaId,
+    required int id,
     required String judul,
     required String konten,
     required String penulis,
     required String kategori,
+    @JsonKey(name: 'gambar_url') String? gambarUrl,
+    @JsonKey(name: 'is_published') required bool isPublished,
     @JsonKey(name: 'tanggal_terbit') required String tanggalTerbit,
   }) = _BeritaModel;
 
@@ -21,11 +23,13 @@ class BeritaModel with _$BeritaModel {
 
 extension BeritaModelX on BeritaModel {
   Berita toEntity() => Berita(
-        beritaId: beritaId,
+        id: id,
         judul: judul,
         konten: konten,
         penulis: penulis,
         kategori: kategori,
+        gambarUrl: gambarUrl,
+        isPublished: isPublished,
         tanggalTerbit: tanggalTerbit,
       );
 }

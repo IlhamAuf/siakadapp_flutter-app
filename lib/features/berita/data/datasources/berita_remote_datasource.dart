@@ -14,4 +14,7 @@ abstract class BeritaRemoteDataSource {
 
   @GET('/berita')
   Future<ApiResponse<List<BeritaModel>>> getAllBerita(@Query('q') String? query);
+
+  @POST('/berita')
+  Future<ApiResponse<BeritaModel>> createBerita(@Body() Map<String, dynamic> body);
 }

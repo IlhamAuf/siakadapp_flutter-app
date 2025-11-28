@@ -15,3 +15,12 @@ class LoadBeritaList extends BeritaEvent {
   @override
   List<Object?> get props => [query];
 }
+
+class CreateBeritaEvent extends BeritaEvent {
+  final Berita berita;
+
+  const CreateBeritaEvent(this.berita);
+
+  @override
+  List<Object?> get props => [berita];
+}

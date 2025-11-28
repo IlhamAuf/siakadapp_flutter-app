@@ -21,6 +21,7 @@ import '../../features/tagihan/presentation/pages/tagihan_form_page.dart';
 import '../../features/kelas/domain/entities/kelas.dart';
 import '../../features/pembayaran/presentation/pages/pembayaran_list_page.dart';
 import '../../features/berita/presentation/pages/berita_list_page.dart';
+import '../../features/berita/presentation/pages/berita_form_page.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -131,6 +132,12 @@ class AppRouter {
           GoRoute(
             path: 'berita',
             builder: (context, state) => const BeritaListPage(),
+            routes: [
+              GoRoute(
+                path: 'create',
+                builder: (context, state) => const BeritaFormPage(),
+              ),
+            ],
           ),
         ],
       ),

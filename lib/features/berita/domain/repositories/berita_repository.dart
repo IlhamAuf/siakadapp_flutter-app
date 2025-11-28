@@ -4,4 +4,5 @@ import '../entities/berita.dart';
 
 abstract class BeritaRepository {
   Future<Either<Failure, List<Berita>>> getAllBerita(String? query);
+  Future<Either<Failure, Berita>> createBerita(Berita berita);
 }

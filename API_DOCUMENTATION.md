@@ -480,7 +480,7 @@ Mengganti password user yang sedang login.
 
 ### <a name="berita"></a>Berita
 
-#### Get All Berita (Search)
+#### Get All Berita (Public)
 - **URL**: `/berita`
 - **Method**: `GET`
 - **Query Params**: `?q=JudulBerita`
@@ -488,15 +488,80 @@ Mengganti password user yang sedang login.
 **Response:**
 ```json
 {
+  "message": "Berhasil mengambil data berita",
   "data": [
     {
-      "berita_id": 1,
+      "id": 1,
       "judul": "Pengumuman Libur Semester",
       "konten": "Diberitahukan kepada seluruh mahasiswa...",
       "penulis": "Admin Akademik",
       "kategori": "Pengumuman",
-      "tanggal_terbit": "2024-12-20T08:00:00Z"
+      "gambar_url": "http://example.com/image.jpg",
+      "is_published": true,
+      "tanggal_terbit": "2024-12-20T08:00:00Z",
+      "created_at": "2024-12-19T10:00:00Z"
     }
   ]
+}
+```
+
+#### Get Berita By ID (Public)
+- **URL**: `/berita/:id`
+- **Method**: `GET`
+
+**Response:**
+```json
+{
+  "message": "Berhasil mengambil data berita",
+  "data": {
+    "id": 1,
+    "judul": "Pengumuman Libur Semester",
+    "konten": "Diberitahukan kepada seluruh mahasiswa...",
+    "penulis": "Admin Akademik",
+    "kategori": "Pengumuman",
+    "gambar_url": "http://example.com/image.jpg",
+    "is_published": true,
+    "tanggal_terbit": "2024-12-20T08:00:00Z",
+    "created_at": "2024-12-19T10:00:00Z"
+  }
+}
+```
+
+#### Create Berita (Admin Only)
+- **URL**: `/berita` (Requires Admin Token)
+- **Method**: `POST`
+
+**Request Body:**
+```json
+{
+  "judul": "Jadwal KRS Semester Genap",
+  "konten": "Pengisian KRS dimulai tanggal...",
+  "kategori": "Akademik",
+  "gambar_url": "http://example.com/krs.jpg",
+  "is_published": true
+}
+```
+
+#### Update Berita (Admin Only)
+- **URL**: `/berita/:id` (Requires Admin Token)
+- **Method**: `PUT`
+
+**Request Body:**
+```json
+{
+  "judul": "Revisi Jadwal KRS",
+  "konten": "Ada perubahan jadwal...",
+  "is_published": false
+}
+```
+
+#### Delete Berita (Admin Only)
+- **URL**: `/berita/:id` (Requires Admin Token)
+- **Method**: `DELETE`
+
+**Response:**
+```json
+{
+  "message": "Berita berhasil dihapus"
 }
 ```

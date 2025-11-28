@@ -20,12 +20,15 @@ BeritaModel _$BeritaModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$BeritaModel {
-  @JsonKey(name: 'berita_id')
-  int get beritaId => throw _privateConstructorUsedError;
+  int get id => throw _privateConstructorUsedError;
   String get judul => throw _privateConstructorUsedError;
   String get konten => throw _privateConstructorUsedError;
   String get penulis => throw _privateConstructorUsedError;
   String get kategori => throw _privateConstructorUsedError;
+  @JsonKey(name: 'gambar_url')
+  String? get gambarUrl => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_published')
+  bool get isPublished => throw _privateConstructorUsedError;
   @JsonKey(name: 'tanggal_terbit')
   String get tanggalTerbit => throw _privateConstructorUsedError;
 
@@ -42,11 +45,13 @@ abstract class $BeritaModelCopyWith<$Res> {
       _$BeritaModelCopyWithImpl<$Res, BeritaModel>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'berita_id') int beritaId,
+      {int id,
       String judul,
       String konten,
       String penulis,
       String kategori,
+      @JsonKey(name: 'gambar_url') String? gambarUrl,
+      @JsonKey(name: 'is_published') bool isPublished,
       @JsonKey(name: 'tanggal_terbit') String tanggalTerbit});
 }
 
@@ -63,17 +68,19 @@ class _$BeritaModelCopyWithImpl<$Res, $Val extends BeritaModel>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? beritaId = null,
+    Object? id = null,
     Object? judul = null,
     Object? konten = null,
     Object? penulis = null,
     Object? kategori = null,
+    Object? gambarUrl = freezed,
+    Object? isPublished = null,
     Object? tanggalTerbit = null,
   }) {
     return _then(_value.copyWith(
-      beritaId: null == beritaId
-          ? _value.beritaId
-          : beritaId // ignore: cast_nullable_to_non_nullable
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
               as int,
       judul: null == judul
           ? _value.judul
@@ -91,6 +98,14 @@ class _$BeritaModelCopyWithImpl<$Res, $Val extends BeritaModel>
           ? _value.kategori
           : kategori // ignore: cast_nullable_to_non_nullable
               as String,
+      gambarUrl: freezed == gambarUrl
+          ? _value.gambarUrl
+          : gambarUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isPublished: null == isPublished
+          ? _value.isPublished
+          : isPublished // ignore: cast_nullable_to_non_nullable
+              as bool,
       tanggalTerbit: null == tanggalTerbit
           ? _value.tanggalTerbit
           : tanggalTerbit // ignore: cast_nullable_to_non_nullable
@@ -108,11 +123,13 @@ abstract class _$$BeritaModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'berita_id') int beritaId,
+      {int id,
       String judul,
       String konten,
       String penulis,
       String kategori,
+      @JsonKey(name: 'gambar_url') String? gambarUrl,
+      @JsonKey(name: 'is_published') bool isPublished,
       @JsonKey(name: 'tanggal_terbit') String tanggalTerbit});
 }
 
@@ -127,17 +144,19 @@ class __$$BeritaModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? beritaId = null,
+    Object? id = null,
     Object? judul = null,
     Object? konten = null,
     Object? penulis = null,
     Object? kategori = null,
+    Object? gambarUrl = freezed,
+    Object? isPublished = null,
     Object? tanggalTerbit = null,
   }) {
     return _then(_$BeritaModelImpl(
-      beritaId: null == beritaId
-          ? _value.beritaId
-          : beritaId // ignore: cast_nullable_to_non_nullable
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
               as int,
       judul: null == judul
           ? _value.judul
@@ -155,6 +174,14 @@ class __$$BeritaModelImplCopyWithImpl<$Res>
           ? _value.kategori
           : kategori // ignore: cast_nullable_to_non_nullable
               as String,
+      gambarUrl: freezed == gambarUrl
+          ? _value.gambarUrl
+          : gambarUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isPublished: null == isPublished
+          ? _value.isPublished
+          : isPublished // ignore: cast_nullable_to_non_nullable
+              as bool,
       tanggalTerbit: null == tanggalTerbit
           ? _value.tanggalTerbit
           : tanggalTerbit // ignore: cast_nullable_to_non_nullable
@@ -167,19 +194,20 @@ class __$$BeritaModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$BeritaModelImpl implements _BeritaModel {
   const _$BeritaModelImpl(
-      {@JsonKey(name: 'berita_id') required this.beritaId,
+      {required this.id,
       required this.judul,
       required this.konten,
       required this.penulis,
       required this.kategori,
+      @JsonKey(name: 'gambar_url') this.gambarUrl,
+      @JsonKey(name: 'is_published') required this.isPublished,
       @JsonKey(name: 'tanggal_terbit') required this.tanggalTerbit});
 
   factory _$BeritaModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$BeritaModelImplFromJson(json);
 
   @override
-  @JsonKey(name: 'berita_id')
-  final int beritaId;
+  final int id;
   @override
   final String judul;
   @override
@@ -189,12 +217,18 @@ class _$BeritaModelImpl implements _BeritaModel {
   @override
   final String kategori;
   @override
+  @JsonKey(name: 'gambar_url')
+  final String? gambarUrl;
+  @override
+  @JsonKey(name: 'is_published')
+  final bool isPublished;
+  @override
   @JsonKey(name: 'tanggal_terbit')
   final String tanggalTerbit;
 
   @override
   String toString() {
-    return 'BeritaModel(beritaId: $beritaId, judul: $judul, konten: $konten, penulis: $penulis, kategori: $kategori, tanggalTerbit: $tanggalTerbit)';
+    return 'BeritaModel(id: $id, judul: $judul, konten: $konten, penulis: $penulis, kategori: $kategori, gambarUrl: $gambarUrl, isPublished: $isPublished, tanggalTerbit: $tanggalTerbit)';
   }
 
   @override
@@ -202,21 +236,24 @@ class _$BeritaModelImpl implements _BeritaModel {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$BeritaModelImpl &&
-            (identical(other.beritaId, beritaId) ||
-                other.beritaId == beritaId) &&
+            (identical(other.id, id) || other.id == id) &&
             (identical(other.judul, judul) || other.judul == judul) &&
             (identical(other.konten, konten) || other.konten == konten) &&
             (identical(other.penulis, penulis) || other.penulis == penulis) &&
             (identical(other.kategori, kategori) ||
                 other.kategori == kategori) &&
+            (identical(other.gambarUrl, gambarUrl) ||
+                other.gambarUrl == gambarUrl) &&
+            (identical(other.isPublished, isPublished) ||
+                other.isPublished == isPublished) &&
             (identical(other.tanggalTerbit, tanggalTerbit) ||
                 other.tanggalTerbit == tanggalTerbit));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, beritaId, judul, konten, penulis, kategori, tanggalTerbit);
+  int get hashCode => Object.hash(runtimeType, id, judul, konten, penulis,
+      kategori, gambarUrl, isPublished, tanggalTerbit);
 
   @JsonKey(ignore: true)
   @override
@@ -234,11 +271,13 @@ class _$BeritaModelImpl implements _BeritaModel {
 
 abstract class _BeritaModel implements BeritaModel {
   const factory _BeritaModel(
-      {@JsonKey(name: 'berita_id') required final int beritaId,
+      {required final int id,
       required final String judul,
       required final String konten,
       required final String penulis,
       required final String kategori,
+      @JsonKey(name: 'gambar_url') final String? gambarUrl,
+      @JsonKey(name: 'is_published') required final bool isPublished,
       @JsonKey(name: 'tanggal_terbit')
       required final String tanggalTerbit}) = _$BeritaModelImpl;
 
@@ -246,8 +285,7 @@ abstract class _BeritaModel implements BeritaModel {
       _$BeritaModelImpl.fromJson;
 
   @override
-  @JsonKey(name: 'berita_id')
-  int get beritaId;
+  int get id;
   @override
   String get judul;
   @override
@@ -256,6 +294,12 @@ abstract class _BeritaModel implements BeritaModel {
   String get penulis;
   @override
   String get kategori;
+  @override
+  @JsonKey(name: 'gambar_url')
+  String? get gambarUrl;
+  @override
+  @JsonKey(name: 'is_published')
+  bool get isPublished;
   @override
   @JsonKey(name: 'tanggal_terbit')
   String get tanggalTerbit;
