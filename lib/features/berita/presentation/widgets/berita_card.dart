@@ -5,11 +5,13 @@ import '../../domain/entities/berita.dart';
 class BeritaCard extends StatelessWidget {
   final Berita berita;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
 
   const BeritaCard({
     super.key,
     required this.berita,
     this.onTap,
+    this.onEdit,
   });
 
   @override
@@ -43,23 +45,34 @@ class BeritaCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 8.w),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                      vertical: 4.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
-                      borderRadius: BorderRadius.circular(4.r),
-                    ),
-                    child: Text(
-                      berita.kategori,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: Colors.blue,
-                        fontWeight: FontWeight.w500,
+                  Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 4.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.shade50,
+                          borderRadius: BorderRadius.circular(4.r),
+                        ),
+                        child: Text(
+                          berita.kategori,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: Colors.blue,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
-                    ),
+                      SizedBox(width: 8.w),
+                      IconButton(
+                        icon: Icon(Icons.edit, size: 20.sp, color: Colors.grey),
+                        onPressed: onEdit,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
                   ),
                 ],
               ),

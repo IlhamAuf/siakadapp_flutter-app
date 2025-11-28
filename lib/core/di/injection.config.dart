@@ -11,7 +11,7 @@
 import 'package:dio/dio.dart' as _i5;
 import 'package:get_it/get_it.dart' as _i1;
 import 'package:injectable/injectable.dart' as _i2;
-import 'package:siakadapp/core/di/register_module.dart' as _i72;
+import 'package:siakadapp/core/di/register_module.dart' as _i73;
 import 'package:siakadapp/core/network/dio_client.dart' as _i4;
 import 'package:siakadapp/features/absensi/data/datasources/absensi_remote_datasource.dart'
     as _i43;
@@ -35,8 +35,10 @@ import 'package:siakadapp/features/berita/domain/repositories/berita_repository.
     as _i51;
 import 'package:siakadapp/features/berita/domain/usecases/create_berita.dart'
     as _i53;
-import 'package:siakadapp/features/berita/presentation/bloc/berita_bloc.dart'
+import 'package:siakadapp/features/berita/domain/usecases/update_berita.dart'
     as _i71;
+import 'package:siakadapp/features/berita/presentation/bloc/berita_bloc.dart'
+    as _i72;
 import 'package:siakadapp/features/dosen/data/datasources/dosen_remote_datasource.dart'
     as _i6;
 import 'package:siakadapp/features/dosen/data/repositories/dosen_repository_impl.dart'
@@ -297,12 +299,15 @@ extension GetItInjectableX on _i1.GetIt {
         ));
     gh.factory<_i70.TahunAkademikBloc>(() =>
         _i70.TahunAkademikBloc(repository: gh<_i37.TahunAkademikRepository>()));
-    gh.factory<_i71.BeritaBloc>(() => _i71.BeritaBloc(
+    gh.lazySingleton<_i71.UpdateBerita>(
+        () => _i71.UpdateBerita(gh<_i51.BeritaRepository>()));
+    gh.factory<_i72.BeritaBloc>(() => _i72.BeritaBloc(
           repository: gh<_i51.BeritaRepository>(),
           createBerita: gh<_i53.CreateBerita>(),
+          updateBerita: gh<_i71.UpdateBerita>(),
         ));
     return this;
   }
 }
 
-class _$RegisterModule extends _i72.RegisterModule {}
+class _$RegisterModule extends _i73.RegisterModule {}

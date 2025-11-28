@@ -24,3 +24,12 @@ class CreateBeritaEvent extends BeritaEvent {
   @override
   List<Object?> get props => [berita];
 }
+
+class UpdateBeritaEvent extends BeritaEvent {
+  final Berita berita;
+
+  const UpdateBeritaEvent(this.berita);
+
+  @override
+  List<Object?> get props => [berita];
+}

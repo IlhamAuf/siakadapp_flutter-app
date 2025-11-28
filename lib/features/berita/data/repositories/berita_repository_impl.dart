@@ -48,6 +48,25 @@ class BeritaRepositoryImpl implements BeritaRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, Berita>> updateBerita(Berita berita) async {
+    try {
+      final data = {
+        'judul': berita.judul,
+        'konten': berita.konten,
+        'kategori': berita.kategori,
+        'gambar_url': berita.gambarUrl,
+        'is_published': berita.isPublished,
+      };
+      final response = await remoteDataSource.updateBerita(berita.id, data);
+      return Right(response.data!.toEntity());
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
   Failure _handleDioError(DioException e) {
     if (e.response?.statusCode == 401) {
       return const UnauthorizedFailure();

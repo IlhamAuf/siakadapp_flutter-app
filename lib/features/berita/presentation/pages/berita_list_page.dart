@@ -110,7 +110,18 @@ class _BeritaListViewState extends State<BeritaListView> {
               itemCount: state.beritaList.length,
               itemBuilder: (context, index) {
                 final berita = state.beritaList[index];
-                return BeritaCard(berita: berita);
+                return BeritaCard(
+                  berita: berita,
+                  onTap: () {
+                    context.push('/dashboard/berita/detail/${berita.id}', extra: berita);
+                  },
+                  onEdit: () async {
+                    await context.push('/dashboard/berita/edit/${berita.id}', extra: berita);
+                    if (mounted) {
+                      context.read<BeritaBloc>().add(const LoadBeritaList());
+                    }
+                  },
+                );
               },
             ),
           );

@@ -17,4 +17,7 @@ abstract class BeritaRemoteDataSource {
 
   @POST('/berita')
   Future<ApiResponse<BeritaModel>> createBerita(@Body() Map<String, dynamic> body);
+
+  @PUT('/berita/{id}')
+  Future<ApiResponse<BeritaModel>> updateBerita(@Path('id') int id, @Body() Map<String, dynamic> body);
 }

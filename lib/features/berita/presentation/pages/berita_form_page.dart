@@ -8,19 +8,23 @@ import '../../domain/entities/berita.dart';
 import '../bloc/berita_bloc.dart';
 
 class BeritaFormPage extends StatelessWidget {
-  const BeritaFormPage({super.key});
+  final Berita? berita;
+
+  const BeritaFormPage({super.key, this.berita});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => getIt<BeritaBloc>(),
-      child: const BeritaFormView(),
+      child: BeritaFormView(berita: berita),
     );
   }
 }
 
 class BeritaFormView extends StatefulWidget {
-  const BeritaFormView({super.key});
+  final Berita? berita;
+
+  const BeritaFormView({super.key, this.berita});
 
   @override
   State<BeritaFormView> createState() => _BeritaFormViewState();
@@ -28,11 +32,22 @@ class BeritaFormView extends StatefulWidget {
 
 class _BeritaFormViewState extends State<BeritaFormView> {
   final _formKey = GlobalKey<FormState>();
-  final _judulController = TextEditingController();
-  final _kontenController = TextEditingController();
-  final _kategoriController = TextEditingController();
-  final _gambarUrlController = TextEditingController();
-  bool _isPublished = true;
+  late TextEditingController _judulController;
+  late TextEditingController _kontenController;
+  late TextEditingController _kategoriController;
+  late TextEditingController _gambarUrlController;
+  late bool _isPublished;
+
+  @override
+  void initState() {
+    super.initState();
+    final berita = widget.berita;
+    _judulController = TextEditingController(text: berita?.judul ?? '');
+    _kontenController = TextEditingController(text: berita?.konten ?? '');
+    _kategoriController = TextEditingController(text: berita?.kategori ?? '');
+    _gambarUrlController = TextEditingController(text: berita?.gambarUrl ?? '');
+    _isPublished = berita?.isPublished ?? true;
+  }
 
   @override
   void dispose() {
@@ -46,17 +61,21 @@ class _BeritaFormViewState extends State<BeritaFormView> {
   void _submit() {
     if (_formKey.currentState!.validate()) {
       final berita = Berita(
-        id: 0, // ID will be ignored by backend for creation
+        id: widget.berita?.id ?? 0,
         judul: _judulController.text,
         konten: _kontenController.text,
-        penulis: '', // Backend handles this
+        penulis: widget.berita?.penulis ?? '', // Backend handles this for create, preserve for update
         kategori: _kategoriController.text,
         gambarUrl: _gambarUrlController.text.isEmpty ? null : _gambarUrlController.text,
         isPublished: _isPublished,
-        tanggalTerbit: '', // Backend handles this
+        tanggalTerbit: widget.berita?.tanggalTerbit ?? '', // Backend handles this
       );
 
-      context.read<BeritaBloc>().add(CreateBeritaEvent(berita));
+      if (widget.berita != null) {
+        context.read<BeritaBloc>().add(UpdateBeritaEvent(berita));
+      } else {
+        context.read<BeritaBloc>().add(CreateBeritaEvent(berita));
+      }
     }
   }
 
@@ -67,7 +86,7 @@ class _BeritaFormViewState extends State<BeritaFormView> {
       listener: (context, state) {
         if (state.formStatus == BeritaFormStatus.success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message ?? 'Berita berhasil ditambahkan')),
+            SnackBar(content: Text(state.message ?? (widget.berita != null ? 'Berita berhasil diperbarui' : 'Berita berhasil ditambahkan'))),
           );
           context.pop(); // Go back to list
         } else if (state.formStatus == BeritaFormStatus.failure) {
@@ -78,7 +97,7 @@ class _BeritaFormViewState extends State<BeritaFormView> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Tambah Berita'),
+          title: Text(widget.berita != null ? 'Edit Berita' : 'Tambah Berita'),
         ),
         body: BlocBuilder<BeritaBloc, BeritaState>(
           builder: (context, state) {
@@ -162,7 +181,7 @@ class _BeritaFormViewState extends State<BeritaFormView> {
                         style: ElevatedButton.styleFrom(
                           padding: EdgeInsets.symmetric(vertical: 16.h),
                         ),
-                        child: const Text('Simpan Berita'),
+                        child: Text(widget.berita != null ? 'Simpan Perubahan' : 'Simpan Berita'),
                       ),
                     ),
                   ],

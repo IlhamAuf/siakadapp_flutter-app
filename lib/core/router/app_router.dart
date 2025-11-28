@@ -20,8 +20,10 @@ import '../../features/tagihan/presentation/pages/tagihan_list_page.dart';
 import '../../features/tagihan/presentation/pages/tagihan_form_page.dart';
 import '../../features/kelas/domain/entities/kelas.dart';
 import '../../features/pembayaran/presentation/pages/pembayaran_list_page.dart';
+import '../../features/berita/domain/entities/berita.dart';
 import '../../features/berita/presentation/pages/berita_list_page.dart';
 import '../../features/berita/presentation/pages/berita_form_page.dart';
+import '../../features/berita/presentation/pages/berita_detail_page.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -136,6 +138,20 @@ class AppRouter {
               GoRoute(
                 path: 'create',
                 builder: (context, state) => const BeritaFormPage(),
+              ),
+              GoRoute(
+                path: 'edit/:id',
+                builder: (context, state) {
+                  final berita = state.extra as Berita;
+                  return BeritaFormPage(berita: berita);
+                },
+              ),
+              GoRoute(
+                path: 'detail/:id',
+                builder: (context, state) {
+                  final berita = state.extra as Berita;
+                  return BeritaDetailPage(berita: berita);
+                },
               ),
             ],
           ),
