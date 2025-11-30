@@ -277,7 +277,7 @@ class __$$MahasiswaModelImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$MahasiswaModelImpl implements _MahasiswaModel {
+class _$MahasiswaModelImpl extends _MahasiswaModel {
   const _$MahasiswaModelImpl(
       {@JsonKey(name: 'mahasiswa_id') required this.mahasiswaId,
       @JsonKey(name: 'prodi_id') required this.prodiId,
@@ -292,7 +292,8 @@ class _$MahasiswaModelImpl implements _MahasiswaModel {
       @JsonKey(name: 'ipk_kumulatif') this.ipkKumulatif,
       @JsonKey(name: 'total_sks_lulus') this.totalSksLulus,
       @JsonKey(name: 'nama_prodi') this.namaProdi,
-      @JsonKey(name: 'nama_dosen_pa') this.namaDosenPa});
+      @JsonKey(name: 'nama_dosen_pa') this.namaDosenPa})
+      : super._();
 
   factory _$MahasiswaModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$MahasiswaModelImplFromJson(json);
@@ -405,7 +406,7 @@ class _$MahasiswaModelImpl implements _MahasiswaModel {
   }
 }
 
-abstract class _MahasiswaModel implements MahasiswaModel {
+abstract class _MahasiswaModel extends MahasiswaModel {
   const factory _MahasiswaModel(
       {@JsonKey(name: 'mahasiswa_id') required final int mahasiswaId,
       @JsonKey(name: 'prodi_id') required final int prodiId,
@@ -422,6 +423,7 @@ abstract class _MahasiswaModel implements MahasiswaModel {
       @JsonKey(name: 'nama_prodi') final String? namaProdi,
       @JsonKey(name: 'nama_dosen_pa')
       final String? namaDosenPa}) = _$MahasiswaModelImpl;
+  const _MahasiswaModel._() : super._();
 
   factory _MahasiswaModel.fromJson(Map<String, dynamic> json) =
       _$MahasiswaModelImpl.fromJson;

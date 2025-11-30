@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../domain/entities/mata_kuliah.dart';
+
 part 'mata_kuliah_model.freezed.dart';
 part 'mata_kuliah_model.g.dart';
 
@@ -17,8 +19,24 @@ class MataKuliahModel with _$MataKuliahModel {
     @JsonKey(name: 'nama_kurikulum') String? namaKurikulum,
   }) = _MataKuliahModel;
 
+  const MataKuliahModel._();
+
   factory MataKuliahModel.fromJson(Map<String, dynamic> json) =>
       _$MataKuliahModelFromJson(json);
+
+  MataKuliah toEntity() {
+    return MataKuliah(
+      matakuliahId: matakuliahId,
+      kurikulumId: kurikulumId,
+      kodeMk: kodeMk,
+      namaMk: namaMk,
+      sks: sks,
+      semesterWajib: semesterWajib,
+      tipeMk: tipeMk,
+      deskripsi: deskripsi,
+      namaKurikulum: namaKurikulum,
+    );
+  }
 }
 
 @freezed

@@ -2,6 +2,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../core/network/models/pagination_meta.dart';
 
+import '../../domain/entities/mahasiswa.dart';
+
 part 'mahasiswa_model.freezed.dart';
 part 'mahasiswa_model.g.dart';
 
@@ -24,8 +26,29 @@ class MahasiswaModel with _$MahasiswaModel {
     @JsonKey(name: 'nama_dosen_pa') String? namaDosenPa,
   }) = _MahasiswaModel;
 
+  const MahasiswaModel._();
+
   factory MahasiswaModel.fromJson(Map<String, dynamic> json) =>
       _$MahasiswaModelFromJson(json);
+
+  Mahasiswa toEntity() {
+    return Mahasiswa(
+      mahasiswaId: mahasiswaId,
+      prodiId: prodiId,
+      dosenPaId: dosenPaId,
+      nim: nim,
+      namaMahasiswa: namaMahasiswa,
+      angkatan: angkatan,
+      email: email,
+      noTelp: noTelp ?? '',
+      alamat: alamat ?? '',
+      statusMahasiswa: statusMahasiswa,
+      ipkKumulatif: ipkKumulatif,
+      totalSksLulus: totalSksLulus,
+      namaProdi: namaProdi,
+      namaDosenPa: namaDosenPa,
+    );
+  }
 }
 
 @freezed

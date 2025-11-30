@@ -19,9 +19,17 @@ class _MataKuliahRemoteDataSource implements MataKuliahRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<MataKuliahResponse> getAllMataKuliah(String? query) async {
+  Future<MataKuliahResponse> getAllMataKuliah({
+    int? page,
+    int? perPage,
+    String? query,
+  }) async {
     const _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'q': query};
+    final queryParameters = <String, dynamic>{
+      r'page': page,
+      r'per_page': perPage,
+      r'q': query,
+    };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
