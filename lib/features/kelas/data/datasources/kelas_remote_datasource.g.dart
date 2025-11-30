@@ -19,9 +19,16 @@ class _KelasRemoteDataSource implements KelasRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<ApiResponse<List<KelasModel>>> getKelas() async {
+  Future<ApiResponse<List<KelasModel>>> getKelas({
+    int? page,
+    int? perPage,
+  }) async {
     const _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'page': page,
+      r'per_page': perPage,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio.fetch<Map<String, dynamic>>(

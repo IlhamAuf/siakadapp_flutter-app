@@ -38,20 +38,29 @@ class KrsRepositoryImpl implements KrsRepository {
       }
       
       var krsList = List<KrsModel>.from(response.data!);
-      
+        
       // Hydrate data
       try {
         // Fetch related data in parallel
         final results = await Future.wait([
-          mahasiswaRemoteDataSource.getAllMahasiswa(perPage: 1000), // Fetch all students
-          kelasRemoteDataSource.getKelas(),
-          mataKuliahRemoteDataSource.getAllMataKuliah(perPage: 1000), // Fetch all courses
+          mahasiswaRemoteDataSource.getAllMahasiswa(perPage: 1000),
+          kelasRemoteDataSource.getKelas(perPage: 1000),
+          mataKuliahRemoteDataSource.getAllMataKuliah(perPage: 1000),
         ]);
 
         final mahasiswaResponse = results[0] as MahasiswaResponse;
         final kelasResponse = results[1] as ApiResponse<List<KelasModel>>;
         final mataKuliahResponse = results[2] as MataKuliahResponse;
         
+        
+        print('=' * 80);
+        print('MAHASISWA COUNT: ${mahasiswaResponse.data.length} students');
+        print('COURSES COUNT: ${mataKuliahResponse.data.length} courses');
+        print('=' * 80);
+        if (mataKuliahResponse.data.isNotEmpty) {
+          print('Hydration Debug: First course ID: ${mataKuliahResponse.data.first.matakuliahId}');
+        }
+
         final mahasiswaMap = {
           for (var m in mahasiswaResponse.data) m.mahasiswaId: m
         };
@@ -72,14 +81,29 @@ class KrsRepositoryImpl implements KrsRepository {
           // Hydrate Kelas with MataKuliah
           if (kelas != null) {
             final mataKuliah = mataKuliahMap[kelas.matakuliahId];
+            if (mataKuliah == null) {
+               print('Hydration Debug: MataKuliah not found for Kelas ${kelas.kelasId} with MK ID ${kelas.matakuliahId}');
+            } else {
+               // print('Hydration Debug: Found MataKuliah ${mataKuliah.namaMk} for Kelas ${kelas.kelasId}');
+            }
             kelas = kelas.copyWith(mataKuliah: mataKuliah?.toEntity());
+          } else {
+             print('Hydration Debug: Kelas not found for KRS ${krs.krsId} with Kelas ID ${krs.kelasId}');
           }
           
-          return krs.copyWith(
+          final hydratedKrs = krs.copyWith(
             mahasiswa: mahasiswa?.toEntity(),
             kelas: kelas,
             mataKuliah: kelas?.mataKuliah,
           ) as KrsModel;
+
+          if (hydratedKrs.mataKuliah == null) {
+             print('Hydration Debug: FAILED to set mataKuliah for KRS ${krs.krsId}. Kelas MK: ${kelas?.mataKuliah?.namaMk}');
+          } else {
+             print('Hydration Debug: SUCCESS setting mataKuliah ${hydratedKrs.mataKuliah?.namaMk} for KRS ${krs.krsId}');
+          }
+
+          return hydratedKrs;
         }).toList();
         
       } catch (e) {
