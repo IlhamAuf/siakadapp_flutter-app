@@ -24,6 +24,13 @@ import '../../features/berita/domain/entities/berita.dart';
 import '../../features/berita/presentation/pages/berita_list_page.dart';
 import '../../features/berita/presentation/pages/berita_form_page.dart';
 import '../../features/berita/presentation/pages/berita_detail_page.dart';
+import '../../features/student_portal/presentation/pages/student_dashboard_page.dart';
+import '../../features/student_portal/presentation/pages/student_krs_page.dart';
+import '../../features/student_portal/presentation/pages/student_jadwal_page.dart';
+import '../../features/student_portal/presentation/pages/student_nilai_page.dart';
+import '../../features/student_portal/presentation/pages/student_tagihan_page.dart';
+import '../../features/student_portal/presentation/pages/student_berita_page.dart';
+import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -40,7 +47,13 @@ class AppRouter {
       }
 
       if (isLoggedIn && isLoggingIn) {
-        return '/dashboard';
+        // Redirect based on user role
+        final role = authState.user.role;
+        if (role == 'mahasiswa') {
+          return '/student';
+        } else {
+          return '/dashboard'; // admin or dosen
+        }
       }
 
       return null;
@@ -154,6 +167,36 @@ class AppRouter {
                 },
               ),
             ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/student',
+        builder: (context, state) => const StudentDashboardPage(),
+        routes: [
+          GoRoute(
+            path: 'krs',
+            builder: (context, state) => const StudentKrsPage(),
+          ),
+          GoRoute(
+            path: 'jadwal',
+            builder: (context, state) => const StudentJadwalPage(),
+          ),
+          GoRoute(
+            path: 'nilai',
+            builder: (context, state) => const StudentNilaiPage(),
+          ),
+          GoRoute(
+            path: 'tagihan',
+            builder: (context, state) => const StudentTagihanPage(),
+          ),
+          GoRoute(
+            path: 'berita',
+            builder: (context, state) => const StudentBeritaPage(),
+          ),
+          GoRoute(
+            path: 'absensi',
+            builder: (context, state) => const StudentAbsensiPage(),
           ),
         ],
       ),

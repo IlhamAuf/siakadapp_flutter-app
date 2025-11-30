@@ -45,7 +45,13 @@ class _LoginPageState extends State<LoginPage> {
         child: BlocConsumer<AuthBloc, AuthState>(
           listener: (context, state) {
             if (state is AuthSuccess) {
-              context.go('/dashboard');
+              // Navigate based on user role
+              final role = state.user.role;
+              if (role == 'mahasiswa') {
+                context.go('/student');
+              } else {
+                context.go('/dashboard'); // admin or dosen
+              }
             } else if (state is AuthFailure) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
