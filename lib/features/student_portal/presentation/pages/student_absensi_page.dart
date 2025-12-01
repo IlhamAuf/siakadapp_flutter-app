@@ -42,3 +42,5 @@ class StudentAbsensiPage extends StatelessWidget {
     );
   }
 }
+//contoh isi
+//contoh lagi kedua
