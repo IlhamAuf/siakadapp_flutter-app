@@ -17,7 +17,7 @@ class MataKuliahRepositoryImpl implements MataKuliahRepository {
   @override
   Future<Either<Failure, List<MataKuliahModel>>> getAllMataKuliah({String? query}) async {
     try {
-      final response = await remoteDataSource.getAllMataKuliah(query);
+      final response = await remoteDataSource.getAllMataKuliah(query: query);
       return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));

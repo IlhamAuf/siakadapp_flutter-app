@@ -24,7 +24,7 @@ class _MahasiswaFormPageState extends State<MahasiswaFormPage> {
   final _telpController = TextEditingController();
   final _alamatController = TextEditingController();
   int? _selectedProdiId;
-  int? _selectedDosenPaId;
+  int? _selectedDosenPaId = -1; // -1 means no selection
   String _selectedStatus = 'Aktif';
 
   final List<String> _statusList = [
@@ -48,7 +48,7 @@ class _MahasiswaFormPageState extends State<MahasiswaFormPage> {
       _telpController.text = widget.mahasiswa!.noTelp ?? '';
       _alamatController.text = widget.mahasiswa!.alamat ?? '';
       _selectedProdiId = widget.mahasiswa!.prodiId;
-      _selectedDosenPaId = widget.mahasiswa!.dosenPaId;
+      _selectedDosenPaId = widget.mahasiswa!.dosenPaId ?? -1;
       _selectedStatus = widget.mahasiswa!.statusMahasiswa;
     }
     context.read<MahasiswaBloc>().add(LoadFormData());
@@ -82,7 +82,7 @@ class _MahasiswaFormPageState extends State<MahasiswaFormPage> {
               UpdateMahasiswa(
                 id: widget.mahasiswa!.mahasiswaId,
                 prodiId: _selectedProdiId!,
-                dosenPaId: _selectedDosenPaId,
+                dosenPaId: _selectedDosenPaId == -1 ? null : _selectedDosenPaId,
                 nim: _nimController.text.trim(),
                 namaMahasiswa: _namaController.text.trim(),
                 angkatan: int.parse(_angkatanController.text),
@@ -96,7 +96,7 @@ class _MahasiswaFormPageState extends State<MahasiswaFormPage> {
         context.read<MahasiswaBloc>().add(
               CreateMahasiswa(
                 prodiId: _selectedProdiId!,
-                dosenPaId: _selectedDosenPaId,
+                dosenPaId: _selectedDosenPaId == -1 ? null : _selectedDosenPaId,
                 nim: _nimController.text.trim(),
                 namaMahasiswa: _namaController.text.trim(),
                 angkatan: int.parse(_angkatanController.text),
@@ -181,7 +181,7 @@ class _MahasiswaFormPageState extends State<MahasiswaFormPage> {
                     ),
                     items: [
                       const DropdownMenuItem<int>(
-                        value: null,
+                        value: -1,
                         child: Text('- Pilih Dosen PA -'),
                       ),
                       ...state.dosenList.map((dosen) {

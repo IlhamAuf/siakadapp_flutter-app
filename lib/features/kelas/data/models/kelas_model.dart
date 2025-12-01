@@ -45,4 +45,26 @@ class KelasModel extends Kelas {
       'dosen': (dosen as DosenModel?)?.toJson(),
     };
   }
+
+  KelasModel copyWith({
+    int? kelasId,
+    int? matakuliahId,
+    int? tahunAkademikId,
+    int? dosenId,
+    String? namaKelas,
+    int? kuota,
+    MataKuliah? mataKuliah,
+    Dosen? dosen,
+  }) {
+    return KelasModel(
+      kelasId: kelasId ?? this.kelasId,
+      matakuliahId: matakuliahId ?? this.matakuliahId,
+      tahunAkademikId: tahunAkademikId ?? this.tahunAkademikId,
+      dosenId: dosenId ?? this.dosenId,
+      namaKelas: namaKelas ?? this.namaKelas,
+      kuota: kuota ?? this.kuota,
+      mataKuliah: mataKuliah ?? this.mataKuliah,
+      dosen: dosen ?? this.dosen,
+    );
+  }
 }

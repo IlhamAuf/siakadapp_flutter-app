@@ -14,7 +14,11 @@ abstract class MataKuliahRemoteDataSource {
       _MataKuliahRemoteDataSource;
 
   @GET('/mata-kuliah')
-  Future<MataKuliahResponse> getAllMataKuliah(@Query('q') String? query);
+  Future<MataKuliahResponse> getAllMataKuliah({
+    @Query('page') int? page,
+    @Query('per_page') int? perPage,
+    @Query('q') String? query,
+  });
 
   @GET('/mata-kuliah/{id}')
   Future<MataKuliahModel> getMataKuliahById(@Path('id') int id);

@@ -62,4 +62,32 @@ class KrsModel extends Krs {
       'mata_kuliah': (mataKuliah as MataKuliahModel?)?.toJson(),
     };
   }
+
+  KrsModel copyWith({
+    int? krsId,
+    int? mahasiswaId,
+    int? kelasId,
+    int? tahunAkademikId,
+    String? statusPersetujuan,
+    bool? disetujuiOlehDosenPa,
+    String? waktuPengambilan,
+    Mahasiswa? mahasiswa,
+    Kelas? kelas,
+    TahunAkademik? tahunAkademik,
+    MataKuliah? mataKuliah,
+  }) {
+    return KrsModel(
+      krsId: krsId ?? this.krsId,
+      mahasiswaId: mahasiswaId ?? this.mahasiswaId,
+      kelasId: kelasId ?? this.kelasId,
+      tahunAkademikId: tahunAkademikId ?? this.tahunAkademikId,
+      statusPersetujuan: statusPersetujuan ?? this.statusPersetujuan,
+      disetujuiOlehDosenPa: disetujuiOlehDosenPa ?? this.disetujuiOlehDosenPa,
+      waktuPengambilan: waktuPengambilan ?? this.waktuPengambilan,
+      mahasiswa: mahasiswa ?? this.mahasiswa,
+      kelas: kelas ?? this.kelas,
+      tahunAkademik: tahunAkademik ?? this.tahunAkademik,
+      mataKuliah: mataKuliah ?? this.mataKuliah,
+    );
+  }
 }

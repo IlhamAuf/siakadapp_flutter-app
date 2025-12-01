@@ -32,6 +32,12 @@ class AppStrings {
   // Dashboard
   static const String dashboard = 'Dashboard';
   static const String welcome = 'Selamat Datang';
+  static const String studentDashboard = 'Dashboard Mahasiswa';
+
+  // Student Portal
+  static const String jadwal = 'Jadwal';
+  static const String nilai = 'Nilai';
+  static const String absensi = 'Absensi';
 
   // Fakultas
   static const String fakultas = 'Fakultas';

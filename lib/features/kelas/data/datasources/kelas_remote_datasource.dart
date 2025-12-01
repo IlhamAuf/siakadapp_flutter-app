@@ -13,7 +13,10 @@ abstract class KelasRemoteDataSource {
   factory KelasRemoteDataSource(@Named('dio') Dio dio) = _KelasRemoteDataSource;
 
   @GET('/kelas')
-  Future<ApiResponse<List<KelasModel>>> getKelas();
+  Future<ApiResponse<List<KelasModel>>> getKelas({
+    @Query('page') int? page,
+    @Query('per_page') int? perPage,
+  });
 
   @GET('/kelas/{id}')
   Future<ApiResponse<KelasModel>> getKelasById(@Path('id') int id);

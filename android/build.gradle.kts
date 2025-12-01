@@ -5,6 +5,28 @@ allprojects {
     }
 }
 
+// Auto-assign namespace for libraries that don't have it defined
+subprojects {
+    afterEvaluate {
+        if (project.hasProperty("android")) {
+            val androidExt = project.extensions.findByName("android")
+            if (androidExt != null) {
+                try {
+                    val namespaceMethod = androidExt.javaClass.getMethod("getNamespace")
+                    val currentNamespace = namespaceMethod.invoke(androidExt) as? String
+                    
+                    if (currentNamespace == null || currentNamespace.isEmpty()) {
+                        val setNamespaceMethod = androidExt.javaClass.getMethod("setNamespace", String::class.java)
+                        setNamespaceMethod.invoke(androidExt, project.group.toString())
+                    }
+                } catch (e: Exception) {
+                    // Ignore if methods don't exist
+                }
+            }
+        }
+    }
+}
+
 val newBuildDir: Directory =
     rootProject.layout.buildDirectory
         .dir("../../build")

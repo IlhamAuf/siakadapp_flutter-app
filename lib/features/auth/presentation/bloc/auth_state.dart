@@ -30,3 +30,16 @@ class AuthFailure extends AuthState {
 }
 
 class Unauthenticated extends AuthState {}
+
+class RegistrationSuccess extends AuthState {
+  final UserModel user;
+  final String message;
+
+  const RegistrationSuccess({
+    required this.user,
+    required this.message,
+  });
+
+  @override
+  List<Object?> get props => [user, message];
+}

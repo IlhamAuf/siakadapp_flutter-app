@@ -45,7 +45,13 @@ class _LoginPageState extends State<LoginPage> {
         child: BlocConsumer<AuthBloc, AuthState>(
           listener: (context, state) {
             if (state is AuthSuccess) {
-              context.go('/dashboard');
+              // Navigate based on user role
+              final role = state.user.role;
+              if (role == 'mahasiswa') {
+                context.go('/student');
+              } else {
+                context.go('/dashboard'); // admin or dosen
+              }
             } else if (state is AuthFailure) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -142,6 +148,46 @@ class _LoginPageState extends State<LoginPage> {
                         text: AppStrings.login,
                         onPressed: isLoading ? null : _login,
                         isLoading: isLoading,
+                      ),
+                      SizedBox(height: 24.h),
+
+                      // Divider
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            child: Text(
+                              'Belum punya akun?',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Colors.grey,
+                                  ),
+                            ),
+                          ),
+                          const Expanded(child: Divider()),
+                        ],
+                      ),
+                      SizedBox(height: 16.h),
+
+                      // Mahasiswa Registration Button
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.school_outlined),
+                        label: const Text('Daftar sebagai Mahasiswa'),
+                        onPressed: isLoading ? null : () => context.go('/register/mahasiswa'),
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(vertical: 12.h),
+                        ),
+                      ),
+                      SizedBox(height: 12.h),
+
+                      // Dosen Registration Button
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.person_outline),
+                        label: const Text('Daftar sebagai Dosen'),
+                        onPressed: isLoading ? null : () => context.go('/register/dosen'),
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(vertical: 12.h),
+                        ),
                       ),
                     ],
                   ),

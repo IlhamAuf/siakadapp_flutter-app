@@ -7,6 +7,8 @@ import '../datasources/auth_local_datasource.dart';
 import '../datasources/auth_remote_datasource.dart';
 import '../models/change_password_request.dart';
 import '../models/login_request.dart';
+import '../models/register_mahasiswa_request.dart';
+import '../models/register_dosen_request.dart';
 import 'package:injectable/injectable.dart';
 import '../models/user_model.dart';
 
@@ -127,6 +129,102 @@ class AuthRepositoryImpl implements AuthRepository {
       return Right(token);
     } on CacheException catch (e) {
       return Left(CacheFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserModel>> registerMahasiswa({
+    required int mahasiswaId,
+    required String username,
+    required String password,
+  }) async {
+    try {
+      final response = await remoteDataSource.registerMahasiswa(
+        RegisterMahasiswaRequest(
+          mahasiswaId: mahasiswaId,
+          username: username,
+          password: password,
+        ),
+      );
+
+      // Map register response to UserModel
+      final user = UserModel(
+        userId: response.data.penggunaId,
+        role: response.data.role,
+        namaLengkap: response.data.nama,
+        email: '', // Email not returned in register response
+      );
+
+      return Right(user);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 400) {
+        return Left(ValidationFailure(
+          (e.response?.data?['error'] as String?) ??
+          'Mahasiswa tidak ditemukan atau username sudah digunakan',
+        ));
+      } else if (e.response?.statusCode == 500) {
+        return Left(ServerFailure(
+          (e.response?.data?['error'] as String?) ??
+          'Gagal membuat akun, username mungkin sudah digunakan',
+        ));
+      } else if (e.error is NetworkException) {
+        return const Left(NetworkFailure());
+      }
+      return Left(ServerFailure(
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Terjadi kesalahan pada server',
+      ));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserModel>> registerDosen({
+    required int dosenId,
+    required String username,
+    required String password,
+  }) async {
+    try {
+      final response = await remoteDataSource.registerDosen(
+        RegisterDosenRequest(
+          dosenId: dosenId,
+          username: username,
+          password: password,
+        ),
+      );
+
+      // Map register response to UserModel
+      final user = UserModel(
+        userId: response.data.penggunaId,
+        role: response.data.role,
+        namaLengkap: response.data.nama,
+        email: '', // Email not returned in register response
+      );
+
+      return Right(user);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 400) {
+        return Left(ValidationFailure(
+          (e.response?.data?['error'] as String?) ??
+          'Dosen tidak ditemukan atau username sudah digunakan',
+        ));
+      } else if (e.response?.statusCode == 500) {
+        return Left(ServerFailure(
+          (e.response?.data?['error'] as String?) ??
+          'Gagal membuat akun, username mungkin sudah digunakan',
+        ));
+      } else if (e.error is NetworkException) {
+        return const Left(NetworkFailure());
+      }
+      return Left(ServerFailure(
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Terjadi kesalahan pada server',
+      ));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
     }
   }
 }
