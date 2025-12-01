@@ -1,34 +1,37 @@
 # SIAKAD API Documentation
 
-Dokumentasi lengkap API SIAKAD. Dokumentasi ini dirancang agar mudah dipahami oleh pemula maupun profesional.
+Dokumentasi lengkap API SIAKAD v1.0 - Updated: December 2024
 
 ## 📋 Daftar Isi
 1. [Pendahuluan](#pendahuluan)
 2. [Authentication](#authentication)
-3. [Master Data (Admin)](#master-data-admin)
+3. [Image Upload](#image-upload)
+4. [Master Data (Admin)](#master-data-admin)
    - [Fakultas](#fakultas)
    - [Program Studi](#program-studi)
    - [Dosen](#dosen)
    - [Mata Kuliah](#mata-kuliah)
    - [Kurikulum](#kurikulum)
    - [Tahun Akademik](#tahun-akademik)
-4. [Akademik](#akademik)
+5. [Akademik](#akademik)
    - [Mahasiswa](#mahasiswa)
    - [Kelas](#kelas)
    - [KRS](#krs)
    - [Tugas](#tugas)
    - [Absensi](#absensi)
-5. [Keuangan](#keuangan)
+6. [Keuangan](#keuangan)
    - [Tagihan](#tagihan)
    - [Pembayaran](#pembayaran)
-6. [Informasi](#informasi)
+7. [Informasi](#informasi)
    - [Berita](#berita)
+8. [Debug](#debug)
 
 ---
 
 ## <a name="pendahuluan"></a>1. Pendahuluan
 
-**Base URL**: `http://localhost:8080/api/v1`
+**Base URL**: `http://localhost:8080/api/v1`  
+**Production URL**: `https://your-domain.com/api/v1`
 
 **Format Request & Response**: JSON (`application/json`)
 
@@ -47,12 +50,25 @@ Dokumentasi lengkap API SIAKAD. Dokumentasi ini dirancang agar mudah dipahami ol
 }
 ```
 
+**Pagination Response:**
+```json
+{
+  "message": "Success",
+  "data": [...],
+  "pagination": {
+    "total_data": 150,
+    "current_page": 1,
+    "per_page": 10
+  }
+}
+```
+
 ---
 
 ## <a name="authentication"></a>2. Authentication
 
 ### Login
-Masuk ke sistem untuk mendapatkan Token.
+Masuk ke sistem untuk mendapatkan JWT Token.
 
 - **URL**: `/auth/login`
 - **Method**: `POST`
@@ -70,11 +86,15 @@ Masuk ke sistem untuk mendapatkan Token.
 ```json
 {
   "token": "eyJhbGciOiJIUzI1NiIsInR...",
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR...",
+  "user_id": 1,
   "role": "admin",
-  "username": "admin"
+  "nama_lengkap": "Administrator",
+  "email": "admin@university.edu",
+  "expires_in": 86400
 }
 ```
-> **PENTING**: Token ini harus dikirim di Header setiap request selanjutnya.
+> **PENTING**: Token ini harus dikirim di Header setiap request selanjutnya.  
 > **Header**: `Authorization: Bearer <TOKEN>`
 
 ### Register Mahasiswa
@@ -87,37 +107,120 @@ Mendaftarkan akun mahasiswa baru.
 **Request Body:**
 ```json
 {
+  "mahasiswa_id": 100,
   "username": "mhs123",
-  "password": "password123",
-  "nim": "12345678",
-  "email": "mhs@univ.ac.id"
+  "password": "password123"
 }
 ```
 
-### Ganti Password
+**Response (201 Created):**
+```json
+{
+  "pengguna_id": 1,
+  "username": "mhs123",
+  "role": "mahasiswa",
+  "nama": "Rina Santoso"
+}
+```
+
+### Register Dosen
+Mendaftarkan akun dosen baru.
+
+- **URL**: `/auth/register/dosen`
+- **Method**: `POST`
+- **Auth**: Public
+
+**Request Body:**
+```json
+{
+  "dosen_id": 5,
+  "username": "dosen123",
+  "password": "password123"
+}
+```
+
+### Change Password
 Mengganti password user yang sedang login.
 
 - **URL**: `/auth/change-password`
 - **Method**: `PUT`
-- **Auth**: Bearer Token
+- **Auth**: Bearer Token (All Roles)
 
 **Request Body:**
 ```json
 {
   "old_password": "password123",
-  "new_password": "newpassword123"
+  "new_password": "newpassword456"
 }
 ```
 
 ---
 
-## <a name="master-data-admin"></a>3. Master Data (Admin)
+## <a name="image-upload"></a>3. Image Upload
+
+### Upload Profile Photo
+Upload foto profil mahasiswa dengan automatic JPEG compression.
+
+- **URL**: `/upload/profile`
+- **Method**: `POST`
+- **Auth**: Bearer Token
+- **Content-Type**: `multipart/form-data`
+
+**Form Data:**
+- `image`: File (JPG/PNG, max 5MB)
+
+**Response (200 OK):**
+```json
+{
+  "message": "Foto profile berhasil diupload",
+  "data": {
+    "file_name": "profiles/100_1234567890.jpg",
+    "file_url": "http://localhost/uploads/profiles/100_1234567890.jpg",
+    "file_size": 45632,
+    "content_type": "image/jpeg"
+  }
+}
+```
+
+> **Note**: Image akan di-compress otomatis menjadi 400x400px JPEG (quality 85%)
+
+### Upload Absensi Photo
+Upload foto saat absensi dengan GPS validation.
+
+- **URL**: `/upload/absensi`
+- **Method**: `POST`
+- **Auth**: Bearer Token
+- **Content-Type**: `multipart/form-data`
+
+**Form Data:**
+- `image`: File (JPG/PNG, max 2MB)
+- `kelas_id`: Integer (required)
+
+**Response (200 OK):**
+```json
+{
+  "message": "Foto absensi berhasil diupload",
+  "data": {
+    "file_name": "absensi/100_50_1234567890.jpg",
+    "file_url": "http://localhost/uploads/absensi/100_50_1234567890.jpg",
+    "file_size": 25632,
+    "content_type": "image/jpeg"
+  }
+}
+```
+
+> **Note**: Image akan di-compress otomatis menjadi 300x300px JPEG (quality 75%)
+
+---
+
+## <a name="master-data-admin"></a>4. Master Data (Admin)
 
 ### <a name="fakultas"></a>Fakultas
 
 #### Get All Fakultas
 - **URL**: `/fakultas`
 - **Method**: `GET`
+- **Auth**: Admin Only
 
 **Response:**
 ```json
@@ -136,6 +239,7 @@ Mengganti password user yang sedang login.
 #### Create Fakultas
 - **URL**: `/fakultas`
 - **Method**: `POST`
+- **Auth**: Admin Only
 
 **Request Body:**
 ```json
@@ -145,11 +249,19 @@ Mengganti password user yang sedang login.
 }
 ```
 
+#### Update/Delete Fakultas
+- `PUT /fakultas/:id` - Update fakultas
+- `GET /fakultas/:id` - Get by ID
+- `DELETE /fakultas/:id` - Delete fakultas
+
+---
+
 ### <a name="program-studi"></a>Program Studi
 
 #### Get All Prodi
 - **URL**: `/program-studi`
 - **Method**: `GET`
+- **Auth**: Admin Only
 
 **Response:**
 ```json
@@ -170,6 +282,7 @@ Mengganti password user yang sedang login.
 #### Create Prodi
 - **URL**: `/program-studi`
 - **Method**: `POST`
+- **Auth**: Admin Only
 
 **Request Body:**
 ```json
@@ -181,12 +294,21 @@ Mengganti password user yang sedang login.
 }
 ```
 
+#### Other Endpoints
+- `GET /program-studi/:id` - Get by ID
+- `GET /program-studi/fakultas/:fakultas_id` - Get by fakultas
+- `PUT /program-studi/:id` - Update
+- `DELETE /program-studi/:id` - Delete
+
+---
+
 ### <a name="dosen"></a>Dosen
 
-#### Get All Dosen (Search)
+#### Get All Dosen
 - **URL**: `/dosen`
 - **Method**: `GET`
-- **Query Params**: `?q=NamaAtauNIDN`
+- **Auth**: Admin Only
+- **Query Params**: `?q=NamaAtauNIDN&page=1&limit=10`
 
 **Response:**
 ```json
@@ -197,9 +319,15 @@ Mengganti password user yang sedang login.
       "nidn": "00123456",
       "nama_dosen": "Dr. Budi Santoso",
       "email": "budi@univ.ac.id",
+      "no_telp": "08123456789",
       "nama_prodi": "Informatika"
     }
-  ]
+  ],
+  "pagination": {
+    "total_data": 50,
+    "current_page": 1,
+    "per_page": 10
+  }
 }
 ```
 
@@ -218,12 +346,21 @@ Mengganti password user yang sedang login.
 }
 ```
 
+#### Other Endpoints  
+- `GET /dosen/:id` - Get by ID
+- `GET /dosen/prodi/:prodi_id` - Get by prodi  
+- `PUT /dosen/:id` - Update
+- `DELETE /dosen/:id` - Delete
+
+---
+
 ### <a name="mata-kuliah"></a>Mata Kuliah
 
-#### Get All MK (Search)
+#### Get All MK
 - **URL**: `/mata-kuliah`
 - **Method**: `GET`
-- **Query Params**: `?q=NamaAtauKode`
+- **Auth**: Admin, Dosen (Read), Mahasiswa (Read)
+- **Query**: `?q=NamaAtauKode`
 
 **Response:**
 ```json
@@ -235,7 +372,8 @@ Mengganti password user yang sedang login.
       "nama_mk": "Algoritma Pemrograman",
       "sks": 3,
       "semester_wajib": 1,
-      "tipe_mk": "Wajib"
+      "tipe_mk": "Wajib",
+      "deskripsi": "Mata kuliah dasar pemrograman"
     }
   ]
 }
@@ -244,6 +382,7 @@ Mengganti password user yang sedang login.
 #### Create MK
 - **URL**: `/mata-kuliah`
 - **Method**: `POST`
+- **Auth**: Admin Only
 
 **Request Body:**
 ```json
@@ -258,13 +397,19 @@ Mengganti password user yang sedang login.
 }
 ```
 
+---
+
 ### <a name="kurikulum"></a>Kurikulum
 
-#### Create Kurikulum
-- **URL**: `/kurikulum`
-- **Method**: `POST`
+#### CRUD Kurikulum
+- `POST /kurikulum` - Create
+- `GET /kurikulum` - Get All
+- `GET /kurikulum/:id` - Get by ID
+- `GET /kurikulum/prodi/:prodi_id` - Get by Prodi
+- `PUT /kurikulum/:id` - Update
+- `DELETE /kurikulum/:id` - Delete
 
-**Request Body:**
+**Create Request:**
 ```json
 {
   "prodi_id": 1,
@@ -275,13 +420,19 @@ Mengganti password user yang sedang login.
 }
 ```
 
+---
+
 ### <a name="tahun-akademik"></a>Tahun Akademik
 
-#### Create Tahun Akademik
-- **URL**: `/tahun-akademik`
-- **Method**: `POST`
+#### CRUD Tahun Akademik
+- `POST /tahun-akademik` - Create
+- `GET /tahun-akademik` - Get All
+- `GET /tahun-akademik/:id` - Get by ID
+- `GET /tahun-akademik/active` - Get Active TA
+- `PUT /tahun-akademik/:id` - Update
+- `DELETE /tahun-akademik/:id` - Delete
 
-**Request Body:**
+**Create Request:**
 ```json
 {
   "kode_tahun": "20241",
@@ -294,14 +445,15 @@ Mengganti password user yang sedang login.
 
 ---
 
-## <a name="akademik"></a>4. Akademik
+## <a name="akademik"></a>5. Akademik
 
 ### <a name="mahasiswa"></a>Mahasiswa
 
-#### Get All Mahasiswa (Search)
+#### Get All Mahasiswa
 - **URL**: `/mahasiswa`
 - **Method**: `GET`
-- **Query Params**: `?q=NamaAtauNIM`
+- **Auth**: Admin (Full), Dosen (Read-only)
+- **Query**: `?q=NamaAtauNIM&page=1&limit=10`
 
 **Response:**
 ```json
@@ -313,15 +465,22 @@ Mengganti password user yang sedang login.
       "nama_mahasiswa": "Rina Santoso",
       "angkatan": 2024,
       "nama_prodi": "Informatika",
-      "status_mahasiswa": "Aktif"
+      "status_mahasiswa": "Aktif",
+      "email": "rina@student.univ.ac.id"
     }
-  ]
+  ],
+  "pagination": {
+    "total_data": 200,
+    "current_page": 1,
+    "per_page": 10
+  }
 }
 ```
 
 #### Create Mahasiswa
 - **URL**: `/mahasiswa`
 - **Method**: `POST`
+- **Auth**: Admin Only
 
 **Request Body:**
 ```json
@@ -338,13 +497,43 @@ Mengganti password user yang sedang login.
 }
 ```
 
-### <a name="kelas"></a>Kelas Perkuliahan
-
-#### Create Kelas
-- **URL**: `/kelas`
-- **Method**: `POST`
+#### Update Mahasiswa Profile (Self-Service)
+- **URL**: `/mahasiswa/profile`
+- **Method**: `PATCH`
+- **Auth**: Mahasiswa (Own Profile Only)
 
 **Request Body:**
+```json
+{
+  "email": "newemail@student.univ.ac.id",
+  "no_telp": "08111222333",
+  "alamat": "Jl. Baru No. 123"
+}
+```
+
+> **NEW**: Mahasiswa bisa update profil sendiri!
+
+#### Other Endpoints
+- `GET /mahasiswa/:id` - Get by ID
+- `GET /mahasiswa/prodi/:prodi_id` - Get by Prodi
+- `GET /mahasiswa/angkatan/:angkatan` - Get by Angkatan
+- `PUT /mahasiswa/:id` - Update (Admin)
+- `DELETE /mahasiswa/:id` - Delete (Admin)
+
+---
+
+### <a name="kelas"></a>Kelas Perkuliahan
+
+#### CRUD Kelas
+- `POST /kelas` - Create (Admin)
+- `GET /kelas` - Get All (All Roles)
+- `GET /kelas/:id` - Get by ID
+- `GET /kelas/matakuliah/:matakuliah_id` - Get by MK
+- `GET /kelas/tahun-akademik/:tahun_akademik_id` - Get by TA
+- `PUT /kelas/:id` - Update (Admin)
+- `DELETE /kelas/:id` - Delete (Admin)
+
+**Create Request:**
 ```json
 {
   "matakuliah_id": 10,
@@ -355,33 +544,46 @@ Mengganti password user yang sedang login.
 }
 ```
 
+---
+
 ### <a name="krs"></a>KRS (Kartu Rencana Studi)
 
 #### Ambil KRS (Mahasiswa)
 - **URL**: `/mahasiswa/krs`
 - **Method**: `POST`
+- **Auth**: Mahasiswa Only
 
 **Request Body:**
 ```json
 {
-  "mahasiswa_id": 100,
   "kelas_id": 50,
   "tahun_akademik_id": 5
 }
 ```
 
+#### Get KRS Mahasiswa
+- **URL**: `/mahasiswa/krs/saya/:mahasiswa_id`
+- **Method**: `GET`
+- **Auth**: Mahasiswa Only
+
+#### Get KRS with Details
+- **URL**: `/mahasiswa/krs/detail/:mahasiswa_id/:tahun_akademik_id`
+- **Method**: `GET`
+- **Auth**: Mahasiswa, Dosen, Admin
+
 #### Approve KRS (Dosen)
 - **URL**: `/dosen/krs/:id/approve`
 - **Method**: `PUT`
+- **Auth**: Dosen Only
 
-**Request Body:**
-(Kosong, atau JSON kosong `{}`)
+---
 
 ### <a name="tugas"></a>Tugas
 
 #### Buat Tugas (Dosen)
 - **URL**: `/dosen/tugas`
 - **Method**: `POST`
+- **Auth**: Dosen Only
 
 **Request Body:**
 ```json
@@ -395,9 +597,14 @@ Mengganti password user yang sedang login.
 }
 ```
 
+#### Get Tugas by Kelas
+- **URL**: `/dosen/tugas/kelas/:kelas_id` atau `/mahasiswa/tugas/kelas/:kelas_id`
+- **Method**: `GET`
+
 #### Submit Tugas (Mahasiswa)
 - **URL**: `/mahasiswa/tugas/:id/submit`
 - **Method**: `POST`
+- **Auth**: Mahasiswa Only
 
 **Request Body:**
 ```json
@@ -410,6 +617,7 @@ Mengganti password user yang sedang login.
 #### Beri Nilai Tugas (Dosen)
 - **URL**: `/dosen/tugas/submission/:id/grade`
 - **Method**: `PUT`
+- **Auth**: Dosen Only
 
 **Request Body:**
 ```json
@@ -419,32 +627,95 @@ Mengganti password user yang sedang login.
 }
 ```
 
+---
+
 ### <a name="absensi"></a>Absensi
 
-#### Absen Masuk (Mahasiswa)
+#### Create Absensi with Photo & GPS (Mahasiswa)
 - **URL**: `/mahasiswa/absensi`
 - **Method**: `POST`
+- **Auth**: Mahasiswa Only
+- **Content-Type**: `multipart/form-data`
 
-**Request Body:**
+**Form Data:**
+```
+krs_id: 500
+pertemuan_ke: 1
+status_kehadiran: "Hadir"
+latitude: -6.200000
+longitude: 106.816666
+akurasi_lokasi: 10.5
+catatan: "Sehat"
+foto: [FILE] (optional)
+```
+
+**Response:**
 ```json
 {
-  "krs_id": 500,
-  "pertemuan_ke": 1,
-  "latitude": -6.200000,
-  "longitude": 106.816666,
-  "foto_url": "http://link-foto-selfie.jpg"
+  "message": "Absensi berhasil dibuat",
+  "data": {
+    "absensi_id": 1001,
+    "krs_id": 500,
+    "pertemuan_ke": 1,
+    "tanggal": "2024-12-01",
+    "status_kehadiran": "Hadir",
+    "waktu_absen": "2024-12-01T08:30:00Z",
+    "latitude": -6.200000,
+    "longitude": 106.816666,
+    "foto_url": "http://localhost/uploads/absensi/100_50_1234567890.jpg"
+  }
 }
 ```
 
+> **Features**:
+> - Geofencing validation (must be within 1km of campus)
+> - Automatic photo compression to JPEG 300x300
+> - Duplicate check per pertemuan
+
+#### Get Absensi by KRS
+- **URL**: `/mahasiswa/absensi/krs/:krs_id` or `/dosen/absensi/krs/:krs_id`
+- **Method**: `GET`
+
+#### Get Absensi Stats
+- **URL**: `/mahasiswa/absensi/stats?mahasiswa_id=100&tahun_akademik_id=5`
+- **Method**: `GET`
+- **Auth**: Mahasiswa Only
+
+**Response:**
+```json
+{
+  "message": "Success",
+  "data": {
+    "total_pertemuan": 14,
+    "total_hadir": 12,
+    " total_sakit": 1,
+    "total_izin": 1,
+    "total_alpha": 0,
+    "persentase_kehadiran": 85.71
+  }
+}
+```
+
+#### Update Absensi (Dosen)
+- **URL**: `/dosen/absensi/:id`
+- **Method**: `PUT`
+- **Auth**: Dosen Only
+
+#### Delete Absensi (Dosen)
+- **URL**: `/dosen/absensi/:id`
+- **Method**: `DELETE`
+- **Auth**: Dosen Only
+
 ---
 
-## <a name="keuangan"></a>5. Keuangan
+## <a name="keuangan"></a>6. Keuangan
 
 ### <a name="tagihan"></a>Tagihan
 
-#### Buat Tagihan (Admin)
+#### Create Tagihan (Admin)
 - **URL**: `/tagihan`
 - **Method**: `POST`
+- **Auth**: Admin Only
 
 **Request Body:**
 ```json
@@ -457,11 +728,21 @@ Mengganti password user yang sedang login.
 }
 ```
 
+#### Other Endpoints
+- `GET /tagihan` - Get All
+- `GET /tagihan/:id` - Get by ID
+- `GET /tagihan/mahasiswa/:mahasiswa_id` - Get by Mahasiswa
+- `PUT /tagihan/:id` - Update
+- `DELETE /tagihan/:id` - Delete
+
+---
+
 ### <a name="pembayaran"></a>Pembayaran
 
 #### Input Pembayaran (Admin)
 - **URL**: `/pembayaran`
 - **Method**: `POST`
+- **Auth**: Admin Only
 
 **Request Body:**
 ```json
@@ -474,16 +755,24 @@ Mengganti password user yang sedang login.
 }
 ```
 
+#### Other Endpoints
+- `GET /pembayaran` - Get All
+- `GET /pembayaran/:id` - Get by ID
+- `GET /pembayaran/tagihan/:tagihan_id` - Get by Tagihan
+- `GET /pembayaran/mahasiswa/:mahasiswa_id` - Get by Mahasiswa
+- `DELETE /pembayaran/:id` - Delete
+
 ---
 
-## <a name="informasi"></a>6. Informasi
+## <a name="informasi"></a>7. Informasi
 
 ### <a name="berita"></a>Berita
 
 #### Get All Berita (Public)
 - **URL**: `/berita`
 - **Method**: `GET`
-- **Query Params**: `?q=JudulBerita`
+- **Auth**: Public (No auth required)
+- **Query**: `?q=JudulBerita&page=1&limit=10`
 
 **Response:**
 ```json
@@ -501,35 +790,24 @@ Mengganti password user yang sedang login.
       "tanggal_terbit": "2024-12-20T08:00:00Z",
       "created_at": "2024-12-19T10:00:00Z"
     }
-  ]
+  ],
+  "pagination": {
+    "total_data": 25,
+    "current_page": 1,
+    "per_page": 10
+  }
 }
 ```
 
 #### Get Berita By ID (Public)
 - **URL**: `/berita/:id`
 - **Method**: `GET`
+- **Auth**: Public
 
-**Response:**
-```json
-{
-  "message": "Berhasil mengambil data berita",
-  "data": {
-    "id": 1,
-    "judul": "Pengumuman Libur Semester",
-    "konten": "Diberitahukan kepada seluruh mahasiswa...",
-    "penulis": "Admin Akademik",
-    "kategori": "Pengumuman",
-    "gambar_url": "http://example.com/image.jpg",
-    "is_published": true,
-    "tanggal_terbit": "2024-12-20T08:00:00Z",
-    "created_at": "2024-12-19T10:00:00Z"
-  }
-}
-```
-
-#### Create Berita (Admin Only)
-- **URL**: `/berita` (Requires Admin Token)
+#### Create Berita (Admin)
+- **URL**: `/berita`
 - **Method**: `POST`
+- **Auth**: Admin Only
 
 **Request Body:**
 ```json
@@ -542,26 +820,73 @@ Mengganti password user yang sedang login.
 }
 ```
 
-#### Update Berita (Admin Only)
-- **URL**: `/berita/:id` (Requires Admin Token)
+#### Update Berita (Admin)
+- **URL**: `/berita/:id`
 - **Method**: `PUT`
+- **Auth**: Admin Only
 
-**Request Body:**
-```json
-{
-  "judul": "Revisi Jadwal KRS",
-  "konten": "Ada perubahan jadwal...",
-  "is_published": false
-}
-```
-
-#### Delete Berita (Admin Only)
-- **URL**: `/berita/:id` (Requires Admin Token)
+#### Delete Berita (Admin)
+- **URL**: `/berita/:id`
 - **Method**: `DELETE`
+- **Auth**: Admin Only
+
+---
+
+## <a name="debug"></a>8. Debug Endpoints
+
+### Get Database Stats
+- **URL**: `/debug/db-stats`
+- **Method**: `GET`
+- **Auth**: Public (Should be disabled in production!)
 
 **Response:**
 ```json
 {
-  "message": "Berita berhasil dihapus"
+  "database": "connected",
+  "tables": {
+    "fakultas": 5,
+    "program_studi": 12,
+    "mahasiswa": 200,
+    "dosen": 50,
+    "kelas": 75
+  }
 }
 ```
+
+> **⚠️ WARNING**: Disable this endpoint in production!
+
+---
+
+## Role-Based Access Control
+
+| Role | Access Level |
+|------|--------------|
+| **Admin** | Full CRUD on all resources |
+| **Dosen** | Read mahasiswa, mata kuliah, kelas. Manage tugas, approve KRS, manage absensi |
+| **Mahasiswa** | Read mata kuliah, kelas. Manage own KRS, submit tugas, create absensi, update own profile |
+
+---
+
+## Error Codes
+
+| Code | Meaning |
+|------|---------|
+| 200 | Success |
+| 201 | Created |
+| 400 | Bad Request (validation error) |
+| 401 | Unauthorized (missing/invalid token) |
+| 403 | Forbidden (insufficient permissions) |
+| 404 | Not Found |
+| 500 | Internal Server Error |
+
+---
+
+## Notes
+- All timestamps are in ISO 8601 format (UTC)
+- Pagination default: page=1, limit=10, max_limit=100
+- Image uploads support JPG/PNG, auto-convert to JPEG
+- GPS coordinates use decimal degrees format
+-  Geofencing radius: 1km from campus
+
+**Last Updated**: December 2024  
+**API Version**: 1.0

@@ -13,4 +13,18 @@ abstract class AuthRepository {
     String newPassword,
   );
   Future<Either<Failure, String?>> getToken();
+  
+  /// Register new mahasiswa account
+  Future<Either<Failure, UserModel>> registerMahasiswa({
+    required int mahasiswaId,
+    required String username,
+    required String password,
+  });
+  
+  /// Register new dosen account
+  Future<Either<Failure, UserModel>> registerDosen({
+    required int dosenId,
+    required String username,
+    required String password,
+  });
 }

@@ -14,6 +14,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<LoginRequested>(_onLoginRequested);
     on<LogoutRequested>(_onLogoutRequested);
     on<CheckAuthStatus>(_onCheckAuthStatus);
+    on<RegisterMahasiswaRequested>(_onRegisterMahasiswa);
+    on<RegisterDosenRequested>(_onRegisterDosen);
   }
 
   Future<void> _onLoginRequested(
@@ -77,5 +79,47 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return failure.message;
     }
     return 'Terjadi kesalahan';
+  }
+
+  Future<void> _onRegisterMahasiswa(
+    RegisterMahasiswaRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+
+    final result = await repository.registerMahasiswa(
+      mahasiswaId: event.mahasiswaId,
+      username: event.username,
+      password: event.password,
+    );
+
+    result.fold(
+      (failure) => emit(AuthFailure(_mapFailureToMessage(failure))),
+      (user) => emit(RegistrationSuccess(
+        user: user,
+        message: 'Registrasi berhasil! Silakan login dengan akun Anda.',
+      )),
+    );
+  }
+
+  Future<void> _onRegisterDosen(
+    RegisterDosenRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+
+    final result = await repository.registerDosen(
+      dosenId: event.dosenId,
+      username: event.username,
+      password: event.password,
+    );
+
+    result.fold(
+      (failure) => emit(AuthFailure(_mapFailureToMessage(failure))),
+      (user) => emit(RegistrationSuccess(
+        user: user,
+        message: 'Registrasi berhasil! Silakan login dengan akun Anda.',
+      )),
+    );
   }
 }

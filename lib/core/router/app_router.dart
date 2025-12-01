@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/mahasiswa_register_page.dart';
+import '../../features/auth/presentation/pages/dosen_register_page.dart';
 import '../../features/dashboard/presentation/pages/admin_dashboard_page.dart';
 import '../../features/dosen/presentation/pages/dosen_list_page.dart';
 import '../../features/fakultas/presentation/pages/fakultas_list_page.dart';
@@ -31,6 +33,8 @@ import '../../features/student_portal/presentation/pages/student_nilai_page.dart
 import '../../features/student_portal/presentation/pages/student_tagihan_page.dart';
 import '../../features/student_portal/presentation/pages/student_berita_page.dart';
 import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
+import '../../features/student_portal/presentation/pages/student_profile_page.dart';
+import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -40,13 +44,15 @@ class AppRouter {
       final authState = authBloc.state;
       
       final isLoggingIn = state.matchedLocation == '/login';
+      final isRegistering = state.matchedLocation.startsWith('/register');
       final isLoggedIn = authState is AuthSuccess;
 
-      if (!isLoggedIn && !isLoggingIn) {
+      // Allow access to login and registration pages without auth
+      if (!isLoggedIn && !isLoggingIn && !isRegistering) {
         return '/login';
       }
 
-      if (isLoggedIn && isLoggingIn) {
+      if (isLoggedIn && (isLoggingIn || isRegistering)) {
         // Redirect based on user role
         final role = authState.user.role;
         if (role == 'mahasiswa') {
@@ -62,6 +68,14 @@ class AppRouter {
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: '/register/mahasiswa',
+        builder: (context, state) => const MahasiswaRegisterPage(),
+      ),
+      GoRoute(
+        path: '/register/dosen',
+        builder: (context, state) => const DosenRegisterPage(),
       ),
       GoRoute(
         path: '/dashboard',
@@ -197,6 +211,16 @@ class AppRouter {
           GoRoute(
             path: 'absensi',
             builder: (context, state) => const StudentAbsensiPage(),
+          ),
+          GoRoute(
+            path: 'profile',
+            builder: (context, state) => const StudentProfilePage(),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (context, state) => const StudentProfileEditPage(),
+              ),
+            ],
           ),
         ],
       ),
