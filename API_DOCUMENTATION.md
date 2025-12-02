@@ -497,21 +497,49 @@ Upload foto saat absensi dengan GPS validation.
 }
 ```
 
-#### Update Mahasiswa Profile (Self-Service)
-- **URL**: `/mahasiswa/profile`
+#### Get My Profile (Self-Service)
+- **URL**: `/my/profile`
+- **Method**: `GET`
+- **Auth**: Mahasiswa Only
+- **Description**: Mengambil data profil lengkap mahasiswa yang sedang login (termasuk Prodi & Dosen PA).
+
+**Response:**
+```json
+{
+  "message": "Profile retrieved successfully",
+  "data": {
+    "mahasiswa_id": 100,
+    "nim": "12345678",
+    "nama_mahasiswa": "Rina Santoso",
+    "angkatan": 2024,
+    "email": "rina@student.univ.ac.id",
+    "no_telp": "08567890123",
+    "alamat": "Jl. Merdeka No. 1",
+    "status_mahasiswa": "Aktif",
+    "prodi_id": 1,
+    "dosen_pa_id": 5,
+    "ipk_kumulatif": 3.50,
+    "total_sks_lulus": 20
+  }
+}
+```
+
+#### Update My Profile (Self-Service)
+- **URL**: `/my/profile`
 - **Method**: `PATCH`
-- **Auth**: Mahasiswa (Own Profile Only)
+- **Auth**: Mahasiswa Only
 
 **Request Body:**
 ```json
 {
   "email": "newemail@student.univ.ac.id",
   "no_telp": "08111222333",
-  "alamat": "Jl. Baru No. 123"
+  "alamat": "Jl. Baru No. 123",
+  "foto_url": "http://url-to-new-photo.jpg"
 }
 ```
 
-> **NEW**: Mahasiswa bisa update profil sendiri!
+> **Note**: Mahasiswa hanya bisa update email, no_telp, alamat, dan foto_url. Field lain (NIM, Nama, Prodi) read-only.
 
 #### Other Endpoints
 - `GET /mahasiswa/:id` - Get by ID
@@ -519,6 +547,60 @@ Upload foto saat absensi dengan GPS validation.
 - `GET /mahasiswa/angkatan/:angkatan` - Get by Angkatan
 - `PUT /mahasiswa/:id` - Update (Admin)
 - `DELETE /mahasiswa/:id` - Delete (Admin)
+
+---
+
+### <a name="jadwal"></a>Jadwal Kuliah
+
+#### Create Jadwal (Admin/Dosen)
+- **URL**: `/jadwal` (Admin) or `/dosen/jadwal` (Dosen)
+- **Method**: `POST`
+- **Auth**: Admin / Dosen
+- **Request Body**:
+```json
+{
+  "kelas_id": 10,
+  "hari": "Senin",
+  "jam_mulai": "08:00",
+  "jam_selesai": "10:00",
+  "ruangan": "A101"
+}
+```
+
+#### Get My Schedule (Mahasiswa/Dosen)
+- **URL**: `/my/jadwal`
+- **Method**: `GET`
+- **Auth**: Mahasiswa / Dosen
+- **Description**:
+    - **Mahasiswa**: Mengembalikan jadwal kuliah berdasarkan KRS yang disetujui.
+    - **Dosen**: Mengembalikan jadwal mengajar.
+
+**Response:**
+```json
+{
+  "message": "Jadwal berhasil diambil",
+  "data": [
+    {
+      "jadwal_id": 1,
+      "kelas_id": 10,
+      "nama_kelas": "A",
+      "mata_kuliah": "Algoritma Pemrograman",
+      "kode_mk": "IF101",
+      "sks": 3,
+      "dosen": "Dr. Budi Santoso",
+      "hari": "Senin",
+      "jam_mulai": "08:00",
+      "jam_selesai": "10:00",
+      "ruangan": "A101",
+      "tahun_akademik": "Ganjil 2024/2025"
+    }
+  ]
+}
+```
+
+#### Get Jadwal by Kelas
+- **URL**: `/jadwal/kelas/:kelas_id`
+- **Method**: `GET`
 
 ---
 

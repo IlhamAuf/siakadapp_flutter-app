@@ -7,6 +7,7 @@ import '../../domain/repositories/mahasiswa_repository.dart';
 import '../datasources/mahasiswa_remote_datasource.dart';
 import '../models/mahasiswa_model.dart';
 import '../models/mahasiswa_request.dart';
+import '../models/update_profile_request.dart';
 
 @LazySingleton(as: MahasiswaRepository)
 class MahasiswaRepositoryImpl implements MahasiswaRepository {
@@ -26,6 +27,18 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
         perPage: perPage,
         query: query,
       );
+      return Right(response.data);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, MahasiswaModel>> getProfile() async {
+    try {
+      final response = await remoteDataSource.getProfile();
       return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
@@ -134,6 +147,30 @@ class MahasiswaRepositoryImpl implements MahasiswaRepository {
           noTelp: noTelp,
           alamat: alamat,
           statusMahasiswa: statusMahasiswa,
+        ),
+      );
+      return Right(response.data);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, MahasiswaModel>> updateProfile({
+    String? email,
+    String? noTelp,
+    String? alamat,
+    String? fotoUrl,
+  }) async {
+    try {
+      final response = await remoteDataSource.updateProfile(
+        UpdateProfileRequest(
+          email: email,
+          noTelp: noTelp,
+          alamat: alamat,
+          fotoUrl: fotoUrl,
         ),
       );
       return Right(response.data);

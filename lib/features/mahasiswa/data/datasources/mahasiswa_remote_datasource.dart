@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:retrofit/retrofit.dart';
 import '../models/mahasiswa_model.dart';
 import '../models/mahasiswa_request.dart';
+import '../models/update_profile_request.dart';
 
 part 'mahasiswa_remote_datasource.g.dart';
 
@@ -19,6 +20,9 @@ abstract class MahasiswaRemoteDataSource {
     @Query('per_page') int? perPage,
     @Query('q') String? query,
   });
+
+  @GET('/my/profile')
+  Future<SingleMahasiswaResponse> getProfile();
 
   @GET('/mahasiswa/{id}')
   Future<MahasiswaModel> getMahasiswaById(@Path('id') int id);
@@ -40,6 +44,11 @@ abstract class MahasiswaRemoteDataSource {
   Future<SingleMahasiswaResponse> updateMahasiswa(
     @Path('id') int id,
     @Body() MahasiswaRequest request,
+  );
+
+  @PATCH('/my/profile')
+  Future<SingleMahasiswaResponse> updateProfile(
+    @Body() UpdateProfileRequest request,
   );
 
   @DELETE('/mahasiswa/{id}')

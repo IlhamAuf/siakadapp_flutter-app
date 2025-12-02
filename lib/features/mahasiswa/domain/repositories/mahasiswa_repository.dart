@@ -8,6 +8,7 @@ abstract class MahasiswaRepository {
     int? perPage,
     String? query,
   });
+  Future<Either<Failure, MahasiswaModel>> getProfile();
   Future<Either<Failure, MahasiswaModel>> getMahasiswaById(int id);
   Future<Either<Failure, List<MahasiswaModel>>> getMahasiswaByProdi(
     int prodiId,
@@ -37,6 +38,12 @@ abstract class MahasiswaRepository {
     required String noTelp,
     required String alamat,
     required String statusMahasiswa,
+  });
+  Future<Either<Failure, MahasiswaModel>> updateProfile({
+    String? email,
+    String? noTelp,
+    String? alamat,
+    String? fotoUrl,
   });
   Future<Either<Failure, void>> deleteMahasiswa(int id);
 }
