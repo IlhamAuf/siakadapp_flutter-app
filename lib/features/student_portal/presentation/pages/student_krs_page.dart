@@ -411,215 +411,67 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
             ),
           ],
         ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () {
-              // TODO: Show detail dialog
-            },
-            child: Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              krs.mataKuliah?.namaMk ?? 'Nama Mata Kuliah',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFF1F2937),
-                              ),
-                            ),
-                            SizedBox(height: 4.h),
-                            Text(
-                              krs.mataKuliah?.kodeMk ?? '-',
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                color: const Color(0xFF6B7280),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(width: 12.w),
-                      // SKS Badge
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 12.w,
-                          vertical: 6.h,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFF59E0B), Color(0xFFF97316)],
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          '${krs.mataKuliah?.sks ?? 0} SKS',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+      ),
+    );
+  }
 
-                  SizedBox(height: 12.h),
+  Widget _buildStatusChip(Krs krs) {
+    final isApproved = krs.statusPersetujuan?.toLowerCase() == 'approved';
+    final isPending = krs.statusPersetujuan?.toLowerCase() == 'pending';
+    final isRejected = krs.statusPersetujuan?.toLowerCase() == 'rejected';
 
-                  // Divider
-                  Container(
-                    height: 1,
-                    color: const Color(0xFFE5E7EB),
-                  ),
-
-                  SizedBox(height: 12.h),
-
-                  // Class Info
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.class_outlined,
-                        size: 16.sp,
-                        color: const Color(0xFF6366F1),
-                      ),
-                      SizedBox(width: 8.w),
-                      Expanded(
-                        child: Text(
-                          'Kelas ${krs.kelas?.namaKelas ?? '-'}',
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: const Color(0xFF4B5563),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: 8.h),
-
-                  // Lecturer Info
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.person_outline,
-                        size: 16.sp,
-                        color: const Color(0xFF6366F1),
-                      ),
-                      SizedBox(width: 8.w),
-                      Expanded(
-                        child: Text(
-                          krs.kelas?.dosen?.namaDosen ?? 'Dosen belum ditentukan',
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: const Color(0xFF4B5563),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: 12.h),
-
-                  // Status Badge and Delete Button
-                  Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isApproved
-                              ? const Color(0xFF10B981).withOpacity(0.1)
-                              : isPending
-                                  ? const Color(0xFFF59E0B).withOpacity(0.1)
-                                  : const Color(0xFFEF4444).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: isApproved
-                                ? const Color(0xFF10B981)
-                                : isPending
-                                    ? const Color(0xFFF59E0B)
-                                    : const Color(0xFFEF4444),
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              isApproved
-                                  ? Icons.check_circle
-                                  : isPending
-                                      ? Icons.schedule
-                                      : Icons.cancel,
-                              size: 14.sp,
-                              color: isApproved
-                                  ? const Color(0xFF10B981)
-                                  : isPending
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFEF4444),
-                            ),
-                            SizedBox(width: 4.w),
-                            Text(
-                              isApproved
-                                  ? 'Disetujui'
-                                  : isPending
-                                      ? 'Menunggu'
-                                      : 'Ditolak',
-                              style: TextStyle(
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w600,
-                                color: isApproved
-                                    ? const Color(0xFF10B981)
-                                    : isPending
-                                        ? const Color(0xFFF59E0B)
-                                        : const Color(0xFFEF4444),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (isPending || isRejected) ...[
-                        const Spacer(),
-                        TextButton.icon(
-                          onPressed: () {
-                            _showDeleteConfirmation(context, krs, mahasiswaId);
-                          },
-                          icon: Icon(Icons.delete_outline, size: 16.sp, color: Colors.red),
-                          label: Text(
-                            'Batalkan',
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: Colors.red,
-                            ),
-                          ),
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+      decoration: BoxDecoration(
+        color: isApproved
+            ? const Color(0xFF10B981).withOpacity(0.1)
+            : isPending
+                ? const Color(0xFFF59E0B).withOpacity(0.1)
+                : const Color(0xFFEF4444).withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: isApproved
+              ? const Color(0xFF10B981)
+              : isPending
+                  ? const Color(0xFFF59E0B)
+                  : const Color(0xFFEF4444),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isApproved
+                ? Icons.check_circle
+                : isPending
+                    ? Icons.schedule
+                    : Icons.cancel,
+            size: 14.sp,
+            color: isApproved
+                ? const Color(0xFF10B981)
+                : isPending
+                    ? const Color(0xFFF59E0B)
+                    : const Color(0xFFEF4444),
+          ),
+          SizedBox(width: 6.w),
+          Text(
+            isApproved
+                ? 'Disetujui'
+                : isPending
+                    ? 'Menunggu'
+                    : 'Ditolak',
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w600,
+              color: isApproved
+                  ? const Color(0xFF10B981)
+                  : isPending
+                      ? const Color(0xFFF59E0B)
+                      : const Color(0xFFEF4444),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -629,7 +481,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Batalkan KRS'),
-        content: Text('Apakah Anda yakin ingin membatalkan mata kuliah ${krs.mataKuliah?.namaMk}?'),
+        content: Text('Apakah Anda yakin ingin membatalkan mata kuliah ${krs.kelas?.mataKuliah?.namaMk ?? 'ini'}?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
