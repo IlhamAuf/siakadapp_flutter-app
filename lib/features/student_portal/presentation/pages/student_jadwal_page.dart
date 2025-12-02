@@ -11,38 +11,408 @@ class StudentJadwalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Jadwal Kuliah'),
+    return BlocProvider(
+      create: (context) => GetIt.I<JadwalBloc>()..add(LoadJadwal()),
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Jadwal Kuliah'),
+          actions: [
+            BlocBuilder<JadwalBloc, JadwalState>(
+              builder: (context, state) {
+                return IconButton(
+                  icon: const Icon(Icons.refresh),
+                  onPressed: state.status == JadwalStatus.loading
+                      ? null
+                      : () => context.read<JadwalBloc>().add(LoadJadwal()),
+                );
+              },
+            ),
+          ],
+        ),
+        body: BlocBuilder<JadwalBloc, JadwalState>(
+          builder: (context, state) {
+            if (state.status == JadwalStatus.loading) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
+
+            if (state.status == JadwalStatus.failure) {
+              return Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24.w),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        size: 64.sp,
+                        color: Colors.red,
+                      ),
+                      SizedBox(height: 16.h),
+                      Text(
+                        'Gagal Memuat Jadwal',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 8.h),
+                      Text(
+                        state.message ?? 'Terjadi kesalahan saat memuat data',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Colors.grey,
+                            ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 24.h),
+                      ElevatedButton.icon(
+                        onPressed: () =>
+                            context.read<JadwalBloc>().add(LoadJadwal()),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Coba Lagi'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            if (state.jadwalList.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24.w),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.calendar_today_outlined,
+                        size: 64.sp,
+                        color: Colors.grey,
+                      ),
+                      SizedBox(height: 16.h),
+                      Text(
+                        'Belum Ada Jadwal',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 8.h),
+                      Text(
+                        'Jadwal kuliah Anda belum tersedia',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Colors.grey,
+                            ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            // Group jadwal by day
+            final groupedJadwal = <String, List<JadwalModel>>{};
+            final dayOrder = [
+              'Senin',
+              'Selasa',
+              'Rabu',
+              'Kamis',
+              'Jumat',
+              'Sabtu',
+              'Minggu'
+            ];
+
+            for (var jadwal in state.jadwalList) {
+              if (!groupedJadwal.containsKey(jadwal.hari)) {
+                groupedJadwal[jadwal.hari] = [];
+              }
+              groupedJadwal[jadwal.hari]!.add(jadwal);
+            }
+
+            // Sort each day's schedule by time
+            groupedJadwal.forEach((key, value) {
+              value.sort((a, b) => a.jamMulai.compareTo(b.jamMulai));
+            });
+
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<JadwalBloc>().add(LoadJadwal());
+                await Future.delayed(const Duration(seconds: 1));
+              },
+              child: ListView(
+                padding: EdgeInsets.all(16.w),
+                children: [
+                  // Info card
+                  Card(
+                    color: AppColors.primary.withOpacity(0.1),
+                    child: Padding(
+                      padding: EdgeInsets.all(16.w),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: AppColors.primary,
+                            size: 24.sp,
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Tahun Akademik',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelSmall
+                                      ?.copyWith(
+                                        color: AppColors.primary,
+                                      ),
+                                ),
+                                Text(
+                                  state.jadwalList.first.tahunAkademik,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium
+                                      ?.copyWith(
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+
+                  // Schedule by day
+                  ...dayOrder.where((day) => groupedJadwal.containsKey(day)).map(
+                        (day) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 4.w,
+                                vertical: 8.h,
+                              ),
+                              child: Text(
+                                day,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                              ),
+                            ),
+                            ...groupedJadwal[day]!.map(
+                              (jadwal) => _JadwalCard(jadwal: jadwal),
+                            ),
+                            SizedBox(height: 16.h),
+                          ],
+                        ),
+                      ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
-      body: Center(
+    );
+  }
+}
+
+class _JadwalCard extends StatelessWidget {
+  final JadwalModel jadwal;
+
+  const _JadwalCard({required this.jadwal});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.only(bottom: 12.h),
+      child: InkWell(
+        onTap: () {
+          // Show detail dialog
+          showDialog(
+            context: context,
+            builder: (context) => _JadwalDetailDialog(jadwal: jadwal),
+          );
+        },
+        borderRadius: BorderRadius.circular(12.r),
         child: Padding(
-          padding: EdgeInsets.all(24.w),
+          padding: EdgeInsets.all(16.w),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.calendar_today,
-                size: 64.sp,
-                color: Colors.grey,
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 6.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Text(
+                      '${jadwal.jamMulai} - ${jadwal.jamSelesai}',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 4.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.orange.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
+                    child: Text(
+                      '${jadwal.sks} SKS',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: Colors.orange.shade700,
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 12.h),
               Text(
-                'Halaman Jadwal Kuliah',
-                style: Theme.of(context).textTheme.headlineSmall,
-                textAlign: TextAlign.center,
+                jadwal.mataKuliah,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 4.h),
               Text(
-                'Fitur untuk melihat jadwal kuliah akan segera tersedia',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                jadwal.kodeMk,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.grey,
                     ),
-                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 12.h),
+              Row(
+                children: [
+                  Icon(
+                    Icons.person_outline,
+                    size: 16.sp,
+                    color: Colors.grey,
+                  ),
+                  SizedBox(width: 6.w),
+                  Expanded(
+                    child: Text(
+                      jadwal.dosen,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 6.h),
+              Row(
+                children: [
+                  Icon(
+                    Icons.room_outlined,
+                    size: 16.sp,
+                    color: Colors.grey,
+                  ),
+                  SizedBox(width: 6.w),
+                  Text(
+                    jadwal.ruangan,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const Spacer(),
+                  Text(
+                    jadwal.namaKelas,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _JadwalDetailDialog extends StatelessWidget {
+  final JadwalModel jadwal;
+
+  const _JadwalDetailDialog({required this.jadwal});
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(jadwal.mataKuliah),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _DetailRow(label: 'Kode MK', value: jadwal.kodeMk),
+          _DetailRow(label: 'Kelas', value: jadwal.namaKelas),
+          _DetailRow(label: 'SKS', value: '${jadwal.sks}'),
+          _DetailRow(label: 'Dosen', value: jadwal.dosen),
+          _DetailRow(label: 'Hari', value: jadwal.hari),
+          _DetailRow(
+            label: 'Waktu',
+            value: '${jadwal.jamMulai} - ${jadwal.jamSelesai}',
+          ),
+          _DetailRow(label: 'Ruangan', value: jadwal.ruangan),
+          _DetailRow(label: 'Tahun Akademik', value: jadwal.tahunAkademik),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Tutup'),
+        ),
+      ],
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _DetailRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 4.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120.w,
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.grey,
+                  ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ),
+        ],
       ),
     );
   }

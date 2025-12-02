@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/widgets/gradient_card.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
 
@@ -12,17 +11,7 @@ class StudentProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
-      appBar: AppBar(
-        title: const Text('Profile Saya'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
-        ),
-      ),
+      backgroundColor: const Color(0xFFF8F9FD),
       body: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, authState) {
           String studentName = 'Mahasiswa';
@@ -37,112 +26,351 @@ class StudentProfilePage extends StatelessWidget {
             builder: (context, mahasiswaState) {
               final profile = mahasiswaState.mahasiswaProfile;
               
-              return SingleChildScrollView(
-                padding: EdgeInsets.all(16.w),
-                child: Column(
-                  children: [
-                    // Profile Header Card
-                    GradientCard(
-                      gradientColors: const [Color(0xFF667eea), Color(0xFF764ba2)],
-                      child: Column(
+              return CustomScrollView(
+                slivers: [
+                  // Modern App Bar with gradient
+                  SliverAppBar(
+                    expandedHeight: 280.h,
+                    floating: false,
+                    pinned: true,
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    leading: IconButton(
+                      icon: Container(
+                        padding: EdgeInsets.all(8.w),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.9),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.arrow_back, color: Colors.black87),
+                      ),
+                      onPressed: () => context.pop(),
+                    ),
+                    actions: [
+                      IconButton(
+                        icon: Container(
+                          padding: EdgeInsets.all(8.w),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.9),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(Icons.settings, color: Colors.black87),
+                        ),
+                        onPressed: () {},
+                      ),
+                      SizedBox(width: 8.w),
+                    ],
+                    flexibleSpace: FlexibleSpaceBar(
+                      background: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          // Avatar with photo
+                          // Gradient Background
                           Container(
-                            width: 100.w,
-                            height: 100.w,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.3),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 3),
-                              image: (profile?.fotoUrl != null && profile!.fotoUrl!.isNotEmpty)
-                                  ? DecorationImage(
-                                      image: NetworkImage(
-                                        'https://siakad.yusufsoftware.my.id${profile.fotoUrl}',
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Color(0xFF6366F1),
+                                  Color(0xFF8B5CF6),
+                                  Color(0xFFA855F7),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // Decorative circles
+                          Positioned(
+                            top: -50,
+                            right: -50,
+                            child: Container(
+                              width: 200.w,
+                              height: 200.w,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withOpacity(0.1),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            bottom: -30,
+                            left: -30,
+                            child: Container(
+                              width: 150.w,
+                              height: 150.w,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withOpacity(0.1),
+                              ),
+                            ),
+                          ),
+                          // Profile Content
+                          Positioned(
+                            bottom: 30.h,
+                            left: 0,
+                            right: 0,
+                            child: Column(
+                              children: [
+                                // Avatar with border and shadow
+                                Container(
+                                  width: 110.w,
+                                  height: 110.w,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 4,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        blurRadius: 20,
+                                        offset: const Offset(0, 10),
                                       ),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : null,
-                            ),
-                            child: (profile?.fotoUrl == null || profile!.fotoUrl!.isEmpty)
-                                ? Icon(
-                                    Icons.person,
-                                    size: 50.sp,
+                                    ],
+                                  ),
+                                  child: CircleAvatar(
+                                    backgroundColor: Colors.white,
+                                    backgroundImage: (profile?.fotoUrl != null && 
+                                        profile!.fotoUrl!.isNotEmpty)
+                                        ? NetworkImage(
+                                            'https://siakad.yusufsoftware.my.id${profile.fotoUrl}',
+                                          )
+                                        : null,
+                                    child: (profile?.fotoUrl == null || 
+                                        profile!.fotoUrl!.isEmpty)
+                                        ? Icon(
+                                            Icons.person,
+                                            size: 50.sp,
+                                            color: const Color(0xFF6366F1),
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                                SizedBox(height: 16.h),
+                                Text(
+                                  studentName,
+                                  style: TextStyle(
                                     color: Colors.white,
-                                  )
-                                : null,
-                          ),
-                          SizedBox(height: 16.h),
-                          Text(
-                            studentName,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 24.sp,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          SizedBox(height: 4.h),
-                          Text(
-                            'NIM: ${profile?.nim ?? '-'}',
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.9),
-                              fontSize: 16.sp,
-                            ),
-                          ),
-                          SizedBox(height: 16.h),
-                          // Edit Button
-                          ElevatedButton.icon(
-                            onPressed: () => context.go('/student/profile/edit'),
-                            icon: const Icon(Icons.edit, size: 18),
-                            label: const Text('Edit Profile'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: const Color(0xFF667eea),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 24.w,
-                                vertical: 12.h,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
+                                    fontSize: 24.sp,
+                                    fontWeight: FontWeight.bold,
+                                    shadows: [
+                                      Shadow(
+                                        color: Colors.black.withOpacity(0.3),
+                                        offset: const Offset(0, 2),
+                                        blurRadius: 4,
+                                      ),
+                                    ],
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                SizedBox(height: 6.h),
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16.w,
+                                    vertical: 6.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: Colors.white.withOpacity(0.3),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'NIM: ${profile?.nim ?? '-'}',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
+                  ),
+                  
+                  // Content
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(20.w),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Statistics Cards
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildStatCard(
+                                  icon: Icons.school_rounded,
+                                  label: 'IPK',
+                                  value: profile?.ipkKumulatif?.toStringAsFixed(2) ?? '0.00',
+                                  color: const Color(0xFF10B981),
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFF10B981), Color(0xFF059669)],
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: _buildStatCard(
+                                  icon: Icons.book_rounded,
+                                  label: 'Total SKS',
+                                  value: '${profile?.totalSksLulus ?? 0}',
+                                  color: const Color(0xFFF59E0B),
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          
+                          SizedBox(height: 12.w),
+                          
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildStatCard(
+                                  icon: Icons.calendar_today_rounded,
+                                  label: 'Angkatan',
+                                  value: profile?.angkatan.toString() ?? '-',
+                                  color: const Color(0xFF6366F1),
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: _buildStatCard(
+                                  icon: Icons.verified_rounded,
+                                  label: 'Status',
+                                  value: profile?.statusMahasiswa ?? '-',
+                                  color: const Color(0xFFEC4899),
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFFEC4899), Color(0xFFDB2777)],
+                                  ),
+                                  isSmallText: true,
+                                ),
+                              ),
+                            ],
+                          ),
 
-                    SizedBox(height: 24.h),
+                          SizedBox(height: 28.h),
 
-                    // Personal Info Section
-                    _buildSectionCard(
-                      title: 'Informasi Pribadi',
-                      children: [
-                        _buildInfoRow(Icons.person_outline, 'Nama Lengkap', studentName),
-                        _buildInfoRow(Icons.badge_outlined, 'NIM', profile?.nim ?? '-'),
-                        _buildInfoRow(Icons.email_outlined, 'Email', profile?.email ?? email),
-                        _buildInfoRow(Icons.phone_outlined, 'No. Telepon', profile?.noTelp ?? '-'),
-                        _buildInfoRow(Icons.location_on_outlined, 'Alamat', profile?.alamat ?? '-'),
-                      ],
+                          // Edit Profile Button
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () => context.go('/student/profile/edit'),
+                              icon: const Icon(Icons.edit_rounded),
+                              label: const Text('Edit Profile'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF6366F1),
+                                foregroundColor: Colors.white,
+                                padding: EdgeInsets.symmetric(vertical: 16.h),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                elevation: 0,
+                              ),
+                            ),
+                          ),
+
+                          SizedBox(height: 28.h),
+
+                          // Personal Information
+                          _buildModernSectionHeader('Informasi Pribadi'),
+                          SizedBox(height: 12.h),
+                          _buildModernInfoCard([
+                            _buildModernInfoRow(
+                              Icons.person_rounded,
+                              'Nama Lengkap',
+                              studentName,
+                              const Color(0xFF6366F1),
+                            ),
+                            _buildModernInfoRow(
+                              Icons.badge_rounded,
+                              'NIM',
+                              profile?.nim ?? '-',
+                              const Color(0xFF8B5CF6),
+                            ),
+                            _buildModernInfoRow(
+                              Icons.email_rounded,
+                              'Email',
+                              profile?.email ?? email,
+                              const Color(0xFF06B6D4),
+                            ),
+                            _buildModernInfoRow(
+                              Icons.phone_rounded,
+                              'No. Telepon',
+                              profile?.noTelp ?? '-',
+                              const Color(0xFF10B981),
+                            ),
+                            _buildModernInfoRow(
+                              Icons.location_on_rounded,
+                              'Alamat',
+                              profile?.alamat ?? '-',
+                              const Color(0xFFF59E0B),
+                              isLast: true,
+                            ),
+                          ]),
+
+                          SizedBox(height: 24.h),
+
+                          // Academic Information
+                          _buildModernSectionHeader('Informasi Akademik'),
+                          SizedBox(height: 12.h),
+                          _buildModernInfoCard([
+                            _buildModernInfoRow(
+                              Icons.school_rounded,
+                              'Program Studi',
+                              profile?.namaProdi ?? '-',
+                              const Color(0xFF6366F1),
+                            ),
+                            _buildModernInfoRow(
+                              Icons.calendar_today_rounded,
+                              'Angkatan',
+                              profile?.angkatan.toString() ?? '-',
+                              const Color(0xFF8B5CF6),
+                            ),
+                            _buildModernInfoRow(
+                              Icons.verified_rounded,
+                              'Status Mahasiswa',
+                              profile?.statusMahasiswa ?? '-',
+                              const Color(0xFFEC4899),
+                            ),
+                            _buildModernInfoRow(
+                              Icons.analytics_rounded,
+                              'IPK Kumulatif',
+                              profile?.ipkKumulatif?.toStringAsFixed(2) ?? '0.00',
+                              const Color(0xFF10B981),
+                            ),
+                            _buildModernInfoRow(
+                              Icons.book_rounded,
+                              'Total SKS Lulus',
+                              '${profile?.totalSksLulus ?? 0} SKS',
+                              const Color(0xFFF59E0B),
+                            ),
+                            _buildModernInfoRow(
+                              Icons.person_add_rounded,
+                              'Dosen Pembimbing Akademik',
+                              profile?.namaDosenPa ?? '-',
+                              const Color(0xFF06B6D4),
+                              isLast: true,
+                            ),
+                          ]),
+
+                          SizedBox(height: 40.h),
+                        ],
+                      ),
                     ),
-
-                    SizedBox(height: 16.h),
-
-                    // Academic Info Section
-                    _buildSectionCard(
-                      title: 'Informasi Akademik',
-                      children: [
-                        _buildInfoRow(Icons.school_outlined, 'Program Studi', profile?.namaProdi ?? '-'),
-                        _buildInfoRow(Icons.calendar_today_outlined, 'Angkatan', profile?.angkatan.toString() ?? '-'),
-                        _buildInfoRow(Icons.verified_outlined, 'Status', profile?.statusMahasiswa ?? '-'),
-                        _buildInfoRow(Icons.analytics_outlined, 'IPK', profile?.ipkKumulatif?.toString() ?? '0.0'),
-                        _buildInfoRow(Icons.book_outlined, 'Total SKS', '${profile?.totalSksLulus ?? 0} SKS'),
-                        _buildInfoRow(Icons.person_add_outlined, 'Dosen Wali', profile?.namaDosenPa ?? '-'),
-                      ],
-                    ),
-
-                    SizedBox(height: 32.h),
-                  ],
-                ),
+                  ),
+                ],
               );
             },
           );
@@ -151,51 +379,150 @@ class StudentProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionCard({
-    required String title,
-    required List<Widget> children,
+  Widget _buildStatCard({
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color color,
+    required Gradient gradient,
+    bool isSmallText = false,
   }) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: EdgeInsets.all(16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: EdgeInsets.all(10.w),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(12),
             ),
-            SizedBox(height: 16.h),
-            ...children,
-          ],
-        ),
+            child: Icon(
+              icon,
+              color: Colors.white,
+              size: 24.sp,
+            ),
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.9),
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          SizedBox(height: 4.h),
+          Text(
+            value,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: isSmallText ? 16.sp : 24.sp,
+              fontWeight: FontWeight.bold,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String label, String value) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 16.h),
+  Widget _buildModernSectionHeader(String title) {
+    return Row(
+      children: [
+        Container(
+          width: 4.w,
+          height: 24.h,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 20.sp,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF1F2937),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildModernInfoCard(List<Widget> children) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: children,
+      ),
+    );
+  }
+
+  Widget _buildModernInfoRow(
+    IconData icon,
+    String label,
+    String value,
+    Color color, {
+    bool isLast = false,
+  }) {
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        border: isLast
+            ? null
+            : Border(
+                bottom: BorderSide(
+                  color: Colors.grey.withOpacity(0.1),
+                  width: 1,
+                ),
+              ),
+      ),
       child: Row(
         children: [
           Container(
-            padding: EdgeInsets.all(8.w),
+            padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
-              color: const Color(0xFF667eea).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
+              gradient: LinearGradient(
+                colors: [
+                  color.withOpacity(0.1),
+                  color.withOpacity(0.05),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(
               icon,
-              size: 20.sp,
-              color: const Color(0xFF667eea),
+              size: 24.sp,
+              color: color,
             ),
           ),
           SizedBox(width: 16.w),
@@ -207,16 +534,17 @@ class StudentProfilePage extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontSize: 12.sp,
-                    color: Colors.grey,
+                    color: const Color(0xFF6B7280),
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 SizedBox(height: 4.h),
                 Text(
                   value,
                   style: TextStyle(
-                    fontSize: 14.sp,
-                    color: Colors.black87,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 15.sp,
+                    color: const Color(0xFF1F2937),
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
