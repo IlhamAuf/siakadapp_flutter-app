@@ -4,7 +4,6 @@ import '../../../kelas/data/models/kelas_model.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../tugas/data/models/tugas_model.dart';
 import '../../../tugas/data/models/submission_model.dart';
-import '../../../tugas/data/models/submission_model.dart';
 import '../../../dosen/data/models/dosen_model.dart';
 import '../../../krs/data/models/krs_model.dart';
 import '../../domain/repositories/dosen_repository.dart';
@@ -12,10 +11,10 @@ import 'dosen_event.dart';
 import 'dosen_state.dart';
 
 @injectable
-class DosenBloc extends Bloc<DosenEvent, DosenState> {
+class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
   final DosenRepository repository;
 
-  DosenBloc(this.repository) : super(const DosenState()) {
+  DosenPortalBloc(this.repository) : super(const DosenState()) {
     on<LoadDosenKelas>(_onLoadDosenKelas);
     on<LoadJadwalKelas>(_onLoadJadwalKelas);
     on<LoadTugasKelas>(_onLoadTugasKelas);
@@ -24,6 +23,7 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     on<LoadDosenProfile>(_onLoadDosenProfile);
     on<LoadAllKrs>(_onLoadAllKrs);
     on<ApproveKrs>(_onApproveKrs);
+    on<CreateJadwal>(_onCreateJadwal);
   }
 
   Future<void> _onLoadDosenKelas(
@@ -48,20 +48,15 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     LoadJadwalKelas event,
     Emitter<DosenState> emit,
   ) async {
-    // Don't set global loading to avoid rebuilding the whole list
-    // emit(state.copyWith(status: DosenStatus.loading)); 
-    
     final result = await repository.getJadwalByKelas(event.kelasId);
     result.fold(
       (failure) => emit(state.copyWith(
-        // status: DosenStatus.failure, // Don't fail the whole page
         message: failure.message,
       )),
       (jadwal) {
         final newMap = Map<int, List<JadwalModel>>.from(state.jadwalMap);
         newMap[event.kelasId] = jadwal;
         emit(state.copyWith(
-          // status: DosenStatus.success,
           jadwalMap: newMap,
         ));
       },
@@ -118,7 +113,6 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     result.fold(
       (failure) => emit(state.copyWith(message: failure.message)),
       (_) {
-        // Refresh submissions
         add(LoadSubmissionsTugas(event.tugasId));
       },
     );
@@ -158,8 +152,25 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     result.fold(
       (failure) => emit(state.copyWith(message: failure.message)),
       (_) {
-        // Refresh KRS list
         add(LoadAllKrs());
+      },
+    );
+  }
+
+  Future<void> _onCreateJadwal(CreateJadwal event, Emitter<DosenState> emit) async {
+    emit(state.copyWith(status: DosenStatus.loading));
+    final result = await repository.createJadwal(
+      event.kelasId,
+      event.hari,
+      event.jamMulai,
+      event.jamSelesai,
+      event.ruangan,
+    );
+    result.fold(
+      (failure) => emit(state.copyWith(status: DosenStatus.failure, message: failure.message)),
+      (_) {
+        emit(state.copyWith(status: DosenStatus.success, message: 'Jadwal berhasil dibuat'));
+        add(LoadJadwalKelas(event.kelasId));
       },
     );
   }

@@ -131,4 +131,27 @@ class DosenRepositoryImpl implements DosenRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> createJadwal(int kelasId, String hari, String jamMulai, String jamSelesai, String ruangan) async {
+    try {
+      // Backend expects timestamp, so we prepend a dummy date
+      final dummyDate = '2000-01-01';
+      final formattedJamMulai = '$dummyDate $jamMulai:00';
+      final formattedJamSelesai = '$dummyDate $jamSelesai:00';
+
+      await remoteDataSource.createJadwal({
+        'kelas_id': kelasId,
+        'hari': hari,
+        'jam_mulai': formattedJamMulai,
+        'jam_selesai': formattedJamSelesai,
+        'ruangan': ruangan,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }

@@ -13,7 +13,7 @@ class DosenProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<DosenBloc>()..add(LoadDosenProfile()),
+      create: (context) => getIt<DosenPortalBloc>()..add(LoadDosenProfile()),
       child: const _DosenProfileView(),
     );
   }
@@ -43,7 +43,7 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
           onPressed: () => context.go('/dosen'),
         ),
       ),
-      body: BlocBuilder<DosenBloc, DosenState>(
+      body: BlocBuilder<DosenPortalBloc, DosenState>(
         builder: (context, state) {
           final profile = state.dosenProfile;
 

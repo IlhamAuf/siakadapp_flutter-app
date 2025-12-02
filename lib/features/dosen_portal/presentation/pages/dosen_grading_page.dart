@@ -21,7 +21,7 @@ class DosenGradingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<DosenBloc>()..add(LoadSubmissionsTugas(tugasId)),
+      create: (context) => getIt<DosenPortalBloc>()..add(LoadSubmissionsTugas(tugasId)),
       child: _DosenGradingView(kelasId: kelasId, tugasId: tugasId),
     );
   }
@@ -57,7 +57,7 @@ class _DosenGradingViewState extends State<_DosenGradingView> {
           onPressed: () => context.go('/dosen/nilai/${widget.kelasId}'),
         ),
       ),
-      body: BlocConsumer<DosenBloc, DosenState>(
+      body: BlocConsumer<DosenPortalBloc, DosenState>(
         listener: (context, state) {
           if (state.message != null) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -156,7 +156,7 @@ class _DosenGradingViewState extends State<_DosenGradingView> {
                   return;
                 }
 
-                context.read<DosenBloc>().add(GradeSubmissionTugas(
+                context.read<DosenPortalBloc>().add(GradeSubmissionTugas(
                   submissionId: submissionId,
                   nilai: nilai,
                   komentar: komentarController.text,

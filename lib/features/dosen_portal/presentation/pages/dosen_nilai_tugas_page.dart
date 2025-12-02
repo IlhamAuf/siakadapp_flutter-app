@@ -15,7 +15,7 @@ class DosenNilaiTugasPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<DosenBloc>()..add(LoadTugasKelas(kelasId)),
+      create: (context) => getIt<DosenPortalBloc>()..add(LoadTugasKelas(kelasId)),
       child: _DosenNilaiTugasView(kelasId: kelasId),
     );
   }
@@ -46,7 +46,7 @@ class _DosenNilaiTugasViewState extends State<_DosenNilaiTugasView> {
           onPressed: () => context.go('/dosen/nilai'),
         ),
       ),
-      body: BlocBuilder<DosenBloc, DosenState>(
+      body: BlocBuilder<DosenPortalBloc, DosenState>(
         builder: (context, state) {
           final tugasList = state.tugasMap[widget.kelasId];
 

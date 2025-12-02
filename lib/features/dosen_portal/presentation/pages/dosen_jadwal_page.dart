@@ -13,7 +13,7 @@ class DosenJadwalPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<DosenBloc>()..add(LoadDosenKelas()),
+      create: (context) => getIt<DosenPortalBloc>()..add(LoadDosenKelas()),
       child: const _DosenJadwalView(),
     );
   }
@@ -32,7 +32,7 @@ class _DosenJadwalView extends StatelessWidget {
           onPressed: () => context.go('/dosen'),
         ),
       ),
-      body: BlocBuilder<DosenBloc, DosenState>(
+      body: BlocBuilder<DosenPortalBloc, DosenState>(
         builder: (context, state) {
           if (state.status == DosenStatus.loading) {
             return const Center(child: CircularProgressIndicator());
@@ -63,7 +63,7 @@ class _DosenJadwalView extends StatelessWidget {
                     if (expanded) {
                       final jadwalList = state.jadwalMap[kelas.kelasId];
                       if (jadwalList == null) {
-                        context.read<DosenBloc>().add(LoadJadwalKelas(kelas.kelasId));
+                        context.read<DosenPortalBloc>().add(LoadJadwalKelas(kelas.kelasId));
                       }
                     }
                   },
@@ -118,6 +118,10 @@ class _DosenJadwalView extends StatelessWidget {
             },
           );
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.push('/dosen/jadwal/create'),
+        child: const Icon(Icons.add),
       ),
     );
   }

@@ -37,6 +37,7 @@ import '../../features/student_portal/presentation/pages/student_profile_page.da
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_dashboard_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_jadwal_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_jadwal_form_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_tugas_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_grading_page.dart';
@@ -240,6 +241,12 @@ class AppRouter {
           GoRoute(
             path: 'jadwal',
             builder: (context, state) => const DosenJadwalPage(),
+            routes: [
+              GoRoute(
+                path: 'create',
+                builder: (context, state) => const DosenJadwalFormPage(),
+              ),
+            ],
           ),
           GoRoute(
             path: 'tugas',

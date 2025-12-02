@@ -73,3 +73,22 @@ class ApproveKrs extends DosenEvent {
   @override
   List<Object?> get props => [krsId, disetujui, catatan];
 }
+
+class CreateJadwal extends DosenEvent {
+  final int kelasId;
+  final String hari;
+  final String jamMulai;
+  final String jamSelesai;
+  final String ruangan;
+
+  const CreateJadwal({
+    required this.kelasId,
+    required this.hari,
+    required this.jamMulai,
+    required this.jamSelesai,
+    required this.ruangan,
+  });
+
+  @override
+  List<Object> get props => [kelasId, hari, jamMulai, jamSelesai, ruangan];
+}

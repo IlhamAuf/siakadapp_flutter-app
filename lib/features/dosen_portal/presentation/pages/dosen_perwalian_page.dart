@@ -14,7 +14,7 @@ class DosenPerwalianPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<DosenBloc>()..add(LoadAllKrs()),
+      create: (context) => getIt<DosenPortalBloc>()..add(LoadAllKrs()),
       child: const _DosenPerwalianView(),
     );
   }
@@ -38,7 +38,7 @@ class _DosenPerwalianViewState extends State<_DosenPerwalianView> {
           onPressed: () => context.go('/dosen'),
         ),
       ),
-      body: BlocConsumer<DosenBloc, DosenState>(
+      body: BlocConsumer<DosenPortalBloc, DosenState>(
         listener: (context, state) {
           if (state.message != null) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -135,7 +135,7 @@ class _DosenPerwalianViewState extends State<_DosenPerwalianView> {
                 backgroundColor: approve ? Colors.green : Colors.red,
               ),
               onPressed: () {
-                context.read<DosenBloc>().add(ApproveKrs(
+                context.read<DosenPortalBloc>().add(ApproveKrs(
                   krsId: krsId,
                   disetujui: approve,
                   catatan: catatanController.text,

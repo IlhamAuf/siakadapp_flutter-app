@@ -13,7 +13,7 @@ class DosenNilaiPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<DosenBloc>()..add(LoadDosenKelas()),
+      create: (context) => getIt<DosenPortalBloc>()..add(LoadDosenKelas()),
       child: const _DosenNilaiView(),
     );
   }
@@ -32,7 +32,7 @@ class _DosenNilaiView extends StatelessWidget {
           onPressed: () => context.go('/dosen'),
         ),
       ),
-      body: BlocBuilder<DosenBloc, DosenState>(
+      body: BlocBuilder<DosenPortalBloc, DosenState>(
         builder: (context, state) {
           if (state.status == DosenStatus.loading) {
             return const Center(child: CircularProgressIndicator());

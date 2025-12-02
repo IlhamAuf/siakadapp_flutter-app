@@ -46,4 +46,7 @@ abstract class DosenRemoteDataSource {
 
   @PUT('/dosen/krs/{id}/approve')
   Future<ApiResponse<dynamic>> approveKrs(@Path('id') int id, @Body() Map<String, dynamic> body);
+
+  @POST('/dosen/jadwal')
+  Future<ApiResponse<dynamic>> createJadwal(@Body() Map<String, dynamic> body);
 }
