@@ -29,8 +29,9 @@ class KelasModel extends Kelas {
       mataKuliah: json['mata_kuliah'] != null
           ? () {
               try {
-                return MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>) as MataKuliah;
-              } catch (_) {
+                return MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>).toEntity();
+              } catch (e) {
+                print('DEBUG: ERROR parsing mata_kuliah: $e');
                 return null;
               }
             }()
@@ -38,8 +39,9 @@ class KelasModel extends Kelas {
       dosen: json['dosen'] != null 
           ? () {
               try {
-                return DosenModel.fromJson(json['dosen'] as Map<String, dynamic>) as Dosen;
-              } catch (_) {
+                return DosenModel.fromJson(json['dosen'] as Map<String, dynamic>).toEntity();
+              } catch (e) {
+                print('DEBUG: ERROR parsing dosen: $e');
                 return null;
               }
             }()
@@ -59,6 +61,20 @@ class KelasModel extends Kelas {
       'mata_kuliah': (mataKuliah as MataKuliahModel?)?.toJson(),
       'dosen': (dosen as DosenModel?)?.toJson(),
     };
+  }
+
+  Kelas toEntity() {
+    return Kelas(
+      kelasId: kelasId,
+      matakuliahId: matakuliahId,
+      tahunAkademikId: tahunAkademikId,
+      dosenId: dosenId,
+      namaKelas: namaKelas,
+      kodeKelas: kodeKelas,
+      kuota: kuota,
+      mataKuliah: mataKuliah,
+      dosen: dosen,
+    );
   }
 
   KelasModel copyWith({

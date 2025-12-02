@@ -46,7 +46,7 @@ class KrsModel extends Krs {
       kelas: json['kelas'] != null 
           ? () {
               try {
-                return KelasModel.fromJson(json['kelas'] as Map<String, dynamic>) as Kelas;
+                return KelasModel.fromJson(json['kelas'] as Map<String, dynamic>).toEntity();
               } catch (_) {
                 return null;
               }

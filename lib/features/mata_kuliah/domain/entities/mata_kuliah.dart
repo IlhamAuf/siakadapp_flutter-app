@@ -7,7 +7,7 @@ class MataKuliah extends Equatable {
   final String namaMk;
   final int sks;
   final int semesterWajib;
-  final String tipeMk;
+  final String? tipeMk;
   final String? deskripsi;
   final String? namaKurikulum;
 
@@ -18,7 +18,7 @@ class MataKuliah extends Equatable {
     required this.namaMk,
     required this.sks,
     required this.semesterWajib,
-    required this.tipeMk,
+    this.tipeMk,
     this.deskripsi,
     this.namaKurikulum,
   });

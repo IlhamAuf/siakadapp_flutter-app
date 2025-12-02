@@ -9,11 +9,11 @@ part 'dosen_model.g.dart';
 class DosenModel with _$DosenModel {
   const factory DosenModel({
     @JsonKey(name: 'dosen_id') required int dosenId,
-    @JsonKey(name: 'prodi_id') required int prodiId,
+    @JsonKey(name: 'prodi_id') int? prodiId,
     required String nidn,
     @JsonKey(name: 'nama_dosen') required String namaDosen,
-    required String email,
-    @JsonKey(name: 'no_telp') required String noTelp,
+    String? email,
+    @JsonKey(name: 'no_telp') String? noTelp,
     @JsonKey(name: 'nama_prodi') String? namaProdi,
   }) = _DosenModel;
 

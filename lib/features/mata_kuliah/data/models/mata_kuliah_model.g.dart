@@ -15,7 +15,7 @@ _$MataKuliahModelImpl _$$MataKuliahModelImplFromJson(
       namaMk: json['nama_mk'] as String,
       sks: (json['sks'] as num).toInt(),
       semesterWajib: (json['semester_wajib'] as num).toInt(),
-      tipeMk: json['tipe_mk'] as String,
+      tipeMk: json['tipe_mk'] as String?,
       deskripsi: json['deskripsi'] as String?,
       namaKurikulum: json['nama_kurikulum'] as String?,
     );

@@ -148,7 +148,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
               children: [
                 Expanded(
                   child: Text(
-                    (krs.mataKuliah?.namaMk ?? 'Mata Kuliah').toString(),
+                    (krs.kelas?.mataKuliah?.namaMk ?? 'Mata Kuliah').toString(),
                     style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
@@ -172,7 +172,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                 Icon(Icons.credit_card, size: 16.sp, color: Colors.grey),
                 SizedBox(width: 4.w),
                 Text(
-                  '${(krs.mataKuliah?.sks ?? 0).toString()} SKS',
+                  '${(krs.kelas?.mataKuliah?.sks ?? 0).toString()} SKS',
                   style: TextStyle(fontSize: 14.sp, color: Colors.grey[600]),
                 ),
               ],
