@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
-import '../../../../core/widgets/app_empty_state.dart';
-import '../../../../core/widgets/app_error_widget.dart';
-import '../../../../core/widgets/app_loading.dart';
 import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
 import '../../../krs/domain/entities/krs.dart';
 import '../../../krs/presentation/bloc/krs_bloc.dart';
 import '../../../krs/presentation/bloc/krs_event.dart';
 import '../../../krs/presentation/bloc/krs_state.dart';
 import '../../../kelas/domain/entities/kelas.dart';
-import '../../../tahun_akademik/data/models/tahun_akademik_model.dart';
 
 class StudentKrsPage extends StatefulWidget {
   const StudentKrsPage({super.key});
@@ -38,16 +35,70 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
         final profile = mahasiswaState.mahasiswaProfile;
         
         if (mahasiswaState.status == MahasiswaStatus.loading && profile == null) {
-          return const Scaffold(body: AppLoading(message: 'Memuat data mahasiswa...'));
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const CircularProgressIndicator(),
+                  SizedBox(height: 16.h),
+                  Text(
+                    'Memuat data mahasiswa...',
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      color: const Color(0xFF6B7280),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
         }
 
         if (profile == null) {
           return Scaffold(
-            body: AppErrorWidget(
-              message: 'Gagal memuat data mahasiswa',
-              onRetry: () {
-                context.read<MahasiswaBloc>().add(LoadMahasiswaProfile());
-              },
+            body: Center(
+              child: Padding(
+                padding: EdgeInsets.all(24.w),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 64.sp,
+                      color: Colors.red,
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      'Gagal memuat data mahasiswa',
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF1F2937),
+                      ),
+                    ),
+                    SizedBox(height: 24.h),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        context.read<MahasiswaBloc>().add(LoadMahasiswaProfile());
+                      },
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Coba Lagi'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6366F1),
+                        foregroundColor: Colors.white,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 24.w,
+                          vertical: 12.h,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           );
         }
@@ -56,72 +107,253 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
           create: (context) => getIt<KrsBloc>()..add(GetStudentKrsList(profile.mahasiswaId)),
           child: Scaffold(
             backgroundColor: const Color(0xFFF8F9FD),
-            appBar: AppBar(
-              title: const Text('Kartu Rencana Studi'),
-              elevation: 0,
-              backgroundColor: Colors.white,
-              foregroundColor: Colors.black87,
+            floatingActionButton: FloatingActionButton.extended(
+              onPressed: () => _showAddKrsDialog(context, profile.mahasiswaId),
+              label: const Text('Tambah KRS'),
+              icon: const Icon(Icons.add),
+              backgroundColor: const Color(0xFF6366F1),
             ),
-            body: BlocConsumer<KrsBloc, KrsState>(
-              listener: (context, state) {
-                if (state.status == KrsStatus.success) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(state.message),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                } else if (state.status == KrsStatus.failure) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(state.message),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              },
-              builder: (context, state) {
-                if (state.status == KrsStatus.loading && state.krsList.isEmpty) {
-                  return const AppLoading(message: 'Memuat data KRS...');
-                }
-
-                if (state.status == KrsStatus.failure && state.krsList.isEmpty) {
-                  return AppErrorWidget(
-                    message: state.message,
-                    onRetry: () {
+            body: SafeArea(
+              bottom: false,
+              child: BlocConsumer<KrsBloc, KrsState>(
+                listener: (context, state) {
+                  if (state.status == KrsStatus.success) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(state.message),
+                        backgroundColor: Colors.green,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    );
+                  } else if (state.status == KrsStatus.failure) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(state.message),
+                        backgroundColor: Colors.red,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    );
+                  }
+                },
+                builder: (context, state) {
+                  return RefreshIndicator(
+                    onRefresh: () async {
                       context.read<KrsBloc>().add(GetStudentKrsList(profile.mahasiswaId));
+                      await Future.delayed(const Duration(seconds: 1));
                     },
-                  );
-                }
+                    child: CustomScrollView(
+                      slivers: [
+                        // Modern Gradient Header
+                        SliverAppBar(
+                          expandedHeight: 120.h,
+                          floating: false,
+                          pinned: true,
+                          backgroundColor: const Color(0xFF6366F1),
+                          elevation: 0,
+                          leading: IconButton(
+                            icon: const Icon(Icons.arrow_back, color: Colors.white),
+                            onPressed: () => context.go('/student'),
+                          ),
+                          flexibleSpace: FlexibleSpaceBar(
+                            background: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                // Gradient Background
+                                Container(
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        Color(0xFF6366F1),
+                                        Color(0xFF8B5CF6),
+                                        Color(0xFFA855F7),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                // Decorative circles
+                                Positioned(
+                                  top: -80,
+                                  right: -80,
+                                  child: Container(
+                                    width: 200.w,
+                                    height: 200.w,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.white.withOpacity(0.1),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            titlePadding: EdgeInsets.only(left: 16.w, bottom: 16.h),
+                            title: Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(10.w),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.2),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.assignment,
+                                    color: Colors.white,
+                                    size: 24.sp,
+                                  ),
+                                ),
+                                SizedBox(width: 12.w),
+                                Text(
+                                  'Kartu Rencana Studi',
+                                  style: TextStyle(
+                                    fontSize: 18.sp,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
 
-                if (state.krsList.isEmpty) {
-                  return const AppEmptyState(
-                    message: 'Belum ada mata kuliah yang diambil',
-                    icon: Icons.assignment_outlined,
+                        // Content
+                        if (state.status == KrsStatus.loading && state.krsList.isEmpty)
+                          SliverFillRemaining(
+                            child: Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const CircularProgressIndicator(),
+                                  SizedBox(height: 16.h),
+                                  Text(
+                                    'Memuat data KRS...',
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      color: const Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        else if (state.status == KrsStatus.failure && state.krsList.isEmpty)
+                          SliverFillRemaining(
+                            child: Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(24.w),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.error_outline,
+                                      size: 64.sp,
+                                      color: Colors.red,
+                                    ),
+                                    SizedBox(height: 16.h),
+                                    Text(
+                                      'Gagal memuat data',
+                                      style: TextStyle(
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: const Color(0xFF1F2937),
+                                      ),
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    Text(
+                                      state.message,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        color: const Color(0xFF6B7280),
+                                      ),
+                                    ),
+                                    SizedBox(height: 24.h),
+                                    ElevatedButton.icon(
+                                      onPressed: () {
+                                        context.read<KrsBloc>().add(GetStudentKrsList(profile.mahasiswaId));
+                                      },
+                                      icon: const Icon(Icons.refresh),
+                                      label: const Text('Coba Lagi'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(0xFF6366F1),
+                                        foregroundColor: Colors.white,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 24.w,
+                                          vertical: 12.h,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (state.krsList.isEmpty)
+                          SliverFillRemaining(
+                            child: Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(24.w),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.assignment_outlined,
+                                      size: 80.sp,
+                                      color: const Color(0xFF9CA3AF),
+                                    ),
+                                    SizedBox(height: 16.h),
+                                    Text(
+                                      'Belum Ada KRS',
+                                      style: TextStyle(
+                                        fontSize: 20.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: const Color(0xFF1F2937),
+                                      ),
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    Text(
+                                      'Anda belum mengambil mata kuliah untuk semester ini',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        color: const Color(0xFF6B7280),
+                                      ),
+                                    ),
+                                    SizedBox(height: 100.h),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) {
+                                if (index == 0) {
+                                  return SizedBox(height: 16.h);
+                                }
+                                if (index == state.krsList.length + 1) {
+                                  return SizedBox(height: 16.h); // Bottom spacing
+                                }
+                                final krs = state.krsList[index - 1];
+                                return _buildKrsCard(context, krs, profile.mahasiswaId);
+                              },
+                              childCount: state.krsList.length + 2,
+                            ),
+                          ),
+                      ],
+                    ),
                   );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    context.read<KrsBloc>().add(GetStudentKrsList(profile.mahasiswaId));
-                  },
-                  child: ListView.builder(
-                    padding: EdgeInsets.all(16.w),
-                    itemCount: state.krsList.length,
-                    itemBuilder: (context, index) {
-                      final krs = state.krsList[index];
-                      return _buildKrsCard(context, krs, profile.mahasiswaId);
-                    },
-                  ),
-                );
-              },
-            ),
-            floatingActionButton: Builder(
-              builder: (context) => FloatingActionButton.extended(
-                onPressed: () => _showAddKrsDialog(context, profile.mahasiswaId),
-                label: const Text('Tambah KRS'),
-                icon: const Icon(Icons.add),
-                backgroundColor: const Color(0xFF6366F1),
+                },
               ),
             ),
           ),
@@ -131,100 +363,232 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
   }
 
   Widget _buildKrsCard(BuildContext context, Krs krs, int mahasiswaId) {
-    return Card(
-      elevation: 0,
-      margin: EdgeInsets.only(bottom: 12.h),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade200),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    (krs.mataKuliah?.namaMk ?? 'Mata Kuliah').toString(),
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1F2937),
-                    ),
-                  ),
-                ),
-                _buildStatusChip(krs),
-              ],
+    final isApproved = krs.disetujuiOlehDosenPa;
+    final isPending = krs.statusPersetujuan == 'Pending';
+    final isRejected = krs.statusPersetujuan == 'Ditolak';
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
-            SizedBox(height: 8.h),
-            Row(
-              children: [
-                Icon(Icons.class_outlined, size: 16.sp, color: Colors.grey),
-                SizedBox(width: 4.w),
-                Text(
-                  'Kelas ${(krs.kelas?.namaKelas ?? '-').toString()}',
-                  style: TextStyle(fontSize: 14.sp, color: Colors.grey[600]),
-                ),
-                SizedBox(width: 16.w),
-                Icon(Icons.credit_card, size: 16.sp, color: Colors.grey),
-                SizedBox(width: 4.w),
-                Text(
-                  '${(krs.mataKuliah?.sks ?? 0).toString()} SKS',
-                  style: TextStyle(fontSize: 14.sp, color: Colors.grey[600]),
-                ),
-              ],
-            ),
-            if (krs.statusPersetujuan == 'Pending' || krs.statusPersetujuan == 'Ditolak') ...[
-              SizedBox(height: 12.h),
-              const Divider(),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: () {
-                    _showDeleteConfirmation(context, krs, mahasiswaId);
-                  },
-                  icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
-                  label: const Text('Batalkan', style: TextStyle(color: Colors.red)),
-                ),
-              ),
-            ],
           ],
         ),
-      ),
-    );
-  }
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () {
+              // TODO: Show detail dialog
+            },
+            child: Padding(
+              padding: EdgeInsets.all(16.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              krs.mataKuliah?.namaMk ?? 'Nama Mata Kuliah',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF1F2937),
+                              ),
+                            ),
+                            SizedBox(height: 4.h),
+                            Text(
+                              krs.mataKuliah?.kodeMk ?? '-',
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                color: const Color(0xFF6B7280),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      // SKS Badge
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                          vertical: 6.h,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFF59E0B), Color(0xFFF97316)],
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          '${krs.mataKuliah?.sks ?? 0} SKS',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
 
-  Widget _buildStatusChip(Krs krs) {
-    Color color;
-    String label;
+                  SizedBox(height: 12.h),
 
-    if (krs.disetujuiOlehDosenPa) {
-      color = Colors.green;
-      label = 'Disetujui';
-    } else if (krs.statusPersetujuan == 'Ditolak') {
-      color = Colors.red;
-      label = 'Ditolak';
-    } else {
-      color = Colors.orange;
-      label = 'Menunggu';
-    }
+                  // Divider
+                  Container(
+                    height: 1,
+                    color: const Color(0xFFE5E7EB),
+                  ),
 
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.2)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12.sp,
-          color: color,
-          fontWeight: FontWeight.w500,
+                  SizedBox(height: 12.h),
+
+                  // Class Info
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.class_outlined,
+                        size: 16.sp,
+                        color: const Color(0xFF6366F1),
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Text(
+                          'Kelas ${krs.kelas?.namaKelas ?? '-'}',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            color: const Color(0xFF4B5563),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(height: 8.h),
+
+                  // Lecturer Info
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.person_outline,
+                        size: 16.sp,
+                        color: const Color(0xFF6366F1),
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Text(
+                          krs.kelas?.dosen?.namaDosen ?? 'Dosen belum ditentukan',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            color: const Color(0xFF4B5563),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(height: 12.h),
+
+                  // Status Badge and Delete Button
+                  Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 4.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isApproved
+                              ? const Color(0xFF10B981).withOpacity(0.1)
+                              : isPending
+                                  ? const Color(0xFFF59E0B).withOpacity(0.1)
+                                  : const Color(0xFFEF4444).withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: isApproved
+                                ? const Color(0xFF10B981)
+                                : isPending
+                                    ? const Color(0xFFF59E0B)
+                                    : const Color(0xFFEF4444),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              isApproved
+                                  ? Icons.check_circle
+                                  : isPending
+                                      ? Icons.schedule
+                                      : Icons.cancel,
+                              size: 14.sp,
+                              color: isApproved
+                                  ? const Color(0xFF10B981)
+                                  : isPending
+                                      ? const Color(0xFFF59E0B)
+                                      : const Color(0xFFEF4444),
+                            ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              isApproved
+                                  ? 'Disetujui'
+                                  : isPending
+                                      ? 'Menunggu'
+                                      : 'Ditolak',
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.w600,
+                                color: isApproved
+                                    ? const Color(0xFF10B981)
+                                    : isPending
+                                        ? const Color(0xFFF59E0B)
+                                        : const Color(0xFFEF4444),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (isPending || isRejected) ...[
+                        const Spacer(),
+                        TextButton.icon(
+                          onPressed: () {
+                            _showDeleteConfirmation(context, krs, mahasiswaId);
+                          },
+                          icon: Icon(Icons.delete_outline, size: 16.sp, color: Colors.red),
+                          label: Text(
+                            'Batalkan',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: Colors.red,
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -196,6 +196,11 @@ class AppRouter {
           ),
         ],
       ),
+      // KRS route without bottom navigation
+      GoRoute(
+        path: '/student/krs',
+        builder: (context, state) => const StudentKrsPage(),
+      ),
       ShellRoute(
         builder: (context, state, child) => StudentMainPage(child: child),
         routes: [
@@ -203,10 +208,6 @@ class AppRouter {
             path: '/student',
             builder: (context, state) => const StudentDashboardPage(),
             routes: [
-              GoRoute(
-                path: 'krs',
-                builder: (context, state) => const StudentKrsPage(),
-              ),
               GoRoute(
                 path: 'jadwal',
                 builder: (context, state) => const StudentJadwalPage(),
