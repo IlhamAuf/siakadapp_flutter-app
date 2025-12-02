@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/gradient_card.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
 
 class StudentProfilePage extends StatelessWidget {
   const StudentProfilePage({super.key});
@@ -23,111 +24,128 @@ class StudentProfilePage extends StatelessWidget {
         ),
       ),
       body: BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, state) {
+        builder: (context, authState) {
           String studentName = 'Mahasiswa';
           String email = '-';
           
-          if (state is AuthSuccess) {
-            studentName = state.user.namaLengkap;
-            email = state.user.email;
+          if (authState is AuthSuccess) {
+            studentName = authState.user.namaLengkap;
+            email = authState.user.email;
           }
 
-          return SingleChildScrollView(
-            padding: EdgeInsets.all(16.w),
-            child: Column(
-              children: [
-                // Profile Header Card
-                GradientCard(
-                  gradientColors: const [Color(0xFF667eea), Color(0xFF764ba2)],
-                  child: Column(
-                    children: [
-                      // Avatar
-                      Container(
-                        width: 100.w,
-                        height: 100.w,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.3),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                        ),
-                        child: Icon(
-                          Icons.person,
-                          size: 50.sp,
-                          color: Colors.white,
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
-                      Text(
-                        studentName,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 24.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 4.h),
-                      Text(
-                        'NIM: 12345678', // TODO: From API
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
-                          fontSize: 16.sp,
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
-                      // Edit Button
-                      ElevatedButton.icon(
-                        onPressed: () => context.go('/student/profile/edit'),
-                        icon: const Icon(Icons.edit, size: 18),
-                        label: const Text('Edit Profile'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF667eea),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 24.w,
-                            vertical: 12.h,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                SizedBox(height: 24.h),
-
-                // Personal Info Section
-                _buildSectionCard(
-                  title: 'Informasi Pribadi',
+          return BlocBuilder<MahasiswaBloc, MahasiswaState>(
+            builder: (context, mahasiswaState) {
+              final profile = mahasiswaState.mahasiswaProfile;
+              
+              return SingleChildScrollView(
+                padding: EdgeInsets.all(16.w),
+                child: Column(
                   children: [
-                    _buildInfoRow(Icons.person_outline, 'Nama Lengkap', studentName),
-                    _buildInfoRow(Icons.badge_outlined, 'NIM', '12345678'),
-                    _buildInfoRow(Icons.email_outlined, 'Email', email),
-                    _buildInfoRow(Icons.phone_outlined, 'No. Telepon', '081234567890'),
-                    _buildInfoRow(Icons.location_on_outlined, 'Alamat', 'Jl. Contoh No. 123, Jakarta'),
+                    // Profile Header Card
+                    GradientCard(
+                      gradientColors: const [Color(0xFF667eea), Color(0xFF764ba2)],
+                      child: Column(
+                        children: [
+                          // Avatar
+                          // Avatar with photo
+                          Container(
+                            width: 100.w,
+                            height: 100.w,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.3),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 3),
+                              image: (profile?.fotoUrl != null && profile!.fotoUrl!.isNotEmpty)
+                                  ? DecorationImage(
+                                      image: NetworkImage(
+                                        'https://siakad.yusufsoftware.my.id${profile.fotoUrl}',
+                                      ),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : null,
+                            ),
+                            child: (profile?.fotoUrl == null || profile!.fotoUrl!.isEmpty)
+                                ? Icon(
+                                    Icons.person,
+                                    size: 50.sp,
+                                    color: Colors.white,
+                                  )
+                                : null,
+                          ),
+                          SizedBox(height: 16.h),
+                          Text(
+                            studentName,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 24.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          SizedBox(height: 4.h),
+                          Text(
+                            'NIM: ${profile?.nim ?? '-'}',
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.9),
+                              fontSize: 16.sp,
+                            ),
+                          ),
+                          SizedBox(height: 16.h),
+                          // Edit Button
+                          ElevatedButton.icon(
+                            onPressed: () => context.go('/student/profile/edit'),
+                            icon: const Icon(Icons.edit, size: 18),
+                            label: const Text('Edit Profile'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: const Color(0xFF667eea),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 24.w,
+                                vertical: 12.h,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    SizedBox(height: 24.h),
+
+                    // Personal Info Section
+                    _buildSectionCard(
+                      title: 'Informasi Pribadi',
+                      children: [
+                        _buildInfoRow(Icons.person_outline, 'Nama Lengkap', studentName),
+                        _buildInfoRow(Icons.badge_outlined, 'NIM', profile?.nim ?? '-'),
+                        _buildInfoRow(Icons.email_outlined, 'Email', profile?.email ?? email),
+                        _buildInfoRow(Icons.phone_outlined, 'No. Telepon', profile?.noTelp ?? '-'),
+                        _buildInfoRow(Icons.location_on_outlined, 'Alamat', profile?.alamat ?? '-'),
+                      ],
+                    ),
+
+                    SizedBox(height: 16.h),
+
+                    // Academic Info Section
+                    _buildSectionCard(
+                      title: 'Informasi Akademik',
+                      children: [
+                        _buildInfoRow(Icons.school_outlined, 'Program Studi', profile?.namaProdi ?? '-'),
+                        _buildInfoRow(Icons.calendar_today_outlined, 'Angkatan', profile?.angkatan.toString() ?? '-'),
+                        _buildInfoRow(Icons.verified_outlined, 'Status', profile?.statusMahasiswa ?? '-'),
+                        _buildInfoRow(Icons.analytics_outlined, 'IPK', profile?.ipkKumulatif?.toString() ?? '0.0'),
+                        _buildInfoRow(Icons.book_outlined, 'Total SKS', '${profile?.totalSksLulus ?? 0} SKS'),
+                        _buildInfoRow(Icons.person_add_outlined, 'Dosen Wali', profile?.namaDosenPa ?? '-'),
+                      ],
+                    ),
+
+                    SizedBox(height: 32.h),
                   ],
                 ),
-
-                SizedBox(height: 16.h),
-
-                // Academic Info Section
-                _buildSectionCard(
-                  title: 'Informasi Akademik',
-                  children: [
-                    _buildInfoRow(Icons.school_outlined, 'Program Studi', 'Teknik Informatika'),
-                    _buildInfoRow(Icons.calendar_today_outlined, 'Angkatan', '2020'),
-                    _buildInfoRow(Icons.verified_outlined, 'Status', 'Aktif'),
-                    _buildInfoRow(Icons.analytics_outlined, 'IPK', '3.85'),
-                    _buildInfoRow(Icons.book_outlined, 'Total SKS', '48 SKS'),
-                    _buildInfoRow(Icons.person_add_outlined, 'Dosen Wali', 'Dr. Ahmad Hidayat'),
-                  ],
-                ),
-
-                SizedBox(height: 32.h),
-              ],
-            ),
+              );
+            },
           );
         },
       ),

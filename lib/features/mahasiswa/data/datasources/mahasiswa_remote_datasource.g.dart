@@ -55,6 +55,33 @@ class _MahasiswaRemoteDataSource implements MahasiswaRemoteDataSource {
   }
 
   @override
+  Future<SingleMahasiswaResponse> getProfile() async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<SingleMahasiswaResponse>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/my/profile',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            ))));
+    final value = SingleMahasiswaResponse.fromJson(_result.data!);
+    return value;
+  }
+
+  @override
   Future<MahasiswaModel> getMahasiswaById(int id) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -181,6 +208,35 @@ class _MahasiswaRemoteDataSource implements MahasiswaRemoteDataSource {
             .compose(
               _dio.options,
               '/mahasiswa/${id}',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            ))));
+    final value = SingleMahasiswaResponse.fromJson(_result.data!);
+    return value;
+  }
+
+  @override
+  Future<SingleMahasiswaResponse> updateProfile(
+      UpdateProfileRequest request) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(request.toJson());
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<SingleMahasiswaResponse>(Options(
+      method: 'PATCH',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/my/profile',
               queryParameters: queryParameters,
               data: _data,
             )

@@ -11,6 +11,7 @@ class KelasModel extends Kelas {
     required super.tahunAkademikId,
     required super.dosenId,
     required super.namaKelas,
+    required super.kodeKelas,
     required super.kuota,
     super.mataKuliah,
     super.dosen,
@@ -23,6 +24,7 @@ class KelasModel extends Kelas {
       tahunAkademikId: json['tahun_akademik_id'] as int,
       dosenId: json['dosen_id'] as int,
       namaKelas: json['nama_kelas'] as String,
+      kodeKelas: json['kode_kelas'] as String? ?? json['nama_kelas'] as String, // Fallback
       kuota: json['kuota'] as int,
       mataKuliah: json['mata_kuliah'] != null
           ? MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>) as MataKuliah
@@ -40,6 +42,7 @@ class KelasModel extends Kelas {
       'tahun_akademik_id': tahunAkademikId,
       'dosen_id': dosenId,
       'nama_kelas': namaKelas,
+      'kode_kelas': kodeKelas,
       'kuota': kuota,
       'mata_kuliah': (mataKuliah as MataKuliahModel?)?.toJson(),
       'dosen': (dosen as DosenModel?)?.toJson(),
@@ -52,6 +55,7 @@ class KelasModel extends Kelas {
     int? tahunAkademikId,
     int? dosenId,
     String? namaKelas,
+    String? kodeKelas,
     int? kuota,
     MataKuliah? mataKuliah,
     Dosen? dosen,
@@ -62,6 +66,7 @@ class KelasModel extends Kelas {
       tahunAkademikId: tahunAkademikId ?? this.tahunAkademikId,
       dosenId: dosenId ?? this.dosenId,
       namaKelas: namaKelas ?? this.namaKelas,
+      kodeKelas: kodeKelas ?? this.kodeKelas,
       kuota: kuota ?? this.kuota,
       mataKuliah: mataKuliah ?? this.mataKuliah,
       dosen: dosen ?? this.dosen,

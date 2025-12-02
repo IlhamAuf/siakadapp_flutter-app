@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../../../../core/error/failures.dart';
@@ -7,6 +9,7 @@ import '../../../program_studi/data/models/program_studi_model.dart';
 import '../../../program_studi/domain/repositories/program_studi_repository.dart';
 import '../../data/models/mahasiswa_model.dart';
 import '../../domain/repositories/mahasiswa_repository.dart';
+import '../../../upload/data/repositories/upload_repository_impl.dart';
 
 import 'package:injectable/injectable.dart';
 
@@ -18,17 +21,22 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
   final MahasiswaRepository repository;
   final ProgramStudiRepository prodiRepository;
   final DosenRepository dosenRepository;
+  final UploadRepository uploadRepository;
 
   MahasiswaBloc({
     required this.repository,
     required this.prodiRepository,
     required this.dosenRepository,
+    required this.uploadRepository,
   }) : super(const MahasiswaState()) {
     on<LoadMahasiswaList>(_onLoadMahasiswaList);
+    on<LoadMahasiswaProfile>(_onLoadMahasiswaProfile);
     on<LoadFormData>(_onLoadFormData);
     on<CreateMahasiswa>(_onCreateMahasiswa);
     on<UpdateMahasiswa>(_onUpdateMahasiswa);
     on<DeleteMahasiswa>(_onDeleteMahasiswa);
+    on<UploadProfilePhoto>(_onUploadProfilePhoto);
+    on<UpdateMahasiswaProfile>(_onUpdateMahasiswaProfile);
   }
 
   Future<void> _onLoadMahasiswaList(
@@ -73,6 +81,26 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
           currentPage: event.page ?? 1,
         ));
       },
+    );
+  }
+
+  Future<void> _onLoadMahasiswaProfile(
+    LoadMahasiswaProfile event,
+    Emitter<MahasiswaState> emit,
+  ) async {
+    emit(state.copyWith(status: MahasiswaStatus.loading));
+
+    final result = await repository.getProfile();
+
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: MahasiswaStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (mahasiswa) => emit(state.copyWith(
+        status: MahasiswaStatus.success,
+        mahasiswaProfile: mahasiswa,
+      )),
     );
   }
 
@@ -203,16 +231,80 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
     );
   }
 
+  Future<void> _onUploadProfilePhoto(
+    UploadProfilePhoto event,
+    Emitter<MahasiswaState> emit,
+  ) async {
+    emit(state.copyWith(status: MahasiswaStatus.loading));
+
+    String filePath;
+    
+    // Handle both XFile (web/mobile from image_picker) and File (mobile)
+    if (event.imageFile is File) {
+      filePath = (event.imageFile as File).path;
+    } else {
+      // Assume it's XFile
+      filePath = event.imageFile.path;
+    }
+
+    final result = await uploadRepository.uploadProfilePhoto(filePath);
+
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: MahasiswaStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (photoUrl) => emit(state.copyWith(
+        status: MahasiswaStatus.success,
+        uploadedPhotoUrl: photoUrl,
+        message: 'Foto berhasil diupload',
+      )),
+    );
+  }
+
+  Future<void> _onUpdateMahasiswaProfile(
+    UpdateMahasiswaProfile event,
+    Emitter<MahasiswaState> emit,
+  ) async {
+    emit(state.copyWith(status: MahasiswaStatus.loading));
+
+    final result = await repository.updateProfile(
+      email: event.email,
+      noTelp: event.noTelp,
+      alamat: event.alamat,
+      fotoUrl: event.fotoUrl,
+    );
+
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: MahasiswaStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (mahasiswa) {
+        emit(state.copyWith(
+          status: MahasiswaStatus.success,
+          message: 'Profile berhasil diperbarui',
+          mahasiswaProfile: mahasiswa,
+          uploadedPhotoUrl: null, // Clear uploaded photo URL after successful update
+        ));
+        // Reload profile to get fresh data
+        add(LoadMahasiswaProfile());
+      },
+    );
+  }
+
   String _mapFailureToMessage(Failure failure) {
     if (failure is NetworkFailure) {
-      return failure.message;
+      return 'Kesalahan jaringan. Periksa koneksi internet Anda.';
     } else if (failure is ServerFailure) {
       return failure.message;
     } else if (failure is ValidationFailure) {
       return failure.message;
+    } else if (failure is UnauthorizedFailure) {
+      return 'Sesi Anda telah berakhir. Silakan login kembali.';
     } else if (failure is NotFoundFailure) {
-      return failure.message;
+      return 'Data tidak ditemukan.';
     }
-    return 'Terjadi kesalahan';
+    return 'Terjadi kesalahan yang tidak diketahui.';
   }
 }
