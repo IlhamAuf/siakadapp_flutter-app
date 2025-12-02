@@ -39,7 +39,7 @@ class _MataKuliahFormPageState extends State<MataKuliahFormPage> {
       _semesterController.text = widget.mataKuliah!.semesterWajib.toString();
       _deskripsiController.text = widget.mataKuliah!.deskripsi ?? '';
       _selectedKurikulumId = widget.mataKuliah!.kurikulumId;
-      _selectedTipeMk = widget.mataKuliah!.tipeMk;
+      _selectedTipeMk = widget.mataKuliah!.tipeMk ?? 'Wajib';
     }
     context.read<MataKuliahBloc>().add(LoadKurikulumOptions());
   }

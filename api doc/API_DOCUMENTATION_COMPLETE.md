@@ -1,479 +1,997 @@
-b# SIAKAD API Documentation
+# 📚 SIAKAD API Documentation
 
-This document provides a comprehensive reference for the SIAKAD API.
+**Base URL**: `https://siakad.yusufsoftware.my.id/api/v1`
 
-## Base URL
-`http://localhost:8080/api/v1`
+**Version**: 1.1  
+**Last Updated**: 2025-12-03
 
-## Authentication
-Most endpoints require a Bearer Token.
-Header: `Authorization: Bearer <token>`
+---
 
-## Response Structure
-All API responses follow this standard format:
+## 🔐 Authentication
 
+All protected endpoints require a JWT token in the Authorization header:
+
+```http
+Authorization: Bearer {your_jwt_token}
+```
+
+### Get Token
+Login endpoint returns:
 ```json
 {
-  "code": 200,
-  "message": "Success message",
-  "data": { ... },
-  "error": "Error message (optional)"
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR...",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR...",
+    "user_id": 1,
+    "role": "mahasiswa",
+    "nama_lengkap": "Budi Santoso",
+    "email": "budi@student.university.edu",
+    "expires_in": 86400
+  }
 }
+```
+
+### Roles
+- `admin` - Full system access
+- `dosen` - Lecturer access (teaching, grading, attendance)
+- `mahasiswa` - Student access (courses, assignments, attendance)
+
+---
+
+## 📋 Table of Contents
+
+1. [Public Endpoints](#public-endpoints)
+2. [Authentication Endpoints](#authentication-endpoints)
+3. [Admin Endpoints](#admin-endpoints)
+4. [Dosen Endpoints](#dosen-endpoints)
+5. [Mahasiswa Endpoints](#mahasiswa-endpoints)
+6. [Common Endpoints](#common-endpoints)
+
+---
+
+## 🌐 Public Endpoints
+
+### 1. Get All News
+```http
+GET /berita
+```
+
+**Response:**
+```json
+{
+  "message": "Data berita berhasil diambil",
+  "data": [
+    {
+      "berita_id": 1,
+      "judul": "Pengumuman Libur Semester",
+      "konten": "Libur semester akan dimulai...",
+      "penulis": "Admin",
+      "kategori": "Pengumuman",
+      "gambar_url": "/uploads/berita/image.jpg",
+      "is_published": true,
+      "tanggal_terbit": "2025-12-01T10:00:00Z"
+    }
+  ]
+}
+```
+
+### 2. Get News by ID
+```http
+GET /berita/:id
 ```
 
 ---
 
-## 1. Authentication
+## 🔑 Authentication Endpoints
 
-### Login
-**POST** `/auth/login`
+### 1. Login
+```http
+POST /auth/login
+```
 
 **Request Body:**
 ```json
 {
-  "username": "string (required, min:5, max:50)",
-  "password": "string (required)"
+  "username": "2024010001",
+  "password": "password123"
 }
 ```
 
-**Response Body:**
+**Response:**
 ```json
 {
-  "token": "string (JWT)",
-  "refresh_token": "string",
-  "user_id": 1,
-  "role": "string (admin|dosen|mahasiswa)",
-  "nama_lengkap": "string",
-  "email": "string",
-  "expires_in": 3600
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "user_id": 202,
+    "role": "mahasiswa",
+    "nama_lengkap": "Budi Santoso",
+    "email": "budi@student.university.edu",
+    "expires_in": 86400
+  },
+  "message": "Login berhasil"
 }
 ```
 
-### Register Mahasiswa (Public)
-**POST** `/auth/register/mahasiswa`
+### 2. Register Mahasiswa
+```http
+POST /auth/register/mahasiswa
+```
 
 **Request Body:**
 ```json
 {
-  "mahasiswa_id": 1,
-  "username": "string (required, min:5, max:50)",
-  "password": "string (required, min:12, max:128)"
+  "mahasiswa_id": 202,
+  "username": "2024010001",
+  "password": "password123"
 }
 ```
 
-### Register Dosen (Public)
-**POST** `/auth/register/dosen`
+### 3. Register Dosen
+```http
+POST /auth/register/dosen
+```
 
 **Request Body:**
 ```json
 {
   "dosen_id": 1,
-  "username": "string (required, min:5, max:50)",
-  "password": "string (required, min:12, max:128)"
+  "username": "dosen001",
+  "password": "password123"
 }
 ```
 
-### Change Password
-**PUT** `/auth/change-password`
-*Requires Authentication*
+### 4. Change Password
+```http
+PUT /auth/change-password
+```
+**Auth Required**: ✅ (Any role)
 
 **Request Body:**
 ```json
 {
-  "old_password": "string (required)",
-  "new_password": "string (required, min:12, max:128)"
+  "old_password": "oldpass123",
+  "new_password": "newpass456"
 }
 ```
 
 ---
 
-## 2. Master Data (Admin Only)
+## 👨‍💼 Admin Endpoints
 
-### Fakultas
+All admin endpoints require `role: admin` in JWT token.
+
+### Fakultas Management
 
 #### Create Fakultas
-**POST** `/fakultas`
+```http
+POST /fakultas
+```
 
-**Request Body:**
+**Request:**
 ```json
 {
-  "kode_fakultas": "string (required, max:10)",
-  "nama_fakultas": "string (required, max:100)"
+  "kode_fakultas": "FT",
+  "nama_fakultas": "Fakultas Teknik"
+}
+```
+
+**Response:**
+```json
+{
+  "message": "Fakultas berhasil dibuat",
+  "data": {
+    "fakultas_id": 1,
+    "kode_fakultas": "FT",
+    "nama_fakultas": "Fakultas Teknik"
+  }
 }
 ```
 
 #### Get All Fakultas
-**GET** `/fakultas`
+```http
+GET /fakultas
+```
 
-**Response Body:**
-```json
-[
-  {
-    "fakultas_id": 1,
-    "kode_fakultas": "string",
-    "nama_fakultas": "string"
-  }
-]
+#### Get Fakultas by ID
+```http
+GET /fakultas/:id
 ```
 
 #### Update Fakultas
-**PUT** `/fakultas/:id`
-
-**Request Body:** Same as Create
+```http
+PUT /fakultas/:id
+```
 
 #### Delete Fakultas
-**DELETE** `/fakultas/:id`
+```http
+DELETE /fakultas/:id
+```
 
-### Program Studi
+---
 
-#### Create Prodi
-**POST** `/program-studi`
+### Program Studi Management
 
-**Request Body:**
+#### Create Program Studi
+```http
+POST /program-studi
+```
+
+**Request:**
 ```json
 {
   "fakultas_id": 1,
-  "kode_prodi": "string (required, max:10)",
-  "nama_prodi": "string (required, max:100)",
-  "jenjang": "string (required, max:5)"
+  "kode_prodi": "IF",
+  "nama_prodi": "Informatika",
+  "jenjang": "S1"
 }
 ```
 
-#### Get All Prodi
-**GET** `/program-studi`
-
-**Response Body:**
-```json
-[
-  {
-    "prodi_id": 1,
-    "fakultas_id": 1,
-    "kode_prodi": "string",
-    "nama_prodi": "string",
-    "jenjang": "string",
-    "nama_fakultas": "string"
-  }
-]
+#### Get All Program Studi
+```http
+GET /program-studi
 ```
 
-### Kurikulum
-
-#### Create Kurikulum
-**POST** `/kurikulum`
-
-**Request Body:**
-```json
-{
-  "prodi_id": 1,
-  "kode_kurikulum": "string (required, max:20)",
-  "nama_kurikulum": "string (required, max:100)",
-  "tahun_mulai": 2023,
-  "status_kurikulum": true
-}
+#### Get by Fakultas
+```http
+GET /program-studi/fakultas/:fakultas_id
 ```
 
-### Tahun Akademik
-
-#### Create Tahun Akademik
-**POST** `/tahun-akademik`
-
-**Request Body:**
-```json
-{
-  "kode_tahun": "string (required, max:10)",
-  "nama_tahun": "string (required, max:50)",
-  "semester": "string (required, max:10)",
-  "status_krs": "string (required, max:20)",
-  "status_penilaian": "string (required, max:20)"
-}
+#### Update Program Studi
+```http
+PUT /program-studi/:id
 ```
 
-### Mata Kuliah
-
-#### Create Mata Kuliah
-**POST** `/mata-kuliah`
-
-**Request Body:**
-```json
-{
-  "kurikulum_id": 1,
-  "kode_mk": "string (required, max:20)",
-  "nama_mk": "string (required, max:150)",
-  "sks": 3,
-  "semester_wajib": 1,
-  "tipe_mk": "string (required, max:20)",
-  "deskripsi": "string (optional)"
-}
+#### Delete Program Studi
+```http
+DELETE /program-studi/:id
 ```
 
-### Dosen
+---
+
+### Dosen Management
 
 #### Create Dosen
-**POST** `/dosen`
+```http
+POST /dosen
+```
 
-**Request Body:**
+**Request:**
 ```json
 {
   "prodi_id": 1,
-  "nidn": "string (required, max:20)",
-  "nama_dosen": "string (required, max:150)",
-  "email": "string (required, email)",
-  "no_telp": "string (max:20)"
+  "nidn": "1234567890",
+  "nama_dosen": "Dr. Budi Santoso, M.Kom",
+  "email": "budi.dosen@university.edu",
+  "no_telp": "081234567890"
 }
 ```
 
-### Mahasiswa
+**Response:**
+```json
+{
+  "message": "Dosen berhasil dibuat",
+  "data": {
+    "dosen_id": 1,
+    "prodi_id": 1,
+    "nidn": "1234567890",
+    "nama_dosen": "Dr. Budi Santoso, M.Kom",
+    "email": "budi.dosen@university.edu",
+    "no_telp": "081234567890"
+  }
+}
+```
+
+#### Get All Dosen
+```http
+GET /dosen
+```
+
+Query Parameters:
+- `q` (optional) - Search by NIDN or name
+
+#### Get Dosen by ID
+```http
+GET /dosen/:id
+```
+
+#### Get Dosen by Program Studi
+```http
+GET /dosen/prodi/:prodi_id
+```
+
+---
+
+### Mahasiswa Management
 
 #### Create Mahasiswa
-**POST** `/mahasiswa`
+```http
+POST /mahasiswa
+```
 
-**Request Body:**
+**Request:**
 ```json
 {
   "prodi_id": 1,
   "dosen_pa_id": 1,
-  "nim": "string (required, max:20)",
-  "nama_mahasiswa": "string (required, max:150)",
-  "angkatan": 2023,
-  "email": "string (required, email)",
-  "no_telp": "string",
-  "alamat": "string",
-  "status_mahasiswa": "string (max:20)"
+  "nim": "2024010001",
+  "nama_mahasiswa": "Budi Santoso",
+  "angkatan": 2024,
+  "email": "budi@student.university.edu",
+  "no_telp": "081234567890",
+  "alamat": "Jl. Contoh No. 123",
+  "status_mahasiswa": "Aktif"
 }
 ```
 
-### Kelas
+**Response:**
+```json
+{
+  "message": "Mahasiswa berhasil dibuat",
+  "data": {
+    "mahasiswa_id": 202,
+    "prodi_id": 1,
+    "nim": "2024010001",
+    "nama_mahasiswa": "Budi Santoso",
+    "nama_prodi": "Informatika",
+    "nama_dosen_pa": "Dr. Budi Santoso, M.Kom"
+  }
+}
+```
+
+#### Get All Mahasiswa
+```http
+GET /mahasiswa
+```
+
+Query Parameters:
+- `page` (default: 1)
+- `per_page` (default: 10)
+- `q` (optional) - Search by NIM or name
+
+#### Get Mahasiswa by Angkatan
+```http
+GET /mahasiswa/angkatan/:angkatan
+```
+
+---
+
+### Mata Kuliah Management
+
+#### Create Mata Kuliah
+```http
+POST /mata-kuliah
+```
+
+**Request:**
+```json
+{
+  "kurikulum_id": 1,
+  "kode_mk": "IF101",
+  "nama_mk": "Pemrograman Dasar",
+  "sks": 3,
+  "semester_wajib": 1,
+  "tipe_mk": "Wajib",
+  "deskripsi": "Mata kuliah dasar pemrograman"
+}
+```
+
+#### Get All Mata Kuliah
+```http
+GET /mata-kuliah
+```
+
+---
+
+### Kelas Management
 
 #### Create Kelas
-**POST** `/kelas`
+```http
+POST /kelas
+```
 
-**Request Body:**
+**Request:**
 ```json
 {
   "matakuliah_id": 1,
-  "tahun_akademik_id": 1,
+  "tahun_akademik_id": 3,
   "dosen_id": 1,
-  "nama_kelas": "string (required, max:20)",
-  "kuota": 40
+  "nama_kelas": "IF-A",
+  "kuota": 50
+}
+```
+
+**Response:**
+```json
+{
+  "message": "Kelas berhasil dibuat",
+  "data": {
+    "kelas_id": 1,
+    "matakuliah_id": 1,
+    "tahun_akademik_id": 3,
+    "dosen_id": 1,
+    "nama_kelas": "IF-A",
+    "kuota": 50
+  }
+}
+```
+
+#### Get All Kelas
+```http
+GET /kelas
+```
+
+**Response (Updated):**
+```json
+{
+  "message": "Data kelas berhasil diambil",
+  "data": [
+    {
+      "kelas_id": 1,
+      "matakuliah_id": 1,
+      "tahun_akademik_id": 3,
+      "dosen_id": 1,
+      "nama_kelas": "IF-A",
+      "kuota": 50,
+      "mata_kuliah": {
+        "matakuliah_id": 1,
+        "kode_mk": "IF101",
+        "nama_mk": "Pemrograman Dasar",
+        "sks": 3,
+        "semester_wajib": 1
+      },
+      "dosen": {
+        "dosen_id": 1,
+        "nidn": "1234567890",
+        "nama_dosen": "Dr. Budi Santoso, M.Kom"
+      },
+      "tahun_akademik": {
+        "tahun_akademik_id": 3,
+        "nama_tahun": "2024/2025 Ganjil",
+        "semester": "Ganjil"
+      }
+    }
+  ]
 }
 ```
 
 ---
 
-## 3. Academic Features
+### KRS Management (Admin)
 
-### KRS (Kartu Rencana Studi)
+#### Get All KRS
+```http
+GET /krs
+```
 
-#### Create KRS (Mahasiswa)
-**POST** `/my/krs`
+#### Get KRS by Mahasiswa
+```http
+GET /krs/mahasiswa/:mahasiswa_id
+```
 
-**Request Body:**
+#### Get KRS Details
+```http
+GET /krs/detail/:mahasiswa_id/:tahun_akademik_id
+```
+
+**Response:**
 ```json
 {
-  "mahasiswa_id": 1,
-  "kelas_id": 1,
-  "tahun_akademik_id": 1
+  "message": "Detail KRS berhasil diambil",
+  "data": [
+    {
+      "krs_id": 1,
+      "status_persetujuan": "Disetujui",
+      "kode_mk": "IF101",
+      "nama_mk": "Pemrograman Dasar",
+      "sks": 3,
+      "nama_kelas": "IF-A",
+      "nama_dosen": "Dr. Budi Santoso, M.Kom",
+      "nama_tahun": "2024/2025 Ganjil",
+      "semester": "Ganjil"
+    }
+  ]
 }
 ```
 
-#### Approve KRS (Dosen/Admin)
-**PUT** `/krs/:id/approve`
+#### Approve KRS
+```http
+PUT /krs/:id/approve
+```
 
-**Request Body:**
+**Request:**
+```json
+{
+  "disetujui": true
+}
+```
+
+---
+
+### Tahun Akademik Management
+
+#### Create Tahun Akademik
+```http
+POST /tahun-akademik
+```
+
+**Request:**
+```json
+{
+  "kode_tahun": "2024/2025",
+  "nama_tahun": "2024/2025 Ganjil",
+  "semester": "Ganjil",
+  "status_krs": "Buka",
+  "status_penilaian": "Ditutup"
+}
+```
+
+#### Get Active Tahun Akademik
+```http
+GET /tahun-akademik/active
+```
+
+---
+
+## 👨‍🏫 Dosen Endpoints
+
+All dosen endpoints require `role: dosen` in JWT token.
+
+### View Students
+```http
+GET /dosen/mahasiswa
+GET /dosen/mahasiswa/:id
+GET /dosen/mahasiswa/prodi/:prodi_id
+```
+
+### KRS Management
+```http
+GET /dosen/krs/mahasiswa/:mahasiswa_id
+PUT /dosen/krs/:id/approve
+```
+
+### Tugas (Assignment) Management
+
+#### Create Tugas
+```http
+POST /dosen/tugas
+```
+
+**Request:**
+```json
+{
+  "kelas_id": 1,
+  "judul": "Tugas 1 - Algoritma Sorting",
+  "deskripsi": "Implementasi algoritma sorting",
+  "jenis": "Tugas",
+  "deadline": "2025-12-15T23:59:59Z"
+}
+```
+
+#### Get Tugas by Kelas
+```http
+GET /dosen/tugas/kelas/:kelas_id
+```
+
+#### Grade Assignment Submission
+```http
+PUT /dosen/tugas/submission/:id/grade
+```
+
+**Request:**
+```json
+{
+  "nilai": 85,
+  "komentar_dosen": "Bagus, tapi masih ada beberapa perbaikan"
+}
+```
+
+### Absensi Management
+
+#### Get Absensi by KRS
+```http
+GET /dosen/absensi/krs/:krs_id
+```
+
+#### Update Absensi
+```http
+PUT /dosen/absensi/:id
+```
+
+**Request:**
+```json
+{
+  "status_kehadiran": "Hadir"
+}
+```
+
+---
+
+## 👨‍🎓 Mahasiswa Endpoints
+
+All mahasiswa endpoints require `role: mahasiswa` in JWT token.
+
+### Profile Management
+
+#### Get My Profile
+```http
+GET /my/profile
+```
+
+**Response:**
+```json
+{
+  "status": "success",
+  "message": "Profile retrieved successfully",
+  "data": {
+    "mahasiswa_id": 202,
+    "prodi_id": 1,
+    "dosen_pa_id": 1,
+    "nim": "2024010001",
+    "nama_mahasiswa": "Budi Santoso",
+    "email": "budi@student.university.edu",
+    "foto_url": "/uploads/profiles/2025/12/202_1764693912.jpg",
+    "status_mahasiswa": "Aktif",
+    "ipk_kumulatif": 3.5,
+    "total_sks_lulus": 48,
+    "nama_prodi": "Informatika",
+    "nama_dosen_pa": "Dr. Budi Santoso, M.Kom"
+  }
+}
+```
+
+#### Update My Profile
+```http
+PATCH /my/profile
+```
+
+**Request:**
+```json
+{
+  "email": "new.email@student.university.edu",
+  "no_telp": "081234567890",
+  "alamat": "Jl. Baru No. 456"
+}
+```
+
+---
+
+### KRS Management (Student)
+
+#### View Available Classes
+```http
+GET /my/kelas
+```
+
+**Response (Updated):**
+```json
+{
+  "message": "Data kelas berhasil diambil",
+  "data": [
+    {
+      "kelas_id": 1,
+      "matakuliah_id": 1,
+      "tahun_akademik_id": 3,
+      "dosen_id": 1,
+      "nama_kelas": "IF-A",
+      "kuota": 50,
+      "mata_kuliah": {
+        "matakuliah_id": 1,
+        "kode_mk": "IF101",
+        "nama_mk": "Pemrograman Dasar",
+        "sks": 3,
+        "semester_wajib": 1
+      },
+      "dosen": {
+        "dosen_id": 1,
+        "nidn": "1234567890",
+        "nama_dosen": "Dr. Budi Santoso, M.Kom"
+      },
+      "tahun_akademik": {
+        "tahun_akademik_id": 3,
+        "nama_tahun": "2024/2025 Ganjil",
+        "semester": "Ganjil"
+      }
+    }
+  ]
+}
+```
+
+#### Add KRS (Enroll in Class)
+```http
+POST /my/krs
+```
+
+**Request:**
+```json
+{
+  "mahasiswa_id": 202,
+  "kelas_id": 1,
+  "tahun_akademik_id": 3
+}
+```
+
+**Success Response:**
+```json
+{
+  "data": {
+    "krs_id": 1,
+    "mahasiswa_id": 202,
+    "kelas_id": 1,
+    "tahun_akademik_id": 3,
+    "status_persetujuan": "Menunggu Persetujuan"
+  }
+}
+```
+
+**Error Responses:**
+```json
+// Duplicate enrollment
+{
+  "error": "Mahasiswa sudah mengambil mata kuliah ini di tahun akademik yang sama"
+}
+
+// Class full
+{
+  "error": "Kuota kelas penuh"
+}
+
+// Exceeded SKS limit
+{
+  "error": "Total SKS melebihi batas maksimal (24 SKS)"
+}
+
+// KRS period closed
+{
+  "error": "Periode pengisian KRS belum dibuka"
+}
+```
+
+#### View My KRS
+```http
+GET /my/krs/saya/:mahasiswa_id
+```
+
+**Response:**
+```json
+{
+  "message": "Data KRS berhasil diambil",
+  "data": [
+    {
+      "krs_id": 1,
+      "mahasiswa_id": 202,
+      "kelas_id": 1,
+      "status_persetujuan": "Disetujui",
+      "kelas": {
+        "nama_kelas": "IF-A",
+        "kuota": 50,
+        "mata_kuliah": {
+          "kode_mk": "IF101",
+          "nama_mk": "Pemrograman Dasar",
+          "sks": 3
+        },
+        "dosen": {
+          "nama_dosen": "Dr. Budi Santoso, M.Kom"
+        }
+      },
+      "tahun_akademik": {
+        "nama_tahun": "2024/2025 Ganjil",
+        "semester": "Ganjil"
+      }
+    }
+  ]
+}
+```
+
+#### Cancel KRS (Drop Class)
+```http
+DELETE /my/krs/:id
+```
+
+---
+
+### Tugas (Assignments)
+
+#### View Assignments by Class
+```http
+GET /my/tugas/kelas/:kelas_id
+```
+
+#### Submit Assignment
+```http
+POST /my/tugas/:id/submit
+```
+
+**Request (multipart/form-data):**
+```
+file_tugas: [file]
+catatan: "Submission notes"
+```
+
+---
+
+### Absensi (Attendance)
+
+#### Create Absensi
+```http
+POST /my/absensi
+```
+
+**Request:**
 ```json
 {
   "krs_id": 1,
-  "disetujui": true,
-  "catatan": "string"
+  "pertemuan_ke": 1,
+  "tanggal": "2025-12-01",
+  "status_kehadiran": "Hadir",
+  "latitude": -6.200000,
+  "longitude": 106.816666,
+  "akurasi_lokasi": 10.5,
+  "foto_url": "/uploads/absensi/202_1_1733155200.jpg"
 }
 ```
 
-### Jadwal
+#### Get My Absensi by KRS
+```http
+GET /my/absensi/krs/:krs_id
+```
 
-#### Create Jadwal (Admin/Dosen)
-**POST** `/jadwal`
+#### Get Absensi Statistics
+```http
+GET /my/absensi/stats
+```
 
-**Request Body:**
+---
+
+## 🌍 Common Endpoints (All Authenticated Users)
+
+### My Schedule
+```http
+GET /my/jadwal
+```
+**Smart endpoint**: Returns schedule based on role
+- **Mahasiswa**: Returns class schedule from approved KRS
+- **Dosen**: Returns teaching schedule
+
+**Response:**
 ```json
 {
-  "kelas_id": 1,
-  "hari": "string (required)",
-  "jam_mulai": "08:00",
-  "jam_selesai": "10:00",
-  "ruangan": "string (required)"
+  "message": "Jadwal berhasil diambil",
+  "data": [
+    {
+      "jadwal_id": 1,
+      "kelas_id": 1,
+      "hari": "Senin",
+      "jam_mulai": "08:00:00",
+      "jam_selesai": "10:00:00",
+      "ruangan": "R.101",
+      "kode_mk": "IF101",
+      "nama_mk": "Pemrograman Dasar",
+      "nama_kelas": "IF-A",
+      "nama_dosen": "Dr. Budi Santoso, M.Kom"
+    }
+  ]
 }
 ```
 
-#### Get My Schedule (Authenticated)
-**GET** `/my/jadwal`
+### Upload Profile Photo
+```http
+POST /upload/profile
+```
 
-**Response Body:**
+**Request (multipart/form-data):**
+```
+image: [file - max 5MB, JPG/PNG only]
+```
+
+**Response:**
 ```json
-[
-  {
-    "jadwal_id": 1,
+{
+  "message": "Profile photo uploaded successfully",
+  "data": {
+    "file_url": "https://siakad.yusufsoftware.my.id/uploads/profiles/2025/12/202_1733155200.jpg"
+  }
+}
+```
+
+### Upload Absensi Photo
+```http
+POST /upload/absensi
+```
+
+---
+
+## ⚠️ Error Responses
+
+### 400 Bad Request
+```json
+{
+  "error": "Validation error message"
+}
+```
+
+### 401 Unauthorized
+```json
+{
+  "error": "Authorization header required"
+}
+```
+or
+```json
+{
+  "error": "Invalid token"
+}
+```
+
+### 403 Forbidden
+```json
+{
+  "error": "Access denied",
+  "debug": {
+    "user_role": "mahasiswa",
+    "allowed_roles": ["admin"]
+  }
+}
+```
+
+### 404 Not Found
+```json
+{
+  "error": "Resource tidak ditemukan"
+}
+```
+
+### 500 Internal Server Error
+```json
+{
+  "error": "Detailed error message"
+}
+```
+
+---
+
+## 📝 Notes
+
+1. **Date Format**: All dates use ISO 8601 format (`2025-12-01T10:00:00Z`)
+2. **Pagination**: Default `per_page=10`, max `per_page=1000`
+3. **File Uploads**: Max 5MB for profile photos, auto-resized to 400x400
+4. **Token Expiry**: JWT tokens expire in 24 hours
+5. **KRS Period**: Can only enroll when `status_krs = "Buka"`
+6. **Max SKS**: Students limited to 24 SKS per semester
+
+---
+
+## 🔧 Testing with cURL
+
+### Login Example
+```bash
+curl -X POST https://siakad.yusufsoftware.my.id/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "2024010001",
+    "password": "password123"
+  }'
+```
+
+### Authenticated Request Example
+```bash
+curl -X GET https://siakad.yusufsoftware.my.id/api/v1/my/profile \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+### Create KRS Example
+```bash
+curl -X POST https://siakad.yusufsoftware.my.id/api/v1/my/krs \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "mahasiswa_id": 202,
     "kelas_id": 1,
-    "nama_kelas": "string",
-    "mata_kuliah": "string",
-    "kode_mk": "string",
-    "sks": 3,
-    "dosen": "string",
-    "hari": "string",
-    "jam_mulai": "string",
-    "jam_selesai": "string",
-    "ruangan": "string"
-  }
-]
-```
-
-### Absensi
-
-#### Create Absensi (Mahasiswa)
-**POST** `/my/absensi`
-*Content-Type: multipart/form-data*
-
-**Form Data:**
-- `krs_id`: int
-- `pertemuan_ke`: int
-- `status_kehadiran`: string (Hadir|Izin|Sakit|Alpha)
-- `latitude`: float
-- `longitude`: float
-- `file`: binary (image)
-
-#### Get Absensi Stats (Mahasiswa)
-**GET** `/my/absensi/stats`
-
-**Response Body:**
-```json
-[
-  {
-    "mahasiswa_id": 1,
-    "total_pertemuan": 14,
-    "total_hadir": 12,
-    "persentase_hadir": 85.7
-  }
-]
-```
-
-### Tugas
-
-#### Create Tugas (Dosen)
-**POST** `/dosen/tugas`
-
-**Request Body:**
-```json
-{
-  "kelas_id": 1,
-  "judul": "string (required)",
-  "deskripsi": "string",
-  "jenis": "string (Tugas|UTS|UAS|Kuis|Proyek)",
-  "deadline": "YYYY-MM-DD HH:mm:ss",
-  "file_soal": "string",
-  "dibuat_oleh": 1
-}
-```
-
-#### Submit Tugas (Mahasiswa)
-**POST** `/my/tugas/:id/submit`
-
-**Request Body:**
-```json
-{
-  "mahasiswa_id": 1,
-  "file_tugas": "string (URL/Path)",
-  "catatan": "string"
-}
-```
-
-#### Grade Tugas (Dosen)
-**PUT** `/dosen/tugas/submission/:id/grade`
-
-**Request Body:**
-```json
-{
-  "nilai": 85.5,
-  "komentar_dosen": "string"
-}
+    "tahun_akademik_id": 3
+  }'
 ```
 
 ---
 
-## 4. Finance (Admin Only)
-
-### Tagihan
-
-#### Create Tagihan
-**POST** `/tagihan`
-
-**Request Body:**
-```json
-{
-  "mahasiswa_id": 1,
-  "tahun_akademik_id": 1,
-  "jumlah_tagihan": 5000000,
-  "deskripsi": "string",
-  "tanggal_terbit": "YYYY-MM-DD",
-  "tanggal_jatuh_tempo": "YYYY-MM-DD",
-  "status_pembayaran": "string"
-}
-```
-
-### Pembayaran
-
-#### Create Pembayaran
-**POST** `/pembayaran`
-
-**Request Body:**
-```json
-{
-  "tagihan_id": 1,
-  "mahasiswa_id": 1,
-  "jumlah_bayar": 5000000,
-  "metode_bayar": "string",
-  "bukti_bayar": "string"
-}
-```
-
----
-
-## 5. Information
-
-### Berita
-
-#### Create Berita (Admin)
-**POST** `/berita`
-
-**Request Body:**
-```json
-{
-  "judul": "string (required)",
-  "konten": "string (required)",
-  "kategori": "string (required)",
-  "gambar_url": "string",
-  "is_published": true
-}
-```
-
-#### Get All Berita (Public)
-**GET** `/berita`
-
----
-
-## 6. Uploads
-
-### Upload Profile Picture
-**POST** `/upload/profile`
-*Content-Type: multipart/form-data*
-
-**Form Data:**
-- `file`: binary (image)
-
-**Response Body:**
-```json
-{
-  "file_name": "string",
-  "file_url": "string",
-  "file_size": 1024,
-  "content_type": "image/jpeg"
-}
-```
+**Contact**: Admin SIAKAD  
+**Server**: https://siakad.yusufsoftware.my.id

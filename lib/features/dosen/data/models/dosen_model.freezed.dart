@@ -23,13 +23,13 @@ mixin _$DosenModel {
   @JsonKey(name: 'dosen_id')
   int get dosenId => throw _privateConstructorUsedError;
   @JsonKey(name: 'prodi_id')
-  int get prodiId => throw _privateConstructorUsedError;
+  int? get prodiId => throw _privateConstructorUsedError;
   String get nidn => throw _privateConstructorUsedError;
   @JsonKey(name: 'nama_dosen')
   String get namaDosen => throw _privateConstructorUsedError;
-  String get email => throw _privateConstructorUsedError;
+  String? get email => throw _privateConstructorUsedError;
   @JsonKey(name: 'no_telp')
-  String get noTelp => throw _privateConstructorUsedError;
+  String? get noTelp => throw _privateConstructorUsedError;
   @JsonKey(name: 'nama_prodi')
   String? get namaProdi => throw _privateConstructorUsedError;
 
@@ -47,11 +47,11 @@ abstract class $DosenModelCopyWith<$Res> {
   @useResult
   $Res call(
       {@JsonKey(name: 'dosen_id') int dosenId,
-      @JsonKey(name: 'prodi_id') int prodiId,
+      @JsonKey(name: 'prodi_id') int? prodiId,
       String nidn,
       @JsonKey(name: 'nama_dosen') String namaDosen,
-      String email,
-      @JsonKey(name: 'no_telp') String noTelp,
+      String? email,
+      @JsonKey(name: 'no_telp') String? noTelp,
       @JsonKey(name: 'nama_prodi') String? namaProdi});
 }
 
@@ -69,11 +69,11 @@ class _$DosenModelCopyWithImpl<$Res, $Val extends DosenModel>
   @override
   $Res call({
     Object? dosenId = null,
-    Object? prodiId = null,
+    Object? prodiId = freezed,
     Object? nidn = null,
     Object? namaDosen = null,
-    Object? email = null,
-    Object? noTelp = null,
+    Object? email = freezed,
+    Object? noTelp = freezed,
     Object? namaProdi = freezed,
   }) {
     return _then(_value.copyWith(
@@ -81,10 +81,10 @@ class _$DosenModelCopyWithImpl<$Res, $Val extends DosenModel>
           ? _value.dosenId
           : dosenId // ignore: cast_nullable_to_non_nullable
               as int,
-      prodiId: null == prodiId
+      prodiId: freezed == prodiId
           ? _value.prodiId
           : prodiId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       nidn: null == nidn
           ? _value.nidn
           : nidn // ignore: cast_nullable_to_non_nullable
@@ -93,14 +93,14 @@ class _$DosenModelCopyWithImpl<$Res, $Val extends DosenModel>
           ? _value.namaDosen
           : namaDosen // ignore: cast_nullable_to_non_nullable
               as String,
-      email: null == email
+      email: freezed == email
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
-              as String,
-      noTelp: null == noTelp
+              as String?,
+      noTelp: freezed == noTelp
           ? _value.noTelp
           : noTelp // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       namaProdi: freezed == namaProdi
           ? _value.namaProdi
           : namaProdi // ignore: cast_nullable_to_non_nullable
@@ -119,11 +119,11 @@ abstract class _$$DosenModelImplCopyWith<$Res>
   @useResult
   $Res call(
       {@JsonKey(name: 'dosen_id') int dosenId,
-      @JsonKey(name: 'prodi_id') int prodiId,
+      @JsonKey(name: 'prodi_id') int? prodiId,
       String nidn,
       @JsonKey(name: 'nama_dosen') String namaDosen,
-      String email,
-      @JsonKey(name: 'no_telp') String noTelp,
+      String? email,
+      @JsonKey(name: 'no_telp') String? noTelp,
       @JsonKey(name: 'nama_prodi') String? namaProdi});
 }
 
@@ -139,11 +139,11 @@ class __$$DosenModelImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? dosenId = null,
-    Object? prodiId = null,
+    Object? prodiId = freezed,
     Object? nidn = null,
     Object? namaDosen = null,
-    Object? email = null,
-    Object? noTelp = null,
+    Object? email = freezed,
+    Object? noTelp = freezed,
     Object? namaProdi = freezed,
   }) {
     return _then(_$DosenModelImpl(
@@ -151,10 +151,10 @@ class __$$DosenModelImplCopyWithImpl<$Res>
           ? _value.dosenId
           : dosenId // ignore: cast_nullable_to_non_nullable
               as int,
-      prodiId: null == prodiId
+      prodiId: freezed == prodiId
           ? _value.prodiId
           : prodiId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       nidn: null == nidn
           ? _value.nidn
           : nidn // ignore: cast_nullable_to_non_nullable
@@ -163,14 +163,14 @@ class __$$DosenModelImplCopyWithImpl<$Res>
           ? _value.namaDosen
           : namaDosen // ignore: cast_nullable_to_non_nullable
               as String,
-      email: null == email
+      email: freezed == email
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
-              as String,
-      noTelp: null == noTelp
+              as String?,
+      noTelp: freezed == noTelp
           ? _value.noTelp
           : noTelp // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       namaProdi: freezed == namaProdi
           ? _value.namaProdi
           : namaProdi // ignore: cast_nullable_to_non_nullable
@@ -184,11 +184,11 @@ class __$$DosenModelImplCopyWithImpl<$Res>
 class _$DosenModelImpl extends _DosenModel {
   const _$DosenModelImpl(
       {@JsonKey(name: 'dosen_id') required this.dosenId,
-      @JsonKey(name: 'prodi_id') required this.prodiId,
+      @JsonKey(name: 'prodi_id') this.prodiId,
       required this.nidn,
       @JsonKey(name: 'nama_dosen') required this.namaDosen,
-      required this.email,
-      @JsonKey(name: 'no_telp') required this.noTelp,
+      this.email,
+      @JsonKey(name: 'no_telp') this.noTelp,
       @JsonKey(name: 'nama_prodi') this.namaProdi})
       : super._();
 
@@ -200,17 +200,17 @@ class _$DosenModelImpl extends _DosenModel {
   final int dosenId;
   @override
   @JsonKey(name: 'prodi_id')
-  final int prodiId;
+  final int? prodiId;
   @override
   final String nidn;
   @override
   @JsonKey(name: 'nama_dosen')
   final String namaDosen;
   @override
-  final String email;
+  final String? email;
   @override
   @JsonKey(name: 'no_telp')
-  final String noTelp;
+  final String? noTelp;
   @override
   @JsonKey(name: 'nama_prodi')
   final String? namaProdi;
@@ -258,11 +258,11 @@ class _$DosenModelImpl extends _DosenModel {
 abstract class _DosenModel extends DosenModel {
   const factory _DosenModel(
       {@JsonKey(name: 'dosen_id') required final int dosenId,
-      @JsonKey(name: 'prodi_id') required final int prodiId,
+      @JsonKey(name: 'prodi_id') final int? prodiId,
       required final String nidn,
       @JsonKey(name: 'nama_dosen') required final String namaDosen,
-      required final String email,
-      @JsonKey(name: 'no_telp') required final String noTelp,
+      final String? email,
+      @JsonKey(name: 'no_telp') final String? noTelp,
       @JsonKey(name: 'nama_prodi') final String? namaProdi}) = _$DosenModelImpl;
   const _DosenModel._() : super._();
 
@@ -274,17 +274,17 @@ abstract class _DosenModel extends DosenModel {
   int get dosenId;
   @override
   @JsonKey(name: 'prodi_id')
-  int get prodiId;
+  int? get prodiId;
   @override
   String get nidn;
   @override
   @JsonKey(name: 'nama_dosen')
   String get namaDosen;
   @override
-  String get email;
+  String? get email;
   @override
   @JsonKey(name: 'no_telp')
-  String get noTelp;
+  String? get noTelp;
   @override
   @JsonKey(name: 'nama_prodi')
   String? get namaProdi;

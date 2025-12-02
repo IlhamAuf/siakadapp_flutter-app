@@ -9,11 +9,11 @@ part of 'dosen_model.dart';
 _$DosenModelImpl _$$DosenModelImplFromJson(Map<String, dynamic> json) =>
     _$DosenModelImpl(
       dosenId: (json['dosen_id'] as num).toInt(),
-      prodiId: (json['prodi_id'] as num).toInt(),
+      prodiId: (json['prodi_id'] as num?)?.toInt(),
       nidn: json['nidn'] as String,
       namaDosen: json['nama_dosen'] as String,
-      email: json['email'] as String,
-      noTelp: json['no_telp'] as String,
+      email: json['email'] as String?,
+      noTelp: json['no_telp'] as String?,
       namaProdi: json['nama_prodi'] as String?,
     );
 

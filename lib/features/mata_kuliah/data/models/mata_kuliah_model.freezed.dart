@@ -32,7 +32,7 @@ mixin _$MataKuliahModel {
   @JsonKey(name: 'semester_wajib')
   int get semesterWajib => throw _privateConstructorUsedError;
   @JsonKey(name: 'tipe_mk')
-  String get tipeMk => throw _privateConstructorUsedError;
+  String? get tipeMk => throw _privateConstructorUsedError;
   String? get deskripsi => throw _privateConstructorUsedError;
   @JsonKey(name: 'nama_kurikulum')
   String? get namaKurikulum => throw _privateConstructorUsedError;
@@ -56,7 +56,7 @@ abstract class $MataKuliahModelCopyWith<$Res> {
       @JsonKey(name: 'nama_mk') String namaMk,
       int sks,
       @JsonKey(name: 'semester_wajib') int semesterWajib,
-      @JsonKey(name: 'tipe_mk') String tipeMk,
+      @JsonKey(name: 'tipe_mk') String? tipeMk,
       String? deskripsi,
       @JsonKey(name: 'nama_kurikulum') String? namaKurikulum});
 }
@@ -80,7 +80,7 @@ class _$MataKuliahModelCopyWithImpl<$Res, $Val extends MataKuliahModel>
     Object? namaMk = null,
     Object? sks = null,
     Object? semesterWajib = null,
-    Object? tipeMk = null,
+    Object? tipeMk = freezed,
     Object? deskripsi = freezed,
     Object? namaKurikulum = freezed,
   }) {
@@ -109,10 +109,10 @@ class _$MataKuliahModelCopyWithImpl<$Res, $Val extends MataKuliahModel>
           ? _value.semesterWajib
           : semesterWajib // ignore: cast_nullable_to_non_nullable
               as int,
-      tipeMk: null == tipeMk
+      tipeMk: freezed == tipeMk
           ? _value.tipeMk
           : tipeMk // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       deskripsi: freezed == deskripsi
           ? _value.deskripsi
           : deskripsi // ignore: cast_nullable_to_non_nullable
@@ -140,7 +140,7 @@ abstract class _$$MataKuliahModelImplCopyWith<$Res>
       @JsonKey(name: 'nama_mk') String namaMk,
       int sks,
       @JsonKey(name: 'semester_wajib') int semesterWajib,
-      @JsonKey(name: 'tipe_mk') String tipeMk,
+      @JsonKey(name: 'tipe_mk') String? tipeMk,
       String? deskripsi,
       @JsonKey(name: 'nama_kurikulum') String? namaKurikulum});
 }
@@ -162,7 +162,7 @@ class __$$MataKuliahModelImplCopyWithImpl<$Res>
     Object? namaMk = null,
     Object? sks = null,
     Object? semesterWajib = null,
-    Object? tipeMk = null,
+    Object? tipeMk = freezed,
     Object? deskripsi = freezed,
     Object? namaKurikulum = freezed,
   }) {
@@ -191,10 +191,10 @@ class __$$MataKuliahModelImplCopyWithImpl<$Res>
           ? _value.semesterWajib
           : semesterWajib // ignore: cast_nullable_to_non_nullable
               as int,
-      tipeMk: null == tipeMk
+      tipeMk: freezed == tipeMk
           ? _value.tipeMk
           : tipeMk // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       deskripsi: freezed == deskripsi
           ? _value.deskripsi
           : deskripsi // ignore: cast_nullable_to_non_nullable
@@ -217,7 +217,7 @@ class _$MataKuliahModelImpl extends _MataKuliahModel {
       @JsonKey(name: 'nama_mk') required this.namaMk,
       required this.sks,
       @JsonKey(name: 'semester_wajib') required this.semesterWajib,
-      @JsonKey(name: 'tipe_mk') required this.tipeMk,
+      @JsonKey(name: 'tipe_mk') this.tipeMk,
       this.deskripsi,
       @JsonKey(name: 'nama_kurikulum') this.namaKurikulum})
       : super._();
@@ -244,7 +244,7 @@ class _$MataKuliahModelImpl extends _MataKuliahModel {
   final int semesterWajib;
   @override
   @JsonKey(name: 'tipe_mk')
-  final String tipeMk;
+  final String? tipeMk;
   @override
   final String? deskripsi;
   @override
@@ -305,7 +305,7 @@ abstract class _MataKuliahModel extends MataKuliahModel {
           @JsonKey(name: 'nama_mk') required final String namaMk,
           required final int sks,
           @JsonKey(name: 'semester_wajib') required final int semesterWajib,
-          @JsonKey(name: 'tipe_mk') required final String tipeMk,
+          @JsonKey(name: 'tipe_mk') final String? tipeMk,
           final String? deskripsi,
           @JsonKey(name: 'nama_kurikulum') final String? namaKurikulum}) =
       _$MataKuliahModelImpl;
@@ -333,7 +333,7 @@ abstract class _MataKuliahModel extends MataKuliahModel {
   int get semesterWajib;
   @override
   @JsonKey(name: 'tipe_mk')
-  String get tipeMk;
+  String? get tipeMk;
   @override
   String? get deskripsi;
   @override

@@ -363,21 +363,51 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
   }
 
   Widget _buildKrsCard(BuildContext context, Krs krs, int mahasiswaId) {
-    final isApproved = krs.disetujuiOlehDosenPa;
-    final isPending = krs.statusPersetujuan == 'Pending';
-    final isRejected = krs.statusPersetujuan == 'Ditolak';
-
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.only(bottom: 12.h),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: Colors.grey.shade200),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(16.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    (krs.kelas?.mataKuliah?.namaMk ?? 'Mata Kuliah').toString(),
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF1F2937),
+                    ),
+                  ),
+                ),
+                _buildStatusChip(krs),
+              ],
+            ),
+            SizedBox(height: 8.h),
+            Row(
+              children: [
+                Icon(Icons.class_outlined, size: 16.sp, color: Colors.grey),
+                SizedBox(width: 4.w),
+                Text(
+                  'Kelas ${(krs.kelas?.namaKelas ?? '-').toString()}',
+                  style: TextStyle(fontSize: 14.sp, color: Colors.grey[600]),
+                ),
+                SizedBox(width: 16.w),
+                Icon(Icons.credit_card, size: 16.sp, color: Colors.grey),
+                SizedBox(width: 4.w),
+                Text(
+                  '${(krs.kelas?.mataKuliah?.sks ?? 0).toString()} SKS',
+                  style: TextStyle(fontSize: 14.sp, color: Colors.grey[600]),
+                ),
+              ],
             ),
           ],
         ),

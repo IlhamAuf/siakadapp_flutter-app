@@ -31,8 +31,8 @@ class _DosenFormPageState extends State<DosenFormPage> {
     if (isEdit) {
       _nidnController.text = widget.dosen!.nidn;
       _namaController.text = widget.dosen!.namaDosen;
-      _emailController.text = widget.dosen!.email;
-      _telpController.text = widget.dosen!.noTelp;
+      _emailController.text = widget.dosen!.email ?? '';
+      _telpController.text = widget.dosen!.noTelp ?? '';
       _selectedProdiId = widget.dosen!.prodiId;
     }
     context.read<DosenBloc>().add(LoadProdiList());
