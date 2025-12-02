@@ -181,7 +181,7 @@ class __$$DosenModelImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$DosenModelImpl implements _DosenModel {
+class _$DosenModelImpl extends _DosenModel {
   const _$DosenModelImpl(
       {@JsonKey(name: 'dosen_id') required this.dosenId,
       @JsonKey(name: 'prodi_id') required this.prodiId,
@@ -189,7 +189,8 @@ class _$DosenModelImpl implements _DosenModel {
       @JsonKey(name: 'nama_dosen') required this.namaDosen,
       required this.email,
       @JsonKey(name: 'no_telp') required this.noTelp,
-      @JsonKey(name: 'nama_prodi') this.namaProdi});
+      @JsonKey(name: 'nama_prodi') this.namaProdi})
+      : super._();
 
   factory _$DosenModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$DosenModelImplFromJson(json);
@@ -254,7 +255,7 @@ class _$DosenModelImpl implements _DosenModel {
   }
 }
 
-abstract class _DosenModel implements DosenModel {
+abstract class _DosenModel extends DosenModel {
   const factory _DosenModel(
       {@JsonKey(name: 'dosen_id') required final int dosenId,
       @JsonKey(name: 'prodi_id') required final int prodiId,
@@ -263,6 +264,7 @@ abstract class _DosenModel implements DosenModel {
       required final String email,
       @JsonKey(name: 'no_telp') required final String noTelp,
       @JsonKey(name: 'nama_prodi') final String? namaProdi}) = _$DosenModelImpl;
+  const _DosenModel._() : super._();
 
   factory _DosenModel.fromJson(Map<String, dynamic> json) =
       _$DosenModelImpl.fromJson;

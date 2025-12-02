@@ -23,14 +23,26 @@ class KelasModel extends Kelas {
       matakuliahId: json['matakuliah_id'] as int,
       tahunAkademikId: json['tahun_akademik_id'] as int,
       dosenId: json['dosen_id'] as int,
-      namaKelas: json['nama_kelas'] as String,
-      kodeKelas: json['kode_kelas'] as String? ?? json['nama_kelas'] as String, // Fallback
+      namaKelas: (json['nama_kelas'] as String?) ?? '-',
+      kodeKelas: (json['kode_kelas'] as String?) ?? (json['nama_kelas'] as String?) ?? '-',
       kuota: json['kuota'] as int,
       mataKuliah: json['mata_kuliah'] != null
-          ? MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>) as MataKuliah
+          ? () {
+              try {
+                return MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>) as MataKuliah;
+              } catch (_) {
+                return null;
+              }
+            }()
           : null,
       dosen: json['dosen'] != null 
-          ? DosenModel.fromJson(json['dosen'] as Map<String, dynamic>) as Dosen
+          ? () {
+              try {
+                return DosenModel.fromJson(json['dosen'] as Map<String, dynamic>) as Dosen;
+              } catch (_) {
+                return null;
+              }
+            }()
           : null,
     );
   }

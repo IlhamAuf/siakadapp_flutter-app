@@ -12,6 +12,8 @@ _$UserModelImpl _$$UserModelImplFromJson(Map<String, dynamic> json) =>
       role: json['role'] as String,
       namaLengkap: json['nama_lengkap'] as String,
       email: json['email'] as String,
+      mahasiswaId: (json['mahasiswa_id'] as num?)?.toInt(),
+      dosenId: (json['dosen_id'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
@@ -20,4 +22,6 @@ Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
       'role': instance.role,
       'nama_lengkap': instance.namaLengkap,
       'email': instance.email,
+      'mahasiswa_id': instance.mahasiswaId,
+      'dosen_id': instance.dosenId,
     };

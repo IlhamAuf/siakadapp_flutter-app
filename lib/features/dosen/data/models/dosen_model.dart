@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../domain/entities/dosen.dart';
+
 part 'dosen_model.freezed.dart';
 part 'dosen_model.g.dart';
 
@@ -17,6 +19,20 @@ class DosenModel with _$DosenModel {
 
   factory DosenModel.fromJson(Map<String, dynamic> json) =>
       _$DosenModelFromJson(json);
+
+  const DosenModel._();
+
+  Dosen toEntity() {
+    return Dosen(
+      dosenId: dosenId,
+      prodiId: prodiId,
+      nidn: nidn,
+      namaDosen: namaDosen,
+      email: email,
+      noTelp: noTelp,
+      namaProdi: namaProdi,
+    );
+  }
 }
 
 @freezed

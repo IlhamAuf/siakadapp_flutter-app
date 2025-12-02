@@ -145,6 +145,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
                                   'Hai! 👋',
@@ -154,11 +155,10 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                                SizedBox(height: 2.h),
                                 Text(
                                   studentName,
                                   style: TextStyle(
-                                    fontSize: 16.sp,
+                                    fontSize: 14.sp,
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
                                     shadows: [

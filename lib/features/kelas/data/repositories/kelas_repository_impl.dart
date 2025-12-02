@@ -30,6 +30,21 @@ class KelasRepositoryImpl implements KelasRepository {
   }
 
   @override
+  Future<Either<Failure, List<Kelas>>> getStudentKelas() async {
+    try {
+      final response = await remoteDataSource.getStudentKelas();
+      if (response.data == null) {
+        return const Right([]);
+      }
+      return Right(List<Kelas>.from(response.data!));
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, Kelas>> getKelasById(int id) async {
     try {
       final response = await remoteDataSource.getKelasById(id);

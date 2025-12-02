@@ -40,3 +40,33 @@ class DeleteKrsEvent extends KrsEvent {
   @override
   List<Object> get props => [id];
 }
+
+class GetStudentKrsList extends KrsEvent {
+  final int mahasiswaId;
+
+  const GetStudentKrsList(this.mahasiswaId);
+
+  @override
+  List<Object> get props => [mahasiswaId];
+}
+
+class CreateStudentKrsEvent extends KrsEvent {
+  final Krs krs;
+
+  const CreateStudentKrsEvent(this.krs);
+
+  @override
+  List<Object> get props => [krs];
+}
+
+class DeleteStudentKrsEvent extends KrsEvent {
+  final int id;
+  final int mahasiswaId;
+
+  const DeleteStudentKrsEvent(this.id, this.mahasiswaId);
+
+  @override
+  List<Object> get props => [id, mahasiswaId];
+}
+
+class LoadStudentKrsForm extends KrsEvent {}

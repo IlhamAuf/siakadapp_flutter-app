@@ -11,7 +11,7 @@
 import 'package:dio/dio.dart' as _i5;
 import 'package:get_it/get_it.dart' as _i1;
 import 'package:injectable/injectable.dart' as _i2;
-import 'package:siakadapp/core/di/register_module.dart' as _i83;
+import 'package:siakadapp/core/di/register_module.dart' as _i86;
 import 'package:siakadapp/core/network/dio_client.dart' as _i4;
 import 'package:siakadapp/features/absensi/data/datasources/absensi_remote_datasource.dart'
     as _i49;
@@ -94,10 +94,16 @@ import 'package:siakadapp/features/krs/domain/repositories/krs_repository.dart'
 import 'package:siakadapp/features/krs/domain/usecases/approve_krs.dart'
     as _i77;
 import 'package:siakadapp/features/krs/domain/usecases/create_krs.dart' as _i79;
-import 'package:siakadapp/features/krs/domain/usecases/delete_krs.dart' as _i80;
+import 'package:siakadapp/features/krs/domain/usecases/create_student_krs.dart'
+    as _i80;
+import 'package:siakadapp/features/krs/domain/usecases/delete_krs.dart' as _i81;
+import 'package:siakadapp/features/krs/domain/usecases/delete_student_krs.dart'
+    as _i82;
 import 'package:siakadapp/features/krs/domain/usecases/get_all_krs.dart'
-    as _i81;
-import 'package:siakadapp/features/krs/presentation/bloc/krs_bloc.dart' as _i82;
+    as _i83;
+import 'package:siakadapp/features/krs/domain/usecases/get_student_krs.dart'
+    as _i84;
+import 'package:siakadapp/features/krs/presentation/bloc/krs_bloc.dart' as _i85;
 import 'package:siakadapp/features/kurikulum/data/datasources/kurikulum_remote_datasource.dart'
     as _i22;
 import 'package:siakadapp/features/kurikulum/data/repositories/kurikulum_repository_impl.dart'
@@ -334,21 +340,32 @@ extension GetItInjectableX on _i1.GetIt {
         ));
     gh.lazySingleton<_i79.CreateKrs>(
         () => _i79.CreateKrs(gh<_i69.KrsRepository>()));
-    gh.lazySingleton<_i80.DeleteKrs>(
-        () => _i80.DeleteKrs(gh<_i69.KrsRepository>()));
-    gh.lazySingleton<_i81.GetAllKrs>(
-        () => _i81.GetAllKrs(gh<_i69.KrsRepository>()));
-    gh.factory<_i82.KrsBloc>(() => _i82.KrsBloc(
-          getAllKrs: gh<_i81.GetAllKrs>(),
+    gh.lazySingleton<_i80.CreateStudentKrs>(
+        () => _i80.CreateStudentKrs(gh<_i69.KrsRepository>()));
+    gh.lazySingleton<_i81.DeleteKrs>(
+        () => _i81.DeleteKrs(gh<_i69.KrsRepository>()));
+    gh.lazySingleton<_i82.DeleteStudentKrs>(
+        () => _i82.DeleteStudentKrs(gh<_i69.KrsRepository>()));
+    gh.lazySingleton<_i83.GetAllKrs>(
+        () => _i83.GetAllKrs(gh<_i69.KrsRepository>()));
+    gh.lazySingleton<_i84.GetStudentKrs>(
+        () => _i84.GetStudentKrs(gh<_i69.KrsRepository>()));
+    gh.factory<_i85.KrsBloc>(() => _i85.KrsBloc(
+          getAllKrs: gh<_i83.GetAllKrs>(),
           createKrs: gh<_i79.CreateKrs>(),
           approveKrs: gh<_i77.ApproveKrs>(),
-          deleteKrs: gh<_i80.DeleteKrs>(),
+          deleteKrs: gh<_i81.DeleteKrs>(),
+          getStudentKrs: gh<_i84.GetStudentKrs>(),
+          createStudentKrs: gh<_i80.CreateStudentKrs>(),
+          deleteStudentKrs: gh<_i82.DeleteStudentKrs>(),
           mahasiswaRepository: gh<_i26.MahasiswaRepository>(),
           kelasRepository: gh<_i19.KelasRepository>(),
           tahunAkademikRepository: gh<_i41.TahunAkademikRepository>(),
+          mataKuliahRepository: gh<_i29.MataKuliahRepository>(),
+          dosenRepository: gh<_i8.DosenRepository>(),
         ));
     return this;
   }
 }
 
-class _$RegisterModule extends _i83.RegisterModule {}
+class _$RegisterModule extends _i86.RegisterModule {}

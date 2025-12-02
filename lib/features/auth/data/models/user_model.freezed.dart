@@ -26,6 +26,10 @@ mixin _$UserModel {
   @JsonKey(name: 'nama_lengkap')
   String get namaLengkap => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
+  @JsonKey(name: 'mahasiswa_id')
+  int? get mahasiswaId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'dosen_id')
+  int? get dosenId => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -42,7 +46,9 @@ abstract class $UserModelCopyWith<$Res> {
       {@JsonKey(name: 'user_id') int userId,
       String role,
       @JsonKey(name: 'nama_lengkap') String namaLengkap,
-      String email});
+      String email,
+      @JsonKey(name: 'mahasiswa_id') int? mahasiswaId,
+      @JsonKey(name: 'dosen_id') int? dosenId});
 }
 
 /// @nodoc
@@ -62,6 +68,8 @@ class _$UserModelCopyWithImpl<$Res, $Val extends UserModel>
     Object? role = null,
     Object? namaLengkap = null,
     Object? email = null,
+    Object? mahasiswaId = freezed,
+    Object? dosenId = freezed,
   }) {
     return _then(_value.copyWith(
       userId: null == userId
@@ -80,6 +88,14 @@ class _$UserModelCopyWithImpl<$Res, $Val extends UserModel>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as String,
+      mahasiswaId: freezed == mahasiswaId
+          ? _value.mahasiswaId
+          : mahasiswaId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      dosenId: freezed == dosenId
+          ? _value.dosenId
+          : dosenId // ignore: cast_nullable_to_non_nullable
+              as int?,
     ) as $Val);
   }
 }
@@ -96,7 +112,9 @@ abstract class _$$UserModelImplCopyWith<$Res>
       {@JsonKey(name: 'user_id') int userId,
       String role,
       @JsonKey(name: 'nama_lengkap') String namaLengkap,
-      String email});
+      String email,
+      @JsonKey(name: 'mahasiswa_id') int? mahasiswaId,
+      @JsonKey(name: 'dosen_id') int? dosenId});
 }
 
 /// @nodoc
@@ -114,6 +132,8 @@ class __$$UserModelImplCopyWithImpl<$Res>
     Object? role = null,
     Object? namaLengkap = null,
     Object? email = null,
+    Object? mahasiswaId = freezed,
+    Object? dosenId = freezed,
   }) {
     return _then(_$UserModelImpl(
       userId: null == userId
@@ -132,6 +152,14 @@ class __$$UserModelImplCopyWithImpl<$Res>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as String,
+      mahasiswaId: freezed == mahasiswaId
+          ? _value.mahasiswaId
+          : mahasiswaId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      dosenId: freezed == dosenId
+          ? _value.dosenId
+          : dosenId // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }
@@ -143,7 +171,9 @@ class _$UserModelImpl implements _UserModel {
       {@JsonKey(name: 'user_id') required this.userId,
       required this.role,
       @JsonKey(name: 'nama_lengkap') required this.namaLengkap,
-      required this.email});
+      required this.email,
+      @JsonKey(name: 'mahasiswa_id') this.mahasiswaId,
+      @JsonKey(name: 'dosen_id') this.dosenId});
 
   factory _$UserModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserModelImplFromJson(json);
@@ -158,10 +188,16 @@ class _$UserModelImpl implements _UserModel {
   final String namaLengkap;
   @override
   final String email;
+  @override
+  @JsonKey(name: 'mahasiswa_id')
+  final int? mahasiswaId;
+  @override
+  @JsonKey(name: 'dosen_id')
+  final int? dosenId;
 
   @override
   String toString() {
-    return 'UserModel(userId: $userId, role: $role, namaLengkap: $namaLengkap, email: $email)';
+    return 'UserModel(userId: $userId, role: $role, namaLengkap: $namaLengkap, email: $email, mahasiswaId: $mahasiswaId, dosenId: $dosenId)';
   }
 
   @override
@@ -173,13 +209,16 @@ class _$UserModelImpl implements _UserModel {
             (identical(other.role, role) || other.role == role) &&
             (identical(other.namaLengkap, namaLengkap) ||
                 other.namaLengkap == namaLengkap) &&
-            (identical(other.email, email) || other.email == email));
+            (identical(other.email, email) || other.email == email) &&
+            (identical(other.mahasiswaId, mahasiswaId) ||
+                other.mahasiswaId == mahasiswaId) &&
+            (identical(other.dosenId, dosenId) || other.dosenId == dosenId));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, userId, role, namaLengkap, email);
+  int get hashCode => Object.hash(
+      runtimeType, userId, role, namaLengkap, email, mahasiswaId, dosenId);
 
   @JsonKey(ignore: true)
   @override
@@ -200,7 +239,9 @@ abstract class _UserModel implements UserModel {
       {@JsonKey(name: 'user_id') required final int userId,
       required final String role,
       @JsonKey(name: 'nama_lengkap') required final String namaLengkap,
-      required final String email}) = _$UserModelImpl;
+      required final String email,
+      @JsonKey(name: 'mahasiswa_id') final int? mahasiswaId,
+      @JsonKey(name: 'dosen_id') final int? dosenId}) = _$UserModelImpl;
 
   factory _UserModel.fromJson(Map<String, dynamic> json) =
       _$UserModelImpl.fromJson;
@@ -215,6 +256,12 @@ abstract class _UserModel implements UserModel {
   String get namaLengkap;
   @override
   String get email;
+  @override
+  @JsonKey(name: 'mahasiswa_id')
+  int? get mahasiswaId;
+  @override
+  @JsonKey(name: 'dosen_id')
+  int? get dosenId;
   @override
   @JsonKey(ignore: true)
   _$$UserModelImplCopyWith<_$UserModelImpl> get copyWith =>
