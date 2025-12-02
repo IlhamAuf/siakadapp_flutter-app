@@ -30,7 +30,7 @@ class AccountSummaryCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF5B86E5).withOpacity(0.3),
@@ -43,7 +43,7 @@ class AccountSummaryCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onProfileTap,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           child: Padding(
             padding: EdgeInsets.all(20.w),
             child: Column(

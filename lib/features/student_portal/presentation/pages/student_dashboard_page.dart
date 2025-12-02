@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../widgets/account_summary_card.dart';
+import '../widgets/productivity_card.dart';
+import '../widgets/schedule_card.dart';
 import '../widgets/quick_action_card.dart';
 import '../widgets/modern_menu_card.dart';
 
@@ -13,213 +15,333 @@ class StudentDashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
-      body: SafeArea(
-        child: BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, state) {
-            // Get student info from auth state
-            String studentName = 'Mahasiswa';
-            String nim = '-';
-            
-            if (state is AuthSuccess) {
-              studentName = state.user.namaLengkap;
-              // NIM would come from mahasiswa data, for now using email or placeholder
-              nim = '12345678'; // TODO: Fetch from mahasiswa profile
-            }
+    return SafeArea(
+      bottom: false,
+      child: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, state) {
+          String studentName = 'Mahasiswa';
+          String nim = '-';
+          
+          if (state is AuthSuccess) {
+            studentName = state.user.namaLengkap;
+            nim = '12345678'; // TODO: Fetch from mahasiswa profile
+          }
 
-            return CustomScrollView(
-              slivers: [
-                // App Bar
-                SliverAppBar(
-                  expandedHeight: 60.h,
-                  floating: true,
-                  backgroundColor: Colors.white,
-                  elevation: 0,
-                  title: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Halo! 👋',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          color: Colors.grey,
-                          fontWeight: FontWeight.normal,
-                        ),
+          return CustomScrollView(
+            slivers: [
+              // App Bar with Greeting
+              SliverAppBar(
+                expandedHeight: 70.h,
+                floating: true,
+                backgroundColor: const Color(0xFFF5F7FA),
+                elevation: 0,
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hai! 👋',
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: const Color(0xFF718096),
+                        fontWeight: FontWeight.normal,
                       ),
-                      Text(
-                        studentName,
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          color: Colors.black87,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  actions: [
-                    IconButton(
-                      icon: const Icon(Icons.notifications_outlined, color: Colors.black87),
-                      onPressed: () {
-                        // TODO: Navigate to notifications
-                      },
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.logout, color: Colors.black87),
-                      onPressed: () => _showLogoutDialog(context),
+                    Text(
+                      studentName,
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        color: const Color(0xFF2D3748),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
-
-                // Content
-                SliverList(
-                  delegate: SliverChildListDelegate([
-                    SizedBox(height: 16.h),
-
-                    // Account Summary Card
-                    AccountSummaryCard(
-                      studentName: studentName,
-                      nim: nim,
-                      ipk: 3.85, // TODO: Fetch from API
-                      totalSks: 48, // TODO: Fetch from API
-                      status: 'Aktif', // TODO: Fetch from API
-                      onProfileTap: () => context.go('/student/profile'),
+                actions: [
+                  IconButton(
+                    icon: Icon(Icons.notifications_outlined, 
+                      color: const Color(0xFF5B86E5),
+                      size: 24.sp,
                     ),
-
-                    SizedBox(height: 24.h),
-
-                    // Quick Actions Section
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Aksi Cepat',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
-                            ),
-                          ),
-                          SizedBox(height: 12.h),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.assignment,
-                                  label: 'KRS',
-                                  onTap: () => context.go('/student/krs'),
-                                  color: const Color(0xFF667eea),
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.calendar_today,
-                                  label: 'Jadwal',
-                                  onTap: () => context.go('/student/jadwal'),
-                                  color: const Color(0xFF5B86E5),
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.grade,
-                                  label: 'Nilai',
-                                  onTap: () => context.go('/student/nilai'),
-                                  color: const Color(0xFF36D1DC),
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.payment,
-                                  label: 'Tagihan',
-                                  onTap: () => context.go('/student/tagihan'),
-                                  color: const Color(0xFFFF6B6B),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                    onPressed: () {
+                      // TODO: Navigate to notifications
+                    },
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.logout, 
+                      color: const Color(0xFF5B86E5),
+                      size: 24.sp,
                     ),
+                    onPressed: () => _showLogoutDialog(context),
+                  ),
+                ],
+              ),
 
-                    SizedBox(height: 32.h),
+              // Content
+              SliverList(
+                delegate: SliverChildListDelegate([
+                  SizedBox(height: 16.h),
 
-                    // All Features Section
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Semua Fitur',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
-                            ),
+                  // Account Summary Card with new styling
+                  AccountSummaryCard(
+                    studentName: studentName,
+                    nim: nim,
+                    ipk: 3.85, // TODO: Fetch from API
+                    totalSks: 48, // TODO: Fetch from API
+                    status: 'Aktif', // TODO: Fetch from API
+                    onProfileTap: () => context.go('/student/profile'),
+                  ),
+
+                  SizedBox(height: 24.h),
+
+                  // Productivity Card
+                  ProductivityCard(
+                    title: 'Semester ini berjalan lancar',
+                    subtitle: 'Bagus! Progres akademik kamu',
+                    progress: 0.80,
+                    onViewTask: () => context.go('/student/nilai'),
+                  ),
+
+                  SizedBox(height: 28.h),
+
+                  // Today's Schedule Section
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Jadwal Hari Ini",
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF2D3748),
                           ),
-                          SizedBox(height: 12.h),
-                          GridView.count(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 16.w,
-                            mainAxisSpacing: 16.h,
-                            childAspectRatio: 1.1,
-                            children: [
-                              ModernMenuCard(
+                        ),
+                        SizedBox(height: 16.h),
+                        
+                        // Schedule Grid
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ScheduleCard(
+                                title: 'Kuliah',
+                                subtitle: 'Pemrograman Web',
+                                time: '07:00 - 08:00',
+                                backgroundColor: const Color(0xFFFFF4E6),
+                                icon: Icons.school,
+                                onTap: () => context.go('/student/jadwal'),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: ScheduleCard(
+                                title: 'Kuliah',
+                                subtitle: 'Basis Data',
+                                time: '09:00 - 10:00',
+                                backgroundColor: const Color(0xFFFFF4E6),
+                                icon: Icons.school,
+                                onTap: () => context.go('/student/jadwal'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 12.h),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ScheduleCardWithIllustration(
+                                title: 'Tugas Kelompok',
+                                time: '11:00 - 12:00',
+                                backgroundColor: const Color(0xFFFFF4E6),
+                                onTap: () {},
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () => context.go('/student/jadwal'),
+                                borderRadius: BorderRadius.circular(16),
+                                child: Container(
+                                  padding: EdgeInsets.all(16.w),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [Color(0xFF667eea), Color(0xFF5B86E5)],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Klik untuk',
+                                        style: TextStyle(
+                                          fontSize: 13.sp,
+                                          color: Colors.white.withOpacity(0.9),
+                                        ),
+                                      ),
+                                      Text(
+                                        'lihat lebih',
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      SizedBox(height: 8.h),
+                                      Text(
+                                        '+5 jadwal',
+                                        style: TextStyle(
+                                          fontSize: 11.sp,
+                                          color: Colors.white.withOpacity(0.7),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: 32.h),
+
+                  // Quick Actions Section
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Akses Cepat',
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF2D3748),
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: QuickActionCard(
                                 icon: Icons.assignment,
-                                title: AppStrings.krs,
+                                label: 'KRS',
                                 onTap: () => context.go('/student/krs'),
                                 color: const Color(0xFF667eea),
                               ),
-                              ModernMenuCard(
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
                                 icon: Icons.calendar_today,
-                                title: AppStrings.jadwal,
+                                label: 'Jadwal',
                                 onTap: () => context.go('/student/jadwal'),
                                 color: const Color(0xFF5B86E5),
                               ),
-                              ModernMenuCard(
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
                                 icon: Icons.grade,
-                                title: AppStrings.nilai,
+                                label: 'Nilai',
                                 onTap: () => context.go('/student/nilai'),
                                 color: const Color(0xFF36D1DC),
                               ),
-                              ModernMenuCard(
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
                                 icon: Icons.payment,
-                                title: AppStrings.tagihan,
+                                label: 'Tagihan',
                                 onTap: () => context.go('/student/tagihan'),
-                                color: const Color(0xFFFF6B6B),
+                                color: const Color(0xFF4FC3F7),
                               ),
-                              ModernMenuCard(
-                                icon: Icons.newspaper,
-                                title: AppStrings.berita,
-                                onTap: () => context.go('/student/berita'),
-                                color: const Color(0xFF4ECDC4),
-                              ),
-                              ModernMenuCard(
-                                icon: Icons.check_circle,
-                                title: AppStrings.absensi,
-                                onTap: () => context.go('/student/absensi'),
-                                color: const Color(0xFFFFBE0B),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
+                  ),
 
-                    SizedBox(height: 32.h),
-                  ]),
-                ),
-              ],
-            );
-          },
-        ),
+                  SizedBox(height: 32.h),
+
+                  // All Features Section
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Semua Fitur',
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF2D3748),
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        GridView.count(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 16.w,
+                          mainAxisSpacing: 16.h,
+                          childAspectRatio: 1.1,
+                          children: [
+                            ModernMenuCard(
+                              icon: Icons.assignment,
+                              title: AppStrings.krs,
+                              onTap: () => context.go('/student/krs'),
+                              color: const Color(0xFF667eea),
+                            ),
+                            ModernMenuCard(
+                              icon: Icons.calendar_today,
+                              title: AppStrings.jadwal,
+                              onTap: () => context.go('/student/jadwal'),
+                              color: const Color(0xFF5B86E5),
+                            ),
+                            ModernMenuCard(
+                              icon: Icons.grade,
+                              title: AppStrings.nilai,
+                              onTap: () => context.go('/student/nilai'),
+                              color: const Color(0xFF36D1DC),
+                            ),
+                            ModernMenuCard(
+                              icon: Icons.payment,
+                              title: AppStrings.tagihan,
+                              onTap: () => context.go('/student/tagihan'),
+                              color: const Color(0xFF4FC3F7),
+                            ),
+                            ModernMenuCard(
+                              icon: Icons.newspaper,
+                              title: AppStrings.berita,
+                              onTap: () => context.go('/student/berita'),
+                              color: const Color(0xFF4ECDC4),
+                            ),
+                            ModernMenuCard(
+                              icon: Icons.check_circle,
+                              title: AppStrings.absensi,
+                              onTap: () => context.go('/student/absensi'),
+                              color: const Color(0xFFFFBE0B),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Add extra padding at bottom for floating navbar
+                  SizedBox(height: 100.h),
+                ]),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -228,12 +350,18 @@ class StudentDashboardPage extends StatelessWidget {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
         title: const Text(AppStrings.logout),
         content: const Text(AppStrings.logoutConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text(AppStrings.cancel),
+            child: Text(
+              AppStrings.cancel,
+              style: TextStyle(color: const Color(0xFF718096)),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -241,7 +369,10 @@ class StudentDashboardPage extends StatelessWidget {
               context.read<AuthBloc>().add(LogoutRequested());
               context.go('/login');
             },
-            child: const Text(AppStrings.logout),
+            child: Text(
+              AppStrings.logout,
+              style: TextStyle(color: const Color(0xFF5B86E5)),
+            ),
           ),
         ],
       ),

@@ -35,6 +35,7 @@ import '../../features/student_portal/presentation/pages/student_berita_page.dar
 import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
+import '../../features/student_portal/presentation/pages/student_main_page.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -184,41 +185,46 @@ class AppRouter {
           ),
         ],
       ),
-      GoRoute(
-        path: '/student',
-        builder: (context, state) => const StudentDashboardPage(),
+      ShellRoute(
+        builder: (context, state, child) => StudentMainPage(child: child),
         routes: [
           GoRoute(
-            path: 'krs',
-            builder: (context, state) => const StudentKrsPage(),
-          ),
-          GoRoute(
-            path: 'jadwal',
-            builder: (context, state) => const StudentJadwalPage(),
-          ),
-          GoRoute(
-            path: 'nilai',
-            builder: (context, state) => const StudentNilaiPage(),
-          ),
-          GoRoute(
-            path: 'tagihan',
-            builder: (context, state) => const StudentTagihanPage(),
-          ),
-          GoRoute(
-            path: 'berita',
-            builder: (context, state) => const StudentBeritaPage(),
-          ),
-          GoRoute(
-            path: 'absensi',
-            builder: (context, state) => const StudentAbsensiPage(),
-          ),
-          GoRoute(
-            path: 'profile',
-            builder: (context, state) => const StudentProfilePage(),
+            path: '/student',
+            builder: (context, state) => const StudentDashboardPage(),
             routes: [
               GoRoute(
-                path: 'edit',
-                builder: (context, state) => const StudentProfileEditPage(),
+                path: 'krs',
+                builder: (context, state) => const StudentKrsPage(),
+              ),
+              GoRoute(
+                path: 'jadwal',
+                builder: (context, state) => const StudentJadwalPage(),
+              ),
+              GoRoute(
+                path: 'nilai',
+                builder: (context, state) => const StudentNilaiPage(),
+              ),
+              GoRoute(
+                path: 'tagihan',
+                builder: (context, state) => const StudentTagihanPage(),
+              ),
+              GoRoute(
+                path: 'berita',
+                builder: (context, state) => const StudentBeritaPage(),
+              ),
+              GoRoute(
+                path: 'absensi',
+                builder: (context, state) => const StudentAbsensiPage(),
+              ),
+              GoRoute(
+                path: 'profile',
+                builder: (context, state) => const StudentProfilePage(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) => const StudentProfileEditPage(),
+                  ),
+                ],
               ),
             ],
           ),
