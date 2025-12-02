@@ -66,12 +66,8 @@ class KrsBloc extends Bloc<KrsEvent, KrsState> {
     emit(state.copyWith(status: KrsStatus.loading));
 
     final kelasResult = await kelasRepository.getStudentKelas();
-    final mataKuliahResult = await mataKuliahRepository.getAllMataKuliah();
-    final dosenResult = await dosenRepository.getAllDosen();
 
     List<Kelas> kelasList = [];
-    List<MataKuliahModel> mataKuliahList = [];
-    List<DosenModel> dosenList = [];
     String? errorMessage;
 
     kelasResult.fold(
@@ -84,44 +80,9 @@ class KrsBloc extends Bloc<KrsEvent, KrsState> {
       return;
     }
 
-    mataKuliahResult.fold(
-      (failure) => null, // Ignore failure, just don't populate
-      (list) => mataKuliahList = list,
-    );
-
-    dosenResult.fold(
-      (failure) => null, // Ignore failure
-      (list) => dosenList = list,
-    );
-
-    // Map relations
-    final populatedKelasList = kelasList.map((kelas) {
-      final mataKuliah = mataKuliahList
-          .where((mk) => mk.matakuliahId == kelas.matakuliahId)
-          .firstOrNull;
-      final dosen = dosenList
-          .where((d) => d.dosenId == kelas.dosenId)
-          .firstOrNull;
-
-      if (mataKuliah != null || dosen != null) {
-        return Kelas(
-          kelasId: kelas.kelasId,
-          matakuliahId: kelas.matakuliahId,
-          tahunAkademikId: kelas.tahunAkademikId,
-          dosenId: kelas.dosenId,
-          namaKelas: kelas.namaKelas,
-          kodeKelas: kelas.kodeKelas,
-          kuota: kelas.kuota,
-          mataKuliah: mataKuliah?.toEntity(),
-          dosen: dosen?.toEntity(),
-        );
-      }
-      return kelas;
-    }).toList();
-
     emit(state.copyWith(
       status: KrsStatus.formReady,
-      kelasList: populatedKelasList,
+      kelasList: kelasList,
     ));
   }
 
