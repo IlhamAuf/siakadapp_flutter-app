@@ -44,6 +44,8 @@ mixin _$MahasiswaModel {
   String? get namaProdi => throw _privateConstructorUsedError;
   @JsonKey(name: 'nama_dosen_pa')
   String? get namaDosenPa => throw _privateConstructorUsedError;
+  @JsonKey(name: 'foto_url')
+  String? get fotoUrl => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -71,7 +73,8 @@ abstract class $MahasiswaModelCopyWith<$Res> {
       @JsonKey(name: 'ipk_kumulatif') double? ipkKumulatif,
       @JsonKey(name: 'total_sks_lulus') int? totalSksLulus,
       @JsonKey(name: 'nama_prodi') String? namaProdi,
-      @JsonKey(name: 'nama_dosen_pa') String? namaDosenPa});
+      @JsonKey(name: 'nama_dosen_pa') String? namaDosenPa,
+      @JsonKey(name: 'foto_url') String? fotoUrl});
 }
 
 /// @nodoc
@@ -101,6 +104,7 @@ class _$MahasiswaModelCopyWithImpl<$Res, $Val extends MahasiswaModel>
     Object? totalSksLulus = freezed,
     Object? namaProdi = freezed,
     Object? namaDosenPa = freezed,
+    Object? fotoUrl = freezed,
   }) {
     return _then(_value.copyWith(
       mahasiswaId: null == mahasiswaId
@@ -159,6 +163,10 @@ class _$MahasiswaModelCopyWithImpl<$Res, $Val extends MahasiswaModel>
           ? _value.namaDosenPa
           : namaDosenPa // ignore: cast_nullable_to_non_nullable
               as String?,
+      fotoUrl: freezed == fotoUrl
+          ? _value.fotoUrl
+          : fotoUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -185,7 +193,8 @@ abstract class _$$MahasiswaModelImplCopyWith<$Res>
       @JsonKey(name: 'ipk_kumulatif') double? ipkKumulatif,
       @JsonKey(name: 'total_sks_lulus') int? totalSksLulus,
       @JsonKey(name: 'nama_prodi') String? namaProdi,
-      @JsonKey(name: 'nama_dosen_pa') String? namaDosenPa});
+      @JsonKey(name: 'nama_dosen_pa') String? namaDosenPa,
+      @JsonKey(name: 'foto_url') String? fotoUrl});
 }
 
 /// @nodoc
@@ -213,6 +222,7 @@ class __$$MahasiswaModelImplCopyWithImpl<$Res>
     Object? totalSksLulus = freezed,
     Object? namaProdi = freezed,
     Object? namaDosenPa = freezed,
+    Object? fotoUrl = freezed,
   }) {
     return _then(_$MahasiswaModelImpl(
       mahasiswaId: null == mahasiswaId
@@ -271,6 +281,10 @@ class __$$MahasiswaModelImplCopyWithImpl<$Res>
           ? _value.namaDosenPa
           : namaDosenPa // ignore: cast_nullable_to_non_nullable
               as String?,
+      fotoUrl: freezed == fotoUrl
+          ? _value.fotoUrl
+          : fotoUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -292,7 +306,8 @@ class _$MahasiswaModelImpl extends _MahasiswaModel {
       @JsonKey(name: 'ipk_kumulatif') this.ipkKumulatif,
       @JsonKey(name: 'total_sks_lulus') this.totalSksLulus,
       @JsonKey(name: 'nama_prodi') this.namaProdi,
-      @JsonKey(name: 'nama_dosen_pa') this.namaDosenPa})
+      @JsonKey(name: 'nama_dosen_pa') this.namaDosenPa,
+      @JsonKey(name: 'foto_url') this.fotoUrl})
       : super._();
 
   factory _$MahasiswaModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -336,10 +351,13 @@ class _$MahasiswaModelImpl extends _MahasiswaModel {
   @override
   @JsonKey(name: 'nama_dosen_pa')
   final String? namaDosenPa;
+  @override
+  @JsonKey(name: 'foto_url')
+  final String? fotoUrl;
 
   @override
   String toString() {
-    return 'MahasiswaModel(mahasiswaId: $mahasiswaId, prodiId: $prodiId, dosenPaId: $dosenPaId, nim: $nim, namaMahasiswa: $namaMahasiswa, angkatan: $angkatan, email: $email, noTelp: $noTelp, alamat: $alamat, statusMahasiswa: $statusMahasiswa, ipkKumulatif: $ipkKumulatif, totalSksLulus: $totalSksLulus, namaProdi: $namaProdi, namaDosenPa: $namaDosenPa)';
+    return 'MahasiswaModel(mahasiswaId: $mahasiswaId, prodiId: $prodiId, dosenPaId: $dosenPaId, nim: $nim, namaMahasiswa: $namaMahasiswa, angkatan: $angkatan, email: $email, noTelp: $noTelp, alamat: $alamat, statusMahasiswa: $statusMahasiswa, ipkKumulatif: $ipkKumulatif, totalSksLulus: $totalSksLulus, namaProdi: $namaProdi, namaDosenPa: $namaDosenPa, fotoUrl: $fotoUrl)';
   }
 
   @override
@@ -369,7 +387,8 @@ class _$MahasiswaModelImpl extends _MahasiswaModel {
             (identical(other.namaProdi, namaProdi) ||
                 other.namaProdi == namaProdi) &&
             (identical(other.namaDosenPa, namaDosenPa) ||
-                other.namaDosenPa == namaDosenPa));
+                other.namaDosenPa == namaDosenPa) &&
+            (identical(other.fotoUrl, fotoUrl) || other.fotoUrl == fotoUrl));
   }
 
   @JsonKey(ignore: true)
@@ -389,7 +408,8 @@ class _$MahasiswaModelImpl extends _MahasiswaModel {
       ipkKumulatif,
       totalSksLulus,
       namaProdi,
-      namaDosenPa);
+      namaDosenPa,
+      fotoUrl);
 
   @JsonKey(ignore: true)
   @override
@@ -421,8 +441,8 @@ abstract class _MahasiswaModel extends MahasiswaModel {
       @JsonKey(name: 'ipk_kumulatif') final double? ipkKumulatif,
       @JsonKey(name: 'total_sks_lulus') final int? totalSksLulus,
       @JsonKey(name: 'nama_prodi') final String? namaProdi,
-      @JsonKey(name: 'nama_dosen_pa')
-      final String? namaDosenPa}) = _$MahasiswaModelImpl;
+      @JsonKey(name: 'nama_dosen_pa') final String? namaDosenPa,
+      @JsonKey(name: 'foto_url') final String? fotoUrl}) = _$MahasiswaModelImpl;
   const _MahasiswaModel._() : super._();
 
   factory _MahasiswaModel.fromJson(Map<String, dynamic> json) =
@@ -466,6 +486,9 @@ abstract class _MahasiswaModel extends MahasiswaModel {
   @override
   @JsonKey(name: 'nama_dosen_pa')
   String? get namaDosenPa;
+  @override
+  @JsonKey(name: 'foto_url')
+  String? get fotoUrl;
   @override
   @JsonKey(ignore: true)
   _$$MahasiswaModelImplCopyWith<_$MahasiswaModelImpl> get copyWith =>

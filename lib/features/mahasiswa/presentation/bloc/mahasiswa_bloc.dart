@@ -9,6 +9,7 @@ import '../../../program_studi/data/models/program_studi_model.dart';
 import '../../../program_studi/domain/repositories/program_studi_repository.dart';
 import '../../data/models/mahasiswa_model.dart';
 import '../../domain/repositories/mahasiswa_repository.dart';
+import '../../../upload/data/repositories/upload_repository_impl.dart';
 
 import 'package:injectable/injectable.dart';
 
@@ -20,11 +21,13 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
   final MahasiswaRepository repository;
   final ProgramStudiRepository prodiRepository;
   final DosenRepository dosenRepository;
+  final UploadRepository uploadRepository;
 
   MahasiswaBloc({
     required this.repository,
     required this.prodiRepository,
     required this.dosenRepository,
+    required this.uploadRepository,
   }) : super(const MahasiswaState()) {
     on<LoadMahasiswaList>(_onLoadMahasiswaList);
     on<LoadMahasiswaProfile>(_onLoadMahasiswaProfile);
@@ -234,19 +237,29 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
   ) async {
     emit(state.copyWith(status: MahasiswaStatus.loading));
 
-    try {
-      // This will be implemented when UploadDataSource is integrated
-      // For now, we'll return an error message
-      emit(state.copyWith(
-        status: MahasiswaStatus.failure,
-        message: 'Upload photo feature belum terimplementasi. Silakan gunakan URL langsung.',
-      ));
-    } catch (e) {
-      emit(state.copyWith(
-        status: MahasiswaStatus.failure,
-        message: 'Gagal upload foto: ${e.toString()}',
-      ));
+    String filePath;
+    
+    // Handle both XFile (web/mobile from image_picker) and File (mobile)
+    if (event.imageFile is File) {
+      filePath = (event.imageFile as File).path;
+    } else {
+      // Assume it's XFile
+      filePath = event.imageFile.path;
     }
+
+    final result = await uploadRepository.uploadProfilePhoto(filePath);
+
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: MahasiswaStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (photoUrl) => emit(state.copyWith(
+        status: MahasiswaStatus.success,
+        uploadedPhotoUrl: photoUrl,
+        message: 'Foto berhasil diupload',
+      )),
+    );
   }
 
   Future<void> _onUpdateMahasiswaProfile(

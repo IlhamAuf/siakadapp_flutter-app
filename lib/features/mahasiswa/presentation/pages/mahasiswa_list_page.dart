@@ -19,11 +19,7 @@ class MahasiswaListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => MahasiswaBloc(
-        repository: MahasiswaRepositoryImpl(remoteDataSource: getIt()),
-        prodiRepository: ProgramStudiRepositoryImpl(remoteDataSource: getIt()),
-        dosenRepository: DosenRepositoryImpl(remoteDataSource: getIt()),
-      )..add(const LoadMahasiswaList()),
+      create: (context) => getIt<MahasiswaBloc>()..add(const LoadMahasiswaList()),
       child: const MahasiswaListView(),
     );
   }

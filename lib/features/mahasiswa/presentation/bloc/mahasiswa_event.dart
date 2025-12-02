@@ -109,7 +109,7 @@ class DeleteMahasiswa extends MahasiswaEvent {
 }
 
 class UploadProfilePhoto extends MahasiswaEvent {
-  final File imageFile;
+  final dynamic imageFile; // XFile or File
 
   const UploadProfilePhoto({required this.imageFile});
 

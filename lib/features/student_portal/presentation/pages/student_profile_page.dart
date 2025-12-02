@@ -47,6 +47,7 @@ class StudentProfilePage extends StatelessWidget {
                       child: Column(
                         children: [
                           // Avatar
+                          // Avatar with photo
                           Container(
                             width: 100.w,
                             height: 100.w,
@@ -54,12 +55,22 @@ class StudentProfilePage extends StatelessWidget {
                               color: Colors.white.withOpacity(0.3),
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.white, width: 3),
+                              image: (profile?.fotoUrl != null && profile!.fotoUrl!.isNotEmpty)
+                                  ? DecorationImage(
+                                      image: NetworkImage(
+                                        'https://siakad.yusufsoftware.my.id${profile.fotoUrl}',
+                                      ),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : null,
                             ),
-                            child: Icon(
-                              Icons.person,
-                              size: 50.sp,
-                              color: Colors.white,
-                            ),
+                            child: (profile?.fotoUrl == null || profile!.fotoUrl!.isEmpty)
+                                ? Icon(
+                                    Icons.person,
+                                    size: 50.sp,
+                                    color: Colors.white,
+                                  )
+                                : null,
                           ),
                           SizedBox(height: 16.h),
                           Text(
