@@ -11,6 +11,7 @@ class Krs extends Equatable {
   final int tahunAkademikId;
   final String statusPersetujuan;
   final bool disetujuiOlehDosenPa;
+  final String? catatan;
   final String? waktuPengambilan;
   final Mahasiswa? mahasiswa;
   final Kelas? kelas;
@@ -24,6 +25,7 @@ class Krs extends Equatable {
     required this.tahunAkademikId,
     required this.statusPersetujuan,
     required this.disetujuiOlehDosenPa,
+    this.catatan,
     this.waktuPengambilan,
     this.mahasiswa,
     this.kelas,
@@ -39,6 +41,7 @@ class Krs extends Equatable {
         tahunAkademikId,
         statusPersetujuan,
         disetujuiOlehDosenPa,
+        catatan,
         waktuPengambilan,
         mahasiswa,
         kelas,

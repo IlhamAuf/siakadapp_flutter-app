@@ -24,6 +24,7 @@ class MahasiswaModel with _$MahasiswaModel {
     @JsonKey(name: 'total_sks_lulus') int? totalSksLulus,
     @JsonKey(name: 'nama_prodi') String? namaProdi,
     @JsonKey(name: 'nama_dosen_pa') String? namaDosenPa,
+    @JsonKey(name: 'foto_url') String? fotoUrl,
   }) = _MahasiswaModel;
 
   const MahasiswaModel._();

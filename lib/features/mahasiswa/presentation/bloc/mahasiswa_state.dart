@@ -21,7 +21,12 @@ class MahasiswaState extends Equatable {
     this.hasReachedMax = false,
     this.currentPage = 1,
     this.totalData = 0,
+    this.mahasiswaProfile,
+    this.uploadedPhotoUrl,
   });
+
+  final MahasiswaModel? mahasiswaProfile;
+  final String? uploadedPhotoUrl;
 
   MahasiswaState copyWith({
     MahasiswaStatus? status,
@@ -32,6 +37,8 @@ class MahasiswaState extends Equatable {
     bool? hasReachedMax,
     int? currentPage,
     int? totalData,
+    MahasiswaModel? mahasiswaProfile,
+    String? uploadedPhotoUrl,
   }) {
     return MahasiswaState(
       status: status ?? this.status,
@@ -42,6 +49,8 @@ class MahasiswaState extends Equatable {
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
       currentPage: currentPage ?? this.currentPage,
       totalData: totalData ?? this.totalData,
+      mahasiswaProfile: mahasiswaProfile ?? this.mahasiswaProfile,
+      uploadedPhotoUrl: uploadedPhotoUrl ?? this.uploadedPhotoUrl,
     );
   }
 
@@ -55,5 +64,7 @@ class MahasiswaState extends Equatable {
         hasReachedMax,
         currentPage,
         totalData,
+        mahasiswaProfile,
+        uploadedPhotoUrl,
       ];
 }

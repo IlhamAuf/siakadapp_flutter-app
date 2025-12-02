@@ -44,4 +44,15 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+API_ACCESS_BY_ROLE.md
+deploy_seed_remote.sh
+deploy_seed_remote.ps1
+API_RESPONSES_COMPLETE.md
+API_DOCUMENTATION.md
+API_DOCUMENTATION_COMPLETE.md
 
+
+# API_DOCS_ADMIN.md
+# API_DOCS_DOSEN.md
+# API_DOCS_MAHASISWA.md
+# API_DOCS_PUBLIC.md

@@ -49,8 +49,10 @@ class _LoginPageState extends State<LoginPage> {
               final role = state.user.role;
               if (role == 'mahasiswa') {
                 context.go('/student');
+              } else if (role == 'dosen') {
+                context.go('/dosen');
               } else {
-                context.go('/dashboard'); // admin or dosen
+                context.go('/dashboard'); // admin
               }
             } else if (state is AuthFailure) {
               ScaffoldMessenger.of(context).showSnackBar(

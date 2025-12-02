@@ -8,6 +8,7 @@ class Kelas extends Equatable {
   final int tahunAkademikId;
   final int dosenId;
   final String namaKelas;
+  final String kodeKelas;
   final int kuota;
   final MataKuliah? mataKuliah;
   final Dosen? dosen;
@@ -18,6 +19,7 @@ class Kelas extends Equatable {
     required this.tahunAkademikId,
     required this.dosenId,
     required this.namaKelas,
+    required this.kodeKelas,
     required this.kuota,
     this.mataKuliah,
     this.dosen,
@@ -30,6 +32,7 @@ class Kelas extends Equatable {
         tahunAkademikId,
         dosenId,
         namaKelas,
+        kodeKelas,
         kuota,
         mataKuliah,
         dosen,

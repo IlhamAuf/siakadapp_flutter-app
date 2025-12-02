@@ -4,28 +4,44 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
 import '../widgets/account_summary_card.dart';
 import '../widgets/productivity_card.dart';
 import '../widgets/schedule_card.dart';
 import '../widgets/quick_action_card.dart';
 import '../widgets/modern_menu_card.dart';
 
-class StudentDashboardPage extends StatelessWidget {
+class StudentDashboardPage extends StatefulWidget {
   const StudentDashboardPage({super.key});
 
   @override
+  State<StudentDashboardPage> createState() => _StudentDashboardPageState();
+}
+
+class _StudentDashboardPageState extends State<StudentDashboardPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Fetch student profile data when dashboard loads
+    context.read<MahasiswaBloc>().add(LoadMahasiswaProfile());
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, state) {
-          String studentName = 'Mahasiswa';
-          String nim = '-';
-          
-          if (state is AuthSuccess) {
-            studentName = state.user.namaLengkap;
-            nim = '12345678'; // TODO: Fetch from mahasiswa profile
-          }
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FA),
+      body: SafeArea(
+        child: BlocBuilder<AuthBloc, AuthState>(
+          builder: (context, state) {
+            // Get student info from auth state
+            String studentName = 'Mahasiswa';
+            String nim = '-';
+            
+            if (state is AuthSuccess) {
+              studentName = state.user.namaLengkap;
+              // NIM would come from mahasiswa data, for now using email or placeholder
+              nim = '12345678'; // TODO: Fetch from mahasiswa profile
+            }
 
           return CustomScrollView(
             slivers: [
@@ -81,15 +97,15 @@ class StudentDashboardPage extends StatelessWidget {
                 delegate: SliverChildListDelegate([
                   SizedBox(height: 16.h),
 
-                  // Account Summary Card with new styling
-                  AccountSummaryCard(
-                    studentName: studentName,
-                    nim: nim,
-                    ipk: 3.85, // TODO: Fetch from API
-                    totalSks: 48, // TODO: Fetch from API
-                    status: 'Aktif', // TODO: Fetch from API
-                    onProfileTap: () => context.go('/student/profile'),
-                  ),
+                    // Account Summary Card
+                    AccountSummaryCard(
+                      studentName: studentName,
+                      nim: nim,
+                      ipk: 3.85, // TODO: Fetch from API
+                      totalSks: 48, // TODO: Fetch from API
+                      status: 'Aktif', // TODO: Fetch from API
+                      onProfileTap: () => context.go('/student/profile'),
+                    ),
 
                   SizedBox(height: 24.h),
 

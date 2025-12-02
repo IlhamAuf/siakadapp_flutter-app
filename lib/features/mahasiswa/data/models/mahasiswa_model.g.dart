@@ -22,6 +22,7 @@ _$MahasiswaModelImpl _$$MahasiswaModelImplFromJson(Map<String, dynamic> json) =>
       totalSksLulus: (json['total_sks_lulus'] as num?)?.toInt(),
       namaProdi: json['nama_prodi'] as String?,
       namaDosenPa: json['nama_dosen_pa'] as String?,
+      fotoUrl: json['foto_url'] as String?,
     );
 
 Map<String, dynamic> _$$MahasiswaModelImplToJson(
@@ -41,6 +42,7 @@ Map<String, dynamic> _$$MahasiswaModelImplToJson(
       'total_sks_lulus': instance.totalSksLulus,
       'nama_prodi': instance.namaProdi,
       'nama_dosen_pa': instance.namaDosenPa,
+      'foto_url': instance.fotoUrl,
     };
 
 _$MahasiswaResponseImpl _$$MahasiswaResponseImplFromJson(

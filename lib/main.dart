@@ -78,11 +78,7 @@ class MyApp extends StatelessWidget {
               )..add(LoadDosenList()),
             ),
             BlocProvider(
-              create: (context) => MahasiswaBloc(
-                repository: getIt<MahasiswaRepository>(),
-                prodiRepository: getIt<ProgramStudiRepository>(),
-                dosenRepository: getIt<DosenRepository>(),
-              )..add(LoadMahasiswaList()),
+              create: (context) => getIt<MahasiswaBloc>()..add(LoadMahasiswaList()),
             ),
             BlocProvider(
               create: (context) => MataKuliahBloc(
