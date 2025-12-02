@@ -1,0 +1,134 @@
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
+import '../../../../core/error/failures.dart';
+import '../../../kelas/data/models/kelas_model.dart';
+import '../../../jadwal/data/models/jadwal_model.dart';
+import '../../../tugas/data/models/tugas_model.dart';
+import '../../../tugas/data/models/tugas_model.dart';
+import '../../../tugas/data/models/submission_model.dart';
+import '../../../tugas/data/models/submission_model.dart';
+import '../../../dosen/data/models/dosen_model.dart';
+import '../../../krs/data/models/krs_model.dart';
+import '../../domain/repositories/dosen_repository.dart';
+import '../datasources/dosen_remote_datasource.dart';
+
+@LazySingleton(as: DosenRepository)
+class DosenRepositoryImpl implements DosenRepository {
+  final DosenRemoteDataSource remoteDataSource;
+
+  DosenRepositoryImpl(this.remoteDataSource);
+
+  @override
+  Future<Either<Failure, List<KelasModel>>> getDosenKelas() async {
+    try {
+      final response = await remoteDataSource.getDosenKelas();
+      return Right(response.data ?? []);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<JadwalModel>>> getJadwalByKelas(int kelasId) async {
+    try {
+      final response = await remoteDataSource.getJadwalByKelas(kelasId);
+      return Right(response.data ?? []);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<TugasModel>>> getTugasByKelas(int kelasId) async {
+    try {
+      final response = await remoteDataSource.getTugasByKelas(kelasId);
+      // Map dynamic list to TugasModel list
+      final List<TugasModel> tugasList = (response.data as List)
+          .map((e) => TugasModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+      return Right(tugasList);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<SubmissionModel>>> getSubmissionsByTugas(int tugasId) async {
+    try {
+      final response = await remoteDataSource.getSubmissionsByTugas(tugasId);
+      final List<SubmissionModel> list = (response.data as List)
+          .map((e) => SubmissionModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+      return Right(list);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> gradeSubmission(int submissionId, double nilai, String komentar) async {
+    try {
+      await remoteDataSource.gradeSubmission(submissionId, {
+        'nilai': nilai,
+        'komentar_dosen': komentar,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, DosenModel>> getProfile() async {
+    try {
+      final response = await remoteDataSource.getProfile();
+      return Right(response.data);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<KrsModel>>> getAllKrs() async {
+    try {
+      final response = await remoteDataSource.getAllKrs();
+      final List<KrsModel> list = (response.data as List)
+          .map((e) => KrsModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+      return Right(list);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> approveKrs(int krsId, bool disetujui, String catatan) async {
+    try {
+      await remoteDataSource.approveKrs(krsId, {
+        'krs_id': krsId,
+        'disetujui': disetujui,
+        'catatan': catatan,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+}

@@ -35,6 +35,13 @@ import '../../features/student_portal/presentation/pages/student_berita_page.dar
 import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_dashboard_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_jadwal_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_nilai_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_nilai_tugas_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_grading_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_profile_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_perwalian_page.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -57,8 +64,10 @@ class AppRouter {
         final role = authState.user.role;
         if (role == 'mahasiswa') {
           return '/student';
+        } else if (role == 'dosen') {
+          return '/dosen';
         } else {
-          return '/dashboard'; // admin or dosen
+          return '/dashboard'; // admin
         }
       }
 
@@ -221,6 +230,59 @@ class AppRouter {
                 builder: (context, state) => const StudentProfileEditPage(),
               ),
             ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/dosen',
+        builder: (context, state) => const DosenDashboardPage(),
+        routes: [
+          GoRoute(
+            path: 'jadwal',
+            builder: (context, state) => const DosenJadwalPage(),
+          ),
+          GoRoute(
+            path: 'tugas',
+            builder: (context, state) => const Scaffold(
+              body: Center(child: Text('Tugas - Coming Soon')),
+            ),
+          ),
+          GoRoute(
+            path: 'nilai',
+            builder: (context, state) => const DosenNilaiPage(),
+            routes: [
+              GoRoute(
+                path: ':kelasId',
+                builder: (context, state) {
+                  final kelasId = int.parse(state.pathParameters['kelasId']!);
+                  return DosenNilaiTugasPage(kelasId: kelasId);
+                },
+                routes: [
+                  GoRoute(
+                    path: ':tugasId',
+                    builder: (context, state) {
+                      final kelasId = int.parse(state.pathParameters['kelasId']!);
+                      final tugasId = int.parse(state.pathParameters['tugasId']!);
+                      return DosenGradingPage(kelasId: kelasId, tugasId: tugasId);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'perwalian',
+            builder: (context, state) => const DosenPerwalianPage(),
+          ),
+          GoRoute(
+            path: 'mahasiswa',
+            builder: (context, state) => const Scaffold(
+              body: Center(child: Text('Daftar Mahasiswa - Coming Soon')),
+            ),
+          ),
+          GoRoute(
+            path: 'profile',
+            builder: (context, state) => const DosenProfilePage(),
           ),
         ],
       ),

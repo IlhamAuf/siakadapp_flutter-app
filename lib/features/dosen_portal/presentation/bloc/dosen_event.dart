@@ -1,0 +1,75 @@
+import 'package:equatable/equatable.dart';
+import '../../../kelas/data/models/kelas_model.dart';
+import '../../../jadwal/data/models/jadwal_model.dart';
+
+abstract class DosenEvent extends Equatable {
+  const DosenEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class LoadDosenKelas extends DosenEvent {}
+
+class LoadJadwalKelas extends DosenEvent {
+  final int kelasId;
+
+  const LoadJadwalKelas(this.kelasId);
+
+  @override
+  List<Object?> get props => [kelasId];
+}
+
+class LoadTugasKelas extends DosenEvent {
+  final int kelasId;
+
+  const LoadTugasKelas(this.kelasId);
+
+  @override
+  List<Object?> get props => [kelasId];
+}
+
+class LoadSubmissionsTugas extends DosenEvent {
+  final int tugasId;
+
+  const LoadSubmissionsTugas(this.tugasId);
+
+  @override
+  List<Object?> get props => [tugasId];
+}
+
+class GradeSubmissionTugas extends DosenEvent {
+  final int submissionId;
+  final double nilai;
+  final String komentar;
+  final int tugasId; // To refresh list
+
+  const GradeSubmissionTugas({
+    required this.submissionId,
+    required this.nilai,
+    required this.komentar,
+    required this.tugasId,
+  });
+
+  @override
+  List<Object?> get props => [submissionId, nilai, komentar, tugasId];
+}
+
+class LoadDosenProfile extends DosenEvent {}
+
+class LoadAllKrs extends DosenEvent {}
+
+class ApproveKrs extends DosenEvent {
+  final int krsId;
+  final bool disetujui;
+  final String catatan;
+
+  const ApproveKrs({
+    required this.krsId,
+    required this.disetujui,
+    required this.catatan,
+  });
+
+  @override
+  List<Object?> get props => [krsId, disetujui, catatan];
+}

@@ -5,14 +5,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class ModernMenuCard extends StatelessWidget {
   final IconData icon;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
   final Color? color;
+  final LinearGradient? gradient;
 
   const ModernMenuCard({
     required this.icon,
     required this.title,
     required this.onTap,
+    this.subtitle,
     this.color,
+    this.gradient,
     super.key,
   });
 
@@ -35,14 +39,22 @@ class ModernMenuCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(12.w),
                 decoration: BoxDecoration(
-                  color: (color ?? Theme.of(context).primaryColor)
-                      .withOpacity(0.1),
+                  color: gradient == null 
+                      ? (color ?? Theme.of(context).primaryColor).withOpacity(0.1)
+                      : null,
+                  gradient: gradient != null 
+                      ? LinearGradient(
+                          colors: gradient!.colors.map((c) => c.withOpacity(0.1)).toList(),
+                          begin: gradient!.begin,
+                          end: gradient!.end,
+                        )
+                      : null,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   icon,
                   size: 32.sp,
-                  color: color ?? Theme.of(context).primaryColor,
+                  color: gradient != null ? gradient!.colors.first : (color ?? Theme.of(context).primaryColor),
                 ),
               ),
               SizedBox(height: 12.h),
@@ -57,6 +69,19 @@ class ModernMenuCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
+              if (subtitle != null) ...[
+                SizedBox(height: 4.h),
+                Text(
+                  subtitle!,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: Colors.grey[600],
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ],
           ),
         ),

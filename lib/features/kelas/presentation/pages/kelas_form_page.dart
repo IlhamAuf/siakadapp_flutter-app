@@ -24,6 +24,7 @@ class KelasFormPage extends StatefulWidget {
 class _KelasFormPageState extends State<KelasFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _namaKelasController = TextEditingController();
+  final _kodeKelasController = TextEditingController();
   final _kuotaController = TextEditingController();
 
   int? _selectedMataKuliahId;
@@ -35,6 +36,7 @@ class _KelasFormPageState extends State<KelasFormPage> {
     super.initState();
     if (widget.kelas != null) {
       _namaKelasController.text = widget.kelas!.namaKelas;
+      _kodeKelasController.text = widget.kelas!.kodeKelas;
       _kuotaController.text = widget.kelas!.kuota.toString();
       _selectedMataKuliahId = widget.kelas!.matakuliahId;
       _selectedTahunAkademikId = widget.kelas!.tahunAkademikId;
@@ -45,6 +47,7 @@ class _KelasFormPageState extends State<KelasFormPage> {
   @override
   void dispose() {
     _namaKelasController.dispose();
+    _kodeKelasController.dispose();
     _kuotaController.dispose();
     super.dispose();
   }
@@ -76,6 +79,7 @@ class _KelasFormPageState extends State<KelasFormPage> {
         tahunAkademikId: _selectedTahunAkademikId!,
         dosenId: _selectedDosenId!,
         namaKelas: _namaKelasController.text,
+        kodeKelas: _kodeKelasController.text,
         kuota: int.parse(_kuotaController.text),
       );
 
@@ -217,6 +221,19 @@ class _KelasFormPageState extends State<KelasFormPage> {
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Nama kelas tidak boleh kosong';
+                      }
+                      return null;
+                    },
+                  ),
+                  SizedBox(height: 16.h),
+
+                  AppTextField(
+                    controller: _kodeKelasController,
+                    label: 'Kode Kelas',
+                    hint: 'Contoh: IF-A',
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Kode kelas tidak boleh kosong';
                       }
                       return null;
                     },

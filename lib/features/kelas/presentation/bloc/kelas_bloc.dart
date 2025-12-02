@@ -11,6 +11,7 @@ import '../../../mata_kuliah/domain/repositories/mata_kuliah_repository.dart';
 import '../../../dosen/domain/repositories/dosen_repository.dart';
 import '../../../mata_kuliah/domain/entities/mata_kuliah.dart';
 import '../../../dosen/domain/entities/dosen.dart';
+import '../../data/models/kelas_model.dart';
 
 import 'kelas_event.dart';
 import 'kelas_state.dart';
@@ -115,11 +116,12 @@ class KelasBloc extends Bloc<KelasEvent, KelasState> {
             tahunAkademikId: kelas.tahunAkademikId,
             dosenId: kelas.dosenId,
             namaKelas: kelas.namaKelas,
+            kodeKelas: (kelas is KelasModel) ? (kelas as KelasModel).kodeKelas : kelas.namaKelas, // Fallback if not model
             kuota: kelas.kuota,
             mataKuliah: mataKuliah,
             dosen: dosen,
           );
-        }).toList();
+        }).toList().cast<Kelas>();
 
         emit(KelasLoaded(enrichedKelasList));
       },
