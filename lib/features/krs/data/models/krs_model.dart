@@ -42,7 +42,7 @@ class KrsModel extends Krs {
       mahasiswa: json['mahasiswa'] != null
           ? () {
               try {
-                return MahasiswaModel.fromJson(json['mahasiswa'] as Map<String, dynamic>) as Mahasiswa;
+                return MahasiswaModel.fromJson(json['mahasiswa'] as Map<String, dynamic>).toEntity();
               } catch (e) {
                 print('Error parsing Mahasiswa: $e');
                 return null;
@@ -62,7 +62,7 @@ class KrsModel extends Krs {
       tahunAkademik: json['tahun_akademik'] != null
           ? () {
               try {
-                return TahunAkademikModel.fromJson(json['tahun_akademik'] as Map<String, dynamic>) as TahunAkademik;
+                return TahunAkademikModel.fromJson(json['tahun_akademik'] as Map<String, dynamic>).toEntity();
               } catch (e) {
                 print('Error parsing TahunAkademik: $e');
                 return null;
@@ -72,7 +72,7 @@ class KrsModel extends Krs {
       mataKuliah: json['mata_kuliah'] != null
           ? () {
               try {
-                return MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>) as MataKuliah;
+                return MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>).toEntity();
               } catch (e) {
                 print('Error parsing MataKuliah: $e');
                 return null;
