@@ -24,7 +24,9 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
     on<LoadAllKrs>(_onLoadAllKrs);
     on<ApproveKrs>(_onApproveKrs);
     on<CreateJadwal>(_onCreateJadwal);
+    on<CreateTugas>(_onCreateTugas);
   }
+
 
   Future<void> _onLoadDosenKelas(
     LoadDosenKelas event,
@@ -174,4 +176,25 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
       },
     );
   }
+
+  Future<void> _onCreateTugas(CreateTugas event, Emitter<DosenState> emit) async {
+    emit(state.copyWith(status: DosenStatus.loading));
+    final result = await repository.createTugas(
+      event.kelasId,
+      event.judul,
+      event.deskripsi,
+      event.jenis,
+      event.deadline,
+      event.fileSoal,
+      event.dibuatOleh,
+    );
+    result.fold(
+      (failure) => emit(state.copyWith(status: DosenStatus.failure, message: failure.message)),
+      (_) {
+        emit(state.copyWith(status: DosenStatus.success, message: 'Tugas berhasil dibuat'));
+        add(LoadTugasKelas(event.kelasId));
+      },
+    );
+  }
 }
+

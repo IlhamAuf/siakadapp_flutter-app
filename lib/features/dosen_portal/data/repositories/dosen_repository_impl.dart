@@ -47,6 +47,10 @@ class DosenRepositoryImpl implements DosenRepository {
   Future<Either<Failure, List<TugasModel>>> getTugasByKelas(int kelasId) async {
     try {
       final response = await remoteDataSource.getTugasByKelas(kelasId);
+      // Handle null data case - API returns null when there are no tugas
+      if (response.data == null) {
+        return const Right([]);
+      }
       // Map dynamic list to TugasModel list
       final List<TugasModel> tugasList = (response.data as List)
           .map((e) => TugasModel.fromJson(e as Map<String, dynamic>))
@@ -154,4 +158,25 @@ class DosenRepositoryImpl implements DosenRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> createTugas(int kelasId, String judul, String deskripsi, String jenis, String deadline, String fileSoal, int dibuatOleh) async {
+    try {
+      await remoteDataSource.createTugas({
+        'kelas_id': kelasId,
+        'judul': judul,
+        'deskripsi': deskripsi,
+        'jenis': jenis,
+        'deadline': deadline,
+        'file_soal': fileSoal,
+        'dibuat_oleh': dibuatOleh,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }
+

@@ -39,11 +39,15 @@ import '../../features/student_portal/presentation/pages/student_main_page.dart'
 import '../../features/dosen_portal/presentation/pages/dosen_dashboard_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_jadwal_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_jadwal_form_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_tugas_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_tugas_list_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_tugas_form_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_tugas_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_grading_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_profile_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_perwalian_page.dart';
+
 
 
 class AppRouter {
@@ -258,10 +262,29 @@ class AppRouter {
           ),
           GoRoute(
             path: 'tugas',
-            builder: (context, state) => const Scaffold(
-              body: Center(child: Text('Tugas - Coming Soon')),
-            ),
+            builder: (context, state) => const DosenTugasPage(),
+            routes: [
+              GoRoute(
+                path: ':kelasId',
+                builder: (context, state) {
+                  final kelasId = int.parse(state.pathParameters['kelasId']!);
+                  final kelas = state.extra as Kelas?;
+                  return DosenTugasListPage(kelasId: kelasId, kelas: kelas);
+                },
+                routes: [
+                  GoRoute(
+                    path: 'create',
+                    builder: (context, state) {
+                      final kelasId = int.parse(state.pathParameters['kelasId']!);
+                      final kelas = state.extra as Kelas?;
+                      return DosenTugasFormPage(kelasId: kelasId, kelas: kelas);
+                    },
+                  ),
+                ],
+              ),
+            ],
           ),
+
           GoRoute(
             path: 'nilai',
             builder: (context, state) => const DosenNilaiPage(),

@@ -19,4 +19,6 @@ abstract class DosenRepository {
   Future<Either<Failure, List<KrsModel>>> getAllKrs();
   Future<Either<Failure, void>> approveKrs(int krsId, bool disetujui, String catatan);
   Future<Either<Failure, void>> createJadwal(int kelasId, String hari, String jamMulai, String jamSelesai, String ruangan);
+  Future<Either<Failure, void>> createTugas(int kelasId, String judul, String deskripsi, String jenis, String deadline, String fileSoal, int dibuatOleh);
 }
+
