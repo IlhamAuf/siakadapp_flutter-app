@@ -416,9 +416,19 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
   }
 
   Widget _buildStatusChip(Krs krs) {
-    final isApproved = krs.statusPersetujuan?.toLowerCase() == 'approved';
-    final isPending = krs.statusPersetujuan?.toLowerCase() == 'pending';
-    final isRejected = krs.statusPersetujuan?.toLowerCase() == 'rejected';
+    final status = krs.statusPersetujuan?.toLowerCase() ?? '';
+    final isApproved = status == 'approved' || status == 'disetujui';
+    final isPending = status == 'pending' || status == 'menunggu persetujuan' || status == 'menunggu';
+    final isRejected = status == 'rejected' || status == 'ditolak';
+
+    // Default to pending if unknown, or rejected? 
+    // The previous logic defaulted to rejected if not approved or pending.
+    // Let's stick to the explicit checks for coloring, but we need to handle the text display carefully.
+    
+    // If it doesn't match any, let's look at the logic used in the text:
+    // isApproved ? ... : isPending ? ... : 'Ditolak'
+    
+    // So if it's "Menunggu Persetujuan", isPending should be true.
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
