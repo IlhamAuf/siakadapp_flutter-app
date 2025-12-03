@@ -148,7 +148,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  'Hai! 👋',
+                                  'Hallo,',
                                   style: TextStyle(
                                     fontSize: 12.sp,
                                     color: Colors.white.withOpacity(0.9),
@@ -230,7 +230,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                       onProfileTap: () => context.go('/student/profile'),
                     ),
 
-                  SizedBox(height: 24.h),
+                  SizedBox(height: 20.h),
 
                   // Productivity Card
                   ProductivityCard(
@@ -240,7 +240,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                     onViewTask: () => context.go('/student/nilai'),
                   ),
 
-                  SizedBox(height: 28.h),
+                  SizedBox(height: 20.h),
 
                   // Today's Schedule Section
                   Padding(
@@ -364,7 +364,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                     ),
                   ),
 
-                  SizedBox(height: 32.h),
+                  SizedBox(height: 20.h),
 
                   // Quick Actions Section
                   Padding(
@@ -397,7 +397,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 12.h),
+                        SizedBox(height: 16.h),
                         Row(
                           children: [
                             Expanded(
@@ -441,7 +441,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                     ),
                   ),
 
-                  SizedBox(height: 32.h),
+                  SizedBox(height: 20.h),
 
                   // All Features Section
                   Padding(
@@ -474,50 +474,55 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 12.h),
-                        GridView.count(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 16.w,
-                          mainAxisSpacing: 16.h,
-                          childAspectRatio: 1.1,
+                        SizedBox(height: 16.h),
+                        Column(
                           children: [
-                            ModernMenuCard(
+                            _HamburgerMenuItem(
                               icon: Icons.assignment,
                               title: AppStrings.krs,
+                              subtitle: 'Kelola Kartu Rencana Studi',
                               onTap: () => context.go('/student/krs'),
-                              color: const Color(0xFF6366F1),
+                              gradientColors: const [Color(0xFF6366F1), Color(0xFF8B5CF6)],
                             ),
-                            ModernMenuCard(
+                            SizedBox(height: 12.h),
+                            _HamburgerMenuItem(
                               icon: Icons.calendar_today,
                               title: AppStrings.jadwal,
+                              subtitle: 'Lihat Jadwal Kuliah',
                               onTap: () => context.go('/student/jadwal'),
-                              color: const Color(0xFF8B5CF6),
+                              gradientColors: const [Color(0xFF8B5CF6), Color(0xFFA855F7)],
                             ),
-                            ModernMenuCard(
+                            SizedBox(height: 12.h),
+                            _HamburgerMenuItem(
                               icon: Icons.grade,
                               title: AppStrings.nilai,
+                              subtitle: 'Cek Nilai & Transkrip',
                               onTap: () => context.go('/student/nilai'),
-                              color: const Color(0xFF10B981),
+                              gradientColors: const [Color(0xFF10B981), Color(0xFF059669)],
                             ),
-                            ModernMenuCard(
+                            SizedBox(height: 12.h),
+                            _HamburgerMenuItem(
                               icon: Icons.payment,
                               title: AppStrings.tagihan,
+                              subtitle: 'Pembayaran & Tagihan',
                               onTap: () => context.go('/student/tagihan'),
-                              color: const Color(0xFFF59E0B),
+                              gradientColors: const [Color(0xFFF59E0B), Color(0xFFD97706)],
                             ),
-                            ModernMenuCard(
+                            SizedBox(height: 12.h),
+                            _HamburgerMenuItem(
                               icon: Icons.newspaper,
                               title: AppStrings.berita,
+                              subtitle: 'Berita & Pengumuman',
                               onTap: () => context.go('/student/berita'),
-                              color: const Color(0xFF06B6D4),
+                              gradientColors: const [Color(0xFF06B6D4), Color(0xFF0891B2)],
                             ),
-                            ModernMenuCard(
+                            SizedBox(height: 12.h),
+                            _HamburgerMenuItem(
                               icon: Icons.check_circle,
                               title: AppStrings.absensi,
+                              subtitle: 'Rekap Kehadiran',
                               onTap: () => context.go('/student/absensi'),
-                              color: const Color(0xFFEC4899),
+                              gradientColors: const [Color(0xFFEC4899), Color(0xFFDB2777)],
                             ),
                           ],
                         ),
@@ -567,6 +572,123 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// Hamburger Menu Item Widget
+class _HamburgerMenuItem extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final List<Color> gradientColors;
+
+  const _HamburgerMenuItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    required this.gradientColors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.white, Colors.grey.shade50],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16.r),
+          child: Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Row(
+              children: [
+                // Icon with gradient background
+                Container(
+                  width: 56.w,
+                  height: 56.w,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: gradientColors,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(14.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: gradientColors.first.withOpacity(0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    icon,
+                    color: Colors.white,
+                    size: 28.sp,
+                  ),
+                ),
+                SizedBox(width: 16.w),
+                // Title and subtitle
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF1F2937),
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: const Color(0xFF6B7280),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                // Arrow icon
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: gradientColors.first.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16.sp,
+                    color: gradientColors.first,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -35,6 +35,7 @@ import '../../features/student_portal/presentation/pages/student_berita_page.dar
 import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
+import '../../features/student_portal/presentation/pages/student_settings_page.dart';
 import '../../features/student_portal/presentation/pages/student_main_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_dashboard_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_jadwal_page.dart';
@@ -205,6 +206,11 @@ class AppRouter {
         path: '/student/krs',
         builder: (context, state) => const StudentKrsPage(),
       ),
+      // Settings route without bottom navigation
+      GoRoute(
+        path: '/student/settings',
+        builder: (context, state) => const StudentSettingsPage(),
+      ),
       ShellRoute(
         builder: (context, state, child) => StudentMainPage(child: child),
         routes: [
@@ -242,6 +248,7 @@ class AppRouter {
                   ),
                 ],
               ),
+
             ],
           ),
         ],

@@ -56,7 +56,7 @@ class StudentProfilePage extends StatelessWidget {
                           ),
                           child: const Icon(Icons.settings, color: Colors.black87),
                         ),
-                        onPressed: () {},
+                        onPressed: () => context.push('/student/settings'),
                       ),
                       SizedBox(width: 8.w),
                     ],
