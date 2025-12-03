@@ -11,6 +11,7 @@ class StudentNilaiPage extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           SliverAppBar(
+            automaticallyImplyLeading: false,
             title: const Text('Nilai & KHS'),
             floating: true,
             backgroundColor: Colors.white,

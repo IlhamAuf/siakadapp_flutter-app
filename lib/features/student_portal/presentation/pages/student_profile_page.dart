@@ -35,17 +35,7 @@ class StudentProfilePage extends StatelessWidget {
                     pinned: true,
                     backgroundColor: Colors.transparent,
                     elevation: 0,
-                    leading: IconButton(
-                      icon: Container(
-                        padding: EdgeInsets.all(8.w),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.9),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.arrow_back, color: Colors.black87),
-                      ),
-                      onPressed: () => context.pop(),
-                    ),
+                    automaticallyImplyLeading: false,
                     actions: [
                       IconButton(
                         icon: Container(

@@ -7,7 +7,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
 import '../widgets/account_summary_card.dart';
 import '../widgets/productivity_card.dart';
-import '../widgets/schedule_card.dart';
+
 import '../widgets/quick_action_card.dart';
 import '../widgets/modern_menu_card.dart';
 
@@ -53,6 +53,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                     expandedHeight: 120.h,
                     floating: false,
                     pinned: true,
+                    automaticallyImplyLeading: false,
                     backgroundColor: const Color(0xFF6366F1),
                     elevation: 0,
                     flexibleSpace: FlexibleSpaceBar(
@@ -242,129 +243,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
 
                   SizedBox(height: 20.h),
 
-                  // Today's Schedule Section
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 4.w,
-                              height: 24.h,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                ),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                            SizedBox(width: 12.w),
-                            Text(
-                              "Jadwal Hari Ini",
-                              style: TextStyle(
-                                fontSize: 20.sp,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFF1F2937),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 16.h),
-                        
-                        // Schedule Grid
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ScheduleCard(
-                                title: 'Kuliah',
-                                subtitle: 'Pemrograman Web',
-                                time: '07:00 - 08:00',
-                                backgroundColor: const Color(0xFFFFF4E6),
-                                icon: Icons.school,
-                                onTap: () => context.go('/student/jadwal'),
-                              ),
-                            ),
-                            SizedBox(width: 12.w),
-                            Expanded(
-                              child: ScheduleCard(
-                                title: 'Kuliah',
-                                subtitle: 'Basis Data',
-                                time: '09:00 - 10:00',
-                                backgroundColor: const Color(0xFFFFF4E6),
-                                icon: Icons.school,
-                                onTap: () => context.go('/student/jadwal'),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 12.h),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ScheduleCardWithIllustration(
-                                title: 'Tugas Kelompok',
-                                time: '11:00 - 12:00',
-                                backgroundColor: const Color(0xFFFFF4E6),
-                                onTap: () {},
-                              ),
-                            ),
-                            SizedBox(width: 12.w),
-                            Expanded(
-                              child: InkWell(
-                                onTap: () => context.go('/student/jadwal'),
-                                borderRadius: BorderRadius.circular(16),
-                                child: Container(
-                                  padding: EdgeInsets.all(16.w),
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ),
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Klik untuk',
-                                        style: TextStyle(
-                                          fontSize: 13.sp,
-                                          color: Colors.white.withOpacity(0.9),
-                                        ),
-                                      ),
-                                      Text(
-                                        'lihat lebih',
-                                        style: TextStyle(
-                                          fontSize: 14.sp,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                      SizedBox(height: 8.h),
-                                      Text(
-                                        '+5 jadwal',
-                                        style: TextStyle(
-                                          fontSize: 11.sp,
-                                          color: Colors.white.withOpacity(0.7),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
 
-                  SizedBox(height: 20.h),
 
                   // Quick Actions Section
                   Padding(
