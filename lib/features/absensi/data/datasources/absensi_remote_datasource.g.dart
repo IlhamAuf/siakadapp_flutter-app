@@ -78,6 +78,36 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
   }
 
   @override
+  Future<ApiResponse<NextMeetingModel>> getNextMeeting(int krsId) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'krs_id': krsId};
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<ApiResponse<NextMeetingModel>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/my/absensi/next',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            ))));
+    final value = ApiResponse<NextMeetingModel>.fromJson(
+      _result.data!,
+      (json) => NextMeetingModel.fromJson(json as Map<String, dynamic>),
+    );
+    return value;
+  }
+
+  @override
   Future<AbsensiResponse> getAbsensiByKrs(int krsId) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

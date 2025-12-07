@@ -136,7 +136,7 @@ class __$$ApiResponseImplCopyWithImpl<T, $Res>
 class _$ApiResponseImpl<T> implements _ApiResponse<T> {
   const _$ApiResponseImpl(
       {this.status = 'success',
-      required this.message,
+      this.message = '',
       this.data,
       final Map<String, dynamic>? errors})
       : _errors = errors;
@@ -149,6 +149,7 @@ class _$ApiResponseImpl<T> implements _ApiResponse<T> {
   @JsonKey()
   final String status;
   @override
+  @JsonKey()
   final String message;
   @override
   final T? data;
@@ -203,7 +204,7 @@ class _$ApiResponseImpl<T> implements _ApiResponse<T> {
 abstract class _ApiResponse<T> implements ApiResponse<T> {
   const factory _ApiResponse(
       {final String status,
-      required final String message,
+      final String message,
       final T? data,
       final Map<String, dynamic>? errors}) = _$ApiResponseImpl<T>;
 

@@ -54,7 +54,7 @@ class AbsensiStatsModel with _$AbsensiStatsModel {
 @freezed
 class AbsensiResponse with _$AbsensiResponse {
   const factory AbsensiResponse({
-    required String message,
+    @Default('') String message,
     required List<AbsensiModel> data,
   }) = _AbsensiResponse;
 
@@ -65,7 +65,7 @@ class AbsensiResponse with _$AbsensiResponse {
 @freezed
 class AbsensiStatsResponse with _$AbsensiStatsResponse {
   const factory AbsensiStatsResponse({
-    required String message,
+    @Default('') String message,
     required AbsensiStatsModel data,
   }) = _AbsensiStatsResponse;
 

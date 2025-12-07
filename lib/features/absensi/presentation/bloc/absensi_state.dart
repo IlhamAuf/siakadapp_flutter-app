@@ -1,5 +1,7 @@
 part of 'absensi_bloc.dart';
 
+
+
 abstract class AbsensiState extends Equatable {
   const AbsensiState();
 
@@ -13,11 +15,12 @@ class AbsensiLoading extends AbsensiState {}
 
 class AbsensiByKrsLoaded extends AbsensiState {
   final List<AbsensiModel> absensiList;
+  final NextMeeting? nextMeeting;
 
-  const AbsensiByKrsLoaded(this.absensiList);
+  const AbsensiByKrsLoaded(this.absensiList, {this.nextMeeting});
 
   @override
-  List<Object?> get props => [absensiList];
+  List<Object?> get props => [absensiList, nextMeeting];
 }
 
 class AbsensiStatsLoaded extends AbsensiState {
@@ -30,6 +33,15 @@ class AbsensiStatsLoaded extends AbsensiState {
 }
 
 class AbsensiCreated extends AbsensiState {}
+
+class NextMeetingLoaded extends AbsensiState {
+  final NextMeeting nextMeeting;
+
+  const NextMeetingLoaded(this.nextMeeting);
+
+  @override
+  List<Object?> get props => [nextMeeting];
+}
 
 class AbsensiFailure extends AbsensiState {
   final String message;

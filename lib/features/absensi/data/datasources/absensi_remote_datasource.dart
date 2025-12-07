@@ -2,7 +2,10 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:retrofit/retrofit.dart';
+import '../../../../core/network/api_response.dart';
 import '../models/absensi_model.dart';
+
+import '../models/next_meeting_model.dart';
 
 part 'absensi_remote_datasource.g.dart';
 
@@ -22,6 +25,11 @@ abstract class AbsensiRemoteDataSource {
     @Part(name: 'status') required String status,
     @Part(name: 'foto') required File foto,
   });
+
+  @GET('/my/absensi/next')
+  Future<ApiResponse<NextMeetingModel>> getNextMeeting(
+    @Query('krs_id') int krsId,
+  );
 
   @GET('/my/absensi/krs/{krsId}')
   Future<AbsensiResponse> getAbsensiByKrs(@Path('krsId') int krsId);

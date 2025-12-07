@@ -251,9 +251,23 @@ class AppRouter {
                       GoRoute(
                         path: 'form',
                         builder: (context, state) {
-                          final krsId = state.pathParameters['krsId']!;
-                          final krs = state.extra;
-                          return StudentAbsensiFormPage(krsId: int.parse(krsId), krs: krs);
+                          final krsId = int.parse(state.pathParameters['krsId']!);
+                          dynamic krs;
+                          int? initialPertemuanKe;
+
+                          if (state.extra is Map<String, dynamic>) {
+                             final map = state.extra as Map<String, dynamic>;
+                             krs = map['krs'];
+                             initialPertemuanKe = map['pertemuanKe'] as int?;
+                          } else {
+                             krs = state.extra;
+                          }
+                          
+                          return StudentAbsensiFormPage(
+                            krsId: krsId, 
+                            krs: krs,
+                            initialPertemuanKe: initialPertemuanKe,
+                          );
                         },
                       ),
                     ],
