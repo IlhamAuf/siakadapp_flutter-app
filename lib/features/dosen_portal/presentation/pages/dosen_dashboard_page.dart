@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../student_portal/presentation/widgets/quick_action_card.dart';
-import '../../../student_portal/presentation/widgets/modern_menu_card.dart';
+
 
 class DosenDashboardPage extends StatefulWidget {
   const DosenDashboardPage({super.key});
@@ -17,179 +17,341 @@ class _DosenDashboardPageState extends State<DosenDashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
-      body: SafeArea(
-        child: BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, authState) {
-            // Get dosen info from auth state
-            String dosenName = 'Dosen';
-            
-            if (authState is AuthSuccess) {
-              dosenName = authState.user.namaLengkap;
-            }
+      backgroundColor: const Color(0xFFF8F9FD),
+      body: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, authState) {
+          // Get dosen info from auth state
+          String dosenName = 'Dosen';
+          
+          if (authState is AuthSuccess) {
+            dosenName = authState.user.namaLengkap;
+          }
 
-            return CustomScrollView(
-              slivers: [
-                // App Bar
-                SliverAppBar(
-                  expandedHeight: 60.h,
-                  floating: true,
-                  backgroundColor: Colors.white,
-                  elevation: 0,
-                  title: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          return CustomScrollView(
+            slivers: [
+              // Modern Gradient Header
+              SliverAppBar(
+                expandedHeight: 120.h,
+                floating: false,
+                pinned: true,
+                automaticallyImplyLeading: false,
+                backgroundColor: const Color(0xFF6366F1),
+                elevation: 0,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Text(
-                        'Halo! 👨‍🏫',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          color: Colors.grey,
-                          fontWeight: FontWeight.normal,
+                      // Gradient Background
+                      Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xFF667eea),
+                              Color(0xFF764ba2),
+                              Color(0xFFF093FB),
+                            ],
+                          ),
                         ),
                       ),
-                      Text(
-                        dosenName,
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          color: Colors.black87,
-                          fontWeight: FontWeight.bold,
+                      // Decorative circles
+                      Positioned(
+                        top: -80,
+                        right: -80,
+                        child: Container(
+                          width: 200.w,
+                          height: 200.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: -50,
+                        left: -50,
+                        child: Container(
+                          width: 150.w,
+                          height: 150.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.1),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  actions: [
-                    IconButton(
-                      icon: const Icon(Icons.notifications_outlined, color: Colors.black87),
-                      onPressed: () {
-                        // TODO: Navigate to notifications
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.logout, color: Colors.black87),
-                      onPressed: () => _showLogoutDialog(context),
-                    ),
-                  ],
-                ),
-
-                // Content
-                SliverList(
-                  delegate: SliverChildListDelegate([
-                    SizedBox(height: 16.h),
-
-                    // Profile Summary Card
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: _buildProfileSummaryCard(dosenName),
-                    ),
-
-                    SizedBox(height: 24.h),
-
-                    // Quick Actions Section
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Aksi Cepat',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                  titlePadding: EdgeInsets.only(left: 16.w, bottom: 16.h),
+                  title: Row(
+                    children: [
+                      // Profile Photo
+                      Container(
+                        width: 48.w,
+                        height: 48.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white,
+                            width: 2.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
                             ),
+                          ],
+                        ),
+                        child: CircleAvatar(
+                          backgroundColor: Colors.white,
+                          child: Icon(
+                            Icons.person,
+                            size: 24.sp,
+                            color: const Color(0xFF667eea),
                           ),
-                          SizedBox(height: 12.h),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.calendar_today,
-                                  label: 'Jadwal',
-                                  onTap: () => context.go('/dosen/jadwal'),
-                                  color: const Color(0xFF667eea),
-                                ),
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      // Greeting Text
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Halo, Dosen 👨‍🏫',
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.white.withOpacity(0.9),
+                                fontWeight: FontWeight.w500,
                               ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.assignment,
-                                  label: 'Tugas',
-                                  onTap: () => context.go('/dosen/tugas'),
-                                  color: const Color(0xFF5B86E5),
-                                ),
+                            ),
+                            Text(
+                              dosenName,
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    offset: const Offset(0, 1),
+                                    blurRadius: 3,
+                                  ),
+                                ],
                               ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.grade,
-                                  label: 'Nilai',
-                                  onTap: () => context.go('/dosen/nilai'),
-                                  color: const Color(0xFF36D1DC),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  IconButton(
+                    icon: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.notifications_outlined,
+                        color: Colors.white,
+                        size: 20.sp,
                       ),
                     ),
-
-                    SizedBox(height: 24.h),
-
-                    // Main Menu Section
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Menu',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
-                            ),
-                          ),
-                          SizedBox(height: 12.h),
-                          ModernMenuCard(
-                            icon: Icons.school,
-                            title: 'Perwalian',
-                            subtitle: 'Persetujuan KRS Mahasiswa',
-                            onTap: () => context.go('/dosen/perwalian'),
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF667eea), Color(0xFF764ba2)],
-                            ),
-                          ),
-                          SizedBox(height: 12.h),
-                          ModernMenuCard(
-                            icon: Icons.people,
-                            title: 'Mahasiswa',
-                            subtitle: 'Daftar Mahasiswa',
-                            onTap: () => context.go('/dosen/mahasiswa'),
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF36D1DC), Color(0xFF5B86E5)],
-                            ),
-                          ),
-                          SizedBox(height: 12.h),
-                          ModernMenuCard(
-                            icon: Icons.person,
-                            title: 'Profile',
-                            subtitle: 'Informasi Pribadi',
-                            onTap: () => context.go('/dosen/profile'),
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFF093FB), Color(0xFFF5576C)],
-                            ),
-                          ),
-                        ],
+                    onPressed: () {
+                      // TODO: Navigate to notifications
+                    },
+                  ),
+                  IconButton(
+                    icon: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.logout,
+                        color: Colors.white,
+                        size: 20.sp,
                       ),
                     ),
+                    onPressed: () => _showLogoutDialog(context),
+                  ),
+                  SizedBox(width: 8.w),
+                ],
+              ),
 
-                    SizedBox(height: 24.h),
-                  ]),
-                ),
-              ],
-            );
-          },
-        ),
+              // Content
+              SliverList(
+                delegate: SliverChildListDelegate([
+                  SizedBox(height: 16.h),
+
+                  // Profile Summary Card
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: _buildProfileSummaryCard(dosenName),
+                  ),
+
+                  SizedBox(height: 20.h),
+
+                  // Quick Actions Section
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 4.w,
+                              height: 24.h,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Text(
+                              'Akses Cepat',
+                              style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF1F2937),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16.h),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: QuickActionCard(
+                                icon: Icons.calendar_today,
+                                label: 'Jadwal',
+                                onTap: () => context.go('/dosen/jadwal'),
+                                color: const Color(0xFF667eea),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
+                                icon: Icons.assignment,
+                                label: 'Tugas',
+                                onTap: () => context.go('/dosen/tugas'),
+                                color: const Color(0xFF8B5CF6),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
+                                icon: Icons.grade,
+                                label: 'Nilai',
+                                onTap: () => context.go('/dosen/nilai'),
+                                color: const Color(0xFF10B981),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
+                                icon: Icons.people,
+                                label: 'Mahasiswa',
+                                onTap: () => context.go('/dosen/mahasiswa'),
+                                color: const Color(0xFFF59E0B),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: 20.h),
+
+                  // Main Menu Section
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 4.w,
+                              height: 24.h,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Text(
+                              'Menu Utama',
+                              style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF1F2937),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.school,
+                          title: 'Perwalian',
+                          subtitle: 'Persetujuan KRS Mahasiswa',
+                          onTap: () => context.go('/dosen/perwalian'),
+                          gradientColors: const [Color(0xFF667eea), Color(0xFF764ba2)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.people,
+                          title: 'Daftar Mahasiswa',
+                          subtitle: 'Kelola Data Mahasiswa',
+                          onTap: () => context.go('/dosen/mahasiswa'),
+                          gradientColors: const [Color(0xFF36D1DC), Color(0xFF5B86E5)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.calendar_month,
+                          title: 'Jadwal Mengajar',
+                          subtitle: 'Lihat Jadwal Kuliah',
+                          onTap: () => context.go('/dosen/jadwal'),
+                          gradientColors: const [Color(0xFF8B5CF6), Color(0xFFA855F7)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.person,
+                          title: 'Profile',
+                          subtitle: 'Informasi Pribadi',
+                          onTap: () => context.go('/dosen/profile'),
+                          gradientColors: const [Color(0xFFF093FB), Color(0xFFF5576C)],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Add extra padding at bottom for floating navbar
+                  SizedBox(height: 100.h),
+                ]),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -199,16 +361,16 @@ class _DosenDashboardPageState extends State<DosenDashboardPage> {
       padding: EdgeInsets.all(20.w),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+          colors: [Color(0xFF5B86E5), Color(0xFF36D1DC)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF667eea).withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
+            color: const Color(0xFF5B86E5).withOpacity(0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -218,13 +380,13 @@ class _DosenDashboardPageState extends State<DosenDashboardPage> {
             width: 60.w,
             height: 60.w,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withOpacity(0.3),
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 2),
             ),
             child: Icon(
               Icons.person,
-              size: 30.sp,
+              size: 32.sp,
               color: Colors.white,
             ),
           ),
@@ -237,7 +399,7 @@ class _DosenDashboardPageState extends State<DosenDashboardPage> {
                   dosenName,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 18.sp,
+                    fontSize: 20.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -254,7 +416,7 @@ class _DosenDashboardPageState extends State<DosenDashboardPage> {
           ),
           IconButton(
             onPressed: () => context.go('/dosen/profile'),
-            icon: const Icon(Icons.arrow_forward_ios, color: Colors.white),
+            icon: const Icon(Icons.account_circle_outlined, color: Colors.white),
           ),
         ],
       ),
@@ -284,6 +446,123 @@ class _DosenDashboardPageState extends State<DosenDashboardPage> {
           ],
         );
       },
+    );
+  }
+}
+
+// Hamburger Menu Item Widget for Dosen
+class _HamburgerMenuItem extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final List<Color> gradientColors;
+
+  const _HamburgerMenuItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    required this.gradientColors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.white, Colors.grey.shade50],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16.r),
+          child: Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Row(
+              children: [
+                // Icon with gradient background
+                Container(
+                  width: 56.w,
+                  height: 56.w,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: gradientColors,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(14.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: gradientColors.first.withOpacity(0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    icon,
+                    color: Colors.white,
+                    size: 28.sp,
+                  ),
+                ),
+                SizedBox(width: 16.w),
+                // Title and subtitle
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF1F2937),
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: const Color(0xFF6B7280),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                // Arrow icon
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: gradientColors.first.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16.sp,
+                    color: gradientColors.first,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
