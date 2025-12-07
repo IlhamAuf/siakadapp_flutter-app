@@ -97,8 +97,8 @@ Map<String, dynamic> _$$TranskripModelImplToJson(
 
 _$NilaiResponseImpl _$$NilaiResponseImplFromJson(Map<String, dynamic> json) =>
     _$NilaiResponseImpl(
-      data: (json['data'] as List<dynamic>)
-          .map((e) => NilaiModel.fromJson(e as Map<String, dynamic>))
+      data: (json['data'] as List<dynamic>?)
+          ?.map((e) => NilaiModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       message: json['message'] as String,
     );

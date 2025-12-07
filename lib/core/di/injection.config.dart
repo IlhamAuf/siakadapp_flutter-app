@@ -320,7 +320,7 @@ extension GetItInjectableX on _i1.GetIt {
           kurikulumRepository: gh<_i23.KurikulumRepository>(),
         ));
     gh.factory<_i73.NilaiBloc>(() => _i73.NilaiBloc(
-          gh<dynamic>(),
+          gh<_i32.NilaiRepository>(),
           gh<_i26.MahasiswaRepository>(),
           gh<_i69.KrsRepository>(),
         ));

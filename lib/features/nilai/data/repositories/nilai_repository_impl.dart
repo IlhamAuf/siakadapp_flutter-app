@@ -20,7 +20,7 @@ class NilaiRepositoryImpl implements NilaiRepository {
           : null;
       
       final response = await remoteDataSource.getNilai(queries);
-      final nilaiList = response.data.map((model) => model.toEntity()).toList();
+      final nilaiList = response.data?.map((model) => model.toEntity()).toList() ?? [];
       return Right(nilaiList);
     } on DioException catch (e) {
       return Left(_handleDioError(e));

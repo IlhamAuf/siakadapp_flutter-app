@@ -5,13 +5,13 @@ import '../../../../core/error/failures.dart';
 import '../../../mahasiswa/domain/repositories/mahasiswa_repository.dart';
 import '../../../krs/domain/repositories/krs_repository.dart';
 import '../../domain/entities/nilai.dart';
-import '../../domain/entities/transkrip.dart';
 import '../../domain/repositories/nilai_repository.dart';
 import 'nilai_event.dart';
 import 'nilai_state.dart';
 
 @injectable
 class NilaiBloc extends Bloc<NilaiEvent, NilaiState> {
+  final NilaiRepository repository;
   final MahasiswaRepository mahasiswaRepository;
   final KrsRepository krsRepository;
 

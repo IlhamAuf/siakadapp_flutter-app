@@ -112,7 +112,7 @@ class TranskripModel with _$TranskripModel {
 @freezed
 class NilaiResponse with _$NilaiResponse {
   const factory NilaiResponse({
-    required List<NilaiModel> data,
+    List<NilaiModel>? data,
     required String message,
   }) = _NilaiResponse;
 

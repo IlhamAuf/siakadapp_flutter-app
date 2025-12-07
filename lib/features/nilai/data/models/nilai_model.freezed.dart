@@ -1110,7 +1110,7 @@ NilaiResponse _$NilaiResponseFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$NilaiResponse {
-  List<NilaiModel> get data => throw _privateConstructorUsedError;
+  List<NilaiModel>? get data => throw _privateConstructorUsedError;
   String get message => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -1125,7 +1125,7 @@ abstract class $NilaiResponseCopyWith<$Res> {
           NilaiResponse value, $Res Function(NilaiResponse) then) =
       _$NilaiResponseCopyWithImpl<$Res, NilaiResponse>;
   @useResult
-  $Res call({List<NilaiModel> data, String message});
+  $Res call({List<NilaiModel>? data, String message});
 }
 
 /// @nodoc
@@ -1141,14 +1141,14 @@ class _$NilaiResponseCopyWithImpl<$Res, $Val extends NilaiResponse>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? data = null,
+    Object? data = freezed,
     Object? message = null,
   }) {
     return _then(_value.copyWith(
-      data: null == data
+      data: freezed == data
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
-              as List<NilaiModel>,
+              as List<NilaiModel>?,
       message: null == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
@@ -1165,7 +1165,7 @@ abstract class _$$NilaiResponseImplCopyWith<$Res>
       __$$NilaiResponseImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<NilaiModel> data, String message});
+  $Res call({List<NilaiModel>? data, String message});
 }
 
 /// @nodoc
@@ -1179,14 +1179,14 @@ class __$$NilaiResponseImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? data = null,
+    Object? data = freezed,
     Object? message = null,
   }) {
     return _then(_$NilaiResponseImpl(
-      data: null == data
+      data: freezed == data
           ? _value._data
           : data // ignore: cast_nullable_to_non_nullable
-              as List<NilaiModel>,
+              as List<NilaiModel>?,
       message: null == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
@@ -1199,18 +1199,20 @@ class __$$NilaiResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$NilaiResponseImpl implements _NilaiResponse {
   const _$NilaiResponseImpl(
-      {required final List<NilaiModel> data, required this.message})
+      {final List<NilaiModel>? data, required this.message})
       : _data = data;
 
   factory _$NilaiResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$NilaiResponseImplFromJson(json);
 
-  final List<NilaiModel> _data;
+  final List<NilaiModel>? _data;
   @override
-  List<NilaiModel> get data {
+  List<NilaiModel>? get data {
+    final value = _data;
+    if (value == null) return null;
     if (_data is EqualUnmodifiableListView) return _data;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_data);
+    return EqualUnmodifiableListView(value);
   }
 
   @override
@@ -1251,14 +1253,14 @@ class _$NilaiResponseImpl implements _NilaiResponse {
 
 abstract class _NilaiResponse implements NilaiResponse {
   const factory _NilaiResponse(
-      {required final List<NilaiModel> data,
+      {final List<NilaiModel>? data,
       required final String message}) = _$NilaiResponseImpl;
 
   factory _NilaiResponse.fromJson(Map<String, dynamic> json) =
       _$NilaiResponseImpl.fromJson;
 
   @override
-  List<NilaiModel> get data;
+  List<NilaiModel>? get data;
   @override
   String get message;
   @override
