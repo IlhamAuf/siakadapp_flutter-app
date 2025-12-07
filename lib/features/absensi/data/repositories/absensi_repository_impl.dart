@@ -6,6 +6,7 @@ import '../../../../core/error/failures.dart';
 import '../../domain/entities/absensi.dart';
 import '../../domain/repositories/absensi_repository.dart';
 import '../datasources/absensi_remote_datasource.dart';
+import '../models/absensi_model.dart';
 
 @LazySingleton(as: AbsensiRepository)
 class AbsensiRepositoryImpl implements AbsensiRepository {
@@ -16,14 +17,43 @@ class AbsensiRepositoryImpl implements AbsensiRepository {
   @override
   Future<Either<Failure, void>> absenMasuk(Absensi absensi) async {
     try {
-      await remoteDataSource.absenMasuk({
-        'krs_id': absensi.krsId,
-        'pertemuan_ke': absensi.pertemuanKe,
-        'latitude': absensi.latitude,
-        'longitude': absensi.longitude,
-        'foto_url': absensi.fotoUrl,
-      });
+      if (absensi.fotoFile == null) {
+        return const Left(ValidationFailure('Foto wajib diisi'));
+      }
+      
+      await remoteDataSource.absenMasuk(
+        krsId: absensi.krsId,
+        pertemuanKe: absensi.pertemuanKe,
+        latitude: absensi.latitude ?? 0.0,
+        longitude: absensi.longitude ?? 0.0,
+        status: absensi.statusKehadiran,
+        foto: absensi.fotoFile!,
+      );
       return const Right(null);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<AbsensiModel>>> getAbsensiByKrs(int krsId) async {
+    try {
+      final response = await remoteDataSource.getAbsensiByKrs(krsId);
+      return Right(response.data);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, AbsensiStatsModel>> getAbsensiStats({int? tahunAkademikId}) async {
+    try {
+      final response = await remoteDataSource.getAbsensiStats(tahunAkademikId);
+      return Right(response.data);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

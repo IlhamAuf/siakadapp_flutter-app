@@ -1,0 +1,139 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../domain/entities/nilai.dart';
+
+part 'nilai_model.freezed.dart';
+part 'nilai_model.g.dart';
+
+@freezed
+class NilaiModel with _$NilaiModel {
+  const NilaiModel._();
+  
+  const factory NilaiModel({
+    @JsonKey(name: 'nilai_id') required int nilaiId,
+    @JsonKey(name: 'krs_id') required int krsId,
+    @JsonKey(name: 'kode_mk') required String kodeMk,
+    @JsonKey(name: 'nama_mk') required String namaMk,
+    required int sks,
+    @JsonKey(name: 'nilai_angka') double? nilaiAngka,
+    @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
+    @JsonKey(name: 'nilai_bobot') double? nilaiBobot,
+    String? keterangan,
+  }) = _NilaiModel;
+
+  factory NilaiModel.fromJson(Map<String, dynamic> json) =>
+      _$NilaiModelFromJson(json);
+      
+  Nilai toEntity() => Nilai(
+        nilaiId: nilaiId,
+        krsId: krsId,
+        kodeMk: kodeMk,
+        namaMk: namaMk,
+        sks: sks,
+        nilaiAngka: nilaiAngka,
+        nilaiHuruf: nilaiHuruf,
+        nilaiBobot: nilaiBobot,
+        keterangan: keterangan,
+      );
+}
+
+@freezed
+class KHSModel with _$KHSModel {
+  const KHSModel._();
+  
+  const factory KHSModel({
+    @JsonKey(name: 'tahun_akademik') required String tahunAkademik,
+    required String semester,
+    @JsonKey(name: 'ip_semester') required double ipSemester,
+    @JsonKey(name: 'total_sks') required int totalSks,
+    @JsonKey(name: 'nilai_list') required List<NilaiModel> nilaiList,
+  }) = _KHSModel;
+
+  factory KHSModel.fromJson(Map<String, dynamic> json) =>
+      _$KHSModelFromJson(json);
+      
+  KHS toEntity() => KHS(
+        tahunAkademik: tahunAkademik,
+        semester: semester,
+        ipSemester: ipSemester,
+        totalSks: totalSks,
+        nilaiList: nilaiList.map((n) => n.toEntity()).toList(),
+      );
+}
+
+@freezed
+class SemesterDataModel with _$SemesterDataModel {
+  const SemesterDataModel._();
+  
+  const factory SemesterDataModel({
+    @JsonKey(name: 'tahun_akademik') required String tahunAkademik,
+    required String semester,
+    @JsonKey(name: 'ip_semester') required double ipSemester,
+    required int sks,
+    @JsonKey(name: 'nilai_list') required List<NilaiModel> nilaiList,
+  }) = _SemesterDataModel;
+
+  factory SemesterDataModel.fromJson(Map<String, dynamic> json) =>
+      _$SemesterDataModelFromJson(json);
+      
+  SemesterData toEntity() => SemesterData(
+        tahunAkademik: tahunAkademik,
+        semester: semester,
+        ipSemester: ipSemester,
+        sks: sks,
+        nilaiList: nilaiList.map((n) => n.toEntity()).toList(),
+      );
+}
+
+@freezed
+class TranskripModel with _$TranskripModel {
+  const TranskripModel._();
+  
+  const factory TranskripModel({
+    required double ipk,
+    @JsonKey(name: 'total_sks_lulus') required int totalSksLulus,
+    @JsonKey(name: 'semester_list') required List<SemesterDataModel> semesterList,
+  }) = _TranskripModel;
+
+  factory TranskripModel.fromJson(Map<String, dynamic> json) =>
+      _$TranskripModelFromJson(json);
+      
+  Transkrip toEntity() => Transkrip(
+        ipk: ipk,
+        totalSksLulus: totalSksLulus,
+        semesterList: semesterList.map((s) => s.toEntity()).toList(),
+      );
+}
+
+// Response wrappers
+@freezed
+class NilaiResponse with _$NilaiResponse {
+  const factory NilaiResponse({
+    required List<NilaiModel> data,
+    required String message,
+  }) = _NilaiResponse;
+
+  factory NilaiResponse.fromJson(Map<String, dynamic> json) =>
+      _$NilaiResponseFromJson(json);
+}
+
+@freezed
+class KHSResponse with _$KHSResponse {
+  const factory KHSResponse({
+    required KHSModel data,
+    required String message,
+  }) = _KHSResponse;
+
+  factory KHSResponse.fromJson(Map<String, dynamic> json) =>
+      _$KHSResponseFromJson(json);
+}
+
+@freezed
+class TranskripResponse with _$TranskripResponse {
+  const factory TranskripResponse({
+    required TranskripModel data,
+    required String message,
+  }) = _TranskripResponse;
+
+  factory TranskripResponse.fromJson(Map<String, dynamic> json) =>
+      _$TranskripResponseFromJson(json);
+}

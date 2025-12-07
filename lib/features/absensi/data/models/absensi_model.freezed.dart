@@ -20,14 +20,21 @@ AbsensiModel _$AbsensiModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$AbsensiModel {
+  @JsonKey(name: 'absensi_id')
+  int? get absensiId => throw _privateConstructorUsedError;
   @JsonKey(name: 'krs_id')
   int get krsId => throw _privateConstructorUsedError;
   @JsonKey(name: 'pertemuan_ke')
   int get pertemuanKe => throw _privateConstructorUsedError;
-  double get latitude => throw _privateConstructorUsedError;
-  double get longitude => throw _privateConstructorUsedError;
+  String get tanggal => throw _privateConstructorUsedError;
+  @JsonKey(name: 'status_kehadiran')
+  String get statusKehadiran => throw _privateConstructorUsedError;
+  double? get latitude => throw _privateConstructorUsedError;
+  double? get longitude => throw _privateConstructorUsedError;
+  @JsonKey(name: 'akurasi_lokasi')
+  double? get akurasiLokasi => throw _privateConstructorUsedError;
   @JsonKey(name: 'foto_url')
-  String get fotoUrl => throw _privateConstructorUsedError;
+  String? get fotoUrl => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -42,11 +49,15 @@ abstract class $AbsensiModelCopyWith<$Res> {
       _$AbsensiModelCopyWithImpl<$Res, AbsensiModel>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'krs_id') int krsId,
+      {@JsonKey(name: 'absensi_id') int? absensiId,
+      @JsonKey(name: 'krs_id') int krsId,
       @JsonKey(name: 'pertemuan_ke') int pertemuanKe,
-      double latitude,
-      double longitude,
-      @JsonKey(name: 'foto_url') String fotoUrl});
+      String tanggal,
+      @JsonKey(name: 'status_kehadiran') String statusKehadiran,
+      double? latitude,
+      double? longitude,
+      @JsonKey(name: 'akurasi_lokasi') double? akurasiLokasi,
+      @JsonKey(name: 'foto_url') String? fotoUrl});
 }
 
 /// @nodoc
@@ -62,13 +73,21 @@ class _$AbsensiModelCopyWithImpl<$Res, $Val extends AbsensiModel>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? absensiId = freezed,
     Object? krsId = null,
     Object? pertemuanKe = null,
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? fotoUrl = null,
+    Object? tanggal = null,
+    Object? statusKehadiran = null,
+    Object? latitude = freezed,
+    Object? longitude = freezed,
+    Object? akurasiLokasi = freezed,
+    Object? fotoUrl = freezed,
   }) {
     return _then(_value.copyWith(
+      absensiId: freezed == absensiId
+          ? _value.absensiId
+          : absensiId // ignore: cast_nullable_to_non_nullable
+              as int?,
       krsId: null == krsId
           ? _value.krsId
           : krsId // ignore: cast_nullable_to_non_nullable
@@ -77,18 +96,30 @@ class _$AbsensiModelCopyWithImpl<$Res, $Val extends AbsensiModel>
           ? _value.pertemuanKe
           : pertemuanKe // ignore: cast_nullable_to_non_nullable
               as int,
-      latitude: null == latitude
+      tanggal: null == tanggal
+          ? _value.tanggal
+          : tanggal // ignore: cast_nullable_to_non_nullable
+              as String,
+      statusKehadiran: null == statusKehadiran
+          ? _value.statusKehadiran
+          : statusKehadiran // ignore: cast_nullable_to_non_nullable
+              as String,
+      latitude: freezed == latitude
           ? _value.latitude
           : latitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      longitude: null == longitude
+              as double?,
+      longitude: freezed == longitude
           ? _value.longitude
           : longitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      fotoUrl: null == fotoUrl
+              as double?,
+      akurasiLokasi: freezed == akurasiLokasi
+          ? _value.akurasiLokasi
+          : akurasiLokasi // ignore: cast_nullable_to_non_nullable
+              as double?,
+      fotoUrl: freezed == fotoUrl
           ? _value.fotoUrl
           : fotoUrl // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
     ) as $Val);
   }
 }
@@ -102,11 +133,15 @@ abstract class _$$AbsensiModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'krs_id') int krsId,
+      {@JsonKey(name: 'absensi_id') int? absensiId,
+      @JsonKey(name: 'krs_id') int krsId,
       @JsonKey(name: 'pertemuan_ke') int pertemuanKe,
-      double latitude,
-      double longitude,
-      @JsonKey(name: 'foto_url') String fotoUrl});
+      String tanggal,
+      @JsonKey(name: 'status_kehadiran') String statusKehadiran,
+      double? latitude,
+      double? longitude,
+      @JsonKey(name: 'akurasi_lokasi') double? akurasiLokasi,
+      @JsonKey(name: 'foto_url') String? fotoUrl});
 }
 
 /// @nodoc
@@ -120,13 +155,21 @@ class __$$AbsensiModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? absensiId = freezed,
     Object? krsId = null,
     Object? pertemuanKe = null,
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? fotoUrl = null,
+    Object? tanggal = null,
+    Object? statusKehadiran = null,
+    Object? latitude = freezed,
+    Object? longitude = freezed,
+    Object? akurasiLokasi = freezed,
+    Object? fotoUrl = freezed,
   }) {
     return _then(_$AbsensiModelImpl(
+      absensiId: freezed == absensiId
+          ? _value.absensiId
+          : absensiId // ignore: cast_nullable_to_non_nullable
+              as int?,
       krsId: null == krsId
           ? _value.krsId
           : krsId // ignore: cast_nullable_to_non_nullable
@@ -135,18 +178,30 @@ class __$$AbsensiModelImplCopyWithImpl<$Res>
           ? _value.pertemuanKe
           : pertemuanKe // ignore: cast_nullable_to_non_nullable
               as int,
-      latitude: null == latitude
+      tanggal: null == tanggal
+          ? _value.tanggal
+          : tanggal // ignore: cast_nullable_to_non_nullable
+              as String,
+      statusKehadiran: null == statusKehadiran
+          ? _value.statusKehadiran
+          : statusKehadiran // ignore: cast_nullable_to_non_nullable
+              as String,
+      latitude: freezed == latitude
           ? _value.latitude
           : latitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      longitude: null == longitude
+              as double?,
+      longitude: freezed == longitude
           ? _value.longitude
           : longitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      fotoUrl: null == fotoUrl
+              as double?,
+      akurasiLokasi: freezed == akurasiLokasi
+          ? _value.akurasiLokasi
+          : akurasiLokasi // ignore: cast_nullable_to_non_nullable
+              as double?,
+      fotoUrl: freezed == fotoUrl
           ? _value.fotoUrl
           : fotoUrl // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
     ));
   }
 }
@@ -155,15 +210,22 @@ class __$$AbsensiModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$AbsensiModelImpl implements _AbsensiModel {
   const _$AbsensiModelImpl(
-      {@JsonKey(name: 'krs_id') required this.krsId,
+      {@JsonKey(name: 'absensi_id') this.absensiId,
+      @JsonKey(name: 'krs_id') required this.krsId,
       @JsonKey(name: 'pertemuan_ke') required this.pertemuanKe,
-      required this.latitude,
-      required this.longitude,
-      @JsonKey(name: 'foto_url') required this.fotoUrl});
+      required this.tanggal,
+      @JsonKey(name: 'status_kehadiran') required this.statusKehadiran,
+      this.latitude,
+      this.longitude,
+      @JsonKey(name: 'akurasi_lokasi') this.akurasiLokasi,
+      @JsonKey(name: 'foto_url') this.fotoUrl});
 
   factory _$AbsensiModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$AbsensiModelImplFromJson(json);
 
+  @override
+  @JsonKey(name: 'absensi_id')
+  final int? absensiId;
   @override
   @JsonKey(name: 'krs_id')
   final int krsId;
@@ -171,16 +233,24 @@ class _$AbsensiModelImpl implements _AbsensiModel {
   @JsonKey(name: 'pertemuan_ke')
   final int pertemuanKe;
   @override
-  final double latitude;
+  final String tanggal;
   @override
-  final double longitude;
+  @JsonKey(name: 'status_kehadiran')
+  final String statusKehadiran;
+  @override
+  final double? latitude;
+  @override
+  final double? longitude;
+  @override
+  @JsonKey(name: 'akurasi_lokasi')
+  final double? akurasiLokasi;
   @override
   @JsonKey(name: 'foto_url')
-  final String fotoUrl;
+  final String? fotoUrl;
 
   @override
   String toString() {
-    return 'AbsensiModel(krsId: $krsId, pertemuanKe: $pertemuanKe, latitude: $latitude, longitude: $longitude, fotoUrl: $fotoUrl)';
+    return 'AbsensiModel(absensiId: $absensiId, krsId: $krsId, pertemuanKe: $pertemuanKe, tanggal: $tanggal, statusKehadiran: $statusKehadiran, latitude: $latitude, longitude: $longitude, akurasiLokasi: $akurasiLokasi, fotoUrl: $fotoUrl)';
   }
 
   @override
@@ -188,20 +258,27 @@ class _$AbsensiModelImpl implements _AbsensiModel {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$AbsensiModelImpl &&
+            (identical(other.absensiId, absensiId) ||
+                other.absensiId == absensiId) &&
             (identical(other.krsId, krsId) || other.krsId == krsId) &&
             (identical(other.pertemuanKe, pertemuanKe) ||
                 other.pertemuanKe == pertemuanKe) &&
+            (identical(other.tanggal, tanggal) || other.tanggal == tanggal) &&
+            (identical(other.statusKehadiran, statusKehadiran) ||
+                other.statusKehadiran == statusKehadiran) &&
             (identical(other.latitude, latitude) ||
                 other.latitude == latitude) &&
             (identical(other.longitude, longitude) ||
                 other.longitude == longitude) &&
+            (identical(other.akurasiLokasi, akurasiLokasi) ||
+                other.akurasiLokasi == akurasiLokasi) &&
             (identical(other.fotoUrl, fotoUrl) || other.fotoUrl == fotoUrl));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, krsId, pertemuanKe, latitude, longitude, fotoUrl);
+  int get hashCode => Object.hash(runtimeType, absensiId, krsId, pertemuanKe,
+      tanggal, statusKehadiran, latitude, longitude, akurasiLokasi, fotoUrl);
 
   @JsonKey(ignore: true)
   @override
@@ -219,16 +296,22 @@ class _$AbsensiModelImpl implements _AbsensiModel {
 
 abstract class _AbsensiModel implements AbsensiModel {
   const factory _AbsensiModel(
-          {@JsonKey(name: 'krs_id') required final int krsId,
-          @JsonKey(name: 'pertemuan_ke') required final int pertemuanKe,
-          required final double latitude,
-          required final double longitude,
-          @JsonKey(name: 'foto_url') required final String fotoUrl}) =
-      _$AbsensiModelImpl;
+      {@JsonKey(name: 'absensi_id') final int? absensiId,
+      @JsonKey(name: 'krs_id') required final int krsId,
+      @JsonKey(name: 'pertemuan_ke') required final int pertemuanKe,
+      required final String tanggal,
+      @JsonKey(name: 'status_kehadiran') required final String statusKehadiran,
+      final double? latitude,
+      final double? longitude,
+      @JsonKey(name: 'akurasi_lokasi') final double? akurasiLokasi,
+      @JsonKey(name: 'foto_url') final String? fotoUrl}) = _$AbsensiModelImpl;
 
   factory _AbsensiModel.fromJson(Map<String, dynamic> json) =
       _$AbsensiModelImpl.fromJson;
 
+  @override
+  @JsonKey(name: 'absensi_id')
+  int? get absensiId;
   @override
   @JsonKey(name: 'krs_id')
   int get krsId;
@@ -236,14 +319,609 @@ abstract class _AbsensiModel implements AbsensiModel {
   @JsonKey(name: 'pertemuan_ke')
   int get pertemuanKe;
   @override
-  double get latitude;
+  String get tanggal;
   @override
-  double get longitude;
+  @JsonKey(name: 'status_kehadiran')
+  String get statusKehadiran;
+  @override
+  double? get latitude;
+  @override
+  double? get longitude;
+  @override
+  @JsonKey(name: 'akurasi_lokasi')
+  double? get akurasiLokasi;
   @override
   @JsonKey(name: 'foto_url')
-  String get fotoUrl;
+  String? get fotoUrl;
   @override
   @JsonKey(ignore: true)
   _$$AbsensiModelImplCopyWith<_$AbsensiModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
+}
+
+AbsensiStatsModel _$AbsensiStatsModelFromJson(Map<String, dynamic> json) {
+  return _AbsensiStatsModel.fromJson(json);
+}
+
+/// @nodoc
+mixin _$AbsensiStatsModel {
+  int get totalAbsensi => throw _privateConstructorUsedError;
+  int get totalHadir => throw _privateConstructorUsedError;
+  int get totalIzin => throw _privateConstructorUsedError;
+  int get totalSakit => throw _privateConstructorUsedError;
+  int get totalAlpha => throw _privateConstructorUsedError;
+  double get persentaseKehadiran => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $AbsensiStatsModelCopyWith<AbsensiStatsModel> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $AbsensiStatsModelCopyWith<$Res> {
+  factory $AbsensiStatsModelCopyWith(
+          AbsensiStatsModel value, $Res Function(AbsensiStatsModel) then) =
+      _$AbsensiStatsModelCopyWithImpl<$Res, AbsensiStatsModel>;
+  @useResult
+  $Res call(
+      {int totalAbsensi,
+      int totalHadir,
+      int totalIzin,
+      int totalSakit,
+      int totalAlpha,
+      double persentaseKehadiran});
+}
+
+/// @nodoc
+class _$AbsensiStatsModelCopyWithImpl<$Res, $Val extends AbsensiStatsModel>
+    implements $AbsensiStatsModelCopyWith<$Res> {
+  _$AbsensiStatsModelCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? totalAbsensi = null,
+    Object? totalHadir = null,
+    Object? totalIzin = null,
+    Object? totalSakit = null,
+    Object? totalAlpha = null,
+    Object? persentaseKehadiran = null,
+  }) {
+    return _then(_value.copyWith(
+      totalAbsensi: null == totalAbsensi
+          ? _value.totalAbsensi
+          : totalAbsensi // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalHadir: null == totalHadir
+          ? _value.totalHadir
+          : totalHadir // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalIzin: null == totalIzin
+          ? _value.totalIzin
+          : totalIzin // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalSakit: null == totalSakit
+          ? _value.totalSakit
+          : totalSakit // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalAlpha: null == totalAlpha
+          ? _value.totalAlpha
+          : totalAlpha // ignore: cast_nullable_to_non_nullable
+              as int,
+      persentaseKehadiran: null == persentaseKehadiran
+          ? _value.persentaseKehadiran
+          : persentaseKehadiran // ignore: cast_nullable_to_non_nullable
+              as double,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$AbsensiStatsModelImplCopyWith<$Res>
+    implements $AbsensiStatsModelCopyWith<$Res> {
+  factory _$$AbsensiStatsModelImplCopyWith(_$AbsensiStatsModelImpl value,
+          $Res Function(_$AbsensiStatsModelImpl) then) =
+      __$$AbsensiStatsModelImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {int totalAbsensi,
+      int totalHadir,
+      int totalIzin,
+      int totalSakit,
+      int totalAlpha,
+      double persentaseKehadiran});
+}
+
+/// @nodoc
+class __$$AbsensiStatsModelImplCopyWithImpl<$Res>
+    extends _$AbsensiStatsModelCopyWithImpl<$Res, _$AbsensiStatsModelImpl>
+    implements _$$AbsensiStatsModelImplCopyWith<$Res> {
+  __$$AbsensiStatsModelImplCopyWithImpl(_$AbsensiStatsModelImpl _value,
+      $Res Function(_$AbsensiStatsModelImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? totalAbsensi = null,
+    Object? totalHadir = null,
+    Object? totalIzin = null,
+    Object? totalSakit = null,
+    Object? totalAlpha = null,
+    Object? persentaseKehadiran = null,
+  }) {
+    return _then(_$AbsensiStatsModelImpl(
+      totalAbsensi: null == totalAbsensi
+          ? _value.totalAbsensi
+          : totalAbsensi // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalHadir: null == totalHadir
+          ? _value.totalHadir
+          : totalHadir // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalIzin: null == totalIzin
+          ? _value.totalIzin
+          : totalIzin // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalSakit: null == totalSakit
+          ? _value.totalSakit
+          : totalSakit // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalAlpha: null == totalAlpha
+          ? _value.totalAlpha
+          : totalAlpha // ignore: cast_nullable_to_non_nullable
+              as int,
+      persentaseKehadiran: null == persentaseKehadiran
+          ? _value.persentaseKehadiran
+          : persentaseKehadiran // ignore: cast_nullable_to_non_nullable
+              as double,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$AbsensiStatsModelImpl implements _AbsensiStatsModel {
+  const _$AbsensiStatsModelImpl(
+      {this.totalAbsensi = 0,
+      this.totalHadir = 0,
+      this.totalIzin = 0,
+      this.totalSakit = 0,
+      this.totalAlpha = 0,
+      this.persentaseKehadiran = 0.0});
+
+  factory _$AbsensiStatsModelImpl.fromJson(Map<String, dynamic> json) =>
+      _$$AbsensiStatsModelImplFromJson(json);
+
+  @override
+  @JsonKey()
+  final int totalAbsensi;
+  @override
+  @JsonKey()
+  final int totalHadir;
+  @override
+  @JsonKey()
+  final int totalIzin;
+  @override
+  @JsonKey()
+  final int totalSakit;
+  @override
+  @JsonKey()
+  final int totalAlpha;
+  @override
+  @JsonKey()
+  final double persentaseKehadiran;
+
+  @override
+  String toString() {
+    return 'AbsensiStatsModel(totalAbsensi: $totalAbsensi, totalHadir: $totalHadir, totalIzin: $totalIzin, totalSakit: $totalSakit, totalAlpha: $totalAlpha, persentaseKehadiran: $persentaseKehadiran)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$AbsensiStatsModelImpl &&
+            (identical(other.totalAbsensi, totalAbsensi) ||
+                other.totalAbsensi == totalAbsensi) &&
+            (identical(other.totalHadir, totalHadir) ||
+                other.totalHadir == totalHadir) &&
+            (identical(other.totalIzin, totalIzin) ||
+                other.totalIzin == totalIzin) &&
+            (identical(other.totalSakit, totalSakit) ||
+                other.totalSakit == totalSakit) &&
+            (identical(other.totalAlpha, totalAlpha) ||
+                other.totalAlpha == totalAlpha) &&
+            (identical(other.persentaseKehadiran, persentaseKehadiran) ||
+                other.persentaseKehadiran == persentaseKehadiran));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, totalAbsensi, totalHadir,
+      totalIzin, totalSakit, totalAlpha, persentaseKehadiran);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$AbsensiStatsModelImplCopyWith<_$AbsensiStatsModelImpl> get copyWith =>
+      __$$AbsensiStatsModelImplCopyWithImpl<_$AbsensiStatsModelImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$AbsensiStatsModelImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _AbsensiStatsModel implements AbsensiStatsModel {
+  const factory _AbsensiStatsModel(
+      {final int totalAbsensi,
+      final int totalHadir,
+      final int totalIzin,
+      final int totalSakit,
+      final int totalAlpha,
+      final double persentaseKehadiran}) = _$AbsensiStatsModelImpl;
+
+  factory _AbsensiStatsModel.fromJson(Map<String, dynamic> json) =
+      _$AbsensiStatsModelImpl.fromJson;
+
+  @override
+  int get totalAbsensi;
+  @override
+  int get totalHadir;
+  @override
+  int get totalIzin;
+  @override
+  int get totalSakit;
+  @override
+  int get totalAlpha;
+  @override
+  double get persentaseKehadiran;
+  @override
+  @JsonKey(ignore: true)
+  _$$AbsensiStatsModelImplCopyWith<_$AbsensiStatsModelImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+AbsensiResponse _$AbsensiResponseFromJson(Map<String, dynamic> json) {
+  return _AbsensiResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$AbsensiResponse {
+  String get message => throw _privateConstructorUsedError;
+  List<AbsensiModel> get data => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $AbsensiResponseCopyWith<AbsensiResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $AbsensiResponseCopyWith<$Res> {
+  factory $AbsensiResponseCopyWith(
+          AbsensiResponse value, $Res Function(AbsensiResponse) then) =
+      _$AbsensiResponseCopyWithImpl<$Res, AbsensiResponse>;
+  @useResult
+  $Res call({String message, List<AbsensiModel> data});
+}
+
+/// @nodoc
+class _$AbsensiResponseCopyWithImpl<$Res, $Val extends AbsensiResponse>
+    implements $AbsensiResponseCopyWith<$Res> {
+  _$AbsensiResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? message = null,
+    Object? data = null,
+  }) {
+    return _then(_value.copyWith(
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<AbsensiModel>,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$AbsensiResponseImplCopyWith<$Res>
+    implements $AbsensiResponseCopyWith<$Res> {
+  factory _$$AbsensiResponseImplCopyWith(_$AbsensiResponseImpl value,
+          $Res Function(_$AbsensiResponseImpl) then) =
+      __$$AbsensiResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({String message, List<AbsensiModel> data});
+}
+
+/// @nodoc
+class __$$AbsensiResponseImplCopyWithImpl<$Res>
+    extends _$AbsensiResponseCopyWithImpl<$Res, _$AbsensiResponseImpl>
+    implements _$$AbsensiResponseImplCopyWith<$Res> {
+  __$$AbsensiResponseImplCopyWithImpl(
+      _$AbsensiResponseImpl _value, $Res Function(_$AbsensiResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? message = null,
+    Object? data = null,
+  }) {
+    return _then(_$AbsensiResponseImpl(
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      data: null == data
+          ? _value._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<AbsensiModel>,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$AbsensiResponseImpl implements _AbsensiResponse {
+  const _$AbsensiResponseImpl(
+      {required this.message, required final List<AbsensiModel> data})
+      : _data = data;
+
+  factory _$AbsensiResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$AbsensiResponseImplFromJson(json);
+
+  @override
+  final String message;
+  final List<AbsensiModel> _data;
+  @override
+  List<AbsensiModel> get data {
+    if (_data is EqualUnmodifiableListView) return _data;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_data);
+  }
+
+  @override
+  String toString() {
+    return 'AbsensiResponse(message: $message, data: $data)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$AbsensiResponseImpl &&
+            (identical(other.message, message) || other.message == message) &&
+            const DeepCollectionEquality().equals(other._data, _data));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, message, const DeepCollectionEquality().hash(_data));
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$AbsensiResponseImplCopyWith<_$AbsensiResponseImpl> get copyWith =>
+      __$$AbsensiResponseImplCopyWithImpl<_$AbsensiResponseImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$AbsensiResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _AbsensiResponse implements AbsensiResponse {
+  const factory _AbsensiResponse(
+      {required final String message,
+      required final List<AbsensiModel> data}) = _$AbsensiResponseImpl;
+
+  factory _AbsensiResponse.fromJson(Map<String, dynamic> json) =
+      _$AbsensiResponseImpl.fromJson;
+
+  @override
+  String get message;
+  @override
+  List<AbsensiModel> get data;
+  @override
+  @JsonKey(ignore: true)
+  _$$AbsensiResponseImplCopyWith<_$AbsensiResponseImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+AbsensiStatsResponse _$AbsensiStatsResponseFromJson(Map<String, dynamic> json) {
+  return _AbsensiStatsResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$AbsensiStatsResponse {
+  String get message => throw _privateConstructorUsedError;
+  AbsensiStatsModel get data => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $AbsensiStatsResponseCopyWith<AbsensiStatsResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $AbsensiStatsResponseCopyWith<$Res> {
+  factory $AbsensiStatsResponseCopyWith(AbsensiStatsResponse value,
+          $Res Function(AbsensiStatsResponse) then) =
+      _$AbsensiStatsResponseCopyWithImpl<$Res, AbsensiStatsResponse>;
+  @useResult
+  $Res call({String message, AbsensiStatsModel data});
+
+  $AbsensiStatsModelCopyWith<$Res> get data;
+}
+
+/// @nodoc
+class _$AbsensiStatsResponseCopyWithImpl<$Res,
+        $Val extends AbsensiStatsResponse>
+    implements $AbsensiStatsResponseCopyWith<$Res> {
+  _$AbsensiStatsResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? message = null,
+    Object? data = null,
+  }) {
+    return _then(_value.copyWith(
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as AbsensiStatsModel,
+    ) as $Val);
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $AbsensiStatsModelCopyWith<$Res> get data {
+    return $AbsensiStatsModelCopyWith<$Res>(_value.data, (value) {
+      return _then(_value.copyWith(data: value) as $Val);
+    });
+  }
+}
+
+/// @nodoc
+abstract class _$$AbsensiStatsResponseImplCopyWith<$Res>
+    implements $AbsensiStatsResponseCopyWith<$Res> {
+  factory _$$AbsensiStatsResponseImplCopyWith(_$AbsensiStatsResponseImpl value,
+          $Res Function(_$AbsensiStatsResponseImpl) then) =
+      __$$AbsensiStatsResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({String message, AbsensiStatsModel data});
+
+  @override
+  $AbsensiStatsModelCopyWith<$Res> get data;
+}
+
+/// @nodoc
+class __$$AbsensiStatsResponseImplCopyWithImpl<$Res>
+    extends _$AbsensiStatsResponseCopyWithImpl<$Res, _$AbsensiStatsResponseImpl>
+    implements _$$AbsensiStatsResponseImplCopyWith<$Res> {
+  __$$AbsensiStatsResponseImplCopyWithImpl(_$AbsensiStatsResponseImpl _value,
+      $Res Function(_$AbsensiStatsResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? message = null,
+    Object? data = null,
+  }) {
+    return _then(_$AbsensiStatsResponseImpl(
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as AbsensiStatsModel,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$AbsensiStatsResponseImpl implements _AbsensiStatsResponse {
+  const _$AbsensiStatsResponseImpl({required this.message, required this.data});
+
+  factory _$AbsensiStatsResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$AbsensiStatsResponseImplFromJson(json);
+
+  @override
+  final String message;
+  @override
+  final AbsensiStatsModel data;
+
+  @override
+  String toString() {
+    return 'AbsensiStatsResponse(message: $message, data: $data)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$AbsensiStatsResponseImpl &&
+            (identical(other.message, message) || other.message == message) &&
+            (identical(other.data, data) || other.data == data));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, message, data);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$AbsensiStatsResponseImplCopyWith<_$AbsensiStatsResponseImpl>
+      get copyWith =>
+          __$$AbsensiStatsResponseImplCopyWithImpl<_$AbsensiStatsResponseImpl>(
+              this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$AbsensiStatsResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _AbsensiStatsResponse implements AbsensiStatsResponse {
+  const factory _AbsensiStatsResponse(
+      {required final String message,
+      required final AbsensiStatsModel data}) = _$AbsensiStatsResponseImpl;
+
+  factory _AbsensiStatsResponse.fromJson(Map<String, dynamic> json) =
+      _$AbsensiStatsResponseImpl.fromJson;
+
+  @override
+  String get message;
+  @override
+  AbsensiStatsModel get data;
+  @override
+  @JsonKey(ignore: true)
+  _$$AbsensiStatsResponseImplCopyWith<_$AbsensiStatsResponseImpl>
+      get copyWith => throw _privateConstructorUsedError;
 }

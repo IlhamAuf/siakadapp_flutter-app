@@ -48,6 +48,8 @@ import '../../features/dosen_portal/presentation/pages/dosen_nilai_tugas_page.da
 import '../../features/dosen_portal/presentation/pages/dosen_grading_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_profile_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_perwalian_page.dart';
+import '../../features/student_portal/presentation/pages/student_absensi_detail_page.dart';
+import '../../features/student_portal/presentation/pages/student_absensi_form_page.dart';
 
 
 
@@ -237,6 +239,26 @@ class AppRouter {
               GoRoute(
                 path: 'absensi',
                 builder: (context, state) => const StudentAbsensiPage(),
+                routes: [
+                  GoRoute(
+                    path: 'detail/:krsId',
+                    builder: (context, state) {
+                      final krsId = state.pathParameters['krsId']!;
+                      final krs = state.extra;
+                      return StudentAbsensiDetailPage(krsId: krsId, krs: krs);
+                    },
+                    routes: [
+                      GoRoute(
+                        path: 'form',
+                        builder: (context, state) {
+                          final krsId = state.pathParameters['krsId']!;
+                          final krs = state.extra;
+                          return StudentAbsensiFormPage(krsId: int.parse(krsId), krs: krs);
+                        },
+                      ),
+                    ],
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'profile',

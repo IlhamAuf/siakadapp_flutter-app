@@ -6,6 +6,18 @@ import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../../core/theme/app_colors.dart';
 
+// Helper function to format time from ISO 8601 timestamp
+String _formatTime(String isoTimestamp) {
+  try {
+    final dateTime = DateTime.parse(isoTimestamp);
+    final hour = dateTime.hour.toString().padLeft(2, '0');
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  } catch (e) {
+    return isoTimestamp; // Return original if parsing fails
+  }
+}
+
 class StudentJadwalPage extends StatelessWidget {
   const StudentJadwalPage({super.key});
 
@@ -343,7 +355,7 @@ class _JadwalCard extends StatelessWidget {
                             SizedBox(width: 6.w),
                             Flexible(
                               child: Text(
-                                '${jadwal.jamMulai} - ${jadwal.jamSelesai}',
+                                '${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}',
                                 style: TextStyle(
                                   fontSize: 12.sp,
                                   fontWeight: FontWeight.w500,
@@ -583,7 +595,7 @@ class _JadwalDetailDialog extends StatelessWidget {
           _DetailRow(label: 'Hari', value: jadwal.hari),
           _DetailRow(
             label: 'Waktu',
-            value: '${jadwal.jamMulai} - ${jadwal.jamSelesai}',
+            value: '${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}',
           ),
           _DetailRow(label: 'Ruangan', value: jadwal.ruangan),
           _DetailRow(label: 'Tahun Akademik', value: jadwal.tahunAkademik),

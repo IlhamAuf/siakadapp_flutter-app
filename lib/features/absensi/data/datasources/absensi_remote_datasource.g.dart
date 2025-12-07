@@ -19,21 +19,79 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<ApiResponse<dynamic>> absenMasuk(Map<String, dynamic> body) async {
+  Future<void> absenMasuk({
+    required int krsId,
+    required int pertemuanKe,
+    required double latitude,
+    required double longitude,
+    required String status,
+    required File foto,
+  }) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    final _data = <String, dynamic>{};
-    _data.addAll(body);
-    final _result = await _dio.fetch<Map<String, dynamic>>(
-        _setStreamType<ApiResponse<dynamic>>(Options(
+    final _data = FormData();
+    _data.fields.add(MapEntry(
+      'krs_id',
+      krsId.toString(),
+    ));
+    _data.fields.add(MapEntry(
+      'pertemuan_ke',
+      pertemuanKe.toString(),
+    ));
+    _data.fields.add(MapEntry(
+      'latitude',
+      latitude.toString(),
+    ));
+    _data.fields.add(MapEntry(
+      'longitude',
+      longitude.toString(),
+    ));
+    _data.fields.add(MapEntry(
+      'status',
+      status,
+    ));
+    _data.files.add(MapEntry(
+      'foto',
+      MultipartFile.fromFileSync(
+        foto.path,
+        filename: foto.path.split(Platform.pathSeparator).last,
+      ),
+    ));
+    await _dio.fetch<void>(_setStreamType<void>(Options(
       method: 'POST',
+      headers: _headers,
+      extra: _extra,
+      contentType: 'multipart/form-data',
+    )
+        .compose(
+          _dio.options,
+          '/my/absensi',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        ))));
+  }
+
+  @override
+  Future<AbsensiResponse> getAbsensiByKrs(int krsId) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio
+        .fetch<Map<String, dynamic>>(_setStreamType<AbsensiResponse>(Options(
+      method: 'GET',
       headers: _headers,
       extra: _extra,
     )
             .compose(
               _dio.options,
-              '/mahasiswa/absensi',
+              '/my/absensi/krs/${krsId}',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -42,10 +100,37 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = ApiResponse<dynamic>.fromJson(
-      _result.data!,
-      (json) => json as dynamic,
-    );
+    final value = AbsensiResponse.fromJson(_result.data!);
+    return value;
+  }
+
+  @override
+  Future<AbsensiStatsResponse> getAbsensiStats(int? tahunAkademikId) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'tahun_akademik_id': tahunAkademikId
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<AbsensiStatsResponse>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/my/absensi/stats',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            ))));
+    final value = AbsensiStatsResponse.fromJson(_result.data!);
     return value;
   }
 

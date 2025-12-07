@@ -5,16 +5,13 @@ abstract class TagihanEvent extends Equatable {
   const TagihanEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
-class GetTagihanList extends TagihanEvent {}
+class LoadTagihan extends TagihanEvent {
+  const LoadTagihan();
+}
 
-class CreateTagihanEvent extends TagihanEvent {
-  final Tagihan tagihan;
-
-  const CreateTagihanEvent(this.tagihan);
-
-  @override
-  List<Object> get props => [tagihan];
+class LoadPembayaranHistory extends TagihanEvent {
+  const LoadPembayaranHistory();
 }
