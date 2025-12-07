@@ -165,12 +165,7 @@ class _TagihanListPageState extends State<TagihanListPage> {
                               IconButton(
                                 icon: const Icon(Icons.edit, color: Colors.blue),
                                 onPressed: () {
-                                  // Navigate to edit page
-                                  // context.go('/dashboard/tagihan/edit/${tagihan.tagihanId}', extra: tagihan);
-                                  // Simplified: just show not impld or assume create logic covers it
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Fitur Edit belum tersedia')),
-                                  );
+                                  context.go('/dashboard/tagihan/edit/${tagihan.tagihanId}', extra: tagihan);
                                 },
                               ),
                               IconButton(

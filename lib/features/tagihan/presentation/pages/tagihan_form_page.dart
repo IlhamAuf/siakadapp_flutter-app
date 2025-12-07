@@ -210,13 +210,48 @@ class _TagihanFormPageState extends State<TagihanFormPage> {
   
   // Re-include helper methods to ensure they are not cut off
   Widget _buildMahasiswaSelector() {
+    // In edit mode, show read-only field
+    if (widget.tagihan != null) {
+      final mahasiswaInfo = widget.tagihan!.mahasiswa != null
+          ? '${widget.tagihan!.mahasiswa!.namaMahasiswa} (${widget.tagihan!.mahasiswa!.nim})'
+          : 'Mahasiswa ID: ${widget.tagihan!.mahasiswaId}';
+      
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Mahasiswa', style: Theme.of(context).textTheme.titleMedium),
+          SizedBox(height: 8.h),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              border: Border.all(color: Colors.grey),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    mahasiswaInfo,
+                    style: const TextStyle(color: Colors.black87),
+                  ),
+                ),
+                const Icon(Icons.lock, color: Colors.grey, size: 20),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    
+    // In create mode, show selector
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Mahasiswa', style: Theme.of(context).textTheme.titleMedium),
         SizedBox(height: 8.h),
         InkWell(
-          onTap: widget.tagihan == null ? _showStudentSearchDialog : null, 
+          onTap: _showStudentSearchDialog,
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
             decoration: BoxDecoration(
@@ -301,10 +336,20 @@ class _TagihanFormPageState extends State<TagihanFormPage> {
   }
 
   void _submitForm() {
-    if (_formKey.currentState!.validate() && _selectedMahasiswa != null && _tahunAkademikId != null) {
+    if (_formKey.currentState!.validate() && _tahunAkademikId != null) {
+      // For create mode, need to select mahasiswa
+      if (widget.tagihan == null && _selectedMahasiswa == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Silakan pilih mahasiswa')),
+        );
+        return;
+      }
+      
+      final mahasiswaId = widget.tagihan?.mahasiswaId ?? _selectedMahasiswa!.mahasiswaId;
+      
       final tagihan = Tagihan(
         tagihanId: widget.tagihan?.tagihanId ?? 0,
-        mahasiswaId: _selectedMahasiswa!.mahasiswaId,
+        mahasiswaId: mahasiswaId,
         tahunAkademikId: _tahunAkademikId,
         jenisTagihan: _jenisTagihan,
         semester: _semester,
@@ -319,10 +364,6 @@ class _TagihanFormPageState extends State<TagihanFormPage> {
       } else {
         context.read<TagihanBloc>().add(UpdateTagihan(tagihan));
       }
-    } else if (_selectedMahasiswa == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Silakan pilih mahasiswa')),
-      );
     }
   }
 }

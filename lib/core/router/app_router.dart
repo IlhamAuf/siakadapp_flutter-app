@@ -20,6 +20,7 @@ import '../../features/krs/presentation/pages/krs_detail_page.dart';
 import '../../features/krs/domain/entities/krs.dart';
 import '../../features/tagihan/presentation/pages/tagihan_list_page.dart';
 import '../../features/tagihan/presentation/pages/tagihan_form_page.dart';
+import '../../features/tagihan/domain/entities/tagihan.dart';
 import '../../features/kelas/domain/entities/kelas.dart';
 import '../../features/pembayaran/presentation/pages/pembayaran_list_page.dart';
 import '../../features/berita/domain/entities/berita.dart';
@@ -171,6 +172,13 @@ class AppRouter {
               GoRoute(
                 path: 'create',
                 builder: (context, state) => const TagihanFormPage(),
+              ),
+              GoRoute(
+                path: 'edit/:id',
+                builder: (context, state) {
+                  final tagihan = state.extra as Tagihan?;
+                  return TagihanFormPage(tagihan: tagihan);
+                },
               ),
             ],
           ),
