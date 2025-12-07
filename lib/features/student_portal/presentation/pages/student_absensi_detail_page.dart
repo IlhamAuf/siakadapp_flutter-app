@@ -6,9 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../absensi/presentation/bloc/absensi_bloc.dart';
 import '../../../absensi/data/models/absensi_model.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
-import '../../../../features/krs/domain/repositories/krs_repository.dart';
 import '../../../../features/krs/domain/entities/krs.dart';
-import '../../../../features/mahasiswa/domain/repositories/mahasiswa_repository.dart';
 
 class StudentAbsensiDetailPage extends StatefulWidget {
   final String krsId; // NOTE: This is actually kelasId from navigation
@@ -25,126 +23,12 @@ class StudentAbsensiDetailPage extends StatefulWidget {
 }
 
 class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
-  // State for KRS Resolution
-  bool _isLoadingKrs = true;
-  int? _resolvedKrsId;
-  String? _krsError;
-
-  @override
-  void initState() {
-    super.initState();
-    _resolveKrsId();
-  }
-
-  /// Resolves the actual krsId because we are navigating with kelasId
-  Future<void> _resolveKrsId() async {
-    try {
-      final profileRepo = GetIt.I<MahasiswaRepository>();
-      final krsRepo = GetIt.I<KrsRepository>();
-      final targetKelasId = int.parse(widget.krsId);
-
-      // 1. Get User Profile to find mahasiswaId
-      final profileResult = await profileRepo.getProfile();
-      profileResult.fold(
-        (failure) {
-          if (mounted) {
-            setState(() {
-              _isLoadingKrs = false;
-              _krsError = 'Gagal memuat profil: ${failure.message}';
-            });
-          }
-        },
-        (profile) async {
-          // 2. Get Student's KRS List
-          final krsResult = await krsRepo.getStudentKrs(profile.mahasiswaId);
-          krsResult.fold(
-            (failure) {
-              if (mounted) {
-                setState(() {
-                  _isLoadingKrs = false;
-                  _krsError = 'Gagal memuat KRS: ${failure.message}';
-                });
-              }
-            },
-            (krsList) {
-              // 3. Find KRS matching the Kelas ID
-              Krs? foundKrs;
-              try {
-                foundKrs = krsList.firstWhere(
-                  (k) => k.kelasId == targetKelasId,
-                );
-              } catch (e) {
-                foundKrs = null;
-              }
-
-              if (mounted) {
-                setState(() {
-                  _isLoadingKrs = false;
-                  if (foundKrs != null) {
-                    _resolvedKrsId = foundKrs!.krsId;
-                  } else {
-                    _krsError = 'Anda belum mengambil KRS untuk mata kuliah ini.';
-                  }
-                });
-              }
-            },
-          );
-        },
-      );
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoadingKrs = false;
-          _krsError = 'Terjadi kesalahan: $e';
-        });
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoadingKrs) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Detail Absensi')),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    if (_resolvedKrsId == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Detail Absensi')),
-        body: Center(
-          child: Padding(
-            padding: EdgeInsets.all(16.w),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.error_outline, size: 48.sp, color: Colors.orange),
-                SizedBox(height: 16.h),
-                Text(
-                  _krsError ?? 'Data tidak ditemukan',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16.sp, color: Colors.grey[700]),
-                ),
-                SizedBox(height: 16.h),
-                ElevatedButton(
-                  onPressed: () {
-                    setState(() => _isLoadingKrs = true);
-                    _resolveKrsId();
-                  },
-                  child: const Text('Coba Lagi'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
     // Pass resolved ID to Bloc
     return BlocProvider(
-      create: (context) => GetIt.I<AbsensiBloc>()
-        ..add(LoadAbsensiByKrs(_resolvedKrsId!)),
+      create: (context) => GetIt.I<AbsensiBloc>()..add(LoadAbsensiByKrs(int.parse(widget.krsId))),
       child: Scaffold(
         backgroundColor: const Color(0xFFF8F9FD),
         appBar: AppBar(
@@ -190,7 +74,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                       ElevatedButton.icon(
                         onPressed: () {
                           context.read<AbsensiBloc>().add(
-                                LoadAbsensiByKrs(_resolvedKrsId!),
+                                LoadAbsensiByKrs(int.parse(widget.krsId)),
                               );
                         },
                         icon: const Icon(Icons.refresh),
@@ -208,7 +92,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
               return RefreshIndicator(
                 onRefresh: () async {
                   context.read<AbsensiBloc>().add(
-                        LoadAbsensiByKrs(_resolvedKrsId!),
+                        LoadAbsensiByKrs(int.parse(widget.krsId)),
                       );
                   await Future.delayed(const Duration(seconds: 1));
                 },
@@ -312,16 +196,8 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
 
               return FloatingActionButton.extended(
                 onPressed: () async {
-                  // We already have the Krs object (foundKrs) in the logic, 
-                  // but we passed generic krs via router. 
-                  // It's safer to pass just what we need. 
-                  // IMPORTANT: Pass resolved Krs ID to the form page 
-                  // Since form page ALSO resolves it, we can just pass what we have.
-                  // BUT, to avoid double loading, we can pass resolved ID if we modify form page.
-                  // For now, let's keep using the same router since Form page handles resolution.
-                  
                   final result = await context.push(
-                    '/student/absensi/detail/${widget.krsId}/form', // Keep original kelasId path param
+                    '/student/absensi/detail/${widget.krsId}/form', 
                     extra: {
                       'krs': widget.krs,
                       'pertemuanKe': next.nextPertemuan,
@@ -329,7 +205,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                   );
                   
                   if (result == true && context.mounted) {
-                    context.read<AbsensiBloc>().add(LoadAbsensiByKrs(_resolvedKrsId!));
+                    context.read<AbsensiBloc>().add(LoadAbsensiByKrs(int.parse(widget.krsId)));
                   }
                 },
                 label: Text('Absen Pertemuan ${next.nextPertemuan}'),

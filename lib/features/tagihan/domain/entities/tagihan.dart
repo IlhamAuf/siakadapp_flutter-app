@@ -1,33 +1,43 @@
 import 'package:equatable/equatable.dart';
+import '../../../../features/mahasiswa/domain/entities/mahasiswa.dart';
 
 class Tagihan extends Equatable {
   final int tagihanId;
+  final int? mahasiswaId; // Add this
+  final int? tahunAkademikId; // Add this
   final String jenisTagihan;
   final String semester;
   final double jumlah;
   final String statusBayar;
   final DateTime tanggalJatuhTempo;
   final DateTime? tanggalBayar;
+  final Mahasiswa? mahasiswa;
 
   const Tagihan({
     required this.tagihanId,
+    this.mahasiswaId,
+    this.tahunAkademikId, // Add this
     required this.jenisTagihan,
     required this.semester,
     required this.jumlah,
     required this.statusBayar,
     required this.tanggalJatuhTempo,
     this.tanggalBayar,
+    this.mahasiswa,
   });
 
   @override
   List<Object?> get props => [
         tagihanId,
+        mahasiswaId,
+        tahunAkademikId, // Add this
         jenisTagihan,
         semester,
         jumlah,
         statusBayar,
         tanggalJatuhTempo,
         tanggalBayar,
+        mahasiswa,
       ];
 }
 

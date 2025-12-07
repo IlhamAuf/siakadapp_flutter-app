@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_it/get_it.dart';
 import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
 // Helper function to format time from ISO 8601 timestamp
@@ -602,6 +603,27 @@ class _JadwalDetailDialog extends StatelessWidget {
         ],
       ),
       actions: [
+        if (jadwal.krsId != 0) // Only show if krsId is valid (it should be)
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.pop(context); // Close dialog first
+                context.push('/student/absensi/detail/${jadwal.krsId}', extra: jadwal);
+              },
+              icon: const Icon(Icons.history, size: 18),
+              label: const Text('Lihat History Absensi'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: 12.h),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Tutup'),

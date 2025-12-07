@@ -7,6 +7,7 @@ part 'jadwal_model.g.dart';
 class JadwalModel with _$JadwalModel {
   const factory JadwalModel({
     @JsonKey(name: 'jadwal_id') required int jadwalId,
+    @JsonKey(name: 'krs_id') required int krsId,
     @JsonKey(name: 'kelas_id') required int kelasId,
     @JsonKey(name: 'nama_kelas') required String namaKelas,
     @JsonKey(name: 'mata_kuliah') required String mataKuliah,

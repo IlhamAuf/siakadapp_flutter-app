@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../../../features/mahasiswa/data/models/mahasiswa_model.dart';
 import '../../domain/entities/tagihan.dart';
 
 part 'tagihan_model.freezed.dart';
@@ -10,26 +11,55 @@ class TagihanModel with _$TagihanModel {
 
   const factory TagihanModel({
     @JsonKey(name: 'tagihan_id') required int tagihanId,
-    @JsonKey(name: 'jenis_tagihan') required String jenisTagihan,
-    required String semester,
-    required double jumlah,
+    @JsonKey(name: 'mahasiswa_id') int? mahasiswaId,
+    @JsonKey(name: 'tahun_akademik_id') required int tahunAkademikId,
+    @JsonKey(name: 'jumlah_tagihan') required double jumlah,
+    required String deskripsi,
     @JsonKey(name: 'status_bayar') required String statusBayar,
     @JsonKey(name: 'tanggal_jatuh_tempo') required String tanggalJatuhTempo,
     @JsonKey(name: 'tanggal_bayar') String? tanggalBayar,
+    @JsonKey(name: 'tanggal_terbit') String? tanggalTerbit,
+    MahasiswaModel? mahasiswa,
   }) = _TagihanModel;
 
   factory TagihanModel.fromJson(Map<String, dynamic> json) =>
       _$TagihanModelFromJson(json);
 
-  Tagihan toEntity() => Tagihan(
+  Tagihan toEntity() {
+    // Parse deskripsi to get separate fields or allow editing
+    // Format assumed: "JenisTagihan Semester X"
+    String jenis = 'Lainnya';
+    String sem = '1';
+    
+    // Simple heuristic parser
+    if (deskripsi.toLowerCase().contains('spp')) {
+      jenis = 'SPP';
+    } else if (deskripsi.toLowerCase().contains('dpp')) {
+      jenis = 'DPP';
+    } else if (deskripsi.toLowerCase().contains('wisuda')) {
+      jenis = 'Wisuda';
+    } else if (deskripsi.toLowerCase().contains('kkn')) {
+      jenis = 'KKN';
+    }
+
+    final semesterMatch = RegExp(r'Semester\s+(\d+)').firstMatch(deskripsi);
+    if (semesterMatch != null) {
+      sem = semesterMatch.group(1) ?? '1';
+    }
+
+    return Tagihan(
         tagihanId: tagihanId,
-        jenisTagihan: jenisTagihan,
-        semester: semester,
+        mahasiswaId: mahasiswaId,
+        tahunAkademikId: tahunAkademikId,
+        jenisTagihan: jenis,
+        semester: sem,
         jumlah: jumlah,
         statusBayar: statusBayar,
         tanggalJatuhTempo: DateTime.parse(tanggalJatuhTempo),
         tanggalBayar: tanggalBayar != null ? DateTime.parse(tanggalBayar!) : null,
+        mahasiswa: mahasiswa?.toEntity(),
       );
+  }
 }
 
 @freezed
