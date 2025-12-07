@@ -36,6 +36,10 @@ mixin _$NilaiModel {
   @JsonKey(name: 'nilai_bobot')
   double? get nilaiBobot => throw _privateConstructorUsedError;
   String? get keterangan => throw _privateConstructorUsedError;
+  @JsonKey(name: 'tahun_akademik')
+  Map<String, dynamic>? get tahunAkademik => throw _privateConstructorUsedError;
+  @JsonKey(name: 'semester')
+  String? get semester => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -58,7 +62,9 @@ abstract class $NilaiModelCopyWith<$Res> {
       @JsonKey(name: 'nilai_angka') double? nilaiAngka,
       @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
       @JsonKey(name: 'nilai_bobot') double? nilaiBobot,
-      String? keterangan});
+      String? keterangan,
+      @JsonKey(name: 'tahun_akademik') Map<String, dynamic>? tahunAkademik,
+      @JsonKey(name: 'semester') String? semester});
 }
 
 /// @nodoc
@@ -83,6 +89,8 @@ class _$NilaiModelCopyWithImpl<$Res, $Val extends NilaiModel>
     Object? nilaiHuruf = freezed,
     Object? nilaiBobot = freezed,
     Object? keterangan = freezed,
+    Object? tahunAkademik = freezed,
+    Object? semester = freezed,
   }) {
     return _then(_value.copyWith(
       nilaiId: null == nilaiId
@@ -121,6 +129,14 @@ class _$NilaiModelCopyWithImpl<$Res, $Val extends NilaiModel>
           ? _value.keterangan
           : keterangan // ignore: cast_nullable_to_non_nullable
               as String?,
+      tahunAkademik: freezed == tahunAkademik
+          ? _value.tahunAkademik
+          : tahunAkademik // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      semester: freezed == semester
+          ? _value.semester
+          : semester // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -142,7 +158,9 @@ abstract class _$$NilaiModelImplCopyWith<$Res>
       @JsonKey(name: 'nilai_angka') double? nilaiAngka,
       @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
       @JsonKey(name: 'nilai_bobot') double? nilaiBobot,
-      String? keterangan});
+      String? keterangan,
+      @JsonKey(name: 'tahun_akademik') Map<String, dynamic>? tahunAkademik,
+      @JsonKey(name: 'semester') String? semester});
 }
 
 /// @nodoc
@@ -165,6 +183,8 @@ class __$$NilaiModelImplCopyWithImpl<$Res>
     Object? nilaiHuruf = freezed,
     Object? nilaiBobot = freezed,
     Object? keterangan = freezed,
+    Object? tahunAkademik = freezed,
+    Object? semester = freezed,
   }) {
     return _then(_$NilaiModelImpl(
       nilaiId: null == nilaiId
@@ -203,6 +223,14 @@ class __$$NilaiModelImplCopyWithImpl<$Res>
           ? _value.keterangan
           : keterangan // ignore: cast_nullable_to_non_nullable
               as String?,
+      tahunAkademik: freezed == tahunAkademik
+          ? _value._tahunAkademik
+          : tahunAkademik // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      semester: freezed == semester
+          ? _value.semester
+          : semester // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -219,8 +247,12 @@ class _$NilaiModelImpl extends _NilaiModel {
       @JsonKey(name: 'nilai_angka') this.nilaiAngka,
       @JsonKey(name: 'nilai_huruf') this.nilaiHuruf,
       @JsonKey(name: 'nilai_bobot') this.nilaiBobot,
-      this.keterangan})
-      : super._();
+      this.keterangan,
+      @JsonKey(name: 'tahun_akademik')
+      final Map<String, dynamic>? tahunAkademik,
+      @JsonKey(name: 'semester') this.semester})
+      : _tahunAkademik = tahunAkademik,
+        super._();
 
   factory _$NilaiModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$NilaiModelImplFromJson(json);
@@ -250,10 +282,24 @@ class _$NilaiModelImpl extends _NilaiModel {
   final double? nilaiBobot;
   @override
   final String? keterangan;
+  final Map<String, dynamic>? _tahunAkademik;
+  @override
+  @JsonKey(name: 'tahun_akademik')
+  Map<String, dynamic>? get tahunAkademik {
+    final value = _tahunAkademik;
+    if (value == null) return null;
+    if (_tahunAkademik is EqualUnmodifiableMapView) return _tahunAkademik;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
+  @override
+  @JsonKey(name: 'semester')
+  final String? semester;
 
   @override
   String toString() {
-    return 'NilaiModel(nilaiId: $nilaiId, krsId: $krsId, kodeMk: $kodeMk, namaMk: $namaMk, sks: $sks, nilaiAngka: $nilaiAngka, nilaiHuruf: $nilaiHuruf, nilaiBobot: $nilaiBobot, keterangan: $keterangan)';
+    return 'NilaiModel(nilaiId: $nilaiId, krsId: $krsId, kodeMk: $kodeMk, namaMk: $namaMk, sks: $sks, nilaiAngka: $nilaiAngka, nilaiHuruf: $nilaiHuruf, nilaiBobot: $nilaiBobot, keterangan: $keterangan, tahunAkademik: $tahunAkademik, semester: $semester)';
   }
 
   @override
@@ -273,13 +319,28 @@ class _$NilaiModelImpl extends _NilaiModel {
             (identical(other.nilaiBobot, nilaiBobot) ||
                 other.nilaiBobot == nilaiBobot) &&
             (identical(other.keterangan, keterangan) ||
-                other.keterangan == keterangan));
+                other.keterangan == keterangan) &&
+            const DeepCollectionEquality()
+                .equals(other._tahunAkademik, _tahunAkademik) &&
+            (identical(other.semester, semester) ||
+                other.semester == semester));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, nilaiId, krsId, kodeMk, namaMk,
-      sks, nilaiAngka, nilaiHuruf, nilaiBobot, keterangan);
+  int get hashCode => Object.hash(
+      runtimeType,
+      nilaiId,
+      krsId,
+      kodeMk,
+      namaMk,
+      sks,
+      nilaiAngka,
+      nilaiHuruf,
+      nilaiBobot,
+      keterangan,
+      const DeepCollectionEquality().hash(_tahunAkademik),
+      semester);
 
   @JsonKey(ignore: true)
   @override
@@ -305,7 +366,10 @@ abstract class _NilaiModel extends NilaiModel {
       @JsonKey(name: 'nilai_angka') final double? nilaiAngka,
       @JsonKey(name: 'nilai_huruf') final String? nilaiHuruf,
       @JsonKey(name: 'nilai_bobot') final double? nilaiBobot,
-      final String? keterangan}) = _$NilaiModelImpl;
+      final String? keterangan,
+      @JsonKey(name: 'tahun_akademik')
+      final Map<String, dynamic>? tahunAkademik,
+      @JsonKey(name: 'semester') final String? semester}) = _$NilaiModelImpl;
   const _NilaiModel._() : super._();
 
   factory _NilaiModel.fromJson(Map<String, dynamic> json) =
@@ -336,6 +400,12 @@ abstract class _NilaiModel extends NilaiModel {
   double? get nilaiBobot;
   @override
   String? get keterangan;
+  @override
+  @JsonKey(name: 'tahun_akademik')
+  Map<String, dynamic>? get tahunAkademik;
+  @override
+  @JsonKey(name: 'semester')
+  String? get semester;
   @override
   @JsonKey(ignore: true)
   _$$NilaiModelImplCopyWith<_$NilaiModelImpl> get copyWith =>

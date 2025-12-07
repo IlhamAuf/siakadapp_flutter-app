@@ -17,6 +17,8 @@ _$NilaiModelImpl _$$NilaiModelImplFromJson(Map<String, dynamic> json) =>
       nilaiHuruf: json['nilai_huruf'] as String?,
       nilaiBobot: (json['nilai_bobot'] as num?)?.toDouble(),
       keterangan: json['keterangan'] as String?,
+      tahunAkademik: json['tahun_akademik'] as Map<String, dynamic>?,
+      semester: json['semester'] as String?,
     );
 
 Map<String, dynamic> _$$NilaiModelImplToJson(_$NilaiModelImpl instance) =>
@@ -30,6 +32,8 @@ Map<String, dynamic> _$$NilaiModelImplToJson(_$NilaiModelImpl instance) =>
       'nilai_huruf': instance.nilaiHuruf,
       'nilai_bobot': instance.nilaiBobot,
       'keterangan': instance.keterangan,
+      'tahun_akademik': instance.tahunAkademik,
+      'semester': instance.semester,
     };
 
 _$KHSModelImpl _$$KHSModelImplFromJson(Map<String, dynamic> json) =>

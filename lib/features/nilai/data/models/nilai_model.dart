@@ -18,6 +18,8 @@ class NilaiModel with _$NilaiModel {
     @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
     @JsonKey(name: 'nilai_bobot') double? nilaiBobot,
     String? keterangan,
+    @JsonKey(name: 'tahun_akademik') Map<String, dynamic>? tahunAkademik,
+    @JsonKey(name: 'semester') String? semester,
   }) = _NilaiModel;
 
   factory NilaiModel.fromJson(Map<String, dynamic> json) =>
@@ -33,6 +35,8 @@ class NilaiModel with _$NilaiModel {
         nilaiHuruf: nilaiHuruf,
         nilaiBobot: nilaiBobot,
         keterangan: keterangan,
+        tahunAkademik: tahunAkademik,
+        semester: semester,
       );
 }
 
