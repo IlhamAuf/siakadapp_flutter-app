@@ -7,6 +7,8 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import '../../../absensi/domain/entities/absensi.dart';
 import '../../../absensi/presentation/bloc/absensi_bloc.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -30,6 +32,7 @@ class StudentAbsensiFormPage extends StatefulWidget {
 class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _pertemuanKeController = TextEditingController();
+  final MapController _mapController = MapController();
   File? _selectedImage;
   Position? _currentPosition;
   bool _isLoadingLocation = false;
@@ -45,6 +48,7 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
   @override
   void dispose() {
     _pertemuanKeController.dispose();
+    _mapController.dispose();
     super.dispose();
   }
 
@@ -87,6 +91,16 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
         _currentPosition = position;
         _isLoadingLocation = false;
       });
+      
+      // Move map to new location if available
+      if (_currentPosition != null) {
+          try {
+             _mapController.move(LatLng(_currentPosition!.latitude, _currentPosition!.longitude), 16.0);
+          } catch(e) {
+              // ignore if map not ready
+          }
+      }
+
     } catch (e) {
       setState(() {
         _locationError = e.toString();
@@ -266,6 +280,55 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                       ),
                     ),
                     SizedBox(height: 8.h),
+
+                     // MAP WIDGET
+                    if (_currentPosition != null)
+                      Container(
+                        height: 200.h,
+                        width: double.infinity,
+                        margin: EdgeInsets.only(bottom: 12.h),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: FlutterMap(
+                            mapController: _mapController,
+                            options: MapOptions(
+                              initialCenter: LatLng(
+                                _currentPosition!.latitude, 
+                                _currentPosition!.longitude
+                              ),
+                              initialZoom: 16.0,
+                            ),
+                            children: [
+                              TileLayer(
+                                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                userAgentPackageName: 'com.siakad.app',
+                              ),
+                              MarkerLayer(
+                                markers: [
+                                  Marker(
+                                    point: LatLng(
+                                      _currentPosition!.latitude,
+                                      _currentPosition!.longitude,
+                                    ),
+                                    width: 40,
+                                    height: 40,
+                                    child: const Icon(
+                                      Icons.location_on,
+                                      color: Colors.red,
+                                      size: 40,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
                     Container(
                       padding: EdgeInsets.all(16.w),
                       decoration: BoxDecoration(
