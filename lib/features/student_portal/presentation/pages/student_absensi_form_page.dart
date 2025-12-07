@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart'; // For kIsWeb
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,9 +15,13 @@ import '../../../absensi/presentation/bloc/absensi_bloc.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
+// Repositories for KRS Resolution
+import '../../../krs/domain/repositories/krs_repository.dart';
+import '../../../krs/domain/entities/krs.dart';
+import '../../../../features/mahasiswa/domain/repositories/mahasiswa_repository.dart';
 
 class StudentAbsensiFormPage extends StatefulWidget {
-  final int krsId;
+  final int krsId; // NOTE: This receives kelasId from Schedule Page
   final dynamic krs; // Can be used to show course info
 
   const StudentAbsensiFormPage({
@@ -33,16 +38,25 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _pertemuanKeController = TextEditingController();
   final MapController _mapController = MapController();
-  File? _selectedImage;
+  
+  // Use XFile to support cross-platform image picking
+  XFile? _selectedImage;
+  
   Position? _currentPosition;
   bool _isLoadingLocation = false;
   String? _locationError;
+
+  // KRS Resolution State
+  bool _isLoadingKrs = true;
+  int? _resolvedKrsId; // The real KRS ID to use for submission
+  String? _krsError;
 
   @override
   void initState() {
     super.initState();
     _pertemuanKeController.text = '1'; // Default value
     _getCurrentLocation();
+    _resolveKrsId(); // Resolve the real KRS ID
   }
 
   @override
@@ -50,6 +64,71 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
     _pertemuanKeController.dispose();
     _mapController.dispose();
     super.dispose();
+  }
+
+  /// Resolves the actual krsId because we are navigating with kelasId
+  Future<void> _resolveKrsId() async {
+    try {
+      final profileRepo = GetIt.I<MahasiswaRepository>();
+      final krsRepo = GetIt.I<KrsRepository>();
+
+      // 1. Get User Profile to find mahasiswaId
+      final profileResult = await profileRepo.getProfile();
+      profileResult.fold(
+        (failure) {
+          if (mounted) {
+            setState(() {
+              _isLoadingKrs = false;
+              _krsError = 'Gagal memuat profil: ${failure.message}';
+            });
+          }
+        },
+        (profile) async {
+          // 2. Get Student's KRS List
+          final krsResult = await krsRepo.getStudentKrs(profile.mahasiswaId);
+          krsResult.fold(
+            (failure) {
+              if (mounted) {
+                setState(() {
+                  _isLoadingKrs = false;
+                  _krsError = 'Gagal memuat KRS: ${failure.message}';
+                });
+              }
+            },
+            (krsList) {
+              // 3. Find KRS matching the Kelas ID (widget.krsId passed from Jadwal)
+              Krs? foundKrs;
+              try {
+                foundKrs = krsList.firstWhere(
+                  (k) => k.kelasId == widget.krsId,
+                );
+              } catch (e) {
+                // Not found
+                foundKrs = null;
+              }
+
+              if (mounted) {
+                setState(() {
+                  _isLoadingKrs = false;
+                  if (foundKrs != null) {
+                    _resolvedKrsId = foundKrs!.krsId;
+                  } else {
+                    _krsError = 'Anda belum mengambil KRS untuk mata kuliah ini.';
+                  }
+                });
+              }
+            },
+          );
+        },
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoadingKrs = false;
+          _krsError = 'Terjadi kesalahan: $e';
+        });
+      }
+    }
   }
 
   Future<void> _getCurrentLocation() async {
@@ -120,7 +199,7 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
 
     if (pickedFile != null) {
       setState(() {
-        _selectedImage = File(pickedFile.path);
+        _selectedImage = pickedFile;
       });
     }
   }
@@ -133,7 +212,35 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
         appBar: AppBar(
           title: const Text('Input Absensi'),
         ),
-        body: BlocConsumer<AbsensiBloc, AbsensiState>(
+        body: _isLoadingKrs 
+          ? const Center(child: CircularProgressIndicator())
+          : _krsError != null
+            ? Center(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.error_outline, size: 48, color: Colors.orange),
+                      SizedBox(height: 16),
+                      Text(
+                        _krsError!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+                      ),
+                      SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () {
+                           setState(() => _isLoadingKrs = true);
+                           _resolveKrsId();
+                        }, 
+                        child: const Text("Coba Lagi")
+                      )
+                    ],
+                  ),
+                ),
+              )
+            : BlocConsumer<AbsensiBloc, AbsensiState>(
           listener: (context, state) {
             if (state is AbsensiCreated) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -233,10 +340,16 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                         child: _selectedImage != null
                             ? ClipRRect(
                                 borderRadius: BorderRadius.circular(12),
-                                child: Image.file(
-                                  _selectedImage!,
-                                  fit: BoxFit.cover,
-                                ),
+                                // Safe image rendering for Web/Mobile
+                                child: kIsWeb
+                                    ? Image.network(
+                                        _selectedImage!.path,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : Image.file(
+                                        File(_selectedImage!.path),
+                                        fit: BoxFit.cover,
+                                      ),
                               )
                             : Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -408,16 +521,26 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                             );
                             return;
                           }
+                          
+                          if (_resolvedKrsId == null) {
+                             ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Data KRS belum valid, tidak bisa submit'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
 
                           final absensi = Absensi(
-                            krsId: widget.krsId,
+                            krsId: _resolvedKrsId!, // Use resolved ID
                             pertemuanKe: int.parse(_pertemuanKeController.text),
                             tanggal: DateFormat('yyyy-MM-dd').format(DateTime.now()),
                             statusKehadiran: 'Hadir',
                             latitude: _currentPosition!.latitude,
                             longitude: _currentPosition!.longitude,
                             akurasiLokasi: _currentPosition!.accuracy,
-                            fotoFile: _selectedImage,
+                            fotoFile: _selectedImage, 
                           );
 
                           context.read<AbsensiBloc>().add(CreateAbsensi(absensi));

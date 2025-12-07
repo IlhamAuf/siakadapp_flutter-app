@@ -1,4 +1,5 @@
-import 'dart:io';
+// import 'dart:io'; // Removed dart:io dependency
+import 'package:cross_file/cross_file.dart'; // Add cross_file
 import 'package:equatable/equatable.dart';
 
 class Absensi extends Equatable {
@@ -11,7 +12,7 @@ class Absensi extends Equatable {
   final double? longitude;
   final double? akurasiLokasi;
   final String? fotoUrl;
-  final File? fotoFile;
+  final XFile? fotoFile; // Changed from File? to XFile? for Web support
 
   const Absensi({
     this.absensiId,

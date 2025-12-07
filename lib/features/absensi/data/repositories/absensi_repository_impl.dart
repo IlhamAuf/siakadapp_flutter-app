@@ -1,3 +1,4 @@
+import 'dart:io'; // Add dart:io
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
@@ -11,8 +12,9 @@ import '../models/absensi_model.dart';
 @LazySingleton(as: AbsensiRepository)
 class AbsensiRepositoryImpl implements AbsensiRepository {
   final AbsensiRemoteDataSource remoteDataSource;
+  final Dio dio; // Inject Dio directly
 
-  AbsensiRepositoryImpl(this.remoteDataSource);
+  AbsensiRepositoryImpl(this.remoteDataSource, @Named('dio') this.dio);
 
   @override
   Future<Either<Failure, void>> absenMasuk(Absensi absensi) async {
@@ -21,14 +23,24 @@ class AbsensiRepositoryImpl implements AbsensiRepository {
         return const Left(ValidationFailure('Foto wajib diisi'));
       }
       
-      await remoteDataSource.absenMasuk(
-        krsId: absensi.krsId,
-        pertemuanKe: absensi.pertemuanKe,
-        latitude: absensi.latitude ?? 0.0,
-        longitude: absensi.longitude ?? 0.0,
-        status: absensi.statusKehadiran,
-        foto: absensi.fotoFile!,
+      // Manual FormData request to support Web (File path issue) & Mobile
+      final formData = FormData.fromMap({
+        'krs_id': absensi.krsId,
+        'pertemuan_ke': absensi.pertemuanKe,
+        'latitude': absensi.latitude ?? 0.0,
+        'longitude': absensi.longitude ?? 0.0,
+        'status_kehadiran': absensi.statusKehadiran, // Fixed key name
+        'foto': MultipartFile.fromBytes(
+          await absensi.fotoFile!.readAsBytes(),
+          filename: absensi.fotoFile!.name,
+        ),
+      });
+
+      await dio.post(
+        '/my/absensi',
+        data: formData,
       );
+
       return const Right(null);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
