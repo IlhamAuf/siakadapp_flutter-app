@@ -202,7 +202,8 @@ class _TagihanFormPageState extends State<TagihanFormPage> {
             ),
           ),
         ),
-      );
+      ),
+    );
   }
 
   // ... (Keep existing _buildMahasiswaSelector, _buildDropdownField, _pickDate, _showStudentSearchDialog)

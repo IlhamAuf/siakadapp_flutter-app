@@ -15,7 +15,7 @@ class TagihanModel with _$TagihanModel {
     @JsonKey(name: 'tahun_akademik_id') required int tahunAkademikId,
     @JsonKey(name: 'jumlah_tagihan') required double jumlah,
     required String deskripsi,
-    @JsonKey(name: 'status_bayar') required String statusBayar,
+    @JsonKey(name: 'status_pembayaran') required String statusBayar,
     @JsonKey(name: 'tanggal_jatuh_tempo') required String tanggalJatuhTempo,
     @JsonKey(name: 'tanggal_bayar') String? tanggalBayar,
     @JsonKey(name: 'tanggal_terbit') String? tanggalTerbit,

@@ -75,7 +75,7 @@ class _TagihanListPageState extends State<TagihanListPage> {
                 symbol: 'Rp ',
                 decimalDigits: 0,
               );
-              final dateFormat = DateFormat('dd MMM yyyy', 'id_ID');
+              final dateFormat = DateFormat('dd/MM/yyyy');
               final isLunas = tagihan.statusBayar == 'Lunas';
 
               return Card(

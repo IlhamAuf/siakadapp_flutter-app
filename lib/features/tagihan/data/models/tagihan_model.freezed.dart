@@ -29,7 +29,7 @@ mixin _$TagihanModel {
   @JsonKey(name: 'jumlah_tagihan')
   double get jumlah => throw _privateConstructorUsedError;
   String get deskripsi => throw _privateConstructorUsedError;
-  @JsonKey(name: 'status_bayar')
+  @JsonKey(name: 'status_pembayaran')
   String get statusBayar => throw _privateConstructorUsedError;
   @JsonKey(name: 'tanggal_jatuh_tempo')
   String get tanggalJatuhTempo => throw _privateConstructorUsedError;
@@ -57,7 +57,7 @@ abstract class $TagihanModelCopyWith<$Res> {
       @JsonKey(name: 'tahun_akademik_id') int tahunAkademikId,
       @JsonKey(name: 'jumlah_tagihan') double jumlah,
       String deskripsi,
-      @JsonKey(name: 'status_bayar') String statusBayar,
+      @JsonKey(name: 'status_pembayaran') String statusBayar,
       @JsonKey(name: 'tanggal_jatuh_tempo') String tanggalJatuhTempo,
       @JsonKey(name: 'tanggal_bayar') String? tanggalBayar,
       @JsonKey(name: 'tanggal_terbit') String? tanggalTerbit,
@@ -161,7 +161,7 @@ abstract class _$$TagihanModelImplCopyWith<$Res>
       @JsonKey(name: 'tahun_akademik_id') int tahunAkademikId,
       @JsonKey(name: 'jumlah_tagihan') double jumlah,
       String deskripsi,
-      @JsonKey(name: 'status_bayar') String statusBayar,
+      @JsonKey(name: 'status_pembayaran') String statusBayar,
       @JsonKey(name: 'tanggal_jatuh_tempo') String tanggalJatuhTempo,
       @JsonKey(name: 'tanggal_bayar') String? tanggalBayar,
       @JsonKey(name: 'tanggal_terbit') String? tanggalTerbit,
@@ -247,7 +247,7 @@ class _$TagihanModelImpl extends _TagihanModel {
       @JsonKey(name: 'tahun_akademik_id') required this.tahunAkademikId,
       @JsonKey(name: 'jumlah_tagihan') required this.jumlah,
       required this.deskripsi,
-      @JsonKey(name: 'status_bayar') required this.statusBayar,
+      @JsonKey(name: 'status_pembayaran') required this.statusBayar,
       @JsonKey(name: 'tanggal_jatuh_tempo') required this.tanggalJatuhTempo,
       @JsonKey(name: 'tanggal_bayar') this.tanggalBayar,
       @JsonKey(name: 'tanggal_terbit') this.tanggalTerbit,
@@ -272,7 +272,7 @@ class _$TagihanModelImpl extends _TagihanModel {
   @override
   final String deskripsi;
   @override
-  @JsonKey(name: 'status_bayar')
+  @JsonKey(name: 'status_pembayaran')
   final String statusBayar;
   @override
   @JsonKey(name: 'tanggal_jatuh_tempo')
@@ -353,7 +353,7 @@ abstract class _TagihanModel extends TagihanModel {
       @JsonKey(name: 'tahun_akademik_id') required final int tahunAkademikId,
       @JsonKey(name: 'jumlah_tagihan') required final double jumlah,
       required final String deskripsi,
-      @JsonKey(name: 'status_bayar') required final String statusBayar,
+      @JsonKey(name: 'status_pembayaran') required final String statusBayar,
       @JsonKey(name: 'tanggal_jatuh_tempo')
       required final String tanggalJatuhTempo,
       @JsonKey(name: 'tanggal_bayar') final String? tanggalBayar,
@@ -379,7 +379,7 @@ abstract class _TagihanModel extends TagihanModel {
   @override
   String get deskripsi;
   @override
-  @JsonKey(name: 'status_bayar')
+  @JsonKey(name: 'status_pembayaran')
   String get statusBayar;
   @override
   @JsonKey(name: 'tanggal_jatuh_tempo')
