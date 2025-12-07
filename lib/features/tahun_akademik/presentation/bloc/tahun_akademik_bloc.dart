@@ -16,6 +16,7 @@ class TahunAkademikBloc extends Bloc<TahunAkademikEvent, TahunAkademikState> {
   TahunAkademikBloc({required this.repository})
       : super(TahunAkademikInitial()) {
     on<LoadTahunAkademikList>(_onLoadTahunAkademikList);
+    on<GetActiveTahunAkademik>(_onGetActiveTahunAkademik);
     on<CreateTahunAkademik>(_onCreateTahunAkademik);
     on<UpdateTahunAkademik>(_onUpdateTahunAkademik);
     on<DeleteTahunAkademik>(_onDeleteTahunAkademik);
@@ -32,6 +33,20 @@ class TahunAkademikBloc extends Bloc<TahunAkademikEvent, TahunAkademikState> {
     result.fold(
       (failure) => emit(TahunAkademikError(_mapFailureToMessage(failure))),
       (tahunAkademikList) => emit(TahunAkademikLoaded(tahunAkademikList)),
+    );
+  }
+
+  Future<void> _onGetActiveTahunAkademik(
+    GetActiveTahunAkademik event,
+    Emitter<TahunAkademikState> emit,
+  ) async {
+    emit(TahunAkademikLoading());
+
+    final result = await repository.getActiveTahunAkademik();
+
+    result.fold(
+      (failure) => emit(TahunAkademikError(_mapFailureToMessage(failure))),
+      (tahunAkademik) => emit(ActiveTahunAkademikLoaded(tahunAkademik)),
     );
   }
 

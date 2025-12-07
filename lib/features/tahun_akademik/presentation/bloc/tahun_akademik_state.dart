@@ -20,6 +20,15 @@ class TahunAkademikLoaded extends TahunAkademikState {
   List<Object?> get props => [tahunAkademikList];
 }
 
+class ActiveTahunAkademikLoaded extends TahunAkademikState {
+  final TahunAkademikModel tahunAkademik;
+
+  const ActiveTahunAkademikLoaded(this.tahunAkademik);
+
+  @override
+  List<Object?> get props => [tahunAkademik];
+}
+
 class TahunAkademikOperationSuccess extends TahunAkademikState {
   final String message;
 

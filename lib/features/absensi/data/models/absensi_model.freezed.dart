@@ -213,8 +213,8 @@ class _$AbsensiModelImpl implements _AbsensiModel {
       {@JsonKey(name: 'absensi_id') this.absensiId,
       @JsonKey(name: 'krs_id') required this.krsId,
       @JsonKey(name: 'pertemuan_ke') required this.pertemuanKe,
-      required this.tanggal,
-      @JsonKey(name: 'status_kehadiran') required this.statusKehadiran,
+      this.tanggal = '-',
+      @JsonKey(name: 'status_kehadiran') this.statusKehadiran = '-',
       this.latitude,
       this.longitude,
       @JsonKey(name: 'akurasi_lokasi') this.akurasiLokasi,
@@ -233,6 +233,7 @@ class _$AbsensiModelImpl implements _AbsensiModel {
   @JsonKey(name: 'pertemuan_ke')
   final int pertemuanKe;
   @override
+  @JsonKey()
   final String tanggal;
   @override
   @JsonKey(name: 'status_kehadiran')
@@ -299,8 +300,8 @@ abstract class _AbsensiModel implements AbsensiModel {
       {@JsonKey(name: 'absensi_id') final int? absensiId,
       @JsonKey(name: 'krs_id') required final int krsId,
       @JsonKey(name: 'pertemuan_ke') required final int pertemuanKe,
-      required final String tanggal,
-      @JsonKey(name: 'status_kehadiran') required final String statusKehadiran,
+      final String tanggal,
+      @JsonKey(name: 'status_kehadiran') final String statusKehadiran,
       final double? latitude,
       final double? longitude,
       @JsonKey(name: 'akurasi_lokasi') final double? akurasiLokasi,

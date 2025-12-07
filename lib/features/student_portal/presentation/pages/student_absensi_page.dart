@@ -7,6 +7,10 @@ import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../absensi/presentation/bloc/absensi_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
+// import '../../../tahun_akademik/presentation/bloc/tahun_akademik_bloc.dart';
+// import '../../../tahun_akademik/data/models/tahun_akademik_model.dart';
+// import '../../../tahun_akademik/presentation/bloc/tahun_akademik_event.dart';
+// import '../../../tahun_akademik/presentation/bloc/tahun_akademik_state.dart';
 
 class StudentAbsensiPage extends StatelessWidget {
   const StudentAbsensiPage({super.key});
@@ -21,6 +25,9 @@ class StudentAbsensiPage extends StatelessWidget {
         BlocProvider(
           create: (context) => GetIt.I<AbsensiBloc>(),
         ),
+        // BlocProvider(
+        //   create: (context) => GetIt.I<TahunAkademikBloc>()..add(const GetActiveTahunAkademik()),
+        // ),
       ],
       child: const _AbsensiPageContent(),
     );
@@ -35,99 +42,102 @@ class _AbsensiPageContent extends StatelessWidget {
     return BlocListener<JadwalBloc, JadwalState>(
       listener: (context, state) {
         if (state.status == JadwalStatus.success && state.jadwalList.isNotEmpty) {
-          // Attempt to get stats using filtered year or just default
-          context.read<AbsensiBloc>().add(const LoadAbsensiStats());
+           context.read<AbsensiBloc>().add(const LoadAbsensiStats());
         } else if (state.status == JadwalStatus.success && state.jadwalList.isEmpty) {
-             context.read<AbsensiBloc>().add(const LoadAbsensiStats());
+           context.read<AbsensiBloc>().add(const LoadAbsensiStats());
         }
       },
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: const Text('Absensi'),
-        actions: [
-          BlocBuilder<JadwalBloc, JadwalState>(
-            builder: (context, state) {
-              return IconButton(
-                icon: const Icon(Icons.refresh),
-                onPressed: state.status == JadwalStatus.loading
-                    ? null
-                    : () {
-                          context.read<JadwalBloc>().add(const LoadJadwal());
-                          // Absensi load will be triggered by listener
-                      },
-              );
-            },
+          elevation: 0,
+          backgroundColor: Colors.white,
+          title: const Text(
+            'Absensi',
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
           ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-            context.read<JadwalBloc>().add(const LoadJadwal());
-            // Absensi load will be triggered by listener
-            await Future.delayed(const Duration(seconds: 1));
-        },
-        child: ListView(
-          padding: EdgeInsets.all(16.w),
-          children: [
-            // Stats Card
-            BlocBuilder<AbsensiBloc, AbsensiState>(
-              builder: (context, state) {
-                if (state is AbsensiStatsLoaded) {
-                  return _AbsensiStatsCard(stats: state.stats);
-                }
-                if (state is AbsensiFailure) {
-                  return Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(16.w),
-                      child: Text(
-                        state.message,
-                        style: TextStyle(color: Colors.red, fontSize: 14.sp),
-                      ),
-                    ),
-                  );
-                }
-                return Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(32.w),
-                    child: const Center(child: CircularProgressIndicator()),
-                  ),
-                );
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh, color: Colors.blue),
+              onPressed: () {
+                context.read<JadwalBloc>().add(const LoadJadwal());
+                // context.read<TahunAkademikBloc>().add(const GetActiveTahunAkademik());
               },
             ),
-            
-            SizedBox(height: 20.h),
-            
-            // Section Header
-            Row(
-              children: [
-                Container(
-                  width: 4.w,
-                  height: 24.h,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
+          ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: () async {
+            context.read<JadwalBloc>().add(const LoadJadwal());
+            // context.read<TahunAkademikBloc>().add(const GetActiveTahunAkademik());
+            await Future.delayed(const Duration(seconds: 1));
+          },
+          child: ListView(
+            padding: EdgeInsets.all(16.w),
+            children: [
+              // Stats Card
+              BlocBuilder<AbsensiBloc, AbsensiState>(
+                builder: (context, state) {
+                  if (state is AbsensiStatsLoaded) {
+                    return _AbsensiStatsCard(stats: state.stats);
+                  }
+                  if (state is AbsensiFailure) {
+                    // Temporarily hide or show friendly error if "Invalid mahasiswa_id"
+                    // But we want to fix it. If it still fails, user will see the error.
+                    return Card(
+                      color: Colors.red.shade50,
+                      child: Padding(
+                        padding: EdgeInsets.all(16.w),
+                        child: Text(
+                          state.message,
+                          style: TextStyle(color: Colors.red, fontSize: 14.sp),
+                        ),
+                      ),
+                    );
+                  }
+                  return Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(32.w),
+                      child: const Center(child: CircularProgressIndicator()),
                     ),
-                    borderRadius: BorderRadius.circular(2),
+                  );
+                },
+              ),
+              
+              SizedBox(height: 20.h),
+              
+              // Section Header
+              Row(
+                children: [
+                  Container(
+                    width: 4.w,
+                    height: 24.h,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
-                ),
-                SizedBox(width: 12.w),
-                Text(
-                  'Daftar Mata Kuliah (Jadwal)',
-                  style: TextStyle(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF1F2937),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Text(
+                      'Daftar Mata Kuliah (Jadwal)',
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF1F2937),
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            
-            SizedBox(height: 16.h),
-            
-            // Course List from Jadwal
+                ],
+              ),
+              
+              SizedBox(height: 16.h),
+        // ... rest of list uses JadwalBloc
             BlocBuilder<JadwalBloc, JadwalState>(
               builder: (context, state) {
                 if (state.status == JadwalStatus.loading) {

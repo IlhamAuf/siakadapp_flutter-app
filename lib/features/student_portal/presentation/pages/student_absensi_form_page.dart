@@ -11,6 +11,7 @@ import '../../../absensi/domain/entities/absensi.dart';
 import '../../../absensi/presentation/bloc/absensi_bloc.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../jadwal/data/models/jadwal_model.dart';
 
 class StudentAbsensiFormPage extends StatefulWidget {
   final int krsId;
@@ -157,12 +158,27 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                         ),
                       ),
                       SizedBox(height: 4.h),
-                      Text(
-                        widget.krs.kelas?.mataKuliah?.namaMk ?? '-',
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      Builder(
+                        builder: (context) {
+                          String mkName = '-';
+                          try {
+                            if (widget.krs is JadwalModel) {
+                                mkName = (widget.krs as JadwalModel).mataKuliah;
+                            } else {
+                                mkName = widget.krs.kelas?.mataKuliah?.namaMk ?? '-';
+                            }
+                          } catch (e) {
+                            mkName = '-';
+                          }
+                          
+                          return Text(
+                            mkName,
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          );
+                        }
                       ),
                       SizedBox(height: 24.h),
                     ],
