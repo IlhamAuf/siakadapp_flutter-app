@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Quick action card for dashboard shortcuts
+/// Quick action card for dashboard shortcuts - Minimalist Widget Style
 class QuickActionCard extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -18,7 +18,7 @@ class QuickActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = color ?? Theme.of(context).primaryColor;
+    final themeColor = color ?? Theme.of(context).primaryColor;
 
     return Material(
       color: Colors.transparent,
@@ -27,19 +27,12 @@ class QuickActionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                cardColor.withOpacity(0.8),
-                cardColor,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: cardColor.withOpacity(0.3),
-                blurRadius: 8,
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
             ],
@@ -48,16 +41,23 @@ class QuickActionCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                color: Colors.white,
-                size: 28.sp,
+              Container(
+                padding: EdgeInsets.all(8.w),
+                decoration: BoxDecoration(
+                  color: themeColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  icon,
+                  color: themeColor,
+                  size: 24.sp,
+                ),
               ),
               SizedBox(height: 8.h),
               Text(
                 label,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: Colors.black87,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
                 ),

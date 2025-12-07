@@ -35,14 +35,24 @@ import '../../features/student_portal/presentation/pages/student_berita_page.dar
 import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
+import '../../features/student_portal/presentation/pages/student_settings_page.dart';
+import '../../features/student_portal/presentation/pages/student_main_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_main_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_dashboard_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_jadwal_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_jadwal_form_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_tugas_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_tugas_list_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_tugas_form_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_tugas_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_grading_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_profile_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_perwalian_page.dart';
+import '../../features/student_portal/presentation/pages/student_absensi_detail_page.dart';
+import '../../features/student_portal/presentation/pages/student_absensi_form_page.dart';
+
+
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -194,104 +204,157 @@ class AppRouter {
           ),
         ],
       ),
+      // KRS route without bottom navigation
       GoRoute(
-        path: '/student',
-        builder: (context, state) => const StudentDashboardPage(),
+        path: '/student/krs',
+        builder: (context, state) => const StudentKrsPage(),
+      ),
+      // Settings route without bottom navigation
+      GoRoute(
+        path: '/student/settings',
+        builder: (context, state) => const StudentSettingsPage(),
+      ),
+      ShellRoute(
+        builder: (context, state, child) => StudentMainPage(child: child),
         routes: [
           GoRoute(
-            path: 'krs',
-            builder: (context, state) => const StudentKrsPage(),
-          ),
-          GoRoute(
-            path: 'jadwal',
-            builder: (context, state) => const StudentJadwalPage(),
-          ),
-          GoRoute(
-            path: 'nilai',
-            builder: (context, state) => const StudentNilaiPage(),
-          ),
-          GoRoute(
-            path: 'tagihan',
-            builder: (context, state) => const StudentTagihanPage(),
-          ),
-          GoRoute(
-            path: 'berita',
-            builder: (context, state) => const StudentBeritaPage(),
-          ),
-          GoRoute(
-            path: 'absensi',
-            builder: (context, state) => const StudentAbsensiPage(),
-          ),
-          GoRoute(
-            path: 'profile',
-            builder: (context, state) => const StudentProfilePage(),
+            path: '/student',
+            builder: (context, state) => const StudentDashboardPage(),
             routes: [
               GoRoute(
-                path: 'edit',
-                builder: (context, state) => const StudentProfileEditPage(),
+                path: 'jadwal',
+                builder: (context, state) => const StudentJadwalPage(),
+              ),
+              GoRoute(
+                path: 'nilai',
+                builder: (context, state) => const StudentNilaiPage(),
+              ),
+              GoRoute(
+                path: 'tagihan',
+                builder: (context, state) => const StudentTagihanPage(),
+              ),
+              GoRoute(
+                path: 'berita',
+                builder: (context, state) => const StudentBeritaPage(),
+              ),
+              GoRoute(
+                path: 'absensi',
+                builder: (context, state) => const StudentAbsensiPage(),
+                routes: [
+                  GoRoute(
+                    path: 'detail/:krsId',
+                    builder: (context, state) {
+                      final krsId = state.pathParameters['krsId']!;
+                      final krs = state.extra;
+                      return StudentAbsensiDetailPage(krsId: krsId, krs: krs);
+                    },
+                    routes: [
+                      GoRoute(
+                        path: 'form',
+                        builder: (context, state) {
+                          final krsId = state.pathParameters['krsId']!;
+                          final krs = state.extra;
+                          return StudentAbsensiFormPage(krsId: int.parse(krsId), krs: krs);
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'profile',
+                builder: (context, state) => const StudentProfilePage(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) => const StudentProfileEditPage(),
+                  ),
+                ],
+              ),
+
+            ],
+          ),
+        ],
+      ),
+      // Dosen routes WITH bottom navigation
+      ShellRoute(
+        builder: (context, state, child) => DosenMainPage(child: child),
+        routes: [
+          GoRoute(
+            path: '/dosen',
+            builder: (context, state) => const DosenDashboardPage(),
+            routes: [
+              GoRoute(
+                path: 'jadwal',
+                builder: (context, state) => const DosenJadwalPage(),
+              ),
+              GoRoute(
+                path: 'nilai',
+                builder: (context, state) => const DosenNilaiPage(),
+              ),
+              GoRoute(
+                path: 'profile',
+                builder: (context, state) => const DosenProfilePage(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      // Dosen routes WITHOUT bottom navigation (separate routes)
+      GoRoute(
+        path: '/dosen/jadwal/create',
+        builder: (context, state) => const DosenJadwalFormPage(),
+      ),
+      GoRoute(
+        path: '/dosen/tugas',
+        builder: (context, state) => const DosenTugasPage(),
+        routes: [
+          GoRoute(
+            path: ':kelasId',
+            builder: (context, state) {
+              final kelasId = int.parse(state.pathParameters['kelasId']!);
+              final kelas = state.extra as Kelas?;
+              return DosenTugasListPage(kelasId: kelasId, kelas: kelas);
+            },
+            routes: [
+              GoRoute(
+                path: 'create',
+                builder: (context, state) {
+                  final kelasId = int.parse(state.pathParameters['kelasId']!);
+                  final kelas = state.extra as Kelas?;
+                  return DosenTugasFormPage(kelasId: kelasId, kelas: kelas);
+                },
               ),
             ],
           ),
         ],
       ),
       GoRoute(
-        path: '/dosen',
-        builder: (context, state) => const DosenDashboardPage(),
+        path: '/dosen/nilai/:kelasId',
+        builder: (context, state) {
+          final kelasId = int.parse(state.pathParameters['kelasId']!);
+          return DosenNilaiTugasPage(kelasId: kelasId);
+        },
         routes: [
           GoRoute(
-            path: 'jadwal',
-            builder: (context, state) => const DosenJadwalPage(),
-            routes: [
-              GoRoute(
-                path: 'create',
-                builder: (context, state) => const DosenJadwalFormPage(),
-              ),
-            ],
-          ),
-          GoRoute(
-            path: 'tugas',
-            builder: (context, state) => const Scaffold(
-              body: Center(child: Text('Tugas - Coming Soon')),
-            ),
-          ),
-          GoRoute(
-            path: 'nilai',
-            builder: (context, state) => const DosenNilaiPage(),
-            routes: [
-              GoRoute(
-                path: ':kelasId',
-                builder: (context, state) {
-                  final kelasId = int.parse(state.pathParameters['kelasId']!);
-                  return DosenNilaiTugasPage(kelasId: kelasId);
-                },
-                routes: [
-                  GoRoute(
-                    path: ':tugasId',
-                    builder: (context, state) {
-                      final kelasId = int.parse(state.pathParameters['kelasId']!);
-                      final tugasId = int.parse(state.pathParameters['tugasId']!);
-                      return DosenGradingPage(kelasId: kelasId, tugasId: tugasId);
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-          GoRoute(
-            path: 'perwalian',
-            builder: (context, state) => const DosenPerwalianPage(),
-          ),
-          GoRoute(
-            path: 'mahasiswa',
-            builder: (context, state) => const Scaffold(
-              body: Center(child: Text('Daftar Mahasiswa - Coming Soon')),
-            ),
-          ),
-          GoRoute(
-            path: 'profile',
-            builder: (context, state) => const DosenProfilePage(),
+            path: ':tugasId',
+            builder: (context, state) {
+              final kelasId = int.parse(state.pathParameters['kelasId']!);
+              final tugasId = int.parse(state.pathParameters['tugasId']!);
+              return DosenGradingPage(kelasId: kelasId, tugasId: tugasId);
+            },
           ),
         ],
+      ),
+      GoRoute(
+        path: '/dosen/perwalian',
+        builder: (context, state) => const DosenPerwalianPage(),
+      ),
+      GoRoute(
+        path: '/dosen/mahasiswa',
+        builder: (context, state) => const Scaffold(
+          body: Center(child: Text('Daftar Mahasiswa - Coming Soon')),
+        ),
       ),
     ],
   );

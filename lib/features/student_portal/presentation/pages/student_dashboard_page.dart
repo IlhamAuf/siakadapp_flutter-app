@@ -6,6 +6,8 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
 import '../widgets/account_summary_card.dart';
+import '../widgets/productivity_card.dart';
+
 import '../widgets/quick_action_card.dart';
 import '../widgets/modern_menu_card.dart';
 
@@ -27,217 +29,396 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
-      body: SafeArea(
-        child: BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, authState) {
-            // Get student info from auth state
-            String studentName = 'Mahasiswa';
-            
-            if (authState is AuthSuccess) {
-              studentName = authState.user.namaLengkap;
-            }
+      backgroundColor: const Color(0xFFF8F9FD),
+      body: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, state) {
+          // Get student info from auth state
+          String studentName = 'Mahasiswa';
+          String nim = '-';
+          
+          if (state is AuthSuccess) {
+            studentName = state.user.namaLengkap;
+            // NIM would come from mahasiswa data, for now using email or placeholder
+            nim = '12345678'; // TODO: Fetch from mahasiswa profile
+          }
 
-            return CustomScrollView(
-              slivers: [
-                // App Bar
-                SliverAppBar(
-                  expandedHeight: 60.h,
-                  floating: true,
-                  backgroundColor: Colors.white,
-                  elevation: 0,
-                  title: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Halo! 👋',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          color: Colors.grey,
-                          fontWeight: FontWeight.normal,
-                        ),
+          return BlocBuilder<MahasiswaBloc, MahasiswaState>(
+            builder: (context, mahasiswaState) {
+              final profile = mahasiswaState.mahasiswaProfile;
+
+              return CustomScrollView(
+                slivers: [
+                  // Modern Gradient Header
+                  SliverAppBar(
+                    expandedHeight: 120.h,
+                    floating: false,
+                    pinned: true,
+                    automaticallyImplyLeading: false,
+                    backgroundColor: const Color(0xFF6366F1),
+                    elevation: 0,
+                    flexibleSpace: FlexibleSpaceBar(
+                      background: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          // Gradient Background
+                          Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Color(0xFF6366F1),
+                                  Color(0xFF8B5CF6),
+                                  Color(0xFFA855F7),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // Decorative circles
+                          Positioned(
+                            top: -80,
+                            right: -80,
+                            child: Container(
+                              width: 200.w,
+                              height: 200.w,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withOpacity(0.1),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            bottom: -50,
+                            left: -50,
+                            child: Container(
+                              width: 150.w,
+                              height: 150.w,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withOpacity(0.1),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        studentName,
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          color: Colors.black87,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      titlePadding: EdgeInsets.only(left: 16.w, bottom: 16.h),
+                      title: Row(
+                        children: [
+                          // Profile Photo
+                          Container(
+                            width: 48.w,
+                            height: 48.w,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 2.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: CircleAvatar(
+                              backgroundColor: Colors.white,
+                              backgroundImage: (profile?.fotoUrl != null && 
+                                  profile!.fotoUrl!.isNotEmpty)
+                                  ? NetworkImage(
+                                      'https://siakad.yusufsoftware.my.id${profile.fotoUrl}',
+                                    )
+                                  : null,
+                              child: (profile?.fotoUrl == null || 
+                                  profile!.fotoUrl!.isEmpty)
+                                  ? Icon(
+                                      Icons.person,
+                                      size: 24.sp,
+                                      color: const Color(0xFF6366F1),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          // Greeting Text
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Hallo,',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: Colors.white.withOpacity(0.9),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                Text(
+                                  studentName,
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    shadows: [
+                                      Shadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        offset: const Offset(0, 1),
+                                        blurRadius: 3,
+                                      ),
+                                    ],
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                    actions: [
+                      IconButton(
+                        icon: Container(
+                          padding: EdgeInsets.all(8.w),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.notifications_outlined,
+                            color: Colors.white,
+                            size: 20.sp,
+                          ),
+                        ),
+                        onPressed: () {
+                          // TODO: Navigate to notifications
+                        },
+                      ),
+                      IconButton(
+                        icon: Container(
+                          padding: EdgeInsets.all(8.w),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.logout,
+                            color: Colors.white,
+                            size: 20.sp,
+                          ),
+                        ),
+                        onPressed: () => _showLogoutDialog(context),
+                      ),
+                      SizedBox(width: 8.w),
                     ],
                   ),
-                  actions: [
-                    IconButton(
-                      icon: const Icon(Icons.notifications_outlined, color: Colors.black87),
-                      onPressed: () {
-                        // TODO: Navigate to notifications
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.logout, color: Colors.black87),
-                      onPressed: () => _showLogoutDialog(context),
-                    ),
-                  ],
-                ),
 
-                // Content
-                SliverList(
-                  delegate: SliverChildListDelegate([
-                    SizedBox(height: 16.h),
+              // Content
+              SliverList(
+                delegate: SliverChildListDelegate([
+                  SizedBox(height: 16.h),
 
-                    // Account Summary Card with Real Data
-                    BlocBuilder<MahasiswaBloc, MahasiswaState>(
-                      builder: (context, mahasiswaState) {
-                        final profile = mahasiswaState.mahasiswaProfile;
-                        final isLoading = mahasiswaState.status == MahasiswaStatus.loading;
-
-                        return AccountSummaryCard(
-                          studentName: studentName,
-                          nim: profile?.nim ?? '-',
-                          ipk: profile?.ipkKumulatif ?? 0.0,
-                          totalSks: profile?.totalSksLulus ?? 0,
-                          status: profile?.statusMahasiswa ?? 'Aktif',
-                          onProfileTap: () => context.go('/student/profile'),
-                        );
-                      },
+                    // Account Summary Card
+                    AccountSummaryCard(
+                      studentName: studentName,
+                      nim: profile?.nim ?? nim,
+                      ipk: profile?.ipkKumulatif ?? 0.0,
+                      totalSks: profile?.totalSksLulus ?? 0,
+                      status: profile?.statusMahasiswa ?? 'Aktif',
+                      onProfileTap: () => context.go('/student/profile'),
                     ),
 
-                    SizedBox(height: 24.h),
+                  SizedBox(height: 20.h),
 
-                    // Quick Actions Section
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Aksi Cepat',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                  // Productivity Card
+                  ProductivityCard(
+                    title: 'Semester ini berjalan lancar',
+                    subtitle: 'Bagus! Progres akademik kamu',
+                    progress: 0.80,
+                    onViewTask: () => context.go('/student/nilai'),
+                  ),
+
+                  SizedBox(height: 20.h),
+
+
+
+                  // Quick Actions Section
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 4.w,
+                              height: 24.h,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
                             ),
-                          ),
-                          SizedBox(height: 12.h),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.assignment,
-                                  label: 'KRS',
-                                  onTap: () => context.go('/student/krs'),
-                                  color: const Color(0xFF667eea),
-                                ),
+                            SizedBox(width: 12.w),
+                            Text(
+                              'Akses Cepat',
+                              style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF1F2937),
                               ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.calendar_today,
-                                  label: 'Jadwal',
-                                  onTap: () => context.go('/student/jadwal'),
-                                  color: const Color(0xFF5B86E5),
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.grade,
-                                  label: 'Nilai',
-                                  onTap: () => context.go('/student/nilai'),
-                                  color: const Color(0xFF36D1DC),
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: QuickActionCard(
-                                  icon: Icons.payment,
-                                  label: 'Tagihan',
-                                  onTap: () => context.go('/student/tagihan'),
-                                  color: const Color(0xFFFF6B6B),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    SizedBox(height: 32.h),
-
-                    // All Features Section
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Semua Fitur',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
                             ),
-                          ),
-                          SizedBox(height: 12.h),
-                          GridView.count(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 16.w,
-                            mainAxisSpacing: 16.h,
-                            childAspectRatio: 1.1,
-                            children: [
-                              ModernMenuCard(
+                          ],
+                        ),
+                        SizedBox(height: 16.h),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: QuickActionCard(
                                 icon: Icons.assignment,
-                                title: AppStrings.krs,
+                                label: 'KRS',
                                 onTap: () => context.go('/student/krs'),
-                                color: const Color(0xFF667eea),
+                                color: const Color(0xFF6366F1),
                               ),
-                              ModernMenuCard(
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
                                 icon: Icons.calendar_today,
-                                title: AppStrings.jadwal,
+                                label: 'Jadwal',
                                 onTap: () => context.go('/student/jadwal'),
-                                color: const Color(0xFF5B86E5),
+                                color: const Color(0xFF8B5CF6),
                               ),
-                              ModernMenuCard(
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
                                 icon: Icons.grade,
-                                title: AppStrings.nilai,
+                                label: 'Nilai',
                                 onTap: () => context.go('/student/nilai'),
-                                color: const Color(0xFF36D1DC),
+                                color: const Color(0xFF10B981),
                               ),
-                              ModernMenuCard(
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
                                 icon: Icons.payment,
-                                title: AppStrings.tagihan,
+                                label: 'Tagihan',
                                 onTap: () => context.go('/student/tagihan'),
-                                color: const Color(0xFFFF6B6B),
+                                color: const Color(0xFFF59E0B),
                               ),
-                              ModernMenuCard(
-                                icon: Icons.newspaper,
-                                title: AppStrings.berita,
-                                onTap: () => context.go('/student/berita'),
-                                color: const Color(0xFF4ECDC4),
-                              ),
-                              ModernMenuCard(
-                                icon: Icons.check_circle,
-                                title: AppStrings.absensi,
-                                onTap: () => context.go('/student/absensi'),
-                                color: const Color(0xFFFFBE0B),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
+                  ),
 
-                    SizedBox(height: 32.h),
-                  ]),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
+                  SizedBox(height: 20.h),
+
+                  // All Features Section
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 4.w,
+                              height: 24.h,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Text(
+                              'Semua Fitur',
+                              style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF1F2937),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16.h),
+                        Column(
+                          children: [
+                            _HamburgerMenuItem(
+                              icon: Icons.assignment,
+                              title: AppStrings.krs,
+                              subtitle: 'Kelola Kartu Rencana Studi',
+                              onTap: () => context.go('/student/krs'),
+                              gradientColors: const [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                            ),
+                            SizedBox(height: 12.h),
+                            _HamburgerMenuItem(
+                              icon: Icons.calendar_today,
+                              title: AppStrings.jadwal,
+                              subtitle: 'Lihat Jadwal Kuliah',
+                              onTap: () => context.go('/student/jadwal'),
+                              gradientColors: const [Color(0xFF8B5CF6), Color(0xFFA855F7)],
+                            ),
+                            SizedBox(height: 12.h),
+                            _HamburgerMenuItem(
+                              icon: Icons.grade,
+                              title: AppStrings.nilai,
+                              subtitle: 'Cek Nilai & Transkrip',
+                              onTap: () => context.go('/student/nilai'),
+                              gradientColors: const [Color(0xFF10B981), Color(0xFF059669)],
+                            ),
+                            SizedBox(height: 12.h),
+                            _HamburgerMenuItem(
+                              icon: Icons.payment,
+                              title: AppStrings.tagihan,
+                              subtitle: 'Pembayaran & Tagihan',
+                              onTap: () => context.go('/student/tagihan'),
+                              gradientColors: const [Color(0xFFF59E0B), Color(0xFFD97706)],
+                            ),
+                            SizedBox(height: 12.h),
+                            _HamburgerMenuItem(
+                              icon: Icons.newspaper,
+                              title: AppStrings.berita,
+                              subtitle: 'Berita & Pengumuman',
+                              onTap: () => context.go('/student/berita'),
+                              gradientColors: const [Color(0xFF06B6D4), Color(0xFF0891B2)],
+                            ),
+                            SizedBox(height: 12.h),
+                            _HamburgerMenuItem(
+                              icon: Icons.check_circle,
+                              title: AppStrings.absensi,
+                              subtitle: 'Rekap Kehadiran',
+                              onTap: () => context.go('/student/absensi'),
+                              gradientColors: const [Color(0xFFEC4899), Color(0xFFDB2777)],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Add extra padding at bottom for floating navbar
+                  SizedBox(height: 100.h),
+                ]),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  ),
     );
   }
 
@@ -245,12 +426,18 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
         title: const Text(AppStrings.logout),
         content: const Text(AppStrings.logoutConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text(AppStrings.cancel),
+            child: Text(
+              AppStrings.cancel,
+              style: TextStyle(color: const Color(0xFF718096)),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -258,9 +445,129 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
               context.read<AuthBloc>().add(LogoutRequested());
               context.go('/login');
             },
-            child: const Text(AppStrings.logout),
+            child: Text(
+              AppStrings.logout,
+              style: TextStyle(color: const Color(0xFF5B86E5)),
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// Hamburger Menu Item Widget
+class _HamburgerMenuItem extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final List<Color> gradientColors;
+
+  const _HamburgerMenuItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    required this.gradientColors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.white, Colors.grey.shade50],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16.r),
+          child: Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Row(
+              children: [
+                // Icon with gradient background
+                Container(
+                  width: 56.w,
+                  height: 56.w,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: gradientColors,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(14.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: gradientColors.first.withOpacity(0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    icon,
+                    color: Colors.white,
+                    size: 28.sp,
+                  ),
+                ),
+                SizedBox(width: 16.w),
+                // Title and subtitle
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF1F2937),
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: const Color(0xFF6B7280),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                // Arrow icon
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: gradientColors.first.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16.sp,
+                    color: gradientColors.first,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

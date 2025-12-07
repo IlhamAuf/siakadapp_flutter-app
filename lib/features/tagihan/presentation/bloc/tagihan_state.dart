@@ -1,40 +1,43 @@
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/tagihan.dart';
 
-abstract class TagihanState extends Equatable {
-  const TagihanState();
+enum TagihanStatus { initial, loading, success, failure }
 
-  @override
-  List<Object> get props => [];
-}
-
-class TagihanInitial extends TagihanState {}
-
-class TagihanLoading extends TagihanState {}
-
-class TagihanLoaded extends TagihanState {
+class TagihanState extends Equatable {
+  final TagihanStatus status;
   final List<Tagihan> tagihanList;
+  final List<PembayaranHistory> historyList;
+  final String? message;
 
-  const TagihanLoaded(this.tagihanList);
+  const TagihanState({
+    this.status = TagihanStatus.initial,
+    this.tagihanList = const [],
+    this.historyList = const [],
+    this.message,
+  });
+
+  TagihanState copyWith({
+    TagihanStatus? status,
+    List<Tagihan>? tagihanList,
+    List<PembayaranHistory>? historyList,
+    String? message,
+  }) {
+    return TagihanState(
+      status: status ?? this.status,
+      tagihanList: tagihanList ?? this.tagihanList,
+      historyList: historyList ?? this.historyList,
+      message: message ?? this.message,
+    );
+  }
+
+  double get totalTagihan => tagihanList.fold(0, (sum, item) => sum + item.jumlah);
+  double get totalDibayar => tagihanList
+      .where((item) => item.statusBayar == 'Lunas')
+      .fold(0, (sum, item) => sum + item.jumlah);
+  double get totalBelumDibayar => tagihanList
+      .where((item) => item.statusBayar != 'Lunas')
+      .fold(0, (sum, item) => sum + item.jumlah);
 
   @override
-  List<Object> get props => [tagihanList];
-}
-
-class TagihanSuccess extends TagihanState {
-  final String message;
-
-  const TagihanSuccess(this.message);
-
-  @override
-  List<Object> get props => [message];
-}
-
-class TagihanError extends TagihanState {
-  final String message;
-
-  const TagihanError(this.message);
-
-  @override
-  List<Object> get props => [message];
+  List<Object?> get props => [status, tagihanList, historyList, message];
 }

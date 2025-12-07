@@ -14,7 +14,7 @@ class MataKuliahModel with _$MataKuliahModel {
     @JsonKey(name: 'nama_mk') required String namaMk,
     required int sks,
     @JsonKey(name: 'semester_wajib') required int semesterWajib,
-    @JsonKey(name: 'tipe_mk') required String tipeMk,
+    @JsonKey(name: 'tipe_mk') String? tipeMk,
     String? deskripsi,
     @JsonKey(name: 'nama_kurikulum') String? namaKurikulum,
   }) = _MataKuliahModel;

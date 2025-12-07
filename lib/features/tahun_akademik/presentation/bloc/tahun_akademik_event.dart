@@ -9,6 +9,10 @@ abstract class TahunAkademikEvent extends Equatable {
 
 class LoadTahunAkademikList extends TahunAkademikEvent {}
 
+class GetActiveTahunAkademik extends TahunAkademikEvent {
+  const GetActiveTahunAkademik();
+}
+
 class CreateTahunAkademik extends TahunAkademikEvent {
   final String kodeTahun;
   final String namaTahun;

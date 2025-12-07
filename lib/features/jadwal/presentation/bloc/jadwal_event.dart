@@ -7,4 +7,6 @@ abstract class JadwalEvent extends Equatable {
   List<Object> get props => [];
 }
 
-class LoadJadwal extends JadwalEvent {}
+class LoadJadwal extends JadwalEvent {
+  const LoadJadwal();
+}

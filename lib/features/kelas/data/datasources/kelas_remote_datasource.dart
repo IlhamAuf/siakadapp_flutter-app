@@ -18,6 +18,9 @@ abstract class KelasRemoteDataSource {
     @Query('per_page') int? perPage,
   });
 
+  @GET('/my/kelas')
+  Future<ApiResponse<List<KelasModel>>> getStudentKelas();
+
   @GET('/kelas/{id}')
   Future<ApiResponse<KelasModel>> getKelasById(@Path('id') int id);
 

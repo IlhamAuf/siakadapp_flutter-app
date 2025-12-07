@@ -7,11 +7,15 @@ part 'absensi_model.g.dart';
 @freezed
 class AbsensiModel with _$AbsensiModel {
   const factory AbsensiModel({
+    @JsonKey(name: 'absensi_id') int? absensiId,
     @JsonKey(name: 'krs_id') required int krsId,
     @JsonKey(name: 'pertemuan_ke') required int pertemuanKe,
-    required double latitude,
-    required double longitude,
-    @JsonKey(name: 'foto_url') required String fotoUrl,
+    @Default('-') String tanggal,
+    @JsonKey(name: 'status_kehadiran') @Default('-') String statusKehadiran,
+    double? latitude,
+    double? longitude,
+    @JsonKey(name: 'akurasi_lokasi') double? akurasiLokasi,
+    @JsonKey(name: 'foto_url') String? fotoUrl,
   }) = _AbsensiModel;
 
   factory AbsensiModel.fromJson(Map<String, dynamic> json) =>
@@ -20,10 +24,51 @@ class AbsensiModel with _$AbsensiModel {
 
 extension AbsensiModelX on AbsensiModel {
   Absensi toEntity() => Absensi(
+        absensiId: absensiId,
         krsId: krsId,
         pertemuanKe: pertemuanKe,
+        tanggal: tanggal,
+        statusKehadiran: statusKehadiran,
         latitude: latitude,
         longitude: longitude,
+        akurasiLokasi: akurasiLokasi,
         fotoUrl: fotoUrl,
       );
+}
+
+@freezed
+class AbsensiStatsModel with _$AbsensiStatsModel {
+  const factory AbsensiStatsModel({
+    @Default(0) int totalAbsensi,
+    @Default(0) int totalHadir,
+    @Default(0) int totalIzin,
+    @Default(0) int totalSakit,
+    @Default(0) int totalAlpha,
+    @Default(0.0) double persentaseKehadiran,
+  }) = _AbsensiStatsModel;
+
+  factory AbsensiStatsModel.fromJson(Map<String, dynamic> json) =>
+      _$AbsensiStatsModelFromJson(json);
+}
+
+@freezed
+class AbsensiResponse with _$AbsensiResponse {
+  const factory AbsensiResponse({
+    required String message,
+    required List<AbsensiModel> data,
+  }) = _AbsensiResponse;
+
+  factory AbsensiResponse.fromJson(Map<String, dynamic> json) =>
+      _$AbsensiResponseFromJson(json);
+}
+
+@freezed
+class AbsensiStatsResponse with _$AbsensiStatsResponse {
+  const factory AbsensiStatsResponse({
+    required String message,
+    required AbsensiStatsModel data,
+  }) = _AbsensiStatsResponse;
+
+  factory AbsensiStatsResponse.fromJson(Map<String, dynamic> json) =>
+      _$AbsensiStatsResponseFromJson(json);
 }

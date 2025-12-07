@@ -92,3 +92,27 @@ class CreateJadwal extends DosenEvent {
   @override
   List<Object> get props => [kelasId, hari, jamMulai, jamSelesai, ruangan];
 }
+
+class CreateTugas extends DosenEvent {
+  final int kelasId;
+  final String judul;
+  final String deskripsi;
+  final String jenis;
+  final String deadline;
+  final String fileSoal;
+  final int dibuatOleh;
+
+  const CreateTugas({
+    required this.kelasId,
+    required this.judul,
+    required this.deskripsi,
+    required this.jenis,
+    required this.deadline,
+    required this.fileSoal,
+    required this.dibuatOleh,
+  });
+
+  @override
+  List<Object> get props => [kelasId, judul, deskripsi, jenis, deadline, fileSoal, dibuatOleh];
+}
+

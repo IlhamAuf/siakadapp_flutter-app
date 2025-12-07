@@ -1,0 +1,37 @@
+*   [33m57e18c8[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mrizal[m[33m, [m[1;31morigin/rizal[m[33m, [m[1;31morigin/fitur/rizal_dashboard[m[33m, [m[1;32mfitur/rizal_dashboard[m[33m)[m fix tampilan
+[31m|[m[32m\[m  
+[31m|[m *   [33m9b24012[m[33m ([m[1;31morigin/barita[m[33m, [m[1;32mbarita[m[33m)[m Merge pull request #2 from FallCatsinSeng/main
+[31m|[m [33m|[m[34m\[m  
+[31m|[m * [34m\[m   [33mad031aa[m Merge pull request #1 from FallCatsinSeng/fitur/rizal_dashboard
+[31m|[m [35m|[m[36m\[m [34m\[m  
+* [35m|[m [36m\[m [34m\[m   [33m72899d6[m ✅ fix merge conflict
+[1;31m|[m[34m\[m [35m\[m [36m\[m [34m\[m  
+[1;31m|[m [34m|[m [35m|[m[34m_[m[36m|[m[34m/[m  
+[1;31m|[m [34m|[m[34m/[m[35m|[m [36m|[m   
+[1;31m|[m * [35m|[m [36m|[m [33m99023a2[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m fixing membuat jadwal dari dosen
+[1;31m|[m * [35m|[m [36m|[m [33mc842913[m fixing
+[1;31m|[m * [35m|[m [36m|[m [33m573fddb[m full fixing wo
+[1;31m|[m * [35m|[m [36m|[m [33m3df39e7[m fixing mahasiswa
+* [1;32m|[m [35m|[m [36m|[m [33me1e9fda[m update tampilan
+[36m|[m [1;32m|[m[36m_[m[35m|[m[36m/[m  
+[36m|[m[36m/[m[1;32m|[m [35m|[m   
+* [1;32m|[m [35m|[m [33m60cb2ec[m ini test doang
+[1;32m|[m[1;32m/[m [35m/[m  
+* [35m|[m [33mc43c713[m[33m ([m[1;32mmain[m[33m)[m feat: register mahasiswa,absensi,dan foto profile
+* [35m|[m [33m956d12e[m feat: Implement initial student portal pages, login functionality with role-based routing, and core application routing.
+* [35m|[m [33mcedd305[m feat: Implement KrsRepository for managing KRS data with data hydration and error handling.
+* [35m|[m [33m56085b3[m feat: add Kelas remote data source and Krs repository with data hydration logic
+* [35m|[m [33mb1974b8[m feat: Add comprehensive API response documentation and implement new data models, data sources, and repositories for various features.
+[35m|[m[35m/[m  
+* [33me0be722[m feat:update fitur berita
+* [33m294d6c0[m feat : fixing berita
+* [33m571bd40[m feet:fixing
+* [33mc70e359[m feet: Fix pagination
+* [33me6dba72[m feat: fitur search dan penambahan berita,absensi dan fix krs
+* [33m98b5c5d[m problem
+* [33m41b3117[m feat: Implement Pembayaran and KRS features, including their UI, bloc, and data layers.
+* [33m7eb7cad[m feat: Add initial implementation of data, domain, and presentation layers for multiple core modules.
+* [33mcb12a70[m feat: Implement initial Siakadapp Flutter project structure including core components and various academic features.
+* [33m7622aff[m feat: Implement initial data, domain, and presentation layers for multiple academic modules including core DI and networking setup.
+* [33m08af7b5[m feat: Add initial login page with form validation and bloc integration.
+* [33md9035f5[m first commit

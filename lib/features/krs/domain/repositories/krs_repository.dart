@@ -9,4 +9,7 @@ abstract class KrsRepository {
   Future<Either<Failure, Krs>> createKrs(Krs krs);
   Future<Either<Failure, Krs>> approveKrs(int id, String statusPersetujuan, bool disetujuiOlehDosenPa);
   Future<Either<Failure, void>> deleteKrs(int id);
+  Future<Either<Failure, List<Krs>>> getStudentKrs(int mahasiswaId);
+  Future<Either<Failure, Krs>> createStudentKrs(Krs krs);
+  Future<Either<Failure, void>> deleteStudentKrs(int id);
 }

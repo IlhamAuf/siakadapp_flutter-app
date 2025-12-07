@@ -1,43 +1,60 @@
 import 'package:equatable/equatable.dart';
-import '../../../../features/mahasiswa/domain/entities/mahasiswa.dart';
-import '../../../../features/tahun_akademik/domain/entities/tahun_akademik.dart';
 
 class Tagihan extends Equatable {
   final int tagihanId;
-  final int mahasiswaId;
-  final int tahunAkademikId;
-  final double jumlahTagihan;
-  final String deskripsi;
-  final String tanggalTerbit;
-  final String tanggalJatuhTempo;
-  final String statusPembayaran;
-  final Mahasiswa? mahasiswa;
-  final TahunAkademik? tahunAkademik;
+  final String jenisTagihan;
+  final String semester;
+  final double jumlah;
+  final String statusBayar;
+  final DateTime tanggalJatuhTempo;
+  final DateTime? tanggalBayar;
 
   const Tagihan({
     required this.tagihanId,
-    required this.mahasiswaId,
-    required this.tahunAkademikId,
-    required this.jumlahTagihan,
-    required this.deskripsi,
-    required this.tanggalTerbit,
+    required this.jenisTagihan,
+    required this.semester,
+    required this.jumlah,
+    required this.statusBayar,
     required this.tanggalJatuhTempo,
-    required this.statusPembayaran,
-    this.mahasiswa,
-    this.tahunAkademik,
+    this.tanggalBayar,
   });
 
   @override
   List<Object?> get props => [
         tagihanId,
-        mahasiswaId,
-        tahunAkademikId,
-        jumlahTagihan,
-        deskripsi,
-        tanggalTerbit,
+        jenisTagihan,
+        semester,
+        jumlah,
+        statusBayar,
         tanggalJatuhTempo,
-        statusPembayaran,
-        mahasiswa,
-        tahunAkademik,
+        tanggalBayar,
+      ];
+}
+
+class PembayaranHistory extends Equatable {
+  final int pembayaranId;
+  final int tagihanId;
+  final double jumlahBayar;
+  final String metodeBayar;
+  final DateTime tanggalBayar;
+  final String? buktiUrl;
+
+  const PembayaranHistory({
+    required this.pembayaranId,
+    required this.tagihanId,
+    required this.jumlahBayar,
+    required this.metodeBayar,
+    required this.tanggalBayar,
+    this.buktiUrl,
+  });
+
+  @override
+  List<Object?> get props => [
+        pembayaranId,
+        tagihanId,
+        jumlahBayar,
+        metodeBayar,
+        tanggalBayar,
+        buktiUrl,
       ];
 }

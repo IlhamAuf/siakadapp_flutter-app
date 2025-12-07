@@ -23,14 +23,28 @@ class KelasModel extends Kelas {
       matakuliahId: json['matakuliah_id'] as int,
       tahunAkademikId: json['tahun_akademik_id'] as int,
       dosenId: json['dosen_id'] as int,
-      namaKelas: json['nama_kelas'] as String,
-      kodeKelas: json['kode_kelas'] as String? ?? json['nama_kelas'] as String, // Fallback
+      namaKelas: (json['nama_kelas'] as String?) ?? '-',
+      kodeKelas: (json['kode_kelas'] as String?) ?? (json['nama_kelas'] as String?) ?? '-',
       kuota: json['kuota'] as int,
       mataKuliah: json['mata_kuliah'] != null
-          ? MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>) as MataKuliah
+          ? () {
+              try {
+                return MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>).toEntity();
+              } catch (e) {
+                print('DEBUG: ERROR parsing mata_kuliah: $e');
+                return null;
+              }
+            }()
           : null,
       dosen: json['dosen'] != null 
-          ? DosenModel.fromJson(json['dosen'] as Map<String, dynamic>) as Dosen
+          ? () {
+              try {
+                return DosenModel.fromJson(json['dosen'] as Map<String, dynamic>).toEntity();
+              } catch (e) {
+                print('DEBUG: ERROR parsing dosen: $e');
+                return null;
+              }
+            }()
           : null,
     );
   }
@@ -47,6 +61,20 @@ class KelasModel extends Kelas {
       'mata_kuliah': (mataKuliah as MataKuliahModel?)?.toJson(),
       'dosen': (dosen as DosenModel?)?.toJson(),
     };
+  }
+
+  Kelas toEntity() {
+    return Kelas(
+      kelasId: kelasId,
+      matakuliahId: matakuliahId,
+      tahunAkademikId: tahunAkademikId,
+      dosenId: dosenId,
+      namaKelas: namaKelas,
+      kodeKelas: kodeKelas,
+      kuota: kuota,
+      mataKuliah: mataKuliah,
+      dosen: dosen,
+    );
   }
 
   KelasModel copyWith({

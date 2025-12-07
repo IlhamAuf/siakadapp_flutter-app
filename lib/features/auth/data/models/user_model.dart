@@ -10,6 +10,8 @@ class UserModel with _$UserModel {
     required String role,
     @JsonKey(name: 'nama_lengkap') required String namaLengkap,
     required String email,
+    @JsonKey(name: 'mahasiswa_id') int? mahasiswaId,
+    @JsonKey(name: 'dosen_id') int? dosenId,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>

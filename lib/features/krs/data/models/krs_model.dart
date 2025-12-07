@@ -25,26 +25,59 @@ class KrsModel extends Krs {
   });
 
   factory KrsModel.fromJson(Map<String, dynamic> json) {
+    // Debug print
+    // print('KrsModel decoding: ${json['krs_id']}');
+    // if (json['mahasiswa'] == null) print('Mahasiswa is null for KRS ${json['krs_id']}');
+    // if (json['kelas'] == null) print('Kelas is null for KRS ${json['krs_id']}');
+    
     return KrsModel(
       krsId: json['krs_id'] as int,
       mahasiswaId: json['mahasiswa_id'] as int,
       kelasId: json['kelas_id'] as int,
       tahunAkademikId: json['tahun_akademik_id'] as int,
-      statusPersetujuan: json['status_persetujuan'] as String,
+      statusPersetujuan: (json['status_persetujuan'] as String?) ?? 'Pending',
       disetujuiOlehDosenPa: (json['disetujui_oleh_dosen_pa'] as bool?) ?? false,
       catatan: json['catatan'] as String?,
       waktuPengambilan: json['waktu_pengambilan'] as String?,
       mahasiswa: json['mahasiswa'] != null
-          ? MahasiswaModel.fromJson(json['mahasiswa'] as Map<String, dynamic>) as Mahasiswa
+          ? () {
+              try {
+                return MahasiswaModel.fromJson(json['mahasiswa'] as Map<String, dynamic>).toEntity();
+              } catch (e) {
+                print('Error parsing Mahasiswa: $e');
+                return null;
+              }
+            }()
           : null,
       kelas: json['kelas'] != null 
-          ? KelasModel.fromJson(json['kelas'] as Map<String, dynamic>) as Kelas
+          ? () {
+              try {
+                return KelasModel.fromJson(json['kelas'] as Map<String, dynamic>).toEntity();
+              } catch (e) {
+                print('Error parsing Kelas: $e');
+                return null;
+              }
+            }()
           : null,
       tahunAkademik: json['tahun_akademik'] != null
-          ? TahunAkademikModel.fromJson(json['tahun_akademik'] as Map<String, dynamic>) as TahunAkademik
+          ? () {
+              try {
+                return TahunAkademikModel.fromJson(json['tahun_akademik'] as Map<String, dynamic>).toEntity();
+              } catch (e) {
+                print('Error parsing TahunAkademik: $e');
+                return null;
+              }
+            }()
           : null,
       mataKuliah: json['mata_kuliah'] != null
-          ? MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>) as MataKuliah
+          ? () {
+              try {
+                return MataKuliahModel.fromJson(json['mata_kuliah'] as Map<String, dynamic>).toEntity();
+              } catch (e) {
+                print('Error parsing MataKuliah: $e');
+                return null;
+              }
+            }()
           : null,
     );
   }

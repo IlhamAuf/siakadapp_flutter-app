@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../domain/entities/tahun_akademik.dart';
+
 part 'tahun_akademik_model.freezed.dart';
 part 'tahun_akademik_model.g.dart';
 
@@ -14,8 +16,23 @@ class TahunAkademikModel with _$TahunAkademikModel {
     @JsonKey(name: 'status_penilaian') required String statusPenilaian,
   }) = _TahunAkademikModel;
 
+  const TahunAkademikModel._();
+
   factory TahunAkademikModel.fromJson(Map<String, dynamic> json) =>
       _$TahunAkademikModelFromJson(json);
+}
+
+extension TahunAkademikModelX on TahunAkademikModel {
+  TahunAkademik toEntity() {
+    return TahunAkademik(
+      tahunAkademikId: tahunAkademikId,
+      kodeTahun: kodeTahun,
+      namaTahun: namaTahun,
+      semester: semester,
+      statusKrs: statusKrs,
+      statusPenilaian: statusPenilaian,
+    );
+  }
 }
 
 @freezed

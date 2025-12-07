@@ -137,6 +137,62 @@ class KrsRepositoryImpl implements KrsRepository {
   }
 
   @override
+  Future<Either<Failure, List<Krs>>> getStudentKrs(int mahasiswaId) async {
+    try {
+      final response = await remoteDataSource.getStudentKrs(mahasiswaId);
+      if (response.data == null) {
+        return const Right([]);
+      }
+      
+      var krsList = List<KrsModel>.from(response.data!);
+
+      try {
+        final results = await Future.wait([
+          mahasiswaRemoteDataSource.getMahasiswaById(mahasiswaId),
+          kelasRemoteDataSource.getKelas(),
+          mataKuliahRemoteDataSource.getAllMataKuliah(perPage: 1000),
+        ]);
+
+        final mahasiswa = results[0] as MahasiswaModel;
+        final kelasResponse = results[1] as ApiResponse<List<KelasModel>>;
+        final mataKuliahResponse = results[2] as MataKuliahResponse;
+        
+        final kelasMap = {
+          for (var k in kelasResponse.data!) k.kelasId: k
+        };
+
+        final mataKuliahMap = {
+          for (var mk in mataKuliahResponse.data) mk.matakuliahId: mk
+        };
+
+        krsList = krsList.map((krs) {
+          var kelas = kelasMap[krs.kelasId];
+          
+          if (kelas != null) {
+            final mataKuliah = mataKuliahMap[kelas.matakuliahId];
+            kelas = kelas.copyWith(mataKuliah: mataKuliah?.toEntity());
+          }
+          
+          return krs.copyWith(
+            mahasiswa: mahasiswa.toEntity(),
+            kelas: kelas,
+            mataKuliah: kelas?.mataKuliah,
+          ) as KrsModel;
+        }).toList();
+
+      } catch (e) {
+        print('Hydration failed: $e');
+      }
+
+      return Right(krsList);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, List<Krs>>> getKrsByMahasiswa(int mahasiswaId) async {
     try {
       final response = await remoteDataSource.getKrsByMahasiswa(mahasiswaId);
@@ -209,6 +265,22 @@ class KrsRepositoryImpl implements KrsRepository {
   }
 
   @override
+  Future<Either<Failure, Krs>> createStudentKrs(Krs krs) async {
+    try {
+      final response = await remoteDataSource.createStudentKrs({
+        'mahasiswa_id': krs.mahasiswaId,
+        'kelas_id': krs.kelasId,
+        'tahun_akademik_id': krs.tahunAkademikId,
+      });
+      return Right(response.data!);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, Krs>> approveKrs(int id, String statusPersetujuan, bool disetujuiOlehDosenPa) async {
     try {
       final response = await remoteDataSource.approveKrs(id, {});
@@ -224,6 +296,18 @@ class KrsRepositoryImpl implements KrsRepository {
   Future<Either<Failure, void>> deleteKrs(int id) async {
     try {
       await remoteDataSource.deleteKrs(id);
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteStudentKrs(int id) async {
+    try {
+      await remoteDataSource.deleteStudentKrs(id);
       return const Right(null);
     } on DioException catch (e) {
       return Left(_handleDioError(e));

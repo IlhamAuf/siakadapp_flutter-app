@@ -168,14 +168,15 @@ class __$$TahunAkademikModelImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$TahunAkademikModelImpl implements _TahunAkademikModel {
+class _$TahunAkademikModelImpl extends _TahunAkademikModel {
   const _$TahunAkademikModelImpl(
       {@JsonKey(name: 'tahun_akademik_id') required this.tahunAkademikId,
       @JsonKey(name: 'kode_tahun') required this.kodeTahun,
       @JsonKey(name: 'nama_tahun') required this.namaTahun,
       required this.semester,
       @JsonKey(name: 'status_krs') required this.statusKrs,
-      @JsonKey(name: 'status_penilaian') required this.statusPenilaian});
+      @JsonKey(name: 'status_penilaian') required this.statusPenilaian})
+      : super._();
 
   factory _$TahunAkademikModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$TahunAkademikModelImplFromJson(json);
@@ -242,7 +243,7 @@ class _$TahunAkademikModelImpl implements _TahunAkademikModel {
   }
 }
 
-abstract class _TahunAkademikModel implements TahunAkademikModel {
+abstract class _TahunAkademikModel extends TahunAkademikModel {
   const factory _TahunAkademikModel(
       {@JsonKey(name: 'tahun_akademik_id') required final int tahunAkademikId,
       @JsonKey(name: 'kode_tahun') required final String kodeTahun,
@@ -251,6 +252,7 @@ abstract class _TahunAkademikModel implements TahunAkademikModel {
       @JsonKey(name: 'status_krs') required final String statusKrs,
       @JsonKey(name: 'status_penilaian')
       required final String statusPenilaian}) = _$TahunAkademikModelImpl;
+  const _TahunAkademikModel._() : super._();
 
   factory _TahunAkademikModel.fromJson(Map<String, dynamic> json) =
       _$TahunAkademikModelImpl.fromJson;

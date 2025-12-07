@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Enhanced menu card for student dashboard
+/// Enhanced menu card for student dashboard - iOS App Icon Style
 class ModernMenuCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -39,22 +39,14 @@ class ModernMenuCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(12.w),
                 decoration: BoxDecoration(
-                  color: gradient == null 
-                      ? (color ?? Theme.of(context).primaryColor).withOpacity(0.1)
-                      : null,
-                  gradient: gradient != null 
-                      ? LinearGradient(
-                          colors: gradient!.colors.map((c) => c.withOpacity(0.1)).toList(),
-                          begin: gradient!.begin,
-                          end: gradient!.end,
-                        )
-                      : null,
+                  color: (color ?? Theme.of(context).primaryColor)
+                      .withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   icon,
                   size: 32.sp,
-                  color: gradient != null ? gradient!.colors.first : (color ?? Theme.of(context).primaryColor),
+                  color: color ?? Theme.of(context).primaryColor,
                 ),
               ),
               SizedBox(height: 12.h),
@@ -69,19 +61,6 @@ class ModernMenuCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              if (subtitle != null) ...[
-                SizedBox(height: 4.h),
-                Text(
-                  subtitle!,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: Colors.grey[600],
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
             ],
           ),
         ),
