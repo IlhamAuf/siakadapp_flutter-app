@@ -78,10 +78,13 @@ class TagihanRepositoryImpl implements TagihanRepository {
   Future<Either<Failure, Tagihan>> updateTagihan(Tagihan tagihan) async {
     try {
          final body = {
+        'mahasiswa_id': tagihan.mahasiswaId,
+        'tahun_akademik_id': tagihan.tahunAkademikId,
         'deskripsi': "${tagihan.jenisTagihan} Semester ${tagihan.semester}",
         'jumlah_tagihan': tagihan.jumlah,
-        'status_bayar': tagihan.statusBayar,
+        'status_pembayaran': tagihan.statusBayar,
         'tanggal_jatuh_tempo': tagihan.tanggalJatuhTempo.toIso8601String(),
+        'tanggal_terbit': tagihan.tanggalTerbit?.toIso8601String() ?? DateTime.now().toIso8601String(),
       };
 
       final response = await remoteDataSource.updateTagihan(tagihan.tagihanId, body);

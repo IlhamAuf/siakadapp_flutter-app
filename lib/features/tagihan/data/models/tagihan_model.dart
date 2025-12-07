@@ -57,6 +57,7 @@ class TagihanModel with _$TagihanModel {
         statusBayar: statusBayar,
         tanggalJatuhTempo: DateTime.parse(tanggalJatuhTempo),
         tanggalBayar: tanggalBayar != null ? DateTime.parse(tanggalBayar!) : null,
+        tanggalTerbit: tanggalTerbit != null ? DateTime.parse(tanggalTerbit!) : null, // Add this
         mahasiswa: mahasiswa?.toEntity(),
       );
   }

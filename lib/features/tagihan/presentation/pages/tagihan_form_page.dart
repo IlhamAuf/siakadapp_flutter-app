@@ -357,6 +357,7 @@ class _TagihanFormPageState extends State<TagihanFormPage> {
         statusBayar: _statusBayar,
         tanggalJatuhTempo: _selectedDate!,
         tanggalBayar: widget.tagihan?.tanggalBayar,
+        tanggalTerbit: widget.tagihan?.tanggalTerbit, // Pass field
       );
 
       if (widget.tagihan == null) {

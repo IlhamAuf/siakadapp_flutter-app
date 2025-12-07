@@ -11,6 +11,7 @@ class Tagihan extends Equatable {
   final String statusBayar;
   final DateTime tanggalJatuhTempo;
   final DateTime? tanggalBayar;
+  final DateTime? tanggalTerbit; // Add this
   final Mahasiswa? mahasiswa;
 
   const Tagihan({
@@ -23,6 +24,7 @@ class Tagihan extends Equatable {
     required this.statusBayar,
     required this.tanggalJatuhTempo,
     this.tanggalBayar,
+    this.tanggalTerbit, // Add this
     this.mahasiswa,
   });
 
@@ -37,6 +39,7 @@ class Tagihan extends Equatable {
         statusBayar,
         tanggalJatuhTempo,
         tanggalBayar,
+        tanggalTerbit, // Add this
         mahasiswa,
       ];
 }
