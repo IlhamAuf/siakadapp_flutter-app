@@ -52,22 +52,6 @@ class AccountSummaryCard extends StatelessWidget {
                 // Profile Header
                 Row(
                   children: [
-                    // Avatar
-                    Container(
-                      width: 60.w,
-                      height: 60.w,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.3),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                      child: Icon(
-                        Icons.person,
-                        size: 32.sp,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(width: 16.w),
                     // Name and NIM
                     Expanded(
                       child: Column(

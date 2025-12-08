@@ -3,7 +3,7 @@ class AppStrings {
   AppStrings._();
 
   // General
-  static const String appName = 'SIAKAD Admin';
+  static const String appName = 'SIAKAD';
   static const String ok = 'OK';
   static const String cancel = 'Batal';
   static const String save = 'Simpan';
