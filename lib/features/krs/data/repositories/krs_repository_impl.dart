@@ -106,7 +106,7 @@ class KrsRepositoryImpl implements KrsRepository {
   Future<Either<Failure, Krs>> createStudentKrs(Krs krs) async {
     try {
       final response = await remoteDataSource.createStudentKrs({
-        'mahasiswa_id': krs.mahasiswaId,
+        // 'mahasiswa_id' removed - backend gets it from JWT token
         'kelas_id': krs.kelasId,
         'tahun_akademik_id': krs.tahunAkademikId,
       });
@@ -157,6 +157,12 @@ class KrsRepositoryImpl implements KrsRepository {
   Failure _handleDioError(DioException e) {
     if (e.response?.statusCode == 401) {
       return const UnauthorizedFailure();
+    } else if (e.response?.statusCode == 403) {
+      return ForbiddenFailure(
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Anda tidak memiliki akses ke resource ini',
+      );
     } else if (e.response?.statusCode == 404) {
       return const NotFoundFailure();
     } else if (e.response?.statusCode == 400) {

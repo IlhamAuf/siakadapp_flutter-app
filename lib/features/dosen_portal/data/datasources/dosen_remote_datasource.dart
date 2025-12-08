@@ -44,7 +44,7 @@ abstract class DosenRemoteDataSource {
   @GET('/dosen/krs')
   Future<ApiResponse<List<dynamic>>> getAllKrs(); // Need KrsModel
 
-  @PUT('/dosen/krs/{id}/approve')
+  @PUT('/krs/{id}/approve')
   Future<ApiResponse<dynamic>> approveKrs(@Path('id') int id, @Body() Map<String, dynamic> body);
 
   @POST('/dosen/jadwal')

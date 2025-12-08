@@ -42,19 +42,19 @@ import 'package:siakadapp/features/berita/domain/usecases/update_berita.dart'
 import 'package:siakadapp/features/berita/presentation/bloc/berita_bloc.dart'
     as _i79;
 import 'package:siakadapp/features/dosen/data/datasources/dosen_remote_datasource.dart'
-    as _i6;
+    as _i7;
 import 'package:siakadapp/features/dosen/data/repositories/dosen_repository_impl.dart'
-    as _i9;
+    as _i11;
 import 'package:siakadapp/features/dosen/domain/repositories/dosen_repository.dart'
-    as _i8;
+    as _i10;
 import 'package:siakadapp/features/dosen/presentation/bloc/dosen_bloc.dart'
     as _i64;
 import 'package:siakadapp/features/dosen_portal/data/datasources/dosen_remote_datasource.dart'
-    as _i7;
+    as _i6;
 import 'package:siakadapp/features/dosen_portal/data/repositories/dosen_repository_impl.dart'
-    as _i11;
+    as _i9;
 import 'package:siakadapp/features/dosen_portal/domain/repositories/dosen_repository.dart'
-    as _i10;
+    as _i8;
 import 'package:siakadapp/features/dosen_portal/presentation/bloc/dosen_bloc.dart'
     as _i65;
 import 'package:siakadapp/features/fakultas/data/datasources/fakultas_remote_datasource.dart'
@@ -194,14 +194,14 @@ extension GetItInjectableX on _i1.GetIt {
       () => registerModule.dio(gh<_i4.DioClient>()),
       instanceName: 'dio',
     );
-    gh.lazySingleton<_i6.DosenRemoteDataSource>(
+    gh.factory<_i6.DosenRemoteDataSource>(
         () => _i6.DosenRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
-    gh.factory<_i7.DosenRemoteDataSource>(
+    gh.lazySingleton<_i7.DosenRemoteDataSource>(
         () => _i7.DosenRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
-    gh.lazySingleton<_i8.DosenRepository>(() => _i9.DosenRepositoryImpl(
-        remoteDataSource: gh<_i6.DosenRemoteDataSource>()));
-    gh.lazySingleton<_i10.DosenRepository>(
-        () => _i11.DosenRepositoryImpl(gh<_i7.DosenRemoteDataSource>()));
+    gh.lazySingleton<_i8.DosenRepository>(
+        () => _i9.DosenRepositoryImpl(gh<_i6.DosenRemoteDataSource>()));
+    gh.lazySingleton<_i10.DosenRepository>(() => _i11.DosenRepositoryImpl(
+        remoteDataSource: gh<_i7.DosenRemoteDataSource>()));
     gh.lazySingleton<_i12.FakultasRemoteDataSource>(
         () => _i12.FakultasRemoteDataSource(gh<_i5.Dio>(instanceName: 'dio')));
     gh.lazySingleton<_i13.FakultasRepository>(() => _i14.FakultasRepositoryImpl(
@@ -286,11 +286,11 @@ extension GetItInjectableX on _i1.GetIt {
     gh.lazySingleton<_i63.DeleteKelas>(
         () => _i63.DeleteKelas(gh<_i19.KelasRepository>()));
     gh.factory<_i64.DosenBloc>(() => _i64.DosenBloc(
-          repository: gh<_i8.DosenRepository>(),
+          repository: gh<_i10.DosenRepository>(),
           prodiRepository: gh<_i38.ProgramStudiRepository>(),
         ));
     gh.factory<_i65.DosenPortalBloc>(
-        () => _i65.DosenPortalBloc(gh<_i10.DosenRepository>()));
+        () => _i65.DosenPortalBloc(gh<_i8.DosenRepository>()));
     gh.lazySingleton<_i66.GetKelas>(
         () => _i66.GetKelas(gh<_i19.KelasRepository>()));
     gh.factory<_i67.JadwalBloc>(
@@ -301,7 +301,7 @@ extension GetItInjectableX on _i1.GetIt {
           updateKelas: gh<_i49.UpdateKelas>(),
           deleteKelas: gh<_i63.DeleteKelas>(),
           mataKuliahRepository: gh<_i29.MataKuliahRepository>(),
-          dosenRepository: gh<_i8.DosenRepository>(),
+          dosenRepository: gh<_i10.DosenRepository>(),
         ));
     gh.lazySingleton<_i69.KrsRepository>(() => _i70.KrsRepositoryImpl(
           gh<_i21.KrsRemoteDataSource>(),
@@ -312,7 +312,7 @@ extension GetItInjectableX on _i1.GetIt {
     gh.factory<_i71.MahasiswaBloc>(() => _i71.MahasiswaBloc(
           repository: gh<_i26.MahasiswaRepository>(),
           prodiRepository: gh<_i38.ProgramStudiRepository>(),
-          dosenRepository: gh<_i8.DosenRepository>(),
+          dosenRepository: gh<_i10.DosenRepository>(),
           uploadRepository: gh<_i51.UploadRepository>(),
         ));
     gh.factory<_i72.MataKuliahBloc>(() => _i72.MataKuliahBloc(
@@ -363,7 +363,7 @@ extension GetItInjectableX on _i1.GetIt {
           kelasRepository: gh<_i19.KelasRepository>(),
           tahunAkademikRepository: gh<_i44.TahunAkademikRepository>(),
           mataKuliahRepository: gh<_i29.MataKuliahRepository>(),
-          dosenRepository: gh<_i8.DosenRepository>(),
+          dosenRepository: gh<_i10.DosenRepository>(),
         ));
     return this;
   }
