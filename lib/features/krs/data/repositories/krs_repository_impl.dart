@@ -106,7 +106,7 @@ class KrsRepositoryImpl implements KrsRepository {
   Future<Either<Failure, Krs>> createStudentKrs(Krs krs) async {
     try {
       final response = await remoteDataSource.createStudentKrs({
-        // 'mahasiswa_id' removed - backend gets it from JWT token
+        'mahasiswa_id': krs.mahasiswaId,  // Backend requires this field
         'kelas_id': krs.kelasId,
         'tahun_akademik_id': krs.tahunAkademikId,
       });

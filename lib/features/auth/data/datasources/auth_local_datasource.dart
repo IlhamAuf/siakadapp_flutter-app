@@ -1,18 +1,23 @@
+import 'dart:convert';
 import 'package:injectable/injectable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/error/exceptions.dart';
 import '../models/user_model.dart';
 
-/// Local datasource for auth using in-memory storage
-/// TODO: Replace with proper Isar implementation later
+/// Local datasource for auth using SharedPreferences for persistent storage
 @lazySingleton
 class AuthLocalDataSource {
-  String? _token;
-  UserModel? _user;
+  static const String _tokenKey = 'auth_token';
+  static const String _userKey = 'auth_user';
+
+  final SharedPreferences _prefs;
+
+  AuthLocalDataSource(this._prefs);
 
   /// Save auth token
   Future<void> saveToken(String token) async {
     try {
-      _token = token;
+      await _prefs.setString(_tokenKey, token);
     } catch (e) {
       throw CacheException('Failed to save token: $e');
     }
@@ -21,7 +26,7 @@ class AuthLocalDataSource {
   /// Get saved token
   Future<String?> getToken() async {
     try {
-      return _token;
+      return _prefs.getString(_tokenKey);
     } catch (e) {
       throw CacheException('Failed to get token: $e');
     }
@@ -30,7 +35,8 @@ class AuthLocalDataSource {
   /// Save user data
   Future<void> saveUser(UserModel user) async {
     try {
-      _user = user;
+      final userJson = jsonEncode(user.toJson());
+      await _prefs.setString(_userKey, userJson);
     } catch (e) {
       throw CacheException('Failed to save user: $e');
     }
@@ -39,7 +45,11 @@ class AuthLocalDataSource {
   /// Get saved user data
   Future<UserModel?> getUser() async {
     try {
-      return _user;
+      final userJson = _prefs.getString(_userKey);
+      if (userJson == null) return null;
+      
+      final userMap = jsonDecode(userJson) as Map<String, dynamic>;
+      return UserModel.fromJson(userMap);
     } catch (e) {
       throw CacheException('Failed to get user: $e');
     }
@@ -48,8 +58,8 @@ class AuthLocalDataSource {
   /// Clear all auth data
   Future<void> clearAuth() async {
     try {
-      _token = null;
-      _user = null;
+      await _prefs.remove(_tokenKey);
+      await _prefs.remove(_userKey);
     } catch (e) {
       throw CacheException('Failed to clear auth: $e');
     }
