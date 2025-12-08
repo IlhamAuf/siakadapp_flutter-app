@@ -223,6 +223,29 @@ class AppRouter {
         path: '/student/settings',
         builder: (context, state) => const StudentSettingsPage(),
       ),
+      // Absensi Form route without bottom navigation
+      GoRoute(
+        path: '/student/absensi/detail/:krsId/form',
+        builder: (context, state) {
+          final krsId = int.parse(state.pathParameters['krsId']!);
+          dynamic krs;
+          int? initialPertemuanKe;
+
+          if (state.extra is Map<String, dynamic>) {
+            final map = state.extra as Map<String, dynamic>;
+            krs = map['krs'];
+            initialPertemuanKe = map['pertemuanKe'] as int?;
+          } else {
+            krs = state.extra;
+          }
+          
+          return StudentAbsensiFormPage(
+            krsId: krsId, 
+            krs: krs,
+            initialPertemuanKe: initialPertemuanKe,
+          );
+        },
+      ),
       ShellRoute(
         builder: (context, state, child) => StudentMainPage(child: child),
         routes: [
@@ -257,30 +280,6 @@ class AppRouter {
                       final krs = state.extra;
                       return StudentAbsensiDetailPage(krsId: krsId, krs: krs);
                     },
-                    routes: [
-                      GoRoute(
-                        path: 'form',
-                        builder: (context, state) {
-                          final krsId = int.parse(state.pathParameters['krsId']!);
-                          dynamic krs;
-                          int? initialPertemuanKe;
-
-                          if (state.extra is Map<String, dynamic>) {
-                             final map = state.extra as Map<String, dynamic>;
-                             krs = map['krs'];
-                             initialPertemuanKe = map['pertemuanKe'] as int?;
-                          } else {
-                             krs = state.extra;
-                          }
-                          
-                          return StudentAbsensiFormPage(
-                            krsId: krsId, 
-                            krs: krs,
-                            initialPertemuanKe: initialPertemuanKe,
-                          );
-                        },
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -390,8 +389,27 @@ class AppRouter {
       ),
       GoRoute(
         path: '/dosen/mahasiswa',
-        builder: (context, state) => const Scaffold(
-          body: Center(child: Text('Daftar Mahasiswa - Coming Soon')),
+        builder: (context, state) => Scaffold(
+          backgroundColor: const Color(0xFFF8F9FD),
+          appBar: AppBar(
+            title: const Text('Daftar Mahasiswa'),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => context.go('/dosen'),
+            ),
+            flexibleSpace: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+            ),
+          ),
+          body: const Center(
+            child: Text('Daftar Mahasiswa - Coming Soon'),
+          ),
         ),
       ),
     ],

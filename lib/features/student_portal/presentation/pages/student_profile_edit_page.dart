@@ -416,6 +416,9 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                   ),
 
                   SizedBox(height: 32.h),
+
+                  // Add extra padding at bottom for floating navbar
+                  SizedBox(height: 100.h),
                 ],
               ),
             ),

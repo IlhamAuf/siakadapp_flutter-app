@@ -180,43 +180,47 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
             return const SizedBox.shrink();
           },
         ),
-        floatingActionButton: BlocBuilder<AbsensiBloc, AbsensiState>(
-          builder: (context, state) {
-            if (state is AbsensiByKrsLoaded && state.nextMeeting != null) {
-              final next = state.nextMeeting!;
-              
-              if (!next.isEligible) {
+        floatingActionButton: Padding(
+          padding: EdgeInsets.only(bottom: 70.h),
+          child: BlocBuilder<AbsensiBloc, AbsensiState>(
+            builder: (context, state) {
+              if (state is AbsensiByKrsLoaded && state.nextMeeting != null) {
+                final next = state.nextMeeting!;
+                
+                if (!next.isEligible) {
+                  return FloatingActionButton.extended(
+                    onPressed: null,
+                    label: Text(next.info),
+                    icon: const Icon(Icons.block),
+                    backgroundColor: Colors.grey,
+                  );
+                }
+
                 return FloatingActionButton.extended(
-                  onPressed: null,
-                  label: Text(next.info),
-                  icon: const Icon(Icons.block),
-                  backgroundColor: Colors.grey,
+                  onPressed: () async {
+                    final result = await context.push(
+                      '/student/absensi/detail/${widget.krsId}/form', 
+                      extra: {
+                        'krs': widget.krs,
+                        'pertemuanKe': next.nextPertemuan,
+                      },
+                    );
+                    
+                    if (result == true && context.mounted) {
+                      context.read<AbsensiBloc>().add(LoadAbsensiByKrs(int.parse(widget.krsId)));
+                    }
+                  },
+                  label: Text('Absen Pertemuan ${next.nextPertemuan}'),
+                  icon: const Icon(Icons.camera_alt),
+                  backgroundColor: const Color(0xFF6366F1),
                 );
               }
-
-              return FloatingActionButton.extended(
-                onPressed: () async {
-                  final result = await context.push(
-                    '/student/absensi/detail/${widget.krsId}/form', 
-                    extra: {
-                      'krs': widget.krs,
-                      'pertemuanKe': next.nextPertemuan,
-                    },
-                  );
-                  
-                  if (result == true && context.mounted) {
-                    context.read<AbsensiBloc>().add(LoadAbsensiByKrs(int.parse(widget.krsId)));
-                  }
-                },
-                label: Text('Absen Pertemuan ${next.nextPertemuan}'),
-                icon: const Icon(Icons.camera_alt),
-                backgroundColor: const Color(0xFF6366F1),
-              );
-            }
-            
-            return const SizedBox.shrink(); 
-          },
+              
+              return const SizedBox.shrink(); 
+            },
+          ),
         ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       ),
     );
   }
