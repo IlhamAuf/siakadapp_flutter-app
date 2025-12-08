@@ -42,8 +42,31 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/dosen'),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            tooltip: 'Edit Profil',
+            onPressed: () {
+              final profile = context.read<DosenPortalBloc>().state.dosenProfile;
+              if (profile != null) {
+                _showEditProfileDialog(context, profile);
+              }
+            },
+          ),
+        ],
       ),
-      body: BlocBuilder<DosenPortalBloc, DosenState>(
+      body: BlocConsumer<DosenPortalBloc, DosenState>(
+        listener: (context, state) {
+          if (state.message != null) {
+            final isError = state.status == DosenStatus.failure;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message!),
+                backgroundColor: isError ? Colors.red : Colors.green,
+              ),
+            );
+          }
+        },
         builder: (context, state) {
           final profile = state.dosenProfile;
 
@@ -82,6 +105,64 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  void _showEditProfileDialog(BuildContext context, profile) {
+    final emailController = TextEditingController(text: profile.email ?? '');
+    final noTelpController = TextEditingController(text: profile.noTelp ?? '');
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Edit Profil'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: emailController,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.email),
+                ),
+                keyboardType: TextInputType.emailAddress,
+              ),
+              SizedBox(height: 16.h),
+              TextField(
+                controller: noTelpController,
+                decoration: const InputDecoration(
+                  labelText: 'No. Telepon',
+                  prefixIcon: Icon(Icons.phone),
+                ),
+                keyboardType: TextInputType.phone,
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                'Catatan: Nama dan NIDN tidak dapat diubah',
+                style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              // Dispatch update event
+              context.read<DosenPortalBloc>().add(UpdateDosenProfile(
+                email: emailController.text.trim(),
+                noTelp: noTelpController.text.trim(),
+              ));
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
       ),
     );
   }

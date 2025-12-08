@@ -818,6 +818,547 @@ Authorization: Bearer {token}
 }
 ```
 
+### Input Nilai (NEW - Phase 1)
+```http
+POST /dosen/nilai/input
+Authorization: Bearer {token}
+```
+
+**Request Body**:
+```json
+{
+  "krs_id": 1001,
+  "nilai_tugas": 85.5,
+  "nilai_uts": 80.0,
+  "nilai_uas": 88.0
+}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "message": "Nilai berhasil disimpan"
+}
+```
+
+### Update Nilai (NEW - Phase 3)
+```http
+PUT /dosen/nilai/:krs_id
+Authorization: Bearer {token}
+```
+
+**Request Body**:
+```json
+{
+  "nil
+
+ai_tugas": 90.0,
+  "nilai_uts": 85.0,
+  "nilai_uas": 88.0
+}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "message": "Nilai berhasil diupdate"
+}
+```
+
+### Get Nilai by Kelas (NEW - Phase 3)
+```http
+GET /dosen/nilai/kelas/:kelas_id
+Authorization: Bearer {token}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "krs_id": 1001,
+      "mahasiswa_id": 1,
+      "nim": "2024010001",
+      "nama_mahasiswa": "Ahmad Fauzi",
+      "nilai_tugas": 85.5,
+      "nilai_uts": 80.0,
+      "nilai_uas": 88.0,
+      "nilai_akhir": 84.5,
+      "nilai_huruf": "A"
+    },
+    {
+      "krs_id": 1002,
+      "mahasiswa_id": 2,
+      "nim": "2024010002",
+      "nama_mahasiswa": "Budi Santosa",
+      "nilai_tugas": null,
+      "nilai_uts": null,
+      "nilai_uas": null,
+      "nilai_akhir": null,
+      "nilai_huruf": "-"
+    }
+  ],
+  "message": "Data nilai berhasil diambil"
+}
+```
+
+### Bulk Input Nilai (NEW - Phase 3)
+```http
+POST /dosen/nilai/bulk
+Authorization: Bearer {token}
+```
+
+**Request Body**:
+```json
+[
+  {
+    "krs_id": 1001,
+    "nilai_tugas": 85.5,
+    "nilai_uts": 80.0,
+    "nilai_uas": 88.0
+  },
+  {
+    "krs_id": 1002,
+    "nilai_tugas": 78.0,
+    "nilai_uts": 75.5,
+    "nilai_uas": 82.0
+  }
+]
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "data": {
+    "success_count": 2,
+    "failed_count": 0
+  },
+  "message": "Bulk input nilai berhasil"
+}
+```
+
+### Update Jadwal (NEW - Phase 2)
+```http
+PUT /dosen/jadwal/:id
+Authorization: Bearer {token}
+```
+
+**Request Body**:
+```json
+{
+  "hari": "Selasa",
+  "jam_mulai": "08:00",
+  "jam_selesai": "10:00",
+  "ruangan": "Lab 303"
+}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "message": "Jadwal berhasil diupdate"
+}
+```
+
+### Delete Jadwal (NEW - Phase 2)
+```http
+DELETE /dosen/jadwal/:id
+Authorization: Bearer {token}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "message": "Jadwal berhasil dihapus"
+}
+```
+
+### Get Dosen Profile (NEW - Phase 4)
+```http
+GET /dosen/profile
+Authorization: Bearer {token}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "data": {
+    "dosen_id": 1,
+    "prodi_id": 1,
+    "nidn": "0123456789",
+    "nama_dosen": "Dr. Budi Santoso, M.Kom",
+    "email": "budi.santoso@univ.ac.id",
+    "no_telp": "081234567890"
+  },
+  "message": "Profile berhasil diambil"
+}
+```
+
+### Update Dosen Profile (NEW - Phase 4)
+```http
+PATCH /dosen/profile
+Authorization: Bearer {token}
+```
+
+**Request Body**:
+```json
+{
+  "email": "newemail@univ.ac.id",
+  "no_telp": "081987654321"
+}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "message": "Profile berhasil diupdate"
+}
+```
+
+### Get My Advisees (NEW - Phase 4)
+```http
+GET /dosen/mahasiswa/bimbingan
+Authorization: Bearer {token}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "mahasiswa_id": 1,
+      "nim": "2024010001",
+      "nama_mahasiswa": "Ahmad Fauzi",
+      "angkatan": 2024,
+      "email": "ahmad@student.univ.ac.id",
+      "status_mahasiswa": "Aktif",
+      "nama_prodi": "Informatika"
+    },
+    {
+      "mahasiswa_id": 2,
+      "nim": "2024010002",
+      "nama_mahasiswa": "Budi Santosa",
+      "angkatan": 2024,
+      "email": "budi@student.univ.ac.id",
+      "status_mahasiswa": "Aktif",
+      "nama_prodi": "Informatika"
+    }
+  ],
+  "message": "Data mahasiswa bimbingan berhasil diambil"
+}
+```
+
+### Get My Teaching Schedule (NEW - Phase 4)
+```http
+GET /dosen/jadwal/saya
+Authorization: Bearer {token}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "data": [
+    {
+      "jadwal_id": 1,
+      "kelas_id": 1,
+      "nama_kelas": "IF-A",
+      "mata_kuliah": "Algoritma dan Pemrograman",
+      "hari": "Senin",
+      "jam_mulai": "08:00",
+      "jam_selesai": "10:00",
+      "ruangan": "Lab 301"
+    }
+  ],
+  "message": "Jadwal berhasil diambil"
+}
+```
+
+### Create Tugas
+```http
+POST /dosen/tugas
+Authorization: Bearer {token}
+```
+
+**Request Body**:
+```json
+{
+  "kelas_id": 1,
+  "judul": "Tugas Pemrograman Lanjut",
+  "deskripsi": "Implementasi design patterns",
+  "deadline": "2024-12-25T23:59:59Z"
+}
+```
+
+**Success Response (201 Created)**:
+```json
+{
+  "status": "success",
+  "data": {
+    "tugas_id": 25,
+    "kelas_id": 1,
+    "judul": "Tugas Pemrograman Lanjut",
+    "deskripsi": "Implementasi design patterns",
+    "deadline": "2024-12-25T23:59:59Z",
+    "created_at": "2024-12-08T10:15:00Z"
+  },
+  "message": "Tugas berhasil dibuat"
+}
+```
+
+### Grade Submission
+```http
+PUT /dosen/tugas/submission/:id/grade
+Authorization: Bearer {token}
+```
+
+**Request Body**:
+```json
+{
+  "nilai": 85,
+  "feedback": "Bagus, tapi bisa dioptimasi lagi"
+}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "data": {
+    "pengumpulan_id": 15,
+    "nilai": 85,
+    "feedback": "Bagus, tapi bisa dioptimasi lagi",
+    "waktu_penilaian": "2024-12-08T14:00:00Z"
+  },
+  "message": "Nilai berhasil diberikan"
+}
+```
+
+---
+
+## 👨‍💼 Admin Endpoints (NEW - Updated)
+
+### Update Jadwal (NEW - Phase 2)
+```http
+PUT /jadwal/:id
+Authorization: Bearer {token}
+Role: admin
+```
+
+**Request Body**:
+```json
+{
+  "hari": "Rabu",
+  "jam_mulai": "13:00",
+  "jam_selesai": "15:00",
+  "ruangan": "Lab 401"
+}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "message": "Jadwal berhasil diupdate"
+}
+```
+
+### Delete Jadwal (NEW - Phase 2)
+```http
+DELETE /jadwal/:id
+Authorization: Bearer {token}
+Role: admin
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "message": "Jadwal berhasil dihapus"
+}
+```
+
+### Get Absensi by KRS (NEW - Phase 1)
+```http
+GET /absensi/krs/:krs_id
+Authorization: Bearer {token}
+Role: admin
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "data": [
+    {
+      "absensi_id": 1,
+      "krs_id": 1001,
+      "pertemuan_ke": 1,
+      "status_kehadiran": "Hadir",
+      "tanggal": "2024-09-02",
+      "mahasiswa_nama": "Ahmad Fauzi"
+    }
+  ],
+  "message": "Absensi berhasil diambil"
+}
+```
+
+### Update Absensi (NEW - Phase 1)
+```http
+PUT /absensi/:id
+Authorization: Bearer {token}
+Role: admin
+```
+
+**Request Body**:
+```json
+{
+  "status_kehadiran": "Hadir",
+  "catatan": "Updated by admin"
+}
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "message": "Absensi berhasil diupdate"
+}
+```
+
+### Delete Absensi (NEW - Phase 1)
+```http
+DELETE /absensi/:id
+Authorization: Bearer {token}
+Role: admin
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "message": "Absensi berhasil dihapus"
+}
+```
+
+### Get All Mahasiswa
+```http
+GET /mahasiswa
+Authorization: Bearer {token}
+Role: admin
+```
+
+**Success Response (200 OK)**:
+```json
+{
+  "data": [
+    {
+      "mahasiswa_id": 1,
+      "prodi_id": 1,
+      "dosen_pa_id": 1,
+      "nim": "2024010001",
+      "nama_mahasiswa": "Ahmad Fauzi",
+      "angkatan": 2024,
+      "email": "ahmad@student.univ.ac.id",
+      "no_telp": "081234567890",
+      "alamat": "Jl. Contoh No. 123",
+      "foto_url": "/uploads/profile/mahasiswa_1.jpg",
+      "status_mahasiswa": "Aktif",
+      "ipk_kumulatif": 3.75,
+      "total_sks_lulus": 20,
+      "nama_prodi": "Informatika",
+      "nama_dosen_pa": "Dr. Budi Santoso, M.Kom"
+    },
+    {
+      "mahasiswa_id": 2,
+      "prodi_id": 1,
+      "dosen_pa_id": 1,
+      "nim": "2024010002",
+      "nama_mahasiswa": "Budi Santosa",
+      "angkatan": 2024,
+      "email": "budi@student.univ.ac.id",
+      "no_telp": "081234567891",
+      "alamat": "Jl. Contoh No. 124",
+      "foto_url": null,
+      "status_mahasiswa": "Aktif",
+      "ipk_kumulatif": 3.50,
+      "total_sks_lulus": 20,
+      "nama_prodi": "Informatika",
+      "nama_dosen_pa": "Dr. Budi Santoso, M.Kom"
+    }
+  ],
+  "message": "Data mahasiswa berhasil diambil"
+}
+```
+
+### Create Mahasiswa
+```http
+POST /mahasiswa
+Authorization: Bearer {token}
+Role: admin
+```
+
+**Request Body**:
+```json
+{
+  "prodi_id": 1,
+  "dosen_pa_id": 1,
+  "nim": "2024010031",
+  "nama_mahasiswa": "Citra Dewi Baru",
+  "angkatan": 2024,
+  "email": "citra.baru@student.univ.ac.id",
+  "no_telp": "081234567899",
+  "alamat": "Jl. Baru No. 1",
+  "status_mahasiswa": "Aktif"
+}
+```
+
+**Success Response (201 Created)**:
+```json
+{
+  "status": "success",
+  "data": {
+    "mahasiswa_id": 31,
+    "nim": "2024010031",
+    "nama_mahasiswa": "Citra Dewi Baru",
+    "email": "citra.baru@student.univ.ac.id"
+  },
+  "message": "Mahasiswa berhasil ditambahkan"
+}
+```
+
+---
+
+## 📱 Upload Endpoints
+
+**Success Response (200 OK)**:
+```json
+{
+  "status": "success",
+  "data": {
+    "krs_id": 1001,
+    "status_persetujuan": "Disetujui",
+    "disetujui_oleh_dosen_pa": true
+  },
+  "message": "KRS berhasil disetujui"
+}
+```
+
+**Error Response (403 Forbidden)**:
+```json
+{
+  "status": "error",
+  "message": "Anda hanya bisa menyetujui KRS mahasiswa bimbingan Anda"
+}
+```
+
 ### Create Tugas
 ```http
 POST /dosen/tugas

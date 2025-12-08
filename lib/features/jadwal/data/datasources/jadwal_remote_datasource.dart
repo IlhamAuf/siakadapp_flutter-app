@@ -13,4 +13,19 @@ abstract class JadwalRemoteDataSource {
 
   @GET('/my/jadwal')
   Future<JadwalResponse> getMyJadwal();
+
+  // ========== ADMIN JADWAL ENDPOINTS (NEW v2.0) ==========
+
+  @POST('/jadwal')
+  Future<JadwalResponse> createJadwalAdmin(@Body() Map<String, dynamic> body);
+
+  @GET('/jadwal/kelas/{kelasId}')
+  Future<JadwalResponse> getJadwalByKelasAdmin(@Path('kelasId') int kelasId);
+
+  @PUT('/jadwal/{id}')
+  Future<JadwalResponse> updateJadwalAdmin(@Path('id') int id, @Body() Map<String, dynamic> body);
+
+  @DELETE('/jadwal/{id}')
+  Future<void> deleteJadwalAdmin(@Path('id') int id);
 }
+

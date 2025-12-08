@@ -52,6 +52,7 @@ import '../../features/dosen_portal/presentation/pages/dosen_profile_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_perwalian_page.dart';
 import '../../features/student_portal/presentation/pages/student_absensi_detail_page.dart';
 import '../../features/student_portal/presentation/pages/student_absensi_form_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_nilai_kelas_page.dart';
 
 
 
@@ -373,6 +374,21 @@ class AppRouter {
         builder: (context, state) => const DosenPerwalianPage(),
       ),
       GoRoute(
+        path: '/dosen/input-nilai/:kelasId',
+        builder: (context, state) {
+          final kelasId = int.parse(state.pathParameters['kelasId']!);
+          final extra = state.extra as Map<String, String>?;
+          final namaKelas = extra?['namaKelas'] ?? 'Kelas';
+          final namaMataKuliah = extra?['namaMataKuliah'] ?? '';
+          
+          return DosenNilaiKelasPage(
+            kelasId: kelasId,
+            namaKelas: namaKelas,
+            namaMataKuliah: namaMataKuliah,
+          );
+        },
+      ),
+      GoRoute(
         path: '/dosen/mahasiswa',
         builder: (context, state) => const Scaffold(
           body: Center(child: Text('Daftar Mahasiswa - Coming Soon')),
@@ -381,3 +397,4 @@ class AppRouter {
     ],
   );
 }
+

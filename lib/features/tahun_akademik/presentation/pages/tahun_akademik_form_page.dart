@@ -20,11 +20,11 @@ class _TahunAkademikFormPageState extends State<TahunAkademikFormPage> {
   final _kodeController = TextEditingController();
   final _namaController = TextEditingController();
   String _selectedSemester = 'Ganjil';
-  String _selectedStatusKrs = 'Dibuka';
-  String _selectedStatusPenilaian = 'Dibuka';
+  String _selectedStatusKrs = 'Buka';
+  String _selectedStatusPenilaian = 'Buka';
 
   final List<String> _semesterList = ['Ganjil', 'Genap'];
-  final List<String> _statusList = ['Dibuka', 'Ditutup'];
+  final List<String> _statusList = ['Buka', 'Ditutup'];
 
   bool get isEdit => widget.tahunAkademik != null;
 
@@ -35,8 +35,14 @@ class _TahunAkademikFormPageState extends State<TahunAkademikFormPage> {
       _kodeController.text = widget.tahunAkademik!.kodeTahun;
       _namaController.text = widget.tahunAkademik!.namaTahun;
       _selectedSemester = widget.tahunAkademik!.semester;
-      _selectedStatusKrs = widget.tahunAkademik!.statusKrs;
-      _selectedStatusPenilaian = widget.tahunAkademik!.statusPenilaian;
+      
+      // Normalize status values - handle old "Dibuka" → "Buka"
+      _selectedStatusKrs = widget.tahunAkademik!.statusKrs == 'Dibuka' 
+          ? 'Buka' 
+          : widget.tahunAkademik!.statusKrs;
+      _selectedStatusPenilaian = widget.tahunAkademik!.statusPenilaian == 'Dibuka'
+          ? 'Buka'
+          : widget.tahunAkademik!.statusPenilaian;
     }
   }
 
@@ -83,7 +89,12 @@ class _TahunAkademikFormPageState extends State<TahunAkademikFormPage> {
       body: BlocConsumer<TahunAkademikBloc, TahunAkademikState>(
         listener: (context, state) {
           if (state is TahunAkademikOperationSuccess) {
-            Navigator.pop(context);
+            // Delay pop to prevent dropdown assertion error during widget rebuild
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (context.mounted) {
+                Navigator.pop(context, true);
+              }
+            });
           }
         },
         builder: (context, state) {

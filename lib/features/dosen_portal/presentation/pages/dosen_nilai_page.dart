@@ -59,12 +59,37 @@ class _DosenNilaiView extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
                   ),
                   subtitle: Text('${kelas.mataKuliah?.namaMk ?? '-'} (${kelas.kodeKelas})'),
-                  trailing: const Icon(Icons.arrow_forward_ios),
-                  onTap: () {
-                    // Navigate to assignment list for this class
-                    // We'll implement this route next
-                    context.go('/dosen/nilai/${kelas.kelasId}');
-                  },
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Input Nilai Akademik (UTS/UAS/Akhir)
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          context.go(
+                            '/dosen/input-nilai/${kelas.kelasId}',
+                            extra: {
+                              'namaKelas': kelas.namaKelas,
+                              'namaMataKuliah': kelas.mataKuliah?.namaMk ?? '',
+                            },
+                          );
+                        },
+                        icon: const Icon(Icons.edit_note, size: 18),
+                        label: const Text('Nilai'),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      // Nilai Tugas (existing)
+                      IconButton(
+                        icon: const Icon(Icons.assignment),
+                        tooltip: 'Nilai Tugas',
+                        onPressed: () {
+                          context.go('/dosen/nilai/${kelas.kelasId}');
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -74,3 +99,4 @@ class _DosenNilaiView extends StatelessWidget {
     );
   }
 }
+
