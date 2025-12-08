@@ -62,15 +62,25 @@ class _DosenNilaiKelasPageState extends State<DosenNilaiKelasPage> {
       create: (_) => getIt<DosenNilaiBloc>()
         ..add(LoadNilaiKelas(widget.kelasId)),
       child: Scaffold(
+        backgroundColor: const Color(0xFFF8F9FD),
         appBar: AppBar(
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Input Nilai - ${widget.namaKelas}',
+              Text('Input Nilai',
                   style: const TextStyle(fontSize: 18)),
-              Text(widget.namaMataKuliah,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.normal)),
+              Text('${widget.namaKelas} - ${widget.namaMataKuliah}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.normal)),
             ],
+          ),
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
           ),
           actions: [
             BlocBuilder<DosenNilaiBloc, DosenNilaiState>(
@@ -162,9 +172,11 @@ class _DosenNilaiKelasPageState extends State<DosenNilaiKelasPage> {
       );
     }
 
-    return SingleChildScrollView(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 100),
       child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
         child: DataTable(
           headingRowColor: MaterialStateProperty.all(Colors.blue.shade50),
           columnSpacing: 24,
@@ -235,6 +247,7 @@ class _DosenNilaiKelasPageState extends State<DosenNilaiKelasPage> {
               ],
             );
           }).toList(),
+        ),
         ),
       ),
     );
