@@ -17,20 +17,20 @@ class CreateTahunAkademik extends TahunAkademikEvent {
   final String kodeTahun;
   final String namaTahun;
   final String semester;
-  final String statusKrs;
-  final String statusPenilaian;
+  final bool isKrsOpen;
+  final bool isPenilaianOpen;
 
   const CreateTahunAkademik({
     required this.kodeTahun,
     required this.namaTahun,
     required this.semester,
-    required this.statusKrs,
-    required this.statusPenilaian,
+    required this.isKrsOpen,
+    required this.isPenilaianOpen,
   });
 
   @override
   List<Object?> get props =>
-      [kodeTahun, namaTahun, semester, statusKrs, statusPenilaian];
+      [kodeTahun, namaTahun, semester, isKrsOpen, isPenilaianOpen];
 }
 
 class UpdateTahunAkademik extends TahunAkademikEvent {
@@ -38,21 +38,21 @@ class UpdateTahunAkademik extends TahunAkademikEvent {
   final String kodeTahun;
   final String namaTahun;
   final String semester;
-  final String statusKrs;
-  final String statusPenilaian;
+  final bool isKrsOpen;
+  final bool isPenilaianOpen;
 
   const UpdateTahunAkademik({
     required this.id,
     required this.kodeTahun,
     required this.namaTahun,
     required this.semester,
-    required this.statusKrs,
-    required this.statusPenilaian,
+    required this.isKrsOpen,
+    required this.isPenilaianOpen,
   });
 
   @override
   List<Object?> get props =>
-      [id, kodeTahun, namaTahun, semester, statusKrs, statusPenilaian];
+      [id, kodeTahun, namaTahun, semester, isKrsOpen, isPenilaianOpen];
 }
 
 class DeleteTahunAkademik extends TahunAkademikEvent {

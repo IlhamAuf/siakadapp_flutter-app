@@ -34,8 +34,30 @@ class TahunAkademikCard extends StatelessWidget {
           children: [
             Text('Kode: ${tahunAkademik.kodeTahun}'),
             Text('Semester: ${tahunAkademik.semester}'),
-            Text('KRS: ${tahunAkademik.statusKrs}'),
-            Text('Penilaian: ${tahunAkademik.statusPenilaian}'),
+            SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(
+                  tahunAkademik.isKrsOpen ? Icons.check_circle : Icons.cancel,
+                  size: 16,
+                  color: tahunAkademik.isKrsOpen ? Colors.green : Colors.red,
+                ),
+                SizedBox(width: 4),
+                Text('KRS: ${tahunAkademik.isKrsOpen ? "Buka" : "Ditutup"}'),
+              ],
+            ),
+            SizedBox(height: 4),
+            Row(
+              children: [
+                Icon(
+                  tahunAkademik.isPenilaianOpen ? Icons.check_circle : Icons.cancel,
+                  size: 16,
+                  color: tahunAkademik.isPenilaianOpen ? Colors.green : Colors.red,
+                ),
+                SizedBox(width: 4),
+                Text('Penilaian: ${tahunAkademik.isPenilaianOpen ? "Buka" : "Ditutup"}'),
+              ],
+            ),
           ],
         ),
         trailing: PopupMenuButton(

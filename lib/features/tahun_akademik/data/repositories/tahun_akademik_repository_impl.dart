@@ -58,8 +58,8 @@ class TahunAkademikRepositoryImpl implements TahunAkademikRepository {
     required String kodeTahun,
     required String namaTahun,
     required String semester,
-    required String statusKrs,
-    required String statusPenilaian,
+    required bool isKrsOpen,
+    required bool isPenilaianOpen,
   }) async {
     try {
       final result = await remoteDataSource.createTahunAkademik(
@@ -67,8 +67,8 @@ class TahunAkademikRepositoryImpl implements TahunAkademikRepository {
           kodeTahun: kodeTahun,
           namaTahun: namaTahun,
           semester: semester,
-          statusKrs: statusKrs,
-          statusPenilaian: statusPenilaian,
+          isKrsOpen: isKrsOpen,
+          isPenilaianOpen: isPenilaianOpen,
         ),
       );
       return Right(result);
@@ -85,8 +85,8 @@ class TahunAkademikRepositoryImpl implements TahunAkademikRepository {
     required String kodeTahun,
     required String namaTahun,
     required String semester,
-    required String statusKrs,
-    required String statusPenilaian,
+    required bool isKrsOpen,
+    required bool isPenilaianOpen,
   }) async {
     try {
       final result = await remoteDataSource.updateTahunAkademik(
@@ -95,8 +95,8 @@ class TahunAkademikRepositoryImpl implements TahunAkademikRepository {
           kodeTahun: kodeTahun,
           namaTahun: namaTahun,
           semester: semester,
-          statusKrs: statusKrs,
-          statusPenilaian: statusPenilaian,
+          isKrsOpen: isKrsOpen,
+          isPenilaianOpen: isPenilaianOpen,
         ),
       );
       return Right(result);

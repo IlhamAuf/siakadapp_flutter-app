@@ -13,8 +13,8 @@ _$TahunAkademikModelImpl _$$TahunAkademikModelImplFromJson(
       kodeTahun: json['kode_tahun'] as String,
       namaTahun: json['nama_tahun'] as String,
       semester: json['semester'] as String,
-      statusKrs: json['status_krs'] as String,
-      statusPenilaian: json['status_penilaian'] as String,
+      isKrsOpen: json['is_krs_open'] as bool,
+      isPenilaianOpen: json['is_penilaian_open'] as bool,
     );
 
 Map<String, dynamic> _$$TahunAkademikModelImplToJson(
@@ -24,8 +24,8 @@ Map<String, dynamic> _$$TahunAkademikModelImplToJson(
       'kode_tahun': instance.kodeTahun,
       'nama_tahun': instance.namaTahun,
       'semester': instance.semester,
-      'status_krs': instance.statusKrs,
-      'status_penilaian': instance.statusPenilaian,
+      'is_krs_open': instance.isKrsOpen,
+      'is_penilaian_open': instance.isPenilaianOpen,
     };
 
 _$TahunAkademikResponseImpl _$$TahunAkademikResponseImplFromJson(

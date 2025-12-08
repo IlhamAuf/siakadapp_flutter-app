@@ -60,8 +60,8 @@ class TahunAkademikBloc extends Bloc<TahunAkademikEvent, TahunAkademikState> {
       kodeTahun: event.kodeTahun,
       namaTahun: event.namaTahun,
       semester: event.semester,
-      statusKrs: event.statusKrs,
-      statusPenilaian: event.statusPenilaian,
+      isKrsOpen: event.isKrsOpen,
+      isPenilaianOpen: event.isPenilaianOpen,
     );
 
     result.fold(
@@ -86,8 +86,8 @@ class TahunAkademikBloc extends Bloc<TahunAkademikEvent, TahunAkademikState> {
       kodeTahun: event.kodeTahun,
       namaTahun: event.namaTahun,
       semester: event.semester,
-      statusKrs: event.statusKrs,
-      statusPenilaian: event.statusPenilaian,
+      isKrsOpen: event.isKrsOpen,
+      isPenilaianOpen: event.isPenilaianOpen,
     );
 
     result.fold(

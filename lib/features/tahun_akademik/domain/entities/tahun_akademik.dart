@@ -5,16 +5,16 @@ class TahunAkademik extends Equatable {
   final String kodeTahun;
   final String namaTahun;
   final String semester;
-  final String statusKrs;
-  final String statusPenilaian;
+  final bool isKrsOpen;
+  final bool isPenilaianOpen;
 
   const TahunAkademik({
     required this.tahunAkademikId,
     required this.kodeTahun,
     required this.namaTahun,
     required this.semester,
-    required this.statusKrs,
-    required this.statusPenilaian,
+    required this.isKrsOpen,
+    required this.isPenilaianOpen,
   });
 
   @override
@@ -23,7 +23,7 @@ class TahunAkademik extends Equatable {
         kodeTahun,
         namaTahun,
         semester,
-        statusKrs,
-        statusPenilaian,
+        isKrsOpen,
+        isPenilaianOpen,
       ];
 }

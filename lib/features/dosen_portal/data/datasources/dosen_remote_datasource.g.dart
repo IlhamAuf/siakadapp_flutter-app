@@ -294,7 +294,7 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/krs/${id}/approve',
+              '/dosen/krs/${id}/approve',
               queryParameters: queryParameters,
               data: _data,
             )

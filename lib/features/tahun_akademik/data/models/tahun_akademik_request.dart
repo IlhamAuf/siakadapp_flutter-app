@@ -9,8 +9,8 @@ class TahunAkademikRequest with _$TahunAkademikRequest {
     @JsonKey(name: 'kode_tahun') required String kodeTahun,
     @JsonKey(name: 'nama_tahun') required String namaTahun,
     required String semester,
-    @JsonKey(name: 'status_krs') required String statusKrs,
-    @JsonKey(name: 'status_penilaian') required String statusPenilaian,
+    @JsonKey(name: 'is_krs_open') required bool isKrsOpen,
+    @JsonKey(name: 'is_penilaian_open') required bool isPenilaianOpen,
   }) = _TahunAkademikRequest;
 
   factory TahunAkademikRequest.fromJson(Map<String, dynamic> json) =>

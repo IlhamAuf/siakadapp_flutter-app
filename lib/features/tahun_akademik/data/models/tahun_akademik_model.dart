@@ -12,8 +12,8 @@ class TahunAkademikModel with _$TahunAkademikModel {
     @JsonKey(name: 'kode_tahun') required String kodeTahun,
     @JsonKey(name: 'nama_tahun') required String namaTahun,
     required String semester,
-    @JsonKey(name: 'status_krs') required String statusKrs,
-    @JsonKey(name: 'status_penilaian') required String statusPenilaian,
+    @JsonKey(name: 'is_krs_open') required bool isKrsOpen,
+    @JsonKey(name: 'is_penilaian_open') required bool isPenilaianOpen,
   }) = _TahunAkademikModel;
 
   const TahunAkademikModel._();
@@ -29,8 +29,8 @@ extension TahunAkademikModelX on TahunAkademikModel {
       kodeTahun: kodeTahun,
       namaTahun: namaTahun,
       semester: semester,
-      statusKrs: statusKrs,
-      statusPenilaian: statusPenilaian,
+      isKrsOpen: isKrsOpen,
+      isPenilaianOpen: isPenilaianOpen,
     );
   }
 }
