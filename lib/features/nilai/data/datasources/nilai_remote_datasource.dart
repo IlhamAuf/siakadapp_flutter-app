@@ -39,5 +39,5 @@ abstract class NilaiRemoteDataSource {
 
   /// Bulk input nilai untuk multiple mahasiswa sekaligus
   @POST('/dosen/nilai/bulk')
-  Future<NilaiBulkResponse> bulkInputNilai(@Body() Map<String, dynamic> body);
+  Future<NilaiBulkResponse> bulkInputNilai(@Body() List<Map<String, dynamic>> body);
 }

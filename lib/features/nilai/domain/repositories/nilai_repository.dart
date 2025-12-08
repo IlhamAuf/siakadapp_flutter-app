@@ -75,9 +75,9 @@ class NilaiKelas {
   final int mahasiswaId;
   final String namaMahasiswa;
   final String nim;
-  final String kodeMk;
-  final String namaMk;
-  final int sks;
+  final String? kodeMk;     // Nullable - API doesn't always send
+  final String? namaMk;     // Nullable - API doesn't always send
+  final int? sks;           // Nullable - API doesn't always send
   final double? nilaiTugas;
   final double? nilaiUts;
   final double? nilaiUas;
@@ -85,20 +85,19 @@ class NilaiKelas {
   final String? nilaiHuruf;
   final bool sudahDiproses;
 
-  NilaiKelas({
+  const NilaiKelas({
     required this.krsId,
     required this.mahasiswaId,
     required this.namaMahasiswa,
     required this.nim,
-    required this.kodeMk,
-    required this.namaMk,
-    required this.sks,
+    this.kodeMk,
+    this.namaMk,
+    this.sks,
     this.nilaiTugas,
     this.nilaiUts,
     this.nilaiUas,
     this.nilaiAkhir,
     this.nilaiHuruf,
-    required this.sudahDiproses,
+    this.sudahDiproses = false,
   });
 }
-

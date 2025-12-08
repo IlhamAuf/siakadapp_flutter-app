@@ -47,17 +47,17 @@ import 'package:siakadapp/features/berita/presentation/bloc/berita_bloc.dart'
 import 'package:siakadapp/features/dosen/data/datasources/dosen_remote_datasource.dart'
     as _i7;
 import 'package:siakadapp/features/dosen/data/repositories/dosen_repository_impl.dart'
-    as _i10;
+    as _i12;
 import 'package:siakadapp/features/dosen/domain/repositories/dosen_repository.dart'
-    as _i9;
+    as _i11;
 import 'package:siakadapp/features/dosen/presentation/bloc/dosen_bloc.dart'
     as _i66;
 import 'package:siakadapp/features/dosen_portal/data/datasources/dosen_remote_datasource.dart'
     as _i8;
 import 'package:siakadapp/features/dosen_portal/data/repositories/dosen_repository_impl.dart'
-    as _i12;
+    as _i10;
 import 'package:siakadapp/features/dosen_portal/domain/repositories/dosen_repository.dart'
-    as _i11;
+    as _i9;
 import 'package:siakadapp/features/dosen_portal/presentation/bloc/dosen_bloc.dart'
     as _i68;
 import 'package:siakadapp/features/fakultas/data/datasources/fakultas_remote_datasource.dart'
@@ -204,10 +204,10 @@ extension GetItInjectableX on _i1.GetIt {
         () => _i7.DosenRemoteDataSource(gh<_i6.Dio>(instanceName: 'dio')));
     gh.factory<_i8.DosenRemoteDataSource>(
         () => _i8.DosenRemoteDataSource(gh<_i6.Dio>(instanceName: 'dio')));
-    gh.lazySingleton<_i9.DosenRepository>(() => _i10.DosenRepositoryImpl(
+    gh.lazySingleton<_i9.DosenRepository>(
+        () => _i10.DosenRepositoryImpl(gh<_i8.DosenRemoteDataSource>()));
+    gh.lazySingleton<_i11.DosenRepository>(() => _i12.DosenRepositoryImpl(
         remoteDataSource: gh<_i7.DosenRemoteDataSource>()));
-    gh.lazySingleton<_i11.DosenRepository>(
-        () => _i12.DosenRepositoryImpl(gh<_i8.DosenRemoteDataSource>()));
     gh.lazySingleton<_i13.FakultasRemoteDataSource>(
         () => _i13.FakultasRemoteDataSource(gh<_i6.Dio>(instanceName: 'dio')));
     gh.lazySingleton<_i14.FakultasRepository>(() => _i15.FakultasRepositoryImpl(
@@ -294,13 +294,13 @@ extension GetItInjectableX on _i1.GetIt {
     gh.lazySingleton<_i65.DeleteKelas>(
         () => _i65.DeleteKelas(gh<_i20.KelasRepository>()));
     gh.factory<_i66.DosenBloc>(() => _i66.DosenBloc(
-          repository: gh<_i9.DosenRepository>(),
+          repository: gh<_i11.DosenRepository>(),
           prodiRepository: gh<_i39.ProgramStudiRepository>(),
         ));
     gh.factory<_i67.DosenNilaiBloc>(
         () => _i67.DosenNilaiBloc(gh<_i33.NilaiRepository>()));
     gh.factory<_i68.DosenPortalBloc>(
-        () => _i68.DosenPortalBloc(gh<_i11.DosenRepository>()));
+        () => _i68.DosenPortalBloc(gh<_i9.DosenRepository>()));
     gh.lazySingleton<_i69.GetKelas>(
         () => _i69.GetKelas(gh<_i20.KelasRepository>()));
     gh.factory<_i70.JadwalBloc>(
@@ -311,7 +311,7 @@ extension GetItInjectableX on _i1.GetIt {
           updateKelas: gh<_i50.UpdateKelas>(),
           deleteKelas: gh<_i65.DeleteKelas>(),
           mataKuliahRepository: gh<_i30.MataKuliahRepository>(),
-          dosenRepository: gh<_i9.DosenRepository>(),
+          dosenRepository: gh<_i11.DosenRepository>(),
         ));
     gh.lazySingleton<_i72.KrsRepository>(() => _i73.KrsRepositoryImpl(
           gh<_i22.KrsRemoteDataSource>(),
@@ -322,7 +322,7 @@ extension GetItInjectableX on _i1.GetIt {
     gh.factory<_i74.MahasiswaBloc>(() => _i74.MahasiswaBloc(
           repository: gh<_i27.MahasiswaRepository>(),
           prodiRepository: gh<_i39.ProgramStudiRepository>(),
-          dosenRepository: gh<_i9.DosenRepository>(),
+          dosenRepository: gh<_i11.DosenRepository>(),
           uploadRepository: gh<_i52.UploadRepository>(),
         ));
     gh.factory<_i75.MataKuliahBloc>(() => _i75.MataKuliahBloc(
@@ -373,7 +373,7 @@ extension GetItInjectableX on _i1.GetIt {
           kelasRepository: gh<_i20.KelasRepository>(),
           tahunAkademikRepository: gh<_i45.TahunAkademikRepository>(),
           mataKuliahRepository: gh<_i30.MataKuliahRepository>(),
-          dosenRepository: gh<_i9.DosenRepository>(),
+          dosenRepository: gh<_i11.DosenRepository>(),
         ));
     return this;
   }

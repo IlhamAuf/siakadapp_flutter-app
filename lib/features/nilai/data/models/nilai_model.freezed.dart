@@ -1618,10 +1618,10 @@ mixin _$NilaiKelasModel {
   String get namaMahasiswa => throw _privateConstructorUsedError;
   String get nim => throw _privateConstructorUsedError;
   @JsonKey(name: 'kode_mk')
-  String get kodeMk => throw _privateConstructorUsedError;
+  String? get kodeMk => throw _privateConstructorUsedError;
   @JsonKey(name: 'nama_mk')
-  String get namaMk => throw _privateConstructorUsedError;
-  int get sks => throw _privateConstructorUsedError;
+  String? get namaMk => throw _privateConstructorUsedError;
+  int? get sks => throw _privateConstructorUsedError;
   @JsonKey(name: 'nilai_tugas')
   double? get nilaiTugas => throw _privateConstructorUsedError;
   @JsonKey(name: 'nilai_uts')
@@ -1652,9 +1652,9 @@ abstract class $NilaiKelasModelCopyWith<$Res> {
       @JsonKey(name: 'mahasiswa_id') int mahasiswaId,
       @JsonKey(name: 'nama_mahasiswa') String namaMahasiswa,
       String nim,
-      @JsonKey(name: 'kode_mk') String kodeMk,
-      @JsonKey(name: 'nama_mk') String namaMk,
-      int sks,
+      @JsonKey(name: 'kode_mk') String? kodeMk,
+      @JsonKey(name: 'nama_mk') String? namaMk,
+      int? sks,
       @JsonKey(name: 'nilai_tugas') double? nilaiTugas,
       @JsonKey(name: 'nilai_uts') double? nilaiUts,
       @JsonKey(name: 'nilai_uas') double? nilaiUas,
@@ -1680,9 +1680,9 @@ class _$NilaiKelasModelCopyWithImpl<$Res, $Val extends NilaiKelasModel>
     Object? mahasiswaId = null,
     Object? namaMahasiswa = null,
     Object? nim = null,
-    Object? kodeMk = null,
-    Object? namaMk = null,
-    Object? sks = null,
+    Object? kodeMk = freezed,
+    Object? namaMk = freezed,
+    Object? sks = freezed,
     Object? nilaiTugas = freezed,
     Object? nilaiUts = freezed,
     Object? nilaiUas = freezed,
@@ -1707,18 +1707,18 @@ class _$NilaiKelasModelCopyWithImpl<$Res, $Val extends NilaiKelasModel>
           ? _value.nim
           : nim // ignore: cast_nullable_to_non_nullable
               as String,
-      kodeMk: null == kodeMk
+      kodeMk: freezed == kodeMk
           ? _value.kodeMk
           : kodeMk // ignore: cast_nullable_to_non_nullable
-              as String,
-      namaMk: null == namaMk
+              as String?,
+      namaMk: freezed == namaMk
           ? _value.namaMk
           : namaMk // ignore: cast_nullable_to_non_nullable
-              as String,
-      sks: null == sks
+              as String?,
+      sks: freezed == sks
           ? _value.sks
           : sks // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       nilaiTugas: freezed == nilaiTugas
           ? _value.nilaiTugas
           : nilaiTugas // ignore: cast_nullable_to_non_nullable
@@ -1760,9 +1760,9 @@ abstract class _$$NilaiKelasModelImplCopyWith<$Res>
       @JsonKey(name: 'mahasiswa_id') int mahasiswaId,
       @JsonKey(name: 'nama_mahasiswa') String namaMahasiswa,
       String nim,
-      @JsonKey(name: 'kode_mk') String kodeMk,
-      @JsonKey(name: 'nama_mk') String namaMk,
-      int sks,
+      @JsonKey(name: 'kode_mk') String? kodeMk,
+      @JsonKey(name: 'nama_mk') String? namaMk,
+      int? sks,
       @JsonKey(name: 'nilai_tugas') double? nilaiTugas,
       @JsonKey(name: 'nilai_uts') double? nilaiUts,
       @JsonKey(name: 'nilai_uas') double? nilaiUas,
@@ -1786,9 +1786,9 @@ class __$$NilaiKelasModelImplCopyWithImpl<$Res>
     Object? mahasiswaId = null,
     Object? namaMahasiswa = null,
     Object? nim = null,
-    Object? kodeMk = null,
-    Object? namaMk = null,
-    Object? sks = null,
+    Object? kodeMk = freezed,
+    Object? namaMk = freezed,
+    Object? sks = freezed,
     Object? nilaiTugas = freezed,
     Object? nilaiUts = freezed,
     Object? nilaiUas = freezed,
@@ -1813,18 +1813,18 @@ class __$$NilaiKelasModelImplCopyWithImpl<$Res>
           ? _value.nim
           : nim // ignore: cast_nullable_to_non_nullable
               as String,
-      kodeMk: null == kodeMk
+      kodeMk: freezed == kodeMk
           ? _value.kodeMk
           : kodeMk // ignore: cast_nullable_to_non_nullable
-              as String,
-      namaMk: null == namaMk
+              as String?,
+      namaMk: freezed == namaMk
           ? _value.namaMk
           : namaMk // ignore: cast_nullable_to_non_nullable
-              as String,
-      sks: null == sks
+              as String?,
+      sks: freezed == sks
           ? _value.sks
           : sks // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       nilaiTugas: freezed == nilaiTugas
           ? _value.nilaiTugas
           : nilaiTugas // ignore: cast_nullable_to_non_nullable
@@ -1861,9 +1861,9 @@ class _$NilaiKelasModelImpl extends _NilaiKelasModel {
       @JsonKey(name: 'mahasiswa_id') required this.mahasiswaId,
       @JsonKey(name: 'nama_mahasiswa') required this.namaMahasiswa,
       required this.nim,
-      @JsonKey(name: 'kode_mk') required this.kodeMk,
-      @JsonKey(name: 'nama_mk') required this.namaMk,
-      required this.sks,
+      @JsonKey(name: 'kode_mk') this.kodeMk,
+      @JsonKey(name: 'nama_mk') this.namaMk,
+      this.sks,
       @JsonKey(name: 'nilai_tugas') this.nilaiTugas,
       @JsonKey(name: 'nilai_uts') this.nilaiUts,
       @JsonKey(name: 'nilai_uas') this.nilaiUas,
@@ -1888,12 +1888,12 @@ class _$NilaiKelasModelImpl extends _NilaiKelasModel {
   final String nim;
   @override
   @JsonKey(name: 'kode_mk')
-  final String kodeMk;
+  final String? kodeMk;
   @override
   @JsonKey(name: 'nama_mk')
-  final String namaMk;
+  final String? namaMk;
   @override
-  final int sks;
+  final int? sks;
   @override
   @JsonKey(name: 'nilai_tugas')
   final double? nilaiTugas;
@@ -1985,9 +1985,9 @@ abstract class _NilaiKelasModel extends NilaiKelasModel {
           @JsonKey(name: 'mahasiswa_id') required final int mahasiswaId,
           @JsonKey(name: 'nama_mahasiswa') required final String namaMahasiswa,
           required final String nim,
-          @JsonKey(name: 'kode_mk') required final String kodeMk,
-          @JsonKey(name: 'nama_mk') required final String namaMk,
-          required final int sks,
+          @JsonKey(name: 'kode_mk') final String? kodeMk,
+          @JsonKey(name: 'nama_mk') final String? namaMk,
+          final int? sks,
           @JsonKey(name: 'nilai_tugas') final double? nilaiTugas,
           @JsonKey(name: 'nilai_uts') final double? nilaiUts,
           @JsonKey(name: 'nilai_uas') final double? nilaiUas,
@@ -2013,12 +2013,12 @@ abstract class _NilaiKelasModel extends NilaiKelasModel {
   String get nim;
   @override
   @JsonKey(name: 'kode_mk')
-  String get kodeMk;
+  String? get kodeMk;
   @override
   @JsonKey(name: 'nama_mk')
-  String get namaMk;
+  String? get namaMk;
   @override
-  int get sks;
+  int? get sks;
   @override
   @JsonKey(name: 'nilai_tugas')
   double? get nilaiTugas;

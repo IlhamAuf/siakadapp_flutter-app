@@ -136,17 +136,16 @@ class NilaiRepositoryImpl implements NilaiRepository {
     required List<NilaiInputData> nilaiList,
   }) async {
     try {
-      final body = {'nilai': nilaiList.map((data) => data.toJson()).toList()};
+      // Send array directly without wrapper - backend expects []
+      final body = nilaiList.map((data) => data.toJson()).toList();
+      
       final response = await remoteDataSource.bulkInputNilai(body);
       
-      final nilaiEntities = response.data.map((model) => model.toEntity()).toList();
-      final result = BulkNilaiResult(
-        data: nilaiEntities,
-        successCount: response.successCount ?? nilaiEntities.length,
+      return Right(BulkNilaiResult(
+        data: response.data.map((m) => m.toEntity()).toList(),
+        successCount: response.successCount ?? 0,
         failedCount: response.failedCount ?? 0,
-      );
-      
-      return Right(result);
+      ));
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
