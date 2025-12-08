@@ -20,11 +20,10 @@ class _TahunAkademikFormPageState extends State<TahunAkademikFormPage> {
   final _kodeController = TextEditingController();
   final _namaController = TextEditingController();
   String _selectedSemester = 'Ganjil';
-  String _selectedStatusKrs = 'Buka';
-  String _selectedStatusPenilaian = 'Buka';
+  bool _isKrsOpen = false;
+  bool _isPenilaianOpen = false;
 
   final List<String> _semesterList = ['Ganjil', 'Genap'];
-  final List<String> _statusList = ['Buka', 'Ditutup'];
 
   bool get isEdit => widget.tahunAkademik != null;
 
@@ -35,14 +34,8 @@ class _TahunAkademikFormPageState extends State<TahunAkademikFormPage> {
       _kodeController.text = widget.tahunAkademik!.kodeTahun;
       _namaController.text = widget.tahunAkademik!.namaTahun;
       _selectedSemester = widget.tahunAkademik!.semester;
-      
-      // Normalize status values - handle old "Dibuka" → "Buka"
-      _selectedStatusKrs = widget.tahunAkademik!.statusKrs == 'Dibuka' 
-          ? 'Buka' 
-          : widget.tahunAkademik!.statusKrs;
-      _selectedStatusPenilaian = widget.tahunAkademik!.statusPenilaian == 'Dibuka'
-          ? 'Buka'
-          : widget.tahunAkademik!.statusPenilaian;
+      _isKrsOpen = widget.tahunAkademik!.isKrsOpen;
+      _isPenilaianOpen = widget.tahunAkademik!.isPenilaianOpen;
     }
   }
 
@@ -62,8 +55,8 @@ class _TahunAkademikFormPageState extends State<TahunAkademikFormPage> {
                 kodeTahun: _kodeController.text.trim(),
                 namaTahun: _namaController.text.trim(),
                 semester: _selectedSemester,
-                statusKrs: _selectedStatusKrs,
-                statusPenilaian: _selectedStatusPenilaian,
+                isKrsOpen: _isKrsOpen,
+                isPenilaianOpen: _isPenilaianOpen,
               ),
             );
       } else {
@@ -72,8 +65,8 @@ class _TahunAkademikFormPageState extends State<TahunAkademikFormPage> {
                 kodeTahun: _kodeController.text.trim(),
                 namaTahun: _namaController.text.trim(),
                 semester: _selectedSemester,
-                statusKrs: _selectedStatusKrs,
-                statusPenilaian: _selectedStatusPenilaian,
+                isKrsOpen: _isKrsOpen,
+                isPenilaianOpen: _isPenilaianOpen,
               ),
             );
       }
@@ -109,7 +102,7 @@ class _TahunAkademikFormPageState extends State<TahunAkademikFormPage> {
                 children: [
                   AppTextField(
                     label: 'Kode Tahun',
-                    hint: 'Contoh: 2024/2025',
+                    hint: 'Contoh: 20241',
                     controller: _kodeController,
                     enabled: !isLoading,
                     prefixIcon: const Icon(Icons.code),
@@ -123,7 +116,7 @@ class _TahunAkademikFormPageState extends State<TahunAkademikFormPage> {
                   SizedBox(height: 16.h),
                   AppTextField(
                     label: 'Nama Tahun',
-                    hint: 'Contoh: Tahun Akademik 2024/2025',
+                    hint: 'Contoh: 2024/2025 Ganjil',
                     controller: _namaController,
                     enabled: !isLoading,
                     prefixIcon: const Icon(Icons.calendar_today),
@@ -152,42 +145,35 @@ class _TahunAkademikFormPageState extends State<TahunAkademikFormPage> {
                         ? null
                         : (value) => setState(() => _selectedSemester = value!),
                   ),
-                  SizedBox(height: 16.h),
-                  DropdownButtonFormField<String>(
-                    value: _selectedStatusKrs,
-                    decoration: const InputDecoration(
-                      labelText: 'Status KRS',
-                      prefixIcon: Icon(Icons.assignment),
-                      border: OutlineInputBorder(),
+                  SizedBox(height: 24.h),
+                  Card(
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          title: const Text('KRS Dibuka'),
+                          subtitle: Text(_isKrsOpen 
+                              ? 'Mahasiswa dapat mengisi KRS' 
+                              : 'Periode pengisian KRS ditutup'),
+                          value: _isKrsOpen,
+                          activeColor: Colors.green,
+                          onChanged: isLoading
+                              ? null
+                              : (value) => setState(() => _isKrsOpen = value),
+                        ),
+                        const Divider(height: 1),
+                        SwitchListTile(
+                          title: const Text('Penilaian Dibuka'),
+                          subtitle: Text(_isPenilaianOpen
+                              ? 'Dosen dapat menginput nilai'
+                              : 'Periode penilaian ditutup'),
+                          value: _isPenilaianOpen,
+                          activeColor: Colors.green,
+                          onChanged: isLoading
+                              ? null
+                              : (value) => setState(() => _isPenilaianOpen = value),
+                        ),
+                      ],
                     ),
-                    items: _statusList.map((status) {
-                      return DropdownMenuItem(
-                        value: status,
-                        child: Text(status),
-                      );
-                    }).toList(),
-                    onChanged: isLoading
-                        ? null
-                        : (value) => setState(() => _selectedStatusKrs = value!),
-                  ),
-                  SizedBox(height: 16.h),
-                  DropdownButtonFormField<String>(
-                    value: _selectedStatusPenilaian,
-                    decoration: const InputDecoration(
-                      labelText: 'Status Penilaian',
-                      prefixIcon: Icon(Icons.grading),
-                      border: OutlineInputBorder(),
-                    ),
-                    items: _statusList.map((status) {
-                      return DropdownMenuItem(
-                        value: status,
-                        child: Text(status),
-                      );
-                    }).toList(),
-                    onChanged: isLoading
-                        ? null
-                        : (value) =>
-                            setState(() => _selectedStatusPenilaian = value!),
                   ),
                   SizedBox(height: 32.h),
                   AppButton(

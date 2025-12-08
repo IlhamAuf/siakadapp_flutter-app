@@ -124,9 +124,9 @@ class DosenRepositoryImpl implements DosenRepository {
   Future<Either<Failure, void>> approveKrs(int krsId, bool disetujui, String catatan) async {
     try {
       await remoteDataSource.approveKrs(krsId, {
-        // 'krs_id' removed - already in path parameter
+        'krs_id': krsId,  // Backend requires this despite being in path
         'disetujui': disetujui,
-        'alasan_penolakan': catatan, // Renamed from 'catatan' to match backend DTO
+        'alasan_penolakan': catatan,
       });
       return const Right(null);
     } on DioException catch (e) {
