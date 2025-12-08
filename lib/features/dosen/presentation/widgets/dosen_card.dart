@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import '../../data/models/dosen_model.dart';
+import '../pages/dosen_detail_page.dart';
 
 class DosenCard extends StatelessWidget {
   final DosenModel dosen;
@@ -68,6 +70,14 @@ class DosenCard extends StatelessWidget {
             }
           },
         ),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => DosenDetailPage(dosen: dosen),
+            ),
+          );
+        },
       ),
     );
   }
