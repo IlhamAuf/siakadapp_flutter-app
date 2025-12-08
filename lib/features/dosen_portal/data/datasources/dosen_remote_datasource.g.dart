@@ -67,7 +67,7 @@ class _DosenRemoteDataSource implements DosenRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/my/profile',
+              '/dosen/profile',
               queryParameters: queryParameters,
               data: _data,
             )

@@ -21,7 +21,7 @@ abstract class DosenRemoteDataSource {
   @GET('/dosen/kelas')
   Future<ApiResponse<List<KelasModel>>> getDosenKelas();
 
-  @GET('/my/profile')
+  @GET('/dosen/profile')
   Future<SingleDosenResponse> getProfile();
 
   @GET('/dosen/jadwal/kelas/{kelasId}')
