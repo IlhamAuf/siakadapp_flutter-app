@@ -30,21 +30,44 @@ class _NilaiPageContent extends StatelessWidget {
         backgroundColor: const Color(0xFFF8F9FD),
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: const Text('Nilai & Transkrip'),
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.school_rounded, size: 20.sp),
+              SizedBox(width: 8.w),
+              const Text('Nilai & Transkrip'),
+            ],
+          ),
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
           bottom: TabBar(
             tabs: const [
               Tab(text: 'Transkrip'),
               Tab(text: 'Per Semester'),
             ],
-            labelColor: Theme.of(context).primaryColor,
-            unselectedLabelColor: Colors.grey,
-            indicatorColor: Theme.of(context).primaryColor,
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white.withOpacity(0.7),
+            indicatorColor: Colors.white,
           ),
           actions: [
             BlocBuilder<NilaiBloc, NilaiState>(
               builder: (context, state) {
                 return IconButton(
-                  icon: const Icon(Icons.refresh),
+                  icon: Container(
+                    padding: EdgeInsets.all(8.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.refresh, size: 20.sp),
+                  ),
                   onPressed: state.status == NilaiStatus.loading
                       ? null
                       : () {
@@ -53,6 +76,7 @@ class _NilaiPageContent extends StatelessWidget {
                 );
               },
             ),
+            SizedBox(width: 8.w),
           ],
         ),
         body: const TabBarView(
