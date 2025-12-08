@@ -25,9 +25,14 @@ class CacheFailure extends Failure {
   const CacheFailure([super.message = 'Gagal mengakses penyimpanan lokal']);
 }
 
-/// Unauthorized failure (401/403)
+/// Unauthorized failure (401)
 class UnauthorizedFailure extends Failure {
   const UnauthorizedFailure([super.message = 'Sesi Anda telah berakhir']);
+}
+
+/// Forbidden failure (403)
+class ForbiddenFailure extends Failure {
+  const ForbiddenFailure([super.message = 'Anda tidak memiliki akses ke resource ini']);
 }
 
 /// Not found failure (404)

@@ -28,7 +28,10 @@ class StudentAbsensiFormPage extends StatefulWidget {
     super.key,
     required this.krsId,
     this.krs,
+    this.initialPertemuanKe,
   });
+
+  final int? initialPertemuanKe;
 
   @override
   State<StudentAbsensiFormPage> createState() => _StudentAbsensiFormPageState();
@@ -54,7 +57,7 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
   @override
   void initState() {
     super.initState();
-    _pertemuanKeController.text = '1'; // Default value
+    _pertemuanKeController.text = widget.initialPertemuanKe?.toString() ?? '1';
     _getCurrentLocation();
     _resolveKrsId(); // Resolve the real KRS ID
   }

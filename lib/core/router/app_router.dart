@@ -20,6 +20,7 @@ import '../../features/krs/presentation/pages/krs_detail_page.dart';
 import '../../features/krs/domain/entities/krs.dart';
 import '../../features/tagihan/presentation/pages/tagihan_list_page.dart';
 import '../../features/tagihan/presentation/pages/tagihan_form_page.dart';
+import '../../features/tagihan/domain/entities/tagihan.dart';
 import '../../features/kelas/domain/entities/kelas.dart';
 import '../../features/pembayaran/presentation/pages/pembayaran_list_page.dart';
 import '../../features/berita/domain/entities/berita.dart';
@@ -51,6 +52,7 @@ import '../../features/dosen_portal/presentation/pages/dosen_profile_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_perwalian_page.dart';
 import '../../features/student_portal/presentation/pages/student_absensi_detail_page.dart';
 import '../../features/student_portal/presentation/pages/student_absensi_form_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_nilai_kelas_page.dart';
 
 
 
@@ -172,6 +174,13 @@ class AppRouter {
                 path: 'create',
                 builder: (context, state) => const TagihanFormPage(),
               ),
+              GoRoute(
+                path: 'edit/:id',
+                builder: (context, state) {
+                  final tagihan = state.extra as Tagihan?;
+                  return TagihanFormPage(tagihan: tagihan);
+                },
+              ),
             ],
           ),
           GoRoute(
@@ -214,6 +223,29 @@ class AppRouter {
         path: '/student/settings',
         builder: (context, state) => const StudentSettingsPage(),
       ),
+      // Absensi Form route without bottom navigation
+      GoRoute(
+        path: '/student/absensi/detail/:krsId/form',
+        builder: (context, state) {
+          final krsId = int.parse(state.pathParameters['krsId']!);
+          dynamic krs;
+          int? initialPertemuanKe;
+
+          if (state.extra is Map<String, dynamic>) {
+            final map = state.extra as Map<String, dynamic>;
+            krs = map['krs'];
+            initialPertemuanKe = map['pertemuanKe'] as int?;
+          } else {
+            krs = state.extra;
+          }
+          
+          return StudentAbsensiFormPage(
+            krsId: krsId, 
+            krs: krs,
+            initialPertemuanKe: initialPertemuanKe,
+          );
+        },
+      ),
       ShellRoute(
         builder: (context, state, child) => StudentMainPage(child: child),
         routes: [
@@ -248,16 +280,6 @@ class AppRouter {
                       final krs = state.extra;
                       return StudentAbsensiDetailPage(krsId: krsId, krs: krs);
                     },
-                    routes: [
-                      GoRoute(
-                        path: 'form',
-                        builder: (context, state) {
-                          final krsId = state.pathParameters['krsId']!;
-                          final krs = state.extra;
-                          return StudentAbsensiFormPage(krsId: int.parse(krsId), krs: krs);
-                        },
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -351,11 +373,46 @@ class AppRouter {
         builder: (context, state) => const DosenPerwalianPage(),
       ),
       GoRoute(
+        path: '/dosen/input-nilai/:kelasId',
+        builder: (context, state) {
+          final kelasId = int.parse(state.pathParameters['kelasId']!);
+          final extra = state.extra as Map<String, String>?;
+          final namaKelas = extra?['namaKelas'] ?? 'Kelas';
+          final namaMataKuliah = extra?['namaMataKuliah'] ?? '';
+          
+          return DosenNilaiKelasPage(
+            kelasId: kelasId,
+            namaKelas: namaKelas,
+            namaMataKuliah: namaMataKuliah,
+          );
+        },
+      ),
+      GoRoute(
         path: '/dosen/mahasiswa',
-        builder: (context, state) => const Scaffold(
-          body: Center(child: Text('Daftar Mahasiswa - Coming Soon')),
+        builder: (context, state) => Scaffold(
+          backgroundColor: const Color(0xFFF8F9FD),
+          appBar: AppBar(
+            title: const Text('Daftar Mahasiswa'),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => context.go('/dosen'),
+            ),
+            flexibleSpace: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+            ),
+          ),
+          body: const Center(
+            child: Text('Daftar Mahasiswa - Coming Soon'),
+          ),
         ),
       ),
     ],
   );
 }
+

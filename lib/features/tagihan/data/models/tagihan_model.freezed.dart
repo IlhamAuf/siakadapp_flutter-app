@@ -22,16 +22,22 @@ TagihanModel _$TagihanModelFromJson(Map<String, dynamic> json) {
 mixin _$TagihanModel {
   @JsonKey(name: 'tagihan_id')
   int get tagihanId => throw _privateConstructorUsedError;
-  @JsonKey(name: 'jenis_tagihan')
-  String get jenisTagihan => throw _privateConstructorUsedError;
-  String get semester => throw _privateConstructorUsedError;
+  @JsonKey(name: 'mahasiswa_id')
+  int? get mahasiswaId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'tahun_akademik_id')
+  int get tahunAkademikId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'jumlah_tagihan')
   double get jumlah => throw _privateConstructorUsedError;
-  @JsonKey(name: 'status_bayar')
+  String get deskripsi => throw _privateConstructorUsedError;
+  @JsonKey(name: 'status_pembayaran')
   String get statusBayar => throw _privateConstructorUsedError;
   @JsonKey(name: 'tanggal_jatuh_tempo')
   String get tanggalJatuhTempo => throw _privateConstructorUsedError;
   @JsonKey(name: 'tanggal_bayar')
   String? get tanggalBayar => throw _privateConstructorUsedError;
+  @JsonKey(name: 'tanggal_terbit')
+  String? get tanggalTerbit => throw _privateConstructorUsedError;
+  MahasiswaModel? get mahasiswa => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -47,12 +53,17 @@ abstract class $TagihanModelCopyWith<$Res> {
   @useResult
   $Res call(
       {@JsonKey(name: 'tagihan_id') int tagihanId,
-      @JsonKey(name: 'jenis_tagihan') String jenisTagihan,
-      String semester,
-      double jumlah,
-      @JsonKey(name: 'status_bayar') String statusBayar,
+      @JsonKey(name: 'mahasiswa_id') int? mahasiswaId,
+      @JsonKey(name: 'tahun_akademik_id') int tahunAkademikId,
+      @JsonKey(name: 'jumlah_tagihan') double jumlah,
+      String deskripsi,
+      @JsonKey(name: 'status_pembayaran') String statusBayar,
       @JsonKey(name: 'tanggal_jatuh_tempo') String tanggalJatuhTempo,
-      @JsonKey(name: 'tanggal_bayar') String? tanggalBayar});
+      @JsonKey(name: 'tanggal_bayar') String? tanggalBayar,
+      @JsonKey(name: 'tanggal_terbit') String? tanggalTerbit,
+      MahasiswaModel? mahasiswa});
+
+  $MahasiswaModelCopyWith<$Res>? get mahasiswa;
 }
 
 /// @nodoc
@@ -69,30 +80,37 @@ class _$TagihanModelCopyWithImpl<$Res, $Val extends TagihanModel>
   @override
   $Res call({
     Object? tagihanId = null,
-    Object? jenisTagihan = null,
-    Object? semester = null,
+    Object? mahasiswaId = freezed,
+    Object? tahunAkademikId = null,
     Object? jumlah = null,
+    Object? deskripsi = null,
     Object? statusBayar = null,
     Object? tanggalJatuhTempo = null,
     Object? tanggalBayar = freezed,
+    Object? tanggalTerbit = freezed,
+    Object? mahasiswa = freezed,
   }) {
     return _then(_value.copyWith(
       tagihanId: null == tagihanId
           ? _value.tagihanId
           : tagihanId // ignore: cast_nullable_to_non_nullable
               as int,
-      jenisTagihan: null == jenisTagihan
-          ? _value.jenisTagihan
-          : jenisTagihan // ignore: cast_nullable_to_non_nullable
-              as String,
-      semester: null == semester
-          ? _value.semester
-          : semester // ignore: cast_nullable_to_non_nullable
-              as String,
+      mahasiswaId: freezed == mahasiswaId
+          ? _value.mahasiswaId
+          : mahasiswaId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      tahunAkademikId: null == tahunAkademikId
+          ? _value.tahunAkademikId
+          : tahunAkademikId // ignore: cast_nullable_to_non_nullable
+              as int,
       jumlah: null == jumlah
           ? _value.jumlah
           : jumlah // ignore: cast_nullable_to_non_nullable
               as double,
+      deskripsi: null == deskripsi
+          ? _value.deskripsi
+          : deskripsi // ignore: cast_nullable_to_non_nullable
+              as String,
       statusBayar: null == statusBayar
           ? _value.statusBayar
           : statusBayar // ignore: cast_nullable_to_non_nullable
@@ -105,7 +123,27 @@ class _$TagihanModelCopyWithImpl<$Res, $Val extends TagihanModel>
           ? _value.tanggalBayar
           : tanggalBayar // ignore: cast_nullable_to_non_nullable
               as String?,
+      tanggalTerbit: freezed == tanggalTerbit
+          ? _value.tanggalTerbit
+          : tanggalTerbit // ignore: cast_nullable_to_non_nullable
+              as String?,
+      mahasiswa: freezed == mahasiswa
+          ? _value.mahasiswa
+          : mahasiswa // ignore: cast_nullable_to_non_nullable
+              as MahasiswaModel?,
     ) as $Val);
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $MahasiswaModelCopyWith<$Res>? get mahasiswa {
+    if (_value.mahasiswa == null) {
+      return null;
+    }
+
+    return $MahasiswaModelCopyWith<$Res>(_value.mahasiswa!, (value) {
+      return _then(_value.copyWith(mahasiswa: value) as $Val);
+    });
   }
 }
 
@@ -119,12 +157,18 @@ abstract class _$$TagihanModelImplCopyWith<$Res>
   @useResult
   $Res call(
       {@JsonKey(name: 'tagihan_id') int tagihanId,
-      @JsonKey(name: 'jenis_tagihan') String jenisTagihan,
-      String semester,
-      double jumlah,
-      @JsonKey(name: 'status_bayar') String statusBayar,
+      @JsonKey(name: 'mahasiswa_id') int? mahasiswaId,
+      @JsonKey(name: 'tahun_akademik_id') int tahunAkademikId,
+      @JsonKey(name: 'jumlah_tagihan') double jumlah,
+      String deskripsi,
+      @JsonKey(name: 'status_pembayaran') String statusBayar,
       @JsonKey(name: 'tanggal_jatuh_tempo') String tanggalJatuhTempo,
-      @JsonKey(name: 'tanggal_bayar') String? tanggalBayar});
+      @JsonKey(name: 'tanggal_bayar') String? tanggalBayar,
+      @JsonKey(name: 'tanggal_terbit') String? tanggalTerbit,
+      MahasiswaModel? mahasiswa});
+
+  @override
+  $MahasiswaModelCopyWith<$Res>? get mahasiswa;
 }
 
 /// @nodoc
@@ -139,30 +183,37 @@ class __$$TagihanModelImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? tagihanId = null,
-    Object? jenisTagihan = null,
-    Object? semester = null,
+    Object? mahasiswaId = freezed,
+    Object? tahunAkademikId = null,
     Object? jumlah = null,
+    Object? deskripsi = null,
     Object? statusBayar = null,
     Object? tanggalJatuhTempo = null,
     Object? tanggalBayar = freezed,
+    Object? tanggalTerbit = freezed,
+    Object? mahasiswa = freezed,
   }) {
     return _then(_$TagihanModelImpl(
       tagihanId: null == tagihanId
           ? _value.tagihanId
           : tagihanId // ignore: cast_nullable_to_non_nullable
               as int,
-      jenisTagihan: null == jenisTagihan
-          ? _value.jenisTagihan
-          : jenisTagihan // ignore: cast_nullable_to_non_nullable
-              as String,
-      semester: null == semester
-          ? _value.semester
-          : semester // ignore: cast_nullable_to_non_nullable
-              as String,
+      mahasiswaId: freezed == mahasiswaId
+          ? _value.mahasiswaId
+          : mahasiswaId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      tahunAkademikId: null == tahunAkademikId
+          ? _value.tahunAkademikId
+          : tahunAkademikId // ignore: cast_nullable_to_non_nullable
+              as int,
       jumlah: null == jumlah
           ? _value.jumlah
           : jumlah // ignore: cast_nullable_to_non_nullable
               as double,
+      deskripsi: null == deskripsi
+          ? _value.deskripsi
+          : deskripsi // ignore: cast_nullable_to_non_nullable
+              as String,
       statusBayar: null == statusBayar
           ? _value.statusBayar
           : statusBayar // ignore: cast_nullable_to_non_nullable
@@ -175,6 +226,14 @@ class __$$TagihanModelImplCopyWithImpl<$Res>
           ? _value.tanggalBayar
           : tanggalBayar // ignore: cast_nullable_to_non_nullable
               as String?,
+      tanggalTerbit: freezed == tanggalTerbit
+          ? _value.tanggalTerbit
+          : tanggalTerbit // ignore: cast_nullable_to_non_nullable
+              as String?,
+      mahasiswa: freezed == mahasiswa
+          ? _value.mahasiswa
+          : mahasiswa // ignore: cast_nullable_to_non_nullable
+              as MahasiswaModel?,
     ));
   }
 }
@@ -184,12 +243,15 @@ class __$$TagihanModelImplCopyWithImpl<$Res>
 class _$TagihanModelImpl extends _TagihanModel {
   const _$TagihanModelImpl(
       {@JsonKey(name: 'tagihan_id') required this.tagihanId,
-      @JsonKey(name: 'jenis_tagihan') required this.jenisTagihan,
-      required this.semester,
-      required this.jumlah,
-      @JsonKey(name: 'status_bayar') required this.statusBayar,
+      @JsonKey(name: 'mahasiswa_id') this.mahasiswaId,
+      @JsonKey(name: 'tahun_akademik_id') required this.tahunAkademikId,
+      @JsonKey(name: 'jumlah_tagihan') required this.jumlah,
+      required this.deskripsi,
+      @JsonKey(name: 'status_pembayaran') required this.statusBayar,
       @JsonKey(name: 'tanggal_jatuh_tempo') required this.tanggalJatuhTempo,
-      @JsonKey(name: 'tanggal_bayar') this.tanggalBayar})
+      @JsonKey(name: 'tanggal_bayar') this.tanggalBayar,
+      @JsonKey(name: 'tanggal_terbit') this.tanggalTerbit,
+      this.mahasiswa})
       : super._();
 
   factory _$TagihanModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -199,14 +261,18 @@ class _$TagihanModelImpl extends _TagihanModel {
   @JsonKey(name: 'tagihan_id')
   final int tagihanId;
   @override
-  @JsonKey(name: 'jenis_tagihan')
-  final String jenisTagihan;
+  @JsonKey(name: 'mahasiswa_id')
+  final int? mahasiswaId;
   @override
-  final String semester;
+  @JsonKey(name: 'tahun_akademik_id')
+  final int tahunAkademikId;
   @override
+  @JsonKey(name: 'jumlah_tagihan')
   final double jumlah;
   @override
-  @JsonKey(name: 'status_bayar')
+  final String deskripsi;
+  @override
+  @JsonKey(name: 'status_pembayaran')
   final String statusBayar;
   @override
   @JsonKey(name: 'tanggal_jatuh_tempo')
@@ -214,10 +280,15 @@ class _$TagihanModelImpl extends _TagihanModel {
   @override
   @JsonKey(name: 'tanggal_bayar')
   final String? tanggalBayar;
+  @override
+  @JsonKey(name: 'tanggal_terbit')
+  final String? tanggalTerbit;
+  @override
+  final MahasiswaModel? mahasiswa;
 
   @override
   String toString() {
-    return 'TagihanModel(tagihanId: $tagihanId, jenisTagihan: $jenisTagihan, semester: $semester, jumlah: $jumlah, statusBayar: $statusBayar, tanggalJatuhTempo: $tanggalJatuhTempo, tanggalBayar: $tanggalBayar)';
+    return 'TagihanModel(tagihanId: $tagihanId, mahasiswaId: $mahasiswaId, tahunAkademikId: $tahunAkademikId, jumlah: $jumlah, deskripsi: $deskripsi, statusBayar: $statusBayar, tanggalJatuhTempo: $tanggalJatuhTempo, tanggalBayar: $tanggalBayar, tanggalTerbit: $tanggalTerbit, mahasiswa: $mahasiswa)';
   }
 
   @override
@@ -227,23 +298,39 @@ class _$TagihanModelImpl extends _TagihanModel {
             other is _$TagihanModelImpl &&
             (identical(other.tagihanId, tagihanId) ||
                 other.tagihanId == tagihanId) &&
-            (identical(other.jenisTagihan, jenisTagihan) ||
-                other.jenisTagihan == jenisTagihan) &&
-            (identical(other.semester, semester) ||
-                other.semester == semester) &&
+            (identical(other.mahasiswaId, mahasiswaId) ||
+                other.mahasiswaId == mahasiswaId) &&
+            (identical(other.tahunAkademikId, tahunAkademikId) ||
+                other.tahunAkademikId == tahunAkademikId) &&
             (identical(other.jumlah, jumlah) || other.jumlah == jumlah) &&
+            (identical(other.deskripsi, deskripsi) ||
+                other.deskripsi == deskripsi) &&
             (identical(other.statusBayar, statusBayar) ||
                 other.statusBayar == statusBayar) &&
             (identical(other.tanggalJatuhTempo, tanggalJatuhTempo) ||
                 other.tanggalJatuhTempo == tanggalJatuhTempo) &&
             (identical(other.tanggalBayar, tanggalBayar) ||
-                other.tanggalBayar == tanggalBayar));
+                other.tanggalBayar == tanggalBayar) &&
+            (identical(other.tanggalTerbit, tanggalTerbit) ||
+                other.tanggalTerbit == tanggalTerbit) &&
+            (identical(other.mahasiswa, mahasiswa) ||
+                other.mahasiswa == mahasiswa));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, tagihanId, jenisTagihan,
-      semester, jumlah, statusBayar, tanggalJatuhTempo, tanggalBayar);
+  int get hashCode => Object.hash(
+      runtimeType,
+      tagihanId,
+      mahasiswaId,
+      tahunAkademikId,
+      jumlah,
+      deskripsi,
+      statusBayar,
+      tanggalJatuhTempo,
+      tanggalBayar,
+      tanggalTerbit,
+      mahasiswa);
 
   @JsonKey(ignore: true)
   @override
@@ -261,15 +348,17 @@ class _$TagihanModelImpl extends _TagihanModel {
 
 abstract class _TagihanModel extends TagihanModel {
   const factory _TagihanModel(
-          {@JsonKey(name: 'tagihan_id') required final int tagihanId,
-          @JsonKey(name: 'jenis_tagihan') required final String jenisTagihan,
-          required final String semester,
-          required final double jumlah,
-          @JsonKey(name: 'status_bayar') required final String statusBayar,
-          @JsonKey(name: 'tanggal_jatuh_tempo')
-          required final String tanggalJatuhTempo,
-          @JsonKey(name: 'tanggal_bayar') final String? tanggalBayar}) =
-      _$TagihanModelImpl;
+      {@JsonKey(name: 'tagihan_id') required final int tagihanId,
+      @JsonKey(name: 'mahasiswa_id') final int? mahasiswaId,
+      @JsonKey(name: 'tahun_akademik_id') required final int tahunAkademikId,
+      @JsonKey(name: 'jumlah_tagihan') required final double jumlah,
+      required final String deskripsi,
+      @JsonKey(name: 'status_pembayaran') required final String statusBayar,
+      @JsonKey(name: 'tanggal_jatuh_tempo')
+      required final String tanggalJatuhTempo,
+      @JsonKey(name: 'tanggal_bayar') final String? tanggalBayar,
+      @JsonKey(name: 'tanggal_terbit') final String? tanggalTerbit,
+      final MahasiswaModel? mahasiswa}) = _$TagihanModelImpl;
   const _TagihanModel._() : super._();
 
   factory _TagihanModel.fromJson(Map<String, dynamic> json) =
@@ -279,14 +368,18 @@ abstract class _TagihanModel extends TagihanModel {
   @JsonKey(name: 'tagihan_id')
   int get tagihanId;
   @override
-  @JsonKey(name: 'jenis_tagihan')
-  String get jenisTagihan;
+  @JsonKey(name: 'mahasiswa_id')
+  int? get mahasiswaId;
   @override
-  String get semester;
+  @JsonKey(name: 'tahun_akademik_id')
+  int get tahunAkademikId;
   @override
+  @JsonKey(name: 'jumlah_tagihan')
   double get jumlah;
   @override
-  @JsonKey(name: 'status_bayar')
+  String get deskripsi;
+  @override
+  @JsonKey(name: 'status_pembayaran')
   String get statusBayar;
   @override
   @JsonKey(name: 'tanggal_jatuh_tempo')
@@ -294,6 +387,11 @@ abstract class _TagihanModel extends TagihanModel {
   @override
   @JsonKey(name: 'tanggal_bayar')
   String? get tanggalBayar;
+  @override
+  @JsonKey(name: 'tanggal_terbit')
+  String? get tanggalTerbit;
+  @override
+  MahasiswaModel? get mahasiswa;
   @override
   @JsonKey(ignore: true)
   _$$TagihanModelImplCopyWith<_$TagihanModelImpl> get copyWith =>

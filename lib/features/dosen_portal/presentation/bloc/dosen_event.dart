@@ -116,3 +116,77 @@ class CreateTugas extends DosenEvent {
   List<Object> get props => [kelasId, judul, deskripsi, jenis, deadline, fileSoal, dibuatOleh];
 }
 
+// ========== NEW EVENTS v2.0 ==========
+
+// Jadwal CRUD
+class UpdateJadwal extends DosenEvent {
+  final int jadwalId;
+  final String hari;
+  final String jamMulai;
+  final String jamSelesai;
+  final String ruangan;
+
+  const UpdateJadwal({
+    required this.jadwalId,
+    required this.hari,
+    required this.jamMulai,
+    required this.jamSelesai,
+    required this.ruangan,
+  });
+
+  @override
+  List<Object> get props => [jadwalId, hari, jamMulai, jamSelesai, ruangan];
+}
+
+class DeleteJadwal extends DosenEvent {
+  final int jadwalId;
+  final int kelasId; // For refreshing
+
+  const DeleteJadwal(this.jadwalId, this.kelasId);
+
+  @override
+  List<Object> get props => [jadwalId, kelasId];
+}
+
+// Tugas CRUD
+class UpdateTugas extends DosenEvent {
+  final int tugasId;
+  final String judul;
+  final String deskripsi;
+  final String deadline;
+
+  const UpdateTugas({
+    required this.tugasId,
+    required this.judul,
+    required this.deskripsi,
+    required this.deadline,
+  });
+
+  @override
+  List<Object> get props => [tugasId, judul, deskripsi, deadline];
+}
+
+class DeleteTugas extends DosenEvent {
+  final int tugasId;
+  final int kelasId; // For refreshing
+
+  const DeleteTugas(this.tugasId, this.kelasId);
+
+  @override
+  List<Object> get props => [tugasId, kelasId];
+}
+
+// Dosen Profile Update
+class UpdateDosenProfile extends DosenEvent {
+  final String email;
+  final String noTelp;
+
+  const UpdateDosenProfile({
+    required this.email,
+    required this.noTelp,
+  });
+
+  @override
+  List<Object> get props => [email, noTelp];
+}
+

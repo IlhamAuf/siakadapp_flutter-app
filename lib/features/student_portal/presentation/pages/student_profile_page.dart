@@ -356,6 +356,9 @@ class StudentProfilePage extends StatelessWidget {
                           ]),
 
                           SizedBox(height: 40.h),
+
+                          // Add extra padding at bottom for floating navbar
+                          SizedBox(height: 100.h),
                         ],
                       ),
                     ),

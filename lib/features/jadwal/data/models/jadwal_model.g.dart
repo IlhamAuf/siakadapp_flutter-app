@@ -9,6 +9,7 @@ part of 'jadwal_model.dart';
 _$JadwalModelImpl _$$JadwalModelImplFromJson(Map<String, dynamic> json) =>
     _$JadwalModelImpl(
       jadwalId: (json['jadwal_id'] as num).toInt(),
+      krsId: (json['krs_id'] as num).toInt(),
       kelasId: (json['kelas_id'] as num).toInt(),
       namaKelas: json['nama_kelas'] as String,
       mataKuliah: json['mata_kuliah'] as String,
@@ -25,6 +26,7 @@ _$JadwalModelImpl _$$JadwalModelImplFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$$JadwalModelImplToJson(_$JadwalModelImpl instance) =>
     <String, dynamic>{
       'jadwal_id': instance.jadwalId,
+      'krs_id': instance.krsId,
       'kelas_id': instance.kelasId,
       'nama_kelas': instance.namaKelas,
       'mata_kuliah': instance.mataKuliah,

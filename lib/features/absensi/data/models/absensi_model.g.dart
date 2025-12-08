@@ -58,7 +58,7 @@ Map<String, dynamic> _$$AbsensiStatsModelImplToJson(
 _$AbsensiResponseImpl _$$AbsensiResponseImplFromJson(
         Map<String, dynamic> json) =>
     _$AbsensiResponseImpl(
-      message: json['message'] as String,
+      message: json['message'] as String? ?? '',
       data: (json['data'] as List<dynamic>)
           .map((e) => AbsensiModel.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -74,7 +74,7 @@ Map<String, dynamic> _$$AbsensiResponseImplToJson(
 _$AbsensiStatsResponseImpl _$$AbsensiStatsResponseImplFromJson(
         Map<String, dynamic> json) =>
     _$AbsensiStatsResponseImpl(
-      message: json['message'] as String,
+      message: json['message'] as String? ?? '',
       data: AbsensiStatsModel.fromJson(json['data'] as Map<String, dynamic>),
     );
 

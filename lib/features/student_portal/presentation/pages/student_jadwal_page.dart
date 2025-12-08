@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_it/get_it.dart';
 import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
 // Helper function to format time from ISO 8601 timestamp
@@ -26,20 +27,45 @@ class StudentJadwalPage extends StatelessWidget {
     return BlocProvider(
       create: (context) => GetIt.I<JadwalBloc>()..add(LoadJadwal()),
       child: Scaffold(
+        backgroundColor: const Color(0xFFF8F9FD),
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: const Text('Jadwal Kuliah'),
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.calendar_today_rounded, size: 20.sp),
+              SizedBox(width: 8.w),
+              const Text('Jadwal Kuliah'),
+            ],
+          ),
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
           actions: [
             BlocBuilder<JadwalBloc, JadwalState>(
               builder: (context, state) {
                 return IconButton(
-                  icon: const Icon(Icons.refresh),
+                  icon: Container(
+                    padding: EdgeInsets.all(8.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.refresh, size: 20.sp),
+                  ),
                   onPressed: state.status == JadwalStatus.loading
                       ? null
                       : () => context.read<JadwalBloc>().add(LoadJadwal()),
                 );
               },
             ),
+            SizedBox(width: 8.w),
           ],
         ),
         body: BlocBuilder<JadwalBloc, JadwalState>(
@@ -151,49 +177,66 @@ class StudentJadwalPage extends StatelessWidget {
                 await Future.delayed(const Duration(seconds: 1));
               },
               child: ListView(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 16.w, bottom: 116.w),
                 children: [
-                  // Info card
-                  Card(
-                    color: AppColors.primary.withOpacity(0.1),
-                    child: Padding(
-                      padding: EdgeInsets.all(16.w),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            color: AppColors.primary,
+                  // Modern Info Card
+                  Container(
+                    padding: EdgeInsets.all(16.w),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFF6366F1).withOpacity(0.1),
+                          const Color(0xFF8B5CF6).withOpacity(0.05),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFF6366F1).withOpacity(0.2),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(12.w),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF6366F1).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.school_rounded,
+                            color: const Color(0xFF6366F1),
                             size: 24.sp,
                           ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Tahun Akademik',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelSmall
-                                      ?.copyWith(
-                                        color: AppColors.primary,
-                                      ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Tahun Akademik',
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: const Color(0xFF6B7280),
+                                  fontWeight: FontWeight.w500,
                                 ),
-                                Text(
-                                  state.jadwalList.first.tahunAkademik,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
-                                      ?.copyWith(
-                                        color: AppColors.primary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Text(
+                                state.jadwalList.first.tahunAkademik,
+                                style: TextStyle(
+                                  fontSize: 16.sp,
+                                  color: const Color(0xFF111827),
+                                  fontWeight: FontWeight.bold,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                   SizedBox(height: 16.h),
@@ -602,6 +645,27 @@ class _JadwalDetailDialog extends StatelessWidget {
         ],
       ),
       actions: [
+        if (jadwal.krsId != 0) // Only show if krsId is valid (it should be)
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.pop(context); // Close dialog first
+                context.push('/student/absensi/detail/${jadwal.krsId}', extra: jadwal);
+              },
+              icon: const Icon(Icons.history, size: 18),
+              label: const Text('Lihat History Absensi'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: 12.h),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Tutup'),

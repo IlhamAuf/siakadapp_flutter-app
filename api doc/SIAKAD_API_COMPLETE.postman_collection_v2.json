@@ -1,0 +1,4489 @@
+{
+  "info": {
+    "name": "SIAKAD API - Complete Collection v2.0",
+    "description": "Updated: 8 Desember 2024 - Added 15 new endpoints (Phases 1-4)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "78cb5973-aa1c-47e8-b7f4-052508fa367d",
+    "version": "2.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔍 Debug",
+      "item": [
+        {
+          "name": "Get DB Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/debug/db-stats",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "debug",
+                "db-stats"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Mahasiswa",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/auth/register/mahasiswa",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register",
+                "mahasiswa"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mahasiswa_id\": 1,\n  \"username\": \"mahasiswa01\",\n  \"password\": \"Password@123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Dosen",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/auth/register/dosen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register",
+                "dosen"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dosen_id\": 1,\n  \"username\": \"dosen01\",\n  \"password\": \"Password@123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/auth/change-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "change-password"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"old_password\": \"OldPassword@123\",\n  \"new_password\": \"NewPassword@123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📰 Berita - Public",
+      "item": [
+        {
+          "name": "Get All Berita",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/berita",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "berita"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Berita by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/berita/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "berita",
+                "1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Fakultas",
+      "item": [
+        {
+          "name": "Create Fakultas",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/fakultas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "fakultas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_fakultas\": \"FT\",\n  \"nama_fakultas\": \"Fakultas Teknik\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Fakultas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/fakultas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "fakultas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Fakultas by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/fakultas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "fakultas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Fakultas",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/fakultas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "fakultas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_fakultas\": \"FT\",\n  \"nama_fakultas\": \"Fakultas Teknik Updated\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Fakultas",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/fakultas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "fakultas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Program Studi",
+      "item": [
+        {
+          "name": "Create Program Studi",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/program-studi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "program-studi"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fakultas_id\": 1,\n  \"kode_prodi\": \"IF\",\n  \"nama_prodi\": \"Informatika\",\n  \"jenjang\": \"S1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Program Studi",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/program-studi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "program-studi"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Program Studi by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/program-studi/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "program-studi",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Prodi by Fakultas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/program-studi/fakultas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "program-studi",
+                "fakultas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Program Studi",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/program-studi/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "program-studi",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fakultas_id\": 1,\n  \"kode_prodi\": \"IF\",\n  \"nama_prodi\": \"Teknik Informatika\",\n  \"jenjang\": \"S1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Program Studi",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/program-studi/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "program-studi",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Kurikulum",
+      "item": [
+        {
+          "name": "Create Kurikulum",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/kurikulum",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kurikulum"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prodi_id\": 1,\n  \"kode_kurikulum\": \"K2024\",\n  \"nama_kurikulum\": \"Kurikulum 2024\",\n  \"tahun_mulai\": 2024,\n  \"status_kurikulum\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Kurikulum",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/kurikulum",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kurikulum"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Kurikulum by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/kurikulum/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kurikulum",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Kurikulum by Prodi",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/kurikulum/prodi/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kurikulum",
+                "prodi",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Kurikulum",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/kurikulum/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kurikulum",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prodi_id\": 1,\n  \"kode_kurikulum\": \"K2024\",\n  \"nama_kurikulum\": \"Kurikulum 2024 Rev\",\n  \"tahun_mulai\": 2024,\n  \"status_kurikulum\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Kurikulum",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/kurikulum/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kurikulum",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Dosen",
+      "item": [
+        {
+          "name": "Create Dosen",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/dosen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prodi_id\": 1,\n  \"nidn\": \"0012345678\",\n  \"nama_dosen\": \"Dr. John Doe\",\n  \"email\": \"john@univ.ac.id\",\n  \"no_telp\": \"081234567890\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Dosen",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Dosen by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Dosen by Prodi",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/prodi/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "prodi",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Dosen",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/dosen/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prodi_id\": 1,\n  \"nidn\": \"0012345678\",\n  \"nama_dosen\": \"Prof. Dr. John Doe\",\n  \"email\": \"john@univ.ac.id\",\n  \"no_telp\": \"081234567890\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Dosen",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/dosen/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Tahun Akademik",
+      "item": [
+        {
+          "name": "Create Tahun Akademik",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/tahun-akademik",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tahun-akademik"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_tahun\": \"2024/2025\",\n  \"nama_tahun\": \"TA 2024/2025\",\n  \"semester\": \"Ganjil\",\n  \"status_krs\": \"Buka\",\n  \"status_penilaian\": \"Tutup\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Tahun Akademik",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tahun-akademik",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tahun-akademik"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Active Tahun Akademik",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tahun-akademik/active",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tahun-akademik",
+                "active"
+              ]
+            },
+            "description": "Get tahun akademik yang sedang aktif (status_krs = 'Buka')",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Tahun Akademik by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tahun-akademik/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tahun-akademik",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Tahun Akademik",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/tahun-akademik/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tahun-akademik",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_tahun\": \"2024/2025\",\n  \"nama_tahun\": \"TA 2024/2025\",\n  \"semester\": \"Genap\",\n  \"status_krs\": \"Tutup\",\n  \"status_penilaian\": \"Buka\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Tahun Akademik",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/tahun-akademik/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tahun-akademik",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Mata Kuliah",
+      "item": [
+        {
+          "name": "Create Mata Kuliah",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/mata-kuliah",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mata-kuliah"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kurikulum_id\": 1,\n  \"kode_mk\": \"IF101\",\n  \"nama_mk\": \"Algoritma Pemrograman\",\n  \"sks\": 3,\n  \"semester_wajib\": 1,\n  \"tipe_mk\": \"Wajib\",\n  \"deskripsi\": \"Mata kuliah dasar pemrograman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Mata Kuliah",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/mata-kuliah",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mata-kuliah"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mata Kuliah by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/mata-kuliah/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mata-kuliah",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get MK by Kurikulum",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/mata-kuliah/kurikulum/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mata-kuliah",
+                "kurikulum",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Mata Kuliah",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/mata-kuliah/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mata-kuliah",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kurikulum_id\": 1,\n  \"kode_mk\": \"IF101\",\n  \"nama_mk\": \"Algoritma & Pemrograman\",\n  \"sks\": 3,\n  \"semester_wajib\": 1,\n  \"tipe_mk\": \"Wajib\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Mata Kuliah",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/mata-kuliah/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mata-kuliah",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Mahasiswa",
+      "item": [
+        {
+          "name": "Create Mahasiswa",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/mahasiswa",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mahasiswa"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prodi_id\": 1,\n  \"dosen_pa_id\": 1,\n  \"nim\": \"2021001\",\n  \"nama_mahasiswa\": \"John Doe\",\n  \"angkatan\": 2021,\n  \"email\": \"john@student.ac.id\",\n  \"no_telp\": \"081234567890\",\n  \"alamat\": \"Jl. Contoh No. 123\",\n  \"status_mahasiswa\": \"Aktif\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Mahasiswa",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/mahasiswa",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mahasiswa"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mahasiswa by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/mahasiswa/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mahasiswa",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mahasiswa by Prodi",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/mahasiswa/prodi/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mahasiswa",
+                "prodi",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mahasiswa by Angkatan",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/mahasiswa/angkatan/2021",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mahasiswa",
+                "angkatan",
+                "2021"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Mahasiswa",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/mahasiswa/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mahasiswa",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prodi_id\": 1,\n  \"dosen_pa_id\": 1,\n  \"nim\": \"2021001\",\n  \"nama_mahasiswa\": \"John Doe Updated\",\n  \"angkatan\": 2021,\n  \"email\": \"john.updated@student.ac.id\",\n  \"status_mahasiswa\": \"Aktif\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Mahasiswa",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/mahasiswa/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mahasiswa",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Kelas",
+      "item": [
+        {
+          "name": "Create Kelas",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/kelas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kelas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matakuliah_id\": 1,\n  \"tahun_akademik_id\": 1,\n  \"dosen_id\": 1,\n  \"nama_kelas\": \"IF101-A\",\n  \"kuota\": 40\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Kelas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/kelas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kelas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Kelas by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kelas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Kelas by Mata Kuliah",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/kelas/matakuliah/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kelas",
+                "matakuliah",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Kelas by Tahun Akademik",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/kelas/tahun-akademik/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kelas",
+                "tahun-akademik",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Kelas",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kelas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matakuliah_id\": 1,\n  \"tahun_akademik_id\": 1,\n  \"dosen_id\": 1,\n  \"nama_kelas\": \"IF101-A Updated\",\n  \"kuota\": 45\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Kelas",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kelas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - KRS",
+      "item": [
+        {
+          "name": "Create KRS",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/krs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "krs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mahasiswa_id\": 1,\n  \"kelas_id\": 1,\n  \"tahun_akademik_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All KRS",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/krs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "krs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get KRS by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/krs/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "krs",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get KRS by Mahasiswa",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/krs/mahasiswa/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "krs",
+                "mahasiswa",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get KRS Details",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/krs/detail/1/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "krs",
+                "detail",
+                "1",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve KRS",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/krs/1/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "krs",
+                "1",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"krs_id\": 1,\n  \"disetujui\": true,\n  \"catatan\": \"KRS disetujui\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete KRS",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/krs/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "krs",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Tagihan",
+      "item": [
+        {
+          "name": "Create Tagihan",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/tagihan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tagihan"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mahasiswa_id\": 1,\n  \"tahun_akademik_id\": 1,\n  \"jumlah_tagihan\": 5000000,\n  \"deskripsi\": \"SPP Semester Ganjil\",\n  \"tanggal_terbit\": \"2024-01-01\",\n  \"tanggal_jatuh_tempo\": \"2024-02-01\",\n  \"status_pembayaran\": \"Belum Lunas\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Tagihan",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tagihan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tagihan"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Tagihan by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tagihan/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tagihan",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Tagihan by Mahasiswa",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tagihan/mahasiswa/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tagihan",
+                "mahasiswa",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Tagihan",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/tagihan/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tagihan",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mahasiswa_id\": 1,\n  \"tahun_akademik_id\": 1,\n  \"jumlah_tagihan\": 5500000,\n  \"tanggal_terbit\": \"2024-01-01\",\n  \"tanggal_jatuh_tempo\": \"2024-02-15\",\n  \"status_pembayaran\": \"Lunas\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Tagihan",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/tagihan/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tagihan",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Pembayaran",
+      "item": [
+        {
+          "name": "Create Pembayaran",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/pembayaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tagihan_id\": 1,\n  \"mahasiswa_id\": 1,\n  \"jumlah_bayar\": 5000000,\n  \"metode_bayar\": \"Transfer\",\n  \"bukti_bayar\": \"bukti123.jpg\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Pembayaran",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/pembayaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Pembayaran by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/pembayaran/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Pembayaran by Tagihan",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/pembayaran/tagihan/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "tagihan",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Pembayaran by Mahasiswa",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/pembayaran/mahasiswa/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "mahasiswa",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Pembayaran",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/pembayaran/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Tugas",
+      "item": [
+        {
+          "name": "Get All Tugas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tugas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tugas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Tugas by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tugas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tugas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Tugas by Kelas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tugas/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tugas",
+                "kelas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Berita",
+      "item": [
+        {
+          "name": "Create Berita",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/berita",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "berita"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Pengumuman Penting\",\n  \"konten\": \"Ini adalah konten berita\",\n  \"kategori\": \"Akademik\",\n  \"gambar_url\": \"\",\n  \"is_published\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Berita",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/berita/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "berita",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Pengumuman Updated\",\n  \"konten\": \"Konten updated\",\n  \"kategori\": \"Akademik\",\n  \"is_published\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Berita",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/berita/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "berita",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 ADMIN - Jadwal",
+      "item": [
+        {
+          "name": "Create Jadwal",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/jadwal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "jadwal"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kelas_id\": 1,\n  \"hari\": \"Senin\",\n  \"jam_mulai\": \"08:00\",\n  \"jam_selesai\": \"10:00\",\n  \"ruangan\": \"R101\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Jadwal by Kelas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/jadwal/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "jadwal",
+                "kelas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🏫 DOSEN - Mahasiswa (Read)",
+      "item": [
+        {
+          "name": "Get All Mahasiswa",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/mahasiswa",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "mahasiswa"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mahasiswa by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/mahasiswa/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "mahasiswa",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mahasiswa by Prodi",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/mahasiswa/prodi/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "mahasiswa",
+                "prodi",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mahasiswa by Angkatan",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/mahasiswa/angkatan/2021",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "mahasiswa",
+                "angkatan",
+                "2021"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🏫 DOSEN - Mata Kuliah (Read)",
+      "item": [
+        {
+          "name": "Get All Mata Kuliah",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/mata-kuliah",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "mata-kuliah"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mata Kuliah by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/mata-kuliah/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "mata-kuliah",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get MK by Kurikulum",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/mata-kuliah/kurikulum/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "mata-kuliah",
+                "kurikulum",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🏫 DOSEN - Kelas (Read)",
+      "item": [
+        {
+          "name": "Get All Kelas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/kelas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "kelas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Kelas by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "kelas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🏫 DOSEN - KRS & Approval",
+      "item": [
+        {
+          "name": "Get All KRS",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/krs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "krs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get KRS by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/krs/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "krs",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get KRS by Mahasiswa",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/krs/mahasiswa/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "krs",
+                "mahasiswa",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get KRS Details",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/krs/detail/1/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "krs",
+                "detail",
+                "1",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve/Reject KRS",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/dosen/krs/1/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "krs",
+                "1",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"krs_id\": 1,\n  \"disetujui\": true,\n  \"catatan\": \"KRS disetujui\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🏫 DOSEN - Tugas Management",
+      "item": [
+        {
+          "name": "Create Tugas",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/dosen/tugas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "tugas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kelas_id\": 1,\n  \"judul\": \"Tugas 1\",\n  \"deskripsi\": \"Buat program sorting\",\n  \"jenis\": \"Tugas\",\n  \"deadline\": \"2024-12-31 23:59:59\",\n  \"dibuat_oleh\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Tugas by Kelas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/tugas/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "tugas",
+                "kelas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Tugas by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/tugas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "tugas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Tugas",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/dosen/tugas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "tugas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Tugas 1 Updated\",\n  \"deskripsi\": \"Deskripsi updated\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Tugas",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/dosen/tugas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "tugas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Grade Submission",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/dosen/tugas/submission/1/grade",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "tugas",
+                "submission",
+                "1",
+                "grade"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nilai\": 85,\n  \"komentar_dosen\": \"Good job!\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🏫 DOSEN - Absensi Management",
+      "item": [
+        {
+          "name": "Get Absensi by KRS",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/absensi/krs/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "absensi",
+                "krs",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Absensi",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/dosen/absensi/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "absensi",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_kehadiran\": \"Hadir\",\n  \"catatan\": \"Terlambat 5 menit\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Absensi",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/dosen/absensi/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "absensi",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🏫 DOSEN - Jadwal",
+      "item": [
+        {
+          "name": "Create Jadwal",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/dosen/jadwal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "jadwal"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kelas_id\": 1,\n  \"hari\": \"Senin\",\n  \"jam_mulai\": \"08:00\",\n  \"jam_selesai\": \"10:00\",\n  \"ruangan\": \"R101\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Jadwal by Kelas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dosen/jadwal/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dosen",
+                "jadwal",
+                "kelas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 MAHASISWA - Mata Kuliah",
+      "item": [
+        {
+          "name": "Get All Mata Kuliah",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/mata-kuliah",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "mata-kuliah"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mata Kuliah by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/mata-kuliah/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "mata-kuliah",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get MK by Kurikulum",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/mata-kuliah/kurikulum/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "mata-kuliah",
+                "kurikulum",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 MAHASISWA - Kelas",
+      "item": [
+        {
+          "name": "Get All Kelas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/kelas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "kelas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Kelas by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "kelas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 MAHASISWA - KRS",
+      "item": [
+        {
+          "name": "Create KRS (Add Class)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/my/krs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "krs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mahasiswa_id\": 1,\n  \"kelas_id\": 1,\n  \"tahun_akademik_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My KRS",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/krs/saya/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "krs",
+                "saya",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get KRS Details",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/krs/detail/1/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "krs",
+                "detail",
+                "1",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete KRS (Drop Class)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/my/krs/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "krs",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 MAHASISWA - Tugas",
+      "item": [
+        {
+          "name": "Get Tugas by Kelas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/tugas/kelas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "tugas",
+                "kelas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Tugas by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/tugas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "tugas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit Tugas",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/my/tugas/1/submit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "tugas",
+                "1",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mahasiswa_id\": 1,\n  \"file_tugas\": \"tugas1.pdf\",\n  \"catatan\": \"Sudah selesai\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 MAHASISWA - Absensi",
+      "item": [
+        {
+          "name": "Create Absensi (with Photo)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "krs_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "pertemuan_ke",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "status_kehadiran",
+                  "value": "Hadir",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "-6.200000",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "106.816666",
+                  "type": "text"
+                },
+                {
+                  "key": "foto_absensi",
+                  "value": "",
+                  "type": "file"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/my/absensi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "absensi"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Absensi by KRS",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/absensi/krs/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "absensi",
+                "krs",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Next Pertemuan",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/absensi/next",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "absensi",
+                "next"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Absensi Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/absensi/stats?tahun_akademik_id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "absensi",
+                "stats?tahun_akademik_id=1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 MAHASISWA - Nilai",
+      "item": [
+        {
+          "name": "Get My Nilai (All)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/nilai",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "nilai"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My KHS (Semester)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/khs/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "khs",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Transkrip (Cumulative)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/transkrip",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "transkrip"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 MAHASISWA - Tagihan & Pembayaran",
+      "item": [
+        {
+          "name": "Get My Tagihan",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/tagihan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "tagihan"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Payment History",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/pembayaran/history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "pembayaran",
+                "history"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 MAHASISWA - Profile",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "profile"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{base_url}}/my/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "profile"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_telp\": \"08123456789\",\n  \"alamat\": \"Jl. Baru No. 456\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📅 Jadwal (Smart - Auto Role)",
+      "item": [
+        {
+          "name": "Get My Schedule",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/my/jadwal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "my",
+                "jadwal"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📸 Upload Files",
+      "item": [
+        {
+          "name": "Upload Profile Photo",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "value": "",
+                  "type": "file"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/upload/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "upload",
+                "profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Absensi Photo",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "value": "",
+                  "type": "file"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/upload/absensi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "upload",
+                "absensi"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "DOSEN",
+      "item": [
+        {
+          "name": "Nilai Management (NEW)",
+          "item": [
+            {
+              "name": "Input Nilai",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/dosen/nilai/input",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "dosen",
+                    "nilai",
+                    "input"
+                  ]
+                },
+                "description": "Input nilai tugas, UTS, UAS untuk mahasiswa",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"krs_id\": 1001,\n  \"nilai_tugas\": 85.5,\n  \"nilai_uts\": 80.0,\n  \"nilai_uas\": 88.0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Nilai",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/dosen/nilai/:krs_id",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "dosen",
+                    "nilai",
+                    ":krs_id"
+                  ]
+                },
+                "description": "Update nilai mahasiswa yang sudah ada",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nilai_tugas\": 90.0,\n  \"nilai_uts\": 85.0,\n  \"nilai_uas\": 88.0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Nilai by Kelas",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/dosen/nilai/kelas/:kelas_id",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "dosen",
+                    "nilai",
+                    "kelas",
+                    ":kelas_id"
+                  ]
+                },
+                "description": "Ambil semua nilai mahasiswa dalam satu kelas"
+              },
+              "response": []
+            },
+            {
+              "name": "Bulk Input Nilai",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/dosen/nilai/bulk",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "dosen",
+                    "nilai",
+                    "bulk"
+                  ]
+                },
+                "description": "Input nilai untuk multiple mahasiswa sekaligus",
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"krs_id\": 1001,\n    \"nilai_tugas\": 85.5,\n    \"nilai_uts\": 80.0,\n    \"nilai_uas\": 88.0\n  },\n  {\n    \"krs_id\": 1002,\n    \"nilai_tugas\": 78.0,\n    \"nilai_uts\": 75.5,\n    \"nilai_uas\": 82.0\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Jadwal Management (NEW)",
+          "item": [
+            {
+              "name": "Update Jadwal",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/dosen/jadwal/:id",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "dosen",
+                    "jadwal",
+                    ":id"
+                  ]
+                },
+                "description": "Update jadwal mengajar",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"hari\": \"Selasa\",\n  \"jam_mulai\": \"08:00\",\n  \"jam_selesai\": \"10:00\",\n  \"ruangan\": \"Lab 303\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Jadwal",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/dosen/jadwal/:id",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "dosen",
+                    "jadwal",
+                    ":id"
+                  ]
+                },
+                "description": "Hapus jadwal mengajar"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Profile & Helpers (NEW)",
+          "item": [
+            {
+              "name": "Get Profile",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/dosen/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "dosen",
+                    "profile"
+                  ]
+                },
+                "description": "Get dosen profile (self)"
+              },
+              "response": []
+            },
+            {
+              "name": "Update Profile",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/dosen/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "dosen",
+                    "profile"
+                  ]
+                },
+                "description": "Update profile dosen (self)",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"newemail@univ.ac.id\",\n  \"no_telp\": \"081987654321\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get My Advisees",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/dosen/mahasiswa/bimbingan",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "dosen",
+                    "mahasiswa",
+                    "bimbingan"
+                  ]
+                },
+                "description": "Get list mahasiswa bimbingan"
+              },
+              "response": []
+            },
+            {
+              "name": "Get My Teaching Schedule",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/dosen/jadwal/saya",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "dosen",
+                    "jadwal",
+                    "saya"
+                  ]
+                },
+                "description": "Get jadwal mengajar (alias for /my/jadwal)"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ADMIN",
+      "item": [
+        {
+          "name": "Jadwal Management (NEW)",
+          "item": [
+            {
+              "name": "Update Jadwal",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/jadwal/:id",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "jadwal",
+                    ":id"
+                  ]
+                },
+                "description": "Admin update jadwal",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"hari\": \"Rabu\",\n  \"jam_mulai\": \"13:00\",\n  \"jam_selesai\": \"15:00\",\n  \"ruangan\": \"Lab 401\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Jadwal",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/jadwal/:id",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "jadwal",
+                    ":id"
+                  ]
+                },
+                "description": "Admin delete jadwal"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Absensi Management (NEW)",
+          "item": [
+            {
+              "name": "Get Absensi by KRS",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/absensi/krs/:krs_id",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "absensi",
+                    "krs",
+                    ":krs_id"
+                  ]
+                },
+                "description": "Get all absensi for a specific KRS"
+              },
+              "response": []
+            },
+            {
+              "name": "Update Absensi",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/absensi/:id",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "absensi",
+                    ":id"
+                  ]
+                },
+                "description": "Update absensi record",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status_kehadiran\": \"Hadir\",\n  \"catatan\": \"Updated by admin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Absensi",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/absensi/:id",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "absensi",
+                    ":id"
+                  ]
+                },
+                "description": "Delete absensi record"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

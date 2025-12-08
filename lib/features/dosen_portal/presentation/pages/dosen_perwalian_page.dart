@@ -393,8 +393,10 @@ class _DosenPerwalianViewState extends State<_DosenPerwalianView> {
               SizedBox(height: 16.h),
               AppTextField(
                 controller: catatanController,
-                label: 'Catatan (Opsional)',
-                hint: 'Tambahkan catatan untuk mahasiswa...',
+                label: approve ? 'Catatan (Opsional)' : 'Alasan Penolakan *',
+                hint: approve 
+                  ? 'Tambahkan catatan untuk mahasiswa...'
+                  : 'Jelaskan alasan penolakan (wajib diisi)',
                 maxLines: 3,
               ),
             ],
@@ -416,6 +418,18 @@ class _DosenPerwalianViewState extends State<_DosenPerwalianView> {
                 ),
               ),
               onPressed: () {
+                // Validate rejection reason is required when rejecting
+                if (!approve && catatanController.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Alasan penolakan wajib diisi'),
+                      backgroundColor: Colors.red,
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                  return;
+                }
+                
                 context.read<DosenPortalBloc>().add(ApproveKrs(
                   krsId: krsId,
                   disetujui: approve,

@@ -9,23 +9,31 @@ part of 'tagihan_model.dart';
 _$TagihanModelImpl _$$TagihanModelImplFromJson(Map<String, dynamic> json) =>
     _$TagihanModelImpl(
       tagihanId: (json['tagihan_id'] as num).toInt(),
-      jenisTagihan: json['jenis_tagihan'] as String,
-      semester: json['semester'] as String,
-      jumlah: (json['jumlah'] as num).toDouble(),
-      statusBayar: json['status_bayar'] as String,
+      mahasiswaId: (json['mahasiswa_id'] as num?)?.toInt(),
+      tahunAkademikId: (json['tahun_akademik_id'] as num).toInt(),
+      jumlah: (json['jumlah_tagihan'] as num).toDouble(),
+      deskripsi: json['deskripsi'] as String,
+      statusBayar: json['status_pembayaran'] as String,
       tanggalJatuhTempo: json['tanggal_jatuh_tempo'] as String,
       tanggalBayar: json['tanggal_bayar'] as String?,
+      tanggalTerbit: json['tanggal_terbit'] as String?,
+      mahasiswa: json['mahasiswa'] == null
+          ? null
+          : MahasiswaModel.fromJson(json['mahasiswa'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$$TagihanModelImplToJson(_$TagihanModelImpl instance) =>
     <String, dynamic>{
       'tagihan_id': instance.tagihanId,
-      'jenis_tagihan': instance.jenisTagihan,
-      'semester': instance.semester,
-      'jumlah': instance.jumlah,
-      'status_bayar': instance.statusBayar,
+      'mahasiswa_id': instance.mahasiswaId,
+      'tahun_akademik_id': instance.tahunAkademikId,
+      'jumlah_tagihan': instance.jumlah,
+      'deskripsi': instance.deskripsi,
+      'status_pembayaran': instance.statusBayar,
       'tanggal_jatuh_tempo': instance.tanggalJatuhTempo,
       'tanggal_bayar': instance.tanggalBayar,
+      'tanggal_terbit': instance.tanggalTerbit,
+      'mahasiswa': instance.mahasiswa,
     };
 
 _$PembayaranHistoryModelImpl _$$PembayaranHistoryModelImplFromJson(

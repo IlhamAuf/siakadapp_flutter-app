@@ -19,4 +19,25 @@ abstract class NilaiRemoteDataSource {
 
   @GET('/my/transkrip')
   Future<TranskripResponse> getTranskrip();
+
+  // ========== DOSEN NILAI ENDPOINTS (NEW v2.0) ==========
+  
+  /// Input nilai untuk satu mahasiswa
+  @POST('/dosen/nilai/input')
+  Future<NilaiResponse> inputNilai(@Body() Map<String, dynamic> body);
+
+  /// Update nilai mahasiswa yang sudah ada
+  @PUT('/dosen/nilai/{krsId}')
+  Future<NilaiResponse> updateNilai(
+    @Path('krsId') int krsId,
+    @Body() Map<String, dynamic> body,
+  );
+
+  /// Get semua nilai mahasiswa dalam satu kelas
+  @GET('/dosen/nilai/kelas/{kelasId}')
+  Future<NilaiKelasResponse> getNilaiByKelas(@Path('kelasId') int kelasId);
+
+  /// Bulk input nilai untuk multiple mahasiswa sekaligus
+  @POST('/dosen/nilai/bulk')
+  Future<NilaiBulkResponse> bulkInputNilai(@Body() Map<String, dynamic> body);
 }

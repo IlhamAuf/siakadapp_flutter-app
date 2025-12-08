@@ -191,7 +191,7 @@ class _TagihanTab extends StatelessWidget {
 
   Widget _buildTagihanCard(Tagihan tagihan) {
     final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
-    final dateFormat = DateFormat('dd MMM yyyy', 'id_ID');
+    final dateFormat = DateFormat('dd MMM yyyy'); // Removed locale to avoid initialization issue
 
     final isLunas = tagihan.statusBayar == 'Lunas';
     final isJatuhTempo = !isLunas && 
@@ -335,7 +335,7 @@ class _HistoryTab extends StatelessWidget {
 
   Widget _buildHistoryCard(PembayaranHistory history) {
     final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
-    final dateFormat = DateFormat('dd MMM yyyy HH:mm', 'id_ID');
+    final dateFormat = DateFormat('dd MMM yyyy HH:mm'); // Removed locale to avoid initialization issue
 
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),

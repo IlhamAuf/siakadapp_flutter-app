@@ -6,10 +6,11 @@ import 'package:go_router/go_router.dart';
 import '../../../absensi/presentation/bloc/absensi_bloc.dart';
 import '../../../absensi/data/models/absensi_model.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
+import '../../../../features/krs/domain/entities/krs.dart';
 
-class StudentAbsensiDetailPage extends StatelessWidget {
-  final String krsId;
-  final dynamic krs; // KRS data from previous page
+class StudentAbsensiDetailPage extends StatefulWidget {
+  final String krsId; // NOTE: This is actually kelasId from navigation
+  final dynamic krs; // KRS data or JadwalModel
 
   const StudentAbsensiDetailPage({
     super.key,
@@ -18,10 +19,16 @@ class StudentAbsensiDetailPage extends StatelessWidget {
   });
 
   @override
+  State<StudentAbsensiDetailPage> createState() => _StudentAbsensiDetailPageState();
+}
+
+class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
+
+  @override
   Widget build(BuildContext context) {
+    // Pass resolved ID to Bloc
     return BlocProvider(
-      create: (context) => GetIt.I<AbsensiBloc>()
-        ..add(LoadAbsensiByKrs(int.parse(krsId))),
+      create: (context) => GetIt.I<AbsensiBloc>()..add(LoadAbsensiByKrs(int.parse(widget.krsId))),
       child: Scaffold(
         backgroundColor: const Color(0xFFF8F9FD),
         appBar: AppBar(
@@ -67,7 +74,7 @@ class StudentAbsensiDetailPage extends StatelessWidget {
                       ElevatedButton.icon(
                         onPressed: () {
                           context.read<AbsensiBloc>().add(
-                                LoadAbsensiByKrs(int.parse(krsId)),
+                                LoadAbsensiByKrs(int.parse(widget.krsId)),
                               );
                         },
                         icon: const Icon(Icons.refresh),
@@ -85,7 +92,7 @@ class StudentAbsensiDetailPage extends StatelessWidget {
               return RefreshIndicator(
                 onRefresh: () async {
                   context.read<AbsensiBloc>().add(
-                        LoadAbsensiByKrs(int.parse(krsId)),
+                        LoadAbsensiByKrs(int.parse(widget.krsId)),
                       );
                   await Future.delayed(const Duration(seconds: 1));
                 },
@@ -93,7 +100,7 @@ class StudentAbsensiDetailPage extends StatelessWidget {
                   padding: EdgeInsets.all(16.w),
                   children: [
                     // Course Info Card
-                    if (krs != null) _CourseInfoCard(krs: krs),
+                    if (widget.krs != null) _CourseInfoCard(krs: widget.krs),
                     
                     SizedBox(height: 20.h),
                     
@@ -173,27 +180,51 @@ class StudentAbsensiDetailPage extends StatelessWidget {
             return const SizedBox.shrink();
           },
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () async {
-            final result = await context.push(
-              '/student/absensi/detail/$krsId/form',
-              extra: krs,
-            );
-            
-            if (result == true && context.mounted) {
-              context.read<AbsensiBloc>().add(LoadAbsensiByKrs(int.parse(krsId)));
-            }
-          },
-          label: const Text('Absen Masuk'),
-          icon: const Icon(Icons.camera_alt),
-          backgroundColor: const Color(0xFF6366F1),
+        floatingActionButton: Padding(
+          padding: EdgeInsets.only(bottom: 70.h),
+          child: BlocBuilder<AbsensiBloc, AbsensiState>(
+            builder: (context, state) {
+              if (state is AbsensiByKrsLoaded && state.nextMeeting != null) {
+                final next = state.nextMeeting!;
+                
+                if (!next.isEligible) {
+                  return FloatingActionButton.extended(
+                    onPressed: null,
+                    label: Text(next.info),
+                    icon: const Icon(Icons.block),
+                    backgroundColor: Colors.grey,
+                  );
+                }
+
+                return FloatingActionButton.extended(
+                  onPressed: () async {
+                    final result = await context.push(
+                      '/student/absensi/detail/${widget.krsId}/form', 
+                      extra: {
+                        'krs': widget.krs,
+                        'pertemuanKe': next.nextPertemuan,
+                      },
+                    );
+                    
+                    if (result == true && context.mounted) {
+                      context.read<AbsensiBloc>().add(LoadAbsensiByKrs(int.parse(widget.krsId)));
+                    }
+                  },
+                  label: Text('Absen Pertemuan ${next.nextPertemuan}'),
+                  icon: const Icon(Icons.camera_alt),
+                  backgroundColor: const Color(0xFF6366F1),
+                );
+              }
+              
+              return const SizedBox.shrink(); 
+            },
+          ),
         ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       ),
     );
   }
 }
-
-
 
 class _CourseInfoCard extends StatelessWidget {
   final dynamic krs;
@@ -213,12 +244,32 @@ class _CourseInfoCard extends StatelessWidget {
       kodeMk = jadwal.kodeMk;
       namaDosen = jadwal.dosen;
       sks = jadwal.sks.toString();
+    } else if (krs is Krs) {
+       final krsData = krs as Krs;
+       namaMk = krsData.kelas?.mataKuliah?.namaMk ?? 'N/A';
+       kodeMk = krsData.kelas?.mataKuliah?.kodeMk ?? 'N/A';
+       namaDosen = krsData.kelas?.dosen?.namaDosen ?? 'N/A';
+       sks = (krsData.kelas?.mataKuliah?.sks ?? 0).toString();
+    } else if (krs is Map<String, dynamic>) {
+       // Serialize from Map if needed or access manually
+       // Assuming standard structure if passed as JSON
+       final kelas = krs['kelas'] as Map<String, dynamic>?;
+       final mataKuliah = kelas?['mata_kuliah'] as Map<String, dynamic>?;
+       final dosen = kelas?['dosen'] as Map<String, dynamic>?;
+       
+       namaMk = mataKuliah?['nama_mk'] ?? 'N/A';
+       kodeMk = mataKuliah?['kode_mk'] ?? 'N/A';
+       namaDosen = dosen?['nama_dosen'] ?? 'N/A';
+       sks = (mataKuliah?['sks'] ?? 0).toString();
     } else {
-       // Fallback to KrsModel exploration
-       namaMk = krs.kelas?.mataKuliah?.namaMk ?? 'N/A';
-       kodeMk = krs.kelas?.mataKuliah?.kodeMk ?? 'N/A';
-       namaDosen = krs.kelas?.dosen?.namaDosen ?? 'N/A';
-       sks = (krs.kelas?.mataKuliah?.sks ?? 0).toString();
+       // Fallback for safety
+       // Try to access via dynamic only if we are sure it's not null
+       try {
+         namaMk = krs.kelas?.mataKuliah?.namaMk ?? 'N/A';
+         kodeMk = krs.kelas?.mataKuliah?.kodeMk ?? 'N/A';
+         namaDosen = krs.kelas?.dosen?.namaDosen ?? 'N/A';
+         sks = (krs.kelas?.mataKuliah?.sks ?? 0).toString();
+       } catch (_) {}
     }
 
     return Container(
@@ -364,7 +415,7 @@ class _AbsensiCard extends StatelessWidget {
         return Icons.info;
       case 'sakit':
         return Icons.local_hospital;
-      case 'alpha':
+        case 'alpha':
         return Icons.cancel;
       default:
         return Icons.help;

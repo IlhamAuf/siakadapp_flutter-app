@@ -20,7 +20,7 @@ class NilaiRepositoryImpl implements NilaiRepository {
           : null;
       
       final response = await remoteDataSource.getNilai(queries);
-      final nilaiList = response.data.map((model) => model.toEntity()).toList();
+      final nilaiList = response.data?.map((model) => model.toEntity()).toList() ?? [];
       return Right(nilaiList);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
@@ -53,6 +53,107 @@ class NilaiRepositoryImpl implements NilaiRepository {
     }
   }
 
+  // ========== DOSEN METHODS IMPLEMENTATION (NEW v2.0) ==========
+
+  @override
+  Future<Either<Failure, List<Nilai>>> inputNilai({
+    required int krsId,
+    double? nilaiTugas,
+    double? nilaiUts,
+    double? nilaiUas,
+  }) async {
+    try {
+      final body = {
+        'krs_id': krsId,
+        if (nilaiTugas != null) 'nilai_tugas': nilaiTugas,
+        if (nilaiUts != null) 'nilai_uts': nilaiUts,
+        if (nilaiUas != null) 'nilai_uas': nilaiUas,
+      };
+      
+      final response = await remoteDataSource.inputNilai(body);
+      final nilaiList = response.data?.map((model) => model.toEntity()).toList() ?? [];
+      return Right(nilaiList);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Nilai>>> updateNilai({
+    required int krsId,
+    double? nilaiTugas,
+    double? nilaiUts,
+    double? nilaiUas,
+  }) async {
+    try {
+      final body = {
+        if (nilaiTugas != null) 'nilai_tugas': nilaiTugas,
+        if (nilaiUts != null) 'nilai_uts': nilaiUts,
+        if (nilaiUas != null) 'nilai_uas': nilaiUas,
+      };
+      
+      final response = await remoteDataSource.updateNilai(krsId, body);
+      final nilaiList = response.data?.map((model) => model.toEntity()).toList() ?? [];
+      return Right(nilaiList);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<NilaiKelas>>> getNilaiByKelas(int kelasId) async {
+    try {
+      final response = await remoteDataSource.getNilaiByKelas(kelasId);
+      final nilaiKelasList = response.data.map((model) => NilaiKelas(
+        krsId: model.krsId,
+        mahasiswaId: model.mahasiswaId,
+        namaMahasiswa: model.namaMahasiswa,
+        nim: model.nim,
+        kodeMk: model.kodeMk,
+        namaMk: model.namaMk,
+        sks: model.sks,
+        nilaiTugas: model.nilaiTugas,
+        nilaiUts: model.nilaiUts,
+        nilaiUas: model.nilaiUas,
+        nilaiAkhir: model.nilaiAkhir,
+        nilaiHuruf: model.nilaiHuruf,
+        sudahDiproses: model.sudahDiproses,
+      )).toList();
+      return Right(nilaiKelasList);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, BulkNilaiResult>> bulkInputNilai({
+    required List<NilaiInputData> nilaiList,
+  }) async {
+    try {
+      final body = {'nilai': nilaiList.map((data) => data.toJson()).toList()};
+      final response = await remoteDataSource.bulkInputNilai(body);
+      
+      final nilaiEntities = response.data.map((model) => model.toEntity()).toList();
+      final result = BulkNilaiResult(
+        data: nilaiEntities,
+        successCount: response.successCount ?? nilaiEntities.length,
+        failedCount: response.failedCount ?? 0,
+      );
+      
+      return Right(result);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
   Failure _handleDioError(DioException e) {
     if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.receiveTimeout) {
@@ -77,3 +178,4 @@ class NilaiRepositoryImpl implements NilaiRepository {
     return NetworkFailure('Koneksi gagal');
   }
 }
+

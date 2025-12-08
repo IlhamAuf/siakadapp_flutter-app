@@ -689,13 +689,14 @@ class __$$AbsensiResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$AbsensiResponseImpl implements _AbsensiResponse {
   const _$AbsensiResponseImpl(
-      {required this.message, required final List<AbsensiModel> data})
+      {this.message = '', required final List<AbsensiModel> data})
       : _data = data;
 
   factory _$AbsensiResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$AbsensiResponseImplFromJson(json);
 
   @override
+  @JsonKey()
   final String message;
   final List<AbsensiModel> _data;
   @override
@@ -741,7 +742,7 @@ class _$AbsensiResponseImpl implements _AbsensiResponse {
 
 abstract class _AbsensiResponse implements AbsensiResponse {
   const factory _AbsensiResponse(
-      {required final String message,
+      {final String message,
       required final List<AbsensiModel> data}) = _$AbsensiResponseImpl;
 
   factory _AbsensiResponse.fromJson(Map<String, dynamic> json) =
@@ -865,12 +866,13 @@ class __$$AbsensiStatsResponseImplCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$AbsensiStatsResponseImpl implements _AbsensiStatsResponse {
-  const _$AbsensiStatsResponseImpl({required this.message, required this.data});
+  const _$AbsensiStatsResponseImpl({this.message = '', required this.data});
 
   factory _$AbsensiStatsResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$AbsensiStatsResponseImplFromJson(json);
 
   @override
+  @JsonKey()
   final String message;
   @override
   final AbsensiStatsModel data;
@@ -911,7 +913,7 @@ class _$AbsensiStatsResponseImpl implements _AbsensiStatsResponse {
 
 abstract class _AbsensiStatsResponse implements AbsensiStatsResponse {
   const factory _AbsensiStatsResponse(
-      {required final String message,
+      {final String message,
       required final AbsensiStatsModel data}) = _$AbsensiStatsResponseImpl;
 
   factory _AbsensiStatsResponse.fromJson(Map<String, dynamic> json) =

@@ -193,14 +193,6 @@ class _DosenDashboardPageState extends State<DosenDashboardPage> {
                 delegate: SliverChildListDelegate([
                   SizedBox(height: 16.h),
 
-                  // Profile Summary Card
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: _buildProfileSummaryCard(dosenName),
-                  ),
-
-                  SizedBox(height: 20.h),
-
                   // Quick Actions Section
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -352,73 +344,6 @@ class _DosenDashboardPageState extends State<DosenDashboardPage> {
             ],
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildProfileSummaryCard(String dosenName) {
-    return Container(
-      padding: EdgeInsets.all(20.w),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF5B86E5), Color(0xFF36D1DC)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24.r),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF5B86E5).withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 60.w,
-            height: 60.w,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.3),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
-            ),
-            child: Icon(
-              Icons.person,
-              size: 32.sp,
-              color: Colors.white,
-            ),
-          ),
-          SizedBox(width: 16.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  dosenName,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  'Dosen',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.9),
-                    fontSize: 14.sp,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: () => context.go('/dosen/profile'),
-            icon: const Icon(Icons.account_circle_outlined, color: Colors.white),
-          ),
-        ],
       ),
     );
   }

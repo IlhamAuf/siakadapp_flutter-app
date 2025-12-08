@@ -53,22 +53,44 @@ class DioClient {
         onRequest: (options, handler) async {
           // Add auth token if available
           final token = await _getToken();
+          print('🔑 [DioClient] Getting token for ${options.path}: ${token != null ? "✅ Has token" : "❌ No token"}');
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
+            print('🔑 [DioClient] Added Authorization header');
+          } else {
+            print('⚠️ [DioClient] No token available for ${options.path}');
           }
           return handler.next(options);
         },
         onError: (error, handler) async {
+          print('❌ [DioClient] Error ${error.response?.statusCode} on ${error.requestOptions.path}');
+          
           // Handle errors globally
+          // Only clear auth if the error is about INVALID/EXPIRED token
+          // NOT if it's just a regular authorization failure (wrong role, etc)
           if (error.response?.statusCode == 401) {
-            // Token expired, clear auth and throw unauthorized
-            await _clearAuth();
-            return handler.reject(
-              DioException(
-                requestOptions: error.requestOptions,
-                error: UnauthorizedException(),
-              ),
-            );
+            final errorMsg = error.response?.data?['error']?.toString() ?? '';
+            final message = error.response?.data?['message']?.toString() ?? '';
+            
+            // Only clear auth if it's truly a token problem
+            final isTokenProblem = errorMsg.contains('token') || 
+                                    errorMsg.contains('expired') ||
+                                    message.contains('token') ||
+                                    message.contains('expired') ||
+                                    errorMsg == 'Authorization header required';
+            
+            if (isTokenProblem) {
+              print('🔴 [DioClient] Token problem detected, clearing auth');
+              await _clearAuth();
+              return handler.reject(
+                DioException(
+                  requestOptions: error.requestOptions,
+                  error: UnauthorizedException(),
+                ),
+              );
+            } else {
+              print('⚠️ [DioClient] 401 but not a token problem: $errorMsg');
+            }
           }
           return handler.next(error);
         },

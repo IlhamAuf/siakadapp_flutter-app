@@ -21,7 +21,7 @@ abstract class DosenRemoteDataSource {
   @GET('/dosen/kelas')
   Future<ApiResponse<List<KelasModel>>> getDosenKelas();
 
-  @GET('/my/profile')
+  @GET('/dosen/profile')
   Future<SingleDosenResponse> getProfile();
 
   @GET('/dosen/jadwal/kelas/{kelasId}')
@@ -49,4 +49,38 @@ abstract class DosenRemoteDataSource {
 
   @POST('/dosen/jadwal')
   Future<ApiResponse<dynamic>> createJadwal(@Body() Map<String, dynamic> body);
+
+  // ========== NEW ENDPOINTS v2.0 ==========
+
+  // Jadwal Management (UPDATE/DELETE)
+  @PUT('/dosen/jadwal/{id}')
+  Future<ApiResponse<dynamic>> updateJadwal(@Path('id') int id, @Body() Map<String, dynamic> body);
+
+  @DELETE('/dosen/jadwal/{id}')
+  Future<void> deleteJadwal(@Path('id') int id);
+
+  // Tugas Management (Complete CRUD)
+  @GET('/dosen/tugas/{id}')
+  Future<ApiResponse<dynamic>> getTugasById(@Path('id') int id);
+
+  @PUT('/dosen/tugas/{id}')
+  Future<ApiResponse<dynamic>> updateTugas(@Path('id') int id, @Body() Map<String, dynamic> body);
+
+  @DELETE('/dosen/tugas/{id}')
+  Future<void> deleteTugas(@Path('id') int id);
+
+  // Dosen Profile Management
+  @GET('/dosen/profile')
+  Future<SingleDosenResponse> getDosenProfile();
+
+  @PATCH('/dosen/profile')
+  Future<SingleDosenResponse> updateDosenProfile(@Body() Map<String, dynamic> body);
+
+  // Dosen Helper Endpoints
+  @GET('/dosen/mahasiswa/bimbingan')
+  Future<ApiResponse<List<dynamic>>> getMahasiswaBimbingan();
+
+  @GET('/dosen/jadwal/saya')
+  Future<ApiResponse<List<JadwalModel>>> getMyTeachingSchedule();
 }
+

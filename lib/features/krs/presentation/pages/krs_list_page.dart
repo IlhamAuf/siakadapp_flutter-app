@@ -78,7 +78,7 @@ class KrsListPage extends StatelessWidget {
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Mata Kuliah: ${krs.mataKuliah?.namaMk ?? '-'}'),
+                            Text('Mata Kuliah: ${krs.mataKuliah?.namaMk ?? krs.kelas?.mataKuliah?.namaMk ?? '-'}'),
                             Text('Kelas: ${krs.kelas?.namaKelas ?? '-'}'),
                             Text('Status: ${krs.statusPersetujuan}'),
                           ],

@@ -10,6 +10,8 @@ class Nilai extends Equatable {
   final String? nilaiHuruf;
   final double? nilaiBobot;
   final String? keterangan;
+  final Map<String, dynamic>? tahunAkademik;
+  final String? semester;
 
   const Nilai({
     required this.nilaiId,
@@ -21,6 +23,8 @@ class Nilai extends Equatable {
     this.nilaiHuruf,
     this.nilaiBobot,
     this.keterangan,
+    this.tahunAkademik,
+    this.semester,
   });
 
   @override
@@ -34,6 +38,8 @@ class Nilai extends Equatable {
         nilaiHuruf,
         nilaiBobot,
         keterangan,
+        tahunAkademik,
+        semester,
       ];
 }
 

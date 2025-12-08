@@ -36,6 +36,10 @@ mixin _$NilaiModel {
   @JsonKey(name: 'nilai_bobot')
   double? get nilaiBobot => throw _privateConstructorUsedError;
   String? get keterangan => throw _privateConstructorUsedError;
+  @JsonKey(name: 'tahun_akademik')
+  Map<String, dynamic>? get tahunAkademik => throw _privateConstructorUsedError;
+  @JsonKey(name: 'semester')
+  String? get semester => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -58,7 +62,9 @@ abstract class $NilaiModelCopyWith<$Res> {
       @JsonKey(name: 'nilai_angka') double? nilaiAngka,
       @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
       @JsonKey(name: 'nilai_bobot') double? nilaiBobot,
-      String? keterangan});
+      String? keterangan,
+      @JsonKey(name: 'tahun_akademik') Map<String, dynamic>? tahunAkademik,
+      @JsonKey(name: 'semester') String? semester});
 }
 
 /// @nodoc
@@ -83,6 +89,8 @@ class _$NilaiModelCopyWithImpl<$Res, $Val extends NilaiModel>
     Object? nilaiHuruf = freezed,
     Object? nilaiBobot = freezed,
     Object? keterangan = freezed,
+    Object? tahunAkademik = freezed,
+    Object? semester = freezed,
   }) {
     return _then(_value.copyWith(
       nilaiId: null == nilaiId
@@ -121,6 +129,14 @@ class _$NilaiModelCopyWithImpl<$Res, $Val extends NilaiModel>
           ? _value.keterangan
           : keterangan // ignore: cast_nullable_to_non_nullable
               as String?,
+      tahunAkademik: freezed == tahunAkademik
+          ? _value.tahunAkademik
+          : tahunAkademik // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      semester: freezed == semester
+          ? _value.semester
+          : semester // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -142,7 +158,9 @@ abstract class _$$NilaiModelImplCopyWith<$Res>
       @JsonKey(name: 'nilai_angka') double? nilaiAngka,
       @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
       @JsonKey(name: 'nilai_bobot') double? nilaiBobot,
-      String? keterangan});
+      String? keterangan,
+      @JsonKey(name: 'tahun_akademik') Map<String, dynamic>? tahunAkademik,
+      @JsonKey(name: 'semester') String? semester});
 }
 
 /// @nodoc
@@ -165,6 +183,8 @@ class __$$NilaiModelImplCopyWithImpl<$Res>
     Object? nilaiHuruf = freezed,
     Object? nilaiBobot = freezed,
     Object? keterangan = freezed,
+    Object? tahunAkademik = freezed,
+    Object? semester = freezed,
   }) {
     return _then(_$NilaiModelImpl(
       nilaiId: null == nilaiId
@@ -203,6 +223,14 @@ class __$$NilaiModelImplCopyWithImpl<$Res>
           ? _value.keterangan
           : keterangan // ignore: cast_nullable_to_non_nullable
               as String?,
+      tahunAkademik: freezed == tahunAkademik
+          ? _value._tahunAkademik
+          : tahunAkademik // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      semester: freezed == semester
+          ? _value.semester
+          : semester // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -219,8 +247,12 @@ class _$NilaiModelImpl extends _NilaiModel {
       @JsonKey(name: 'nilai_angka') this.nilaiAngka,
       @JsonKey(name: 'nilai_huruf') this.nilaiHuruf,
       @JsonKey(name: 'nilai_bobot') this.nilaiBobot,
-      this.keterangan})
-      : super._();
+      this.keterangan,
+      @JsonKey(name: 'tahun_akademik')
+      final Map<String, dynamic>? tahunAkademik,
+      @JsonKey(name: 'semester') this.semester})
+      : _tahunAkademik = tahunAkademik,
+        super._();
 
   factory _$NilaiModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$NilaiModelImplFromJson(json);
@@ -250,10 +282,24 @@ class _$NilaiModelImpl extends _NilaiModel {
   final double? nilaiBobot;
   @override
   final String? keterangan;
+  final Map<String, dynamic>? _tahunAkademik;
+  @override
+  @JsonKey(name: 'tahun_akademik')
+  Map<String, dynamic>? get tahunAkademik {
+    final value = _tahunAkademik;
+    if (value == null) return null;
+    if (_tahunAkademik is EqualUnmodifiableMapView) return _tahunAkademik;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
+  @override
+  @JsonKey(name: 'semester')
+  final String? semester;
 
   @override
   String toString() {
-    return 'NilaiModel(nilaiId: $nilaiId, krsId: $krsId, kodeMk: $kodeMk, namaMk: $namaMk, sks: $sks, nilaiAngka: $nilaiAngka, nilaiHuruf: $nilaiHuruf, nilaiBobot: $nilaiBobot, keterangan: $keterangan)';
+    return 'NilaiModel(nilaiId: $nilaiId, krsId: $krsId, kodeMk: $kodeMk, namaMk: $namaMk, sks: $sks, nilaiAngka: $nilaiAngka, nilaiHuruf: $nilaiHuruf, nilaiBobot: $nilaiBobot, keterangan: $keterangan, tahunAkademik: $tahunAkademik, semester: $semester)';
   }
 
   @override
@@ -273,13 +319,28 @@ class _$NilaiModelImpl extends _NilaiModel {
             (identical(other.nilaiBobot, nilaiBobot) ||
                 other.nilaiBobot == nilaiBobot) &&
             (identical(other.keterangan, keterangan) ||
-                other.keterangan == keterangan));
+                other.keterangan == keterangan) &&
+            const DeepCollectionEquality()
+                .equals(other._tahunAkademik, _tahunAkademik) &&
+            (identical(other.semester, semester) ||
+                other.semester == semester));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, nilaiId, krsId, kodeMk, namaMk,
-      sks, nilaiAngka, nilaiHuruf, nilaiBobot, keterangan);
+  int get hashCode => Object.hash(
+      runtimeType,
+      nilaiId,
+      krsId,
+      kodeMk,
+      namaMk,
+      sks,
+      nilaiAngka,
+      nilaiHuruf,
+      nilaiBobot,
+      keterangan,
+      const DeepCollectionEquality().hash(_tahunAkademik),
+      semester);
 
   @JsonKey(ignore: true)
   @override
@@ -305,7 +366,10 @@ abstract class _NilaiModel extends NilaiModel {
       @JsonKey(name: 'nilai_angka') final double? nilaiAngka,
       @JsonKey(name: 'nilai_huruf') final String? nilaiHuruf,
       @JsonKey(name: 'nilai_bobot') final double? nilaiBobot,
-      final String? keterangan}) = _$NilaiModelImpl;
+      final String? keterangan,
+      @JsonKey(name: 'tahun_akademik')
+      final Map<String, dynamic>? tahunAkademik,
+      @JsonKey(name: 'semester') final String? semester}) = _$NilaiModelImpl;
   const _NilaiModel._() : super._();
 
   factory _NilaiModel.fromJson(Map<String, dynamic> json) =
@@ -336,6 +400,12 @@ abstract class _NilaiModel extends NilaiModel {
   double? get nilaiBobot;
   @override
   String? get keterangan;
+  @override
+  @JsonKey(name: 'tahun_akademik')
+  Map<String, dynamic>? get tahunAkademik;
+  @override
+  @JsonKey(name: 'semester')
+  String? get semester;
   @override
   @JsonKey(ignore: true)
   _$$NilaiModelImplCopyWith<_$NilaiModelImpl> get copyWith =>
@@ -1040,7 +1110,7 @@ NilaiResponse _$NilaiResponseFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$NilaiResponse {
-  List<NilaiModel> get data => throw _privateConstructorUsedError;
+  List<NilaiModel>? get data => throw _privateConstructorUsedError;
   String get message => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -1055,7 +1125,7 @@ abstract class $NilaiResponseCopyWith<$Res> {
           NilaiResponse value, $Res Function(NilaiResponse) then) =
       _$NilaiResponseCopyWithImpl<$Res, NilaiResponse>;
   @useResult
-  $Res call({List<NilaiModel> data, String message});
+  $Res call({List<NilaiModel>? data, String message});
 }
 
 /// @nodoc
@@ -1071,14 +1141,14 @@ class _$NilaiResponseCopyWithImpl<$Res, $Val extends NilaiResponse>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? data = null,
+    Object? data = freezed,
     Object? message = null,
   }) {
     return _then(_value.copyWith(
-      data: null == data
+      data: freezed == data
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
-              as List<NilaiModel>,
+              as List<NilaiModel>?,
       message: null == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
@@ -1095,7 +1165,7 @@ abstract class _$$NilaiResponseImplCopyWith<$Res>
       __$$NilaiResponseImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<NilaiModel> data, String message});
+  $Res call({List<NilaiModel>? data, String message});
 }
 
 /// @nodoc
@@ -1109,14 +1179,14 @@ class __$$NilaiResponseImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? data = null,
+    Object? data = freezed,
     Object? message = null,
   }) {
     return _then(_$NilaiResponseImpl(
-      data: null == data
+      data: freezed == data
           ? _value._data
           : data // ignore: cast_nullable_to_non_nullable
-              as List<NilaiModel>,
+              as List<NilaiModel>?,
       message: null == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
@@ -1129,18 +1199,20 @@ class __$$NilaiResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$NilaiResponseImpl implements _NilaiResponse {
   const _$NilaiResponseImpl(
-      {required final List<NilaiModel> data, required this.message})
+      {final List<NilaiModel>? data, required this.message})
       : _data = data;
 
   factory _$NilaiResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$NilaiResponseImplFromJson(json);
 
-  final List<NilaiModel> _data;
+  final List<NilaiModel>? _data;
   @override
-  List<NilaiModel> get data {
+  List<NilaiModel>? get data {
+    final value = _data;
+    if (value == null) return null;
     if (_data is EqualUnmodifiableListView) return _data;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_data);
+    return EqualUnmodifiableListView(value);
   }
 
   @override
@@ -1181,14 +1253,14 @@ class _$NilaiResponseImpl implements _NilaiResponse {
 
 abstract class _NilaiResponse implements NilaiResponse {
   const factory _NilaiResponse(
-      {required final List<NilaiModel> data,
+      {final List<NilaiModel>? data,
       required final String message}) = _$NilaiResponseImpl;
 
   factory _NilaiResponse.fromJson(Map<String, dynamic> json) =
       _$NilaiResponseImpl.fromJson;
 
   @override
-  List<NilaiModel> get data;
+  List<NilaiModel>? get data;
   @override
   String get message;
   @override
@@ -1529,5 +1601,830 @@ abstract class _TranskripResponse implements TranskripResponse {
   @override
   @JsonKey(ignore: true)
   _$$TranskripResponseImplCopyWith<_$TranskripResponseImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+NilaiKelasModel _$NilaiKelasModelFromJson(Map<String, dynamic> json) {
+  return _NilaiKelasModel.fromJson(json);
+}
+
+/// @nodoc
+mixin _$NilaiKelasModel {
+  @JsonKey(name: 'krs_id')
+  int get krsId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'mahasiswa_id')
+  int get mahasiswaId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'nama_mahasiswa')
+  String get namaMahasiswa => throw _privateConstructorUsedError;
+  String get nim => throw _privateConstructorUsedError;
+  @JsonKey(name: 'kode_mk')
+  String get kodeMk => throw _privateConstructorUsedError;
+  @JsonKey(name: 'nama_mk')
+  String get namaMk => throw _privateConstructorUsedError;
+  int get sks => throw _privateConstructorUsedError;
+  @JsonKey(name: 'nilai_tugas')
+  double? get nilaiTugas => throw _privateConstructorUsedError;
+  @JsonKey(name: 'nilai_uts')
+  double? get nilaiUts => throw _privateConstructorUsedError;
+  @JsonKey(name: 'nilai_uas')
+  double? get nilaiUas => throw _privateConstructorUsedError;
+  @JsonKey(name: 'nilai_akhir')
+  double? get nilaiAkhir => throw _privateConstructorUsedError;
+  @JsonKey(name: 'nilai_huruf')
+  String? get nilaiHuruf => throw _privateConstructorUsedError;
+  @JsonKey(name: 'sudah_diproses')
+  bool get sudahDiproses => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $NilaiKelasModelCopyWith<NilaiKelasModel> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $NilaiKelasModelCopyWith<$Res> {
+  factory $NilaiKelasModelCopyWith(
+          NilaiKelasModel value, $Res Function(NilaiKelasModel) then) =
+      _$NilaiKelasModelCopyWithImpl<$Res, NilaiKelasModel>;
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'krs_id') int krsId,
+      @JsonKey(name: 'mahasiswa_id') int mahasiswaId,
+      @JsonKey(name: 'nama_mahasiswa') String namaMahasiswa,
+      String nim,
+      @JsonKey(name: 'kode_mk') String kodeMk,
+      @JsonKey(name: 'nama_mk') String namaMk,
+      int sks,
+      @JsonKey(name: 'nilai_tugas') double? nilaiTugas,
+      @JsonKey(name: 'nilai_uts') double? nilaiUts,
+      @JsonKey(name: 'nilai_uas') double? nilaiUas,
+      @JsonKey(name: 'nilai_akhir') double? nilaiAkhir,
+      @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
+      @JsonKey(name: 'sudah_diproses') bool sudahDiproses});
+}
+
+/// @nodoc
+class _$NilaiKelasModelCopyWithImpl<$Res, $Val extends NilaiKelasModel>
+    implements $NilaiKelasModelCopyWith<$Res> {
+  _$NilaiKelasModelCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? krsId = null,
+    Object? mahasiswaId = null,
+    Object? namaMahasiswa = null,
+    Object? nim = null,
+    Object? kodeMk = null,
+    Object? namaMk = null,
+    Object? sks = null,
+    Object? nilaiTugas = freezed,
+    Object? nilaiUts = freezed,
+    Object? nilaiUas = freezed,
+    Object? nilaiAkhir = freezed,
+    Object? nilaiHuruf = freezed,
+    Object? sudahDiproses = null,
+  }) {
+    return _then(_value.copyWith(
+      krsId: null == krsId
+          ? _value.krsId
+          : krsId // ignore: cast_nullable_to_non_nullable
+              as int,
+      mahasiswaId: null == mahasiswaId
+          ? _value.mahasiswaId
+          : mahasiswaId // ignore: cast_nullable_to_non_nullable
+              as int,
+      namaMahasiswa: null == namaMahasiswa
+          ? _value.namaMahasiswa
+          : namaMahasiswa // ignore: cast_nullable_to_non_nullable
+              as String,
+      nim: null == nim
+          ? _value.nim
+          : nim // ignore: cast_nullable_to_non_nullable
+              as String,
+      kodeMk: null == kodeMk
+          ? _value.kodeMk
+          : kodeMk // ignore: cast_nullable_to_non_nullable
+              as String,
+      namaMk: null == namaMk
+          ? _value.namaMk
+          : namaMk // ignore: cast_nullable_to_non_nullable
+              as String,
+      sks: null == sks
+          ? _value.sks
+          : sks // ignore: cast_nullable_to_non_nullable
+              as int,
+      nilaiTugas: freezed == nilaiTugas
+          ? _value.nilaiTugas
+          : nilaiTugas // ignore: cast_nullable_to_non_nullable
+              as double?,
+      nilaiUts: freezed == nilaiUts
+          ? _value.nilaiUts
+          : nilaiUts // ignore: cast_nullable_to_non_nullable
+              as double?,
+      nilaiUas: freezed == nilaiUas
+          ? _value.nilaiUas
+          : nilaiUas // ignore: cast_nullable_to_non_nullable
+              as double?,
+      nilaiAkhir: freezed == nilaiAkhir
+          ? _value.nilaiAkhir
+          : nilaiAkhir // ignore: cast_nullable_to_non_nullable
+              as double?,
+      nilaiHuruf: freezed == nilaiHuruf
+          ? _value.nilaiHuruf
+          : nilaiHuruf // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sudahDiproses: null == sudahDiproses
+          ? _value.sudahDiproses
+          : sudahDiproses // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$NilaiKelasModelImplCopyWith<$Res>
+    implements $NilaiKelasModelCopyWith<$Res> {
+  factory _$$NilaiKelasModelImplCopyWith(_$NilaiKelasModelImpl value,
+          $Res Function(_$NilaiKelasModelImpl) then) =
+      __$$NilaiKelasModelImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'krs_id') int krsId,
+      @JsonKey(name: 'mahasiswa_id') int mahasiswaId,
+      @JsonKey(name: 'nama_mahasiswa') String namaMahasiswa,
+      String nim,
+      @JsonKey(name: 'kode_mk') String kodeMk,
+      @JsonKey(name: 'nama_mk') String namaMk,
+      int sks,
+      @JsonKey(name: 'nilai_tugas') double? nilaiTugas,
+      @JsonKey(name: 'nilai_uts') double? nilaiUts,
+      @JsonKey(name: 'nilai_uas') double? nilaiUas,
+      @JsonKey(name: 'nilai_akhir') double? nilaiAkhir,
+      @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
+      @JsonKey(name: 'sudah_diproses') bool sudahDiproses});
+}
+
+/// @nodoc
+class __$$NilaiKelasModelImplCopyWithImpl<$Res>
+    extends _$NilaiKelasModelCopyWithImpl<$Res, _$NilaiKelasModelImpl>
+    implements _$$NilaiKelasModelImplCopyWith<$Res> {
+  __$$NilaiKelasModelImplCopyWithImpl(
+      _$NilaiKelasModelImpl _value, $Res Function(_$NilaiKelasModelImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? krsId = null,
+    Object? mahasiswaId = null,
+    Object? namaMahasiswa = null,
+    Object? nim = null,
+    Object? kodeMk = null,
+    Object? namaMk = null,
+    Object? sks = null,
+    Object? nilaiTugas = freezed,
+    Object? nilaiUts = freezed,
+    Object? nilaiUas = freezed,
+    Object? nilaiAkhir = freezed,
+    Object? nilaiHuruf = freezed,
+    Object? sudahDiproses = null,
+  }) {
+    return _then(_$NilaiKelasModelImpl(
+      krsId: null == krsId
+          ? _value.krsId
+          : krsId // ignore: cast_nullable_to_non_nullable
+              as int,
+      mahasiswaId: null == mahasiswaId
+          ? _value.mahasiswaId
+          : mahasiswaId // ignore: cast_nullable_to_non_nullable
+              as int,
+      namaMahasiswa: null == namaMahasiswa
+          ? _value.namaMahasiswa
+          : namaMahasiswa // ignore: cast_nullable_to_non_nullable
+              as String,
+      nim: null == nim
+          ? _value.nim
+          : nim // ignore: cast_nullable_to_non_nullable
+              as String,
+      kodeMk: null == kodeMk
+          ? _value.kodeMk
+          : kodeMk // ignore: cast_nullable_to_non_nullable
+              as String,
+      namaMk: null == namaMk
+          ? _value.namaMk
+          : namaMk // ignore: cast_nullable_to_non_nullable
+              as String,
+      sks: null == sks
+          ? _value.sks
+          : sks // ignore: cast_nullable_to_non_nullable
+              as int,
+      nilaiTugas: freezed == nilaiTugas
+          ? _value.nilaiTugas
+          : nilaiTugas // ignore: cast_nullable_to_non_nullable
+              as double?,
+      nilaiUts: freezed == nilaiUts
+          ? _value.nilaiUts
+          : nilaiUts // ignore: cast_nullable_to_non_nullable
+              as double?,
+      nilaiUas: freezed == nilaiUas
+          ? _value.nilaiUas
+          : nilaiUas // ignore: cast_nullable_to_non_nullable
+              as double?,
+      nilaiAkhir: freezed == nilaiAkhir
+          ? _value.nilaiAkhir
+          : nilaiAkhir // ignore: cast_nullable_to_non_nullable
+              as double?,
+      nilaiHuruf: freezed == nilaiHuruf
+          ? _value.nilaiHuruf
+          : nilaiHuruf // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sudahDiproses: null == sudahDiproses
+          ? _value.sudahDiproses
+          : sudahDiproses // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$NilaiKelasModelImpl extends _NilaiKelasModel {
+  const _$NilaiKelasModelImpl(
+      {@JsonKey(name: 'krs_id') required this.krsId,
+      @JsonKey(name: 'mahasiswa_id') required this.mahasiswaId,
+      @JsonKey(name: 'nama_mahasiswa') required this.namaMahasiswa,
+      required this.nim,
+      @JsonKey(name: 'kode_mk') required this.kodeMk,
+      @JsonKey(name: 'nama_mk') required this.namaMk,
+      required this.sks,
+      @JsonKey(name: 'nilai_tugas') this.nilaiTugas,
+      @JsonKey(name: 'nilai_uts') this.nilaiUts,
+      @JsonKey(name: 'nilai_uas') this.nilaiUas,
+      @JsonKey(name: 'nilai_akhir') this.nilaiAkhir,
+      @JsonKey(name: 'nilai_huruf') this.nilaiHuruf,
+      @JsonKey(name: 'sudah_diproses') this.sudahDiproses = false})
+      : super._();
+
+  factory _$NilaiKelasModelImpl.fromJson(Map<String, dynamic> json) =>
+      _$$NilaiKelasModelImplFromJson(json);
+
+  @override
+  @JsonKey(name: 'krs_id')
+  final int krsId;
+  @override
+  @JsonKey(name: 'mahasiswa_id')
+  final int mahasiswaId;
+  @override
+  @JsonKey(name: 'nama_mahasiswa')
+  final String namaMahasiswa;
+  @override
+  final String nim;
+  @override
+  @JsonKey(name: 'kode_mk')
+  final String kodeMk;
+  @override
+  @JsonKey(name: 'nama_mk')
+  final String namaMk;
+  @override
+  final int sks;
+  @override
+  @JsonKey(name: 'nilai_tugas')
+  final double? nilaiTugas;
+  @override
+  @JsonKey(name: 'nilai_uts')
+  final double? nilaiUts;
+  @override
+  @JsonKey(name: 'nilai_uas')
+  final double? nilaiUas;
+  @override
+  @JsonKey(name: 'nilai_akhir')
+  final double? nilaiAkhir;
+  @override
+  @JsonKey(name: 'nilai_huruf')
+  final String? nilaiHuruf;
+  @override
+  @JsonKey(name: 'sudah_diproses')
+  final bool sudahDiproses;
+
+  @override
+  String toString() {
+    return 'NilaiKelasModel(krsId: $krsId, mahasiswaId: $mahasiswaId, namaMahasiswa: $namaMahasiswa, nim: $nim, kodeMk: $kodeMk, namaMk: $namaMk, sks: $sks, nilaiTugas: $nilaiTugas, nilaiUts: $nilaiUts, nilaiUas: $nilaiUas, nilaiAkhir: $nilaiAkhir, nilaiHuruf: $nilaiHuruf, sudahDiproses: $sudahDiproses)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$NilaiKelasModelImpl &&
+            (identical(other.krsId, krsId) || other.krsId == krsId) &&
+            (identical(other.mahasiswaId, mahasiswaId) ||
+                other.mahasiswaId == mahasiswaId) &&
+            (identical(other.namaMahasiswa, namaMahasiswa) ||
+                other.namaMahasiswa == namaMahasiswa) &&
+            (identical(other.nim, nim) || other.nim == nim) &&
+            (identical(other.kodeMk, kodeMk) || other.kodeMk == kodeMk) &&
+            (identical(other.namaMk, namaMk) || other.namaMk == namaMk) &&
+            (identical(other.sks, sks) || other.sks == sks) &&
+            (identical(other.nilaiTugas, nilaiTugas) ||
+                other.nilaiTugas == nilaiTugas) &&
+            (identical(other.nilaiUts, nilaiUts) ||
+                other.nilaiUts == nilaiUts) &&
+            (identical(other.nilaiUas, nilaiUas) ||
+                other.nilaiUas == nilaiUas) &&
+            (identical(other.nilaiAkhir, nilaiAkhir) ||
+                other.nilaiAkhir == nilaiAkhir) &&
+            (identical(other.nilaiHuruf, nilaiHuruf) ||
+                other.nilaiHuruf == nilaiHuruf) &&
+            (identical(other.sudahDiproses, sudahDiproses) ||
+                other.sudahDiproses == sudahDiproses));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      krsId,
+      mahasiswaId,
+      namaMahasiswa,
+      nim,
+      kodeMk,
+      namaMk,
+      sks,
+      nilaiTugas,
+      nilaiUts,
+      nilaiUas,
+      nilaiAkhir,
+      nilaiHuruf,
+      sudahDiproses);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$NilaiKelasModelImplCopyWith<_$NilaiKelasModelImpl> get copyWith =>
+      __$$NilaiKelasModelImplCopyWithImpl<_$NilaiKelasModelImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$NilaiKelasModelImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _NilaiKelasModel extends NilaiKelasModel {
+  const factory _NilaiKelasModel(
+          {@JsonKey(name: 'krs_id') required final int krsId,
+          @JsonKey(name: 'mahasiswa_id') required final int mahasiswaId,
+          @JsonKey(name: 'nama_mahasiswa') required final String namaMahasiswa,
+          required final String nim,
+          @JsonKey(name: 'kode_mk') required final String kodeMk,
+          @JsonKey(name: 'nama_mk') required final String namaMk,
+          required final int sks,
+          @JsonKey(name: 'nilai_tugas') final double? nilaiTugas,
+          @JsonKey(name: 'nilai_uts') final double? nilaiUts,
+          @JsonKey(name: 'nilai_uas') final double? nilaiUas,
+          @JsonKey(name: 'nilai_akhir') final double? nilaiAkhir,
+          @JsonKey(name: 'nilai_huruf') final String? nilaiHuruf,
+          @JsonKey(name: 'sudah_diproses') final bool sudahDiproses}) =
+      _$NilaiKelasModelImpl;
+  const _NilaiKelasModel._() : super._();
+
+  factory _NilaiKelasModel.fromJson(Map<String, dynamic> json) =
+      _$NilaiKelasModelImpl.fromJson;
+
+  @override
+  @JsonKey(name: 'krs_id')
+  int get krsId;
+  @override
+  @JsonKey(name: 'mahasiswa_id')
+  int get mahasiswaId;
+  @override
+  @JsonKey(name: 'nama_mahasiswa')
+  String get namaMahasiswa;
+  @override
+  String get nim;
+  @override
+  @JsonKey(name: 'kode_mk')
+  String get kodeMk;
+  @override
+  @JsonKey(name: 'nama_mk')
+  String get namaMk;
+  @override
+  int get sks;
+  @override
+  @JsonKey(name: 'nilai_tugas')
+  double? get nilaiTugas;
+  @override
+  @JsonKey(name: 'nilai_uts')
+  double? get nilaiUts;
+  @override
+  @JsonKey(name: 'nilai_uas')
+  double? get nilaiUas;
+  @override
+  @JsonKey(name: 'nilai_akhir')
+  double? get nilaiAkhir;
+  @override
+  @JsonKey(name: 'nilai_huruf')
+  String? get nilaiHuruf;
+  @override
+  @JsonKey(name: 'sudah_diproses')
+  bool get sudahDiproses;
+  @override
+  @JsonKey(ignore: true)
+  _$$NilaiKelasModelImplCopyWith<_$NilaiKelasModelImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+NilaiKelasResponse _$NilaiKelasResponseFromJson(Map<String, dynamic> json) {
+  return _NilaiKelasResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$NilaiKelasResponse {
+  List<NilaiKelasModel> get data => throw _privateConstructorUsedError;
+  String get message => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $NilaiKelasResponseCopyWith<NilaiKelasResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $NilaiKelasResponseCopyWith<$Res> {
+  factory $NilaiKelasResponseCopyWith(
+          NilaiKelasResponse value, $Res Function(NilaiKelasResponse) then) =
+      _$NilaiKelasResponseCopyWithImpl<$Res, NilaiKelasResponse>;
+  @useResult
+  $Res call({List<NilaiKelasModel> data, String message});
+}
+
+/// @nodoc
+class _$NilaiKelasResponseCopyWithImpl<$Res, $Val extends NilaiKelasResponse>
+    implements $NilaiKelasResponseCopyWith<$Res> {
+  _$NilaiKelasResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_value.copyWith(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<NilaiKelasModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$NilaiKelasResponseImplCopyWith<$Res>
+    implements $NilaiKelasResponseCopyWith<$Res> {
+  factory _$$NilaiKelasResponseImplCopyWith(_$NilaiKelasResponseImpl value,
+          $Res Function(_$NilaiKelasResponseImpl) then) =
+      __$$NilaiKelasResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({List<NilaiKelasModel> data, String message});
+}
+
+/// @nodoc
+class __$$NilaiKelasResponseImplCopyWithImpl<$Res>
+    extends _$NilaiKelasResponseCopyWithImpl<$Res, _$NilaiKelasResponseImpl>
+    implements _$$NilaiKelasResponseImplCopyWith<$Res> {
+  __$$NilaiKelasResponseImplCopyWithImpl(_$NilaiKelasResponseImpl _value,
+      $Res Function(_$NilaiKelasResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+  }) {
+    return _then(_$NilaiKelasResponseImpl(
+      data: null == data
+          ? _value._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<NilaiKelasModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$NilaiKelasResponseImpl implements _NilaiKelasResponse {
+  const _$NilaiKelasResponseImpl(
+      {required final List<NilaiKelasModel> data, required this.message})
+      : _data = data;
+
+  factory _$NilaiKelasResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$NilaiKelasResponseImplFromJson(json);
+
+  final List<NilaiKelasModel> _data;
+  @override
+  List<NilaiKelasModel> get data {
+    if (_data is EqualUnmodifiableListView) return _data;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_data);
+  }
+
+  @override
+  final String message;
+
+  @override
+  String toString() {
+    return 'NilaiKelasResponse(data: $data, message: $message)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$NilaiKelasResponseImpl &&
+            const DeepCollectionEquality().equals(other._data, _data) &&
+            (identical(other.message, message) || other.message == message));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, const DeepCollectionEquality().hash(_data), message);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$NilaiKelasResponseImplCopyWith<_$NilaiKelasResponseImpl> get copyWith =>
+      __$$NilaiKelasResponseImplCopyWithImpl<_$NilaiKelasResponseImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$NilaiKelasResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _NilaiKelasResponse implements NilaiKelasResponse {
+  const factory _NilaiKelasResponse(
+      {required final List<NilaiKelasModel> data,
+      required final String message}) = _$NilaiKelasResponseImpl;
+
+  factory _NilaiKelasResponse.fromJson(Map<String, dynamic> json) =
+      _$NilaiKelasResponseImpl.fromJson;
+
+  @override
+  List<NilaiKelasModel> get data;
+  @override
+  String get message;
+  @override
+  @JsonKey(ignore: true)
+  _$$NilaiKelasResponseImplCopyWith<_$NilaiKelasResponseImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+NilaiBulkResponse _$NilaiBulkResponseFromJson(Map<String, dynamic> json) {
+  return _NilaiBulkResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$NilaiBulkResponse {
+  List<NilaiModel> get data => throw _privateConstructorUsedError;
+  String get message => throw _privateConstructorUsedError;
+  @JsonKey(name: 'success_count')
+  int? get successCount => throw _privateConstructorUsedError;
+  @JsonKey(name: 'failed_count')
+  int? get failedCount => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $NilaiBulkResponseCopyWith<NilaiBulkResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $NilaiBulkResponseCopyWith<$Res> {
+  factory $NilaiBulkResponseCopyWith(
+          NilaiBulkResponse value, $Res Function(NilaiBulkResponse) then) =
+      _$NilaiBulkResponseCopyWithImpl<$Res, NilaiBulkResponse>;
+  @useResult
+  $Res call(
+      {List<NilaiModel> data,
+      String message,
+      @JsonKey(name: 'success_count') int? successCount,
+      @JsonKey(name: 'failed_count') int? failedCount});
+}
+
+/// @nodoc
+class _$NilaiBulkResponseCopyWithImpl<$Res, $Val extends NilaiBulkResponse>
+    implements $NilaiBulkResponseCopyWith<$Res> {
+  _$NilaiBulkResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+    Object? successCount = freezed,
+    Object? failedCount = freezed,
+  }) {
+    return _then(_value.copyWith(
+      data: null == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<NilaiModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      successCount: freezed == successCount
+          ? _value.successCount
+          : successCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      failedCount: freezed == failedCount
+          ? _value.failedCount
+          : failedCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$NilaiBulkResponseImplCopyWith<$Res>
+    implements $NilaiBulkResponseCopyWith<$Res> {
+  factory _$$NilaiBulkResponseImplCopyWith(_$NilaiBulkResponseImpl value,
+          $Res Function(_$NilaiBulkResponseImpl) then) =
+      __$$NilaiBulkResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {List<NilaiModel> data,
+      String message,
+      @JsonKey(name: 'success_count') int? successCount,
+      @JsonKey(name: 'failed_count') int? failedCount});
+}
+
+/// @nodoc
+class __$$NilaiBulkResponseImplCopyWithImpl<$Res>
+    extends _$NilaiBulkResponseCopyWithImpl<$Res, _$NilaiBulkResponseImpl>
+    implements _$$NilaiBulkResponseImplCopyWith<$Res> {
+  __$$NilaiBulkResponseImplCopyWithImpl(_$NilaiBulkResponseImpl _value,
+      $Res Function(_$NilaiBulkResponseImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? data = null,
+    Object? message = null,
+    Object? successCount = freezed,
+    Object? failedCount = freezed,
+  }) {
+    return _then(_$NilaiBulkResponseImpl(
+      data: null == data
+          ? _value._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<NilaiModel>,
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      successCount: freezed == successCount
+          ? _value.successCount
+          : successCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      failedCount: freezed == failedCount
+          ? _value.failedCount
+          : failedCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$NilaiBulkResponseImpl implements _NilaiBulkResponse {
+  const _$NilaiBulkResponseImpl(
+      {required final List<NilaiModel> data,
+      required this.message,
+      @JsonKey(name: 'success_count') this.successCount,
+      @JsonKey(name: 'failed_count') this.failedCount})
+      : _data = data;
+
+  factory _$NilaiBulkResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$NilaiBulkResponseImplFromJson(json);
+
+  final List<NilaiModel> _data;
+  @override
+  List<NilaiModel> get data {
+    if (_data is EqualUnmodifiableListView) return _data;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_data);
+  }
+
+  @override
+  final String message;
+  @override
+  @JsonKey(name: 'success_count')
+  final int? successCount;
+  @override
+  @JsonKey(name: 'failed_count')
+  final int? failedCount;
+
+  @override
+  String toString() {
+    return 'NilaiBulkResponse(data: $data, message: $message, successCount: $successCount, failedCount: $failedCount)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$NilaiBulkResponseImpl &&
+            const DeepCollectionEquality().equals(other._data, _data) &&
+            (identical(other.message, message) || other.message == message) &&
+            (identical(other.successCount, successCount) ||
+                other.successCount == successCount) &&
+            (identical(other.failedCount, failedCount) ||
+                other.failedCount == failedCount));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_data),
+      message,
+      successCount,
+      failedCount);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$NilaiBulkResponseImplCopyWith<_$NilaiBulkResponseImpl> get copyWith =>
+      __$$NilaiBulkResponseImplCopyWithImpl<_$NilaiBulkResponseImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$NilaiBulkResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _NilaiBulkResponse implements NilaiBulkResponse {
+  const factory _NilaiBulkResponse(
+          {required final List<NilaiModel> data,
+          required final String message,
+          @JsonKey(name: 'success_count') final int? successCount,
+          @JsonKey(name: 'failed_count') final int? failedCount}) =
+      _$NilaiBulkResponseImpl;
+
+  factory _NilaiBulkResponse.fromJson(Map<String, dynamic> json) =
+      _$NilaiBulkResponseImpl.fromJson;
+
+  @override
+  List<NilaiModel> get data;
+  @override
+  String get message;
+  @override
+  @JsonKey(name: 'success_count')
+  int? get successCount;
+  @override
+  @JsonKey(name: 'failed_count')
+  int? get failedCount;
+  @override
+  @JsonKey(ignore: true)
+  _$$NilaiBulkResponseImplCopyWith<_$NilaiBulkResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

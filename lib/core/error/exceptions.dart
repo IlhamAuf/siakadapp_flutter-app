@@ -24,7 +24,12 @@ class CacheException extends AppException {
   CacheException([super.message = 'Cache error']);
 }
 
-/// Unauthorized exception (401/403)
+/// Unauthorized exception (401)
 class UnauthorizedException extends AppException {
   UnauthorizedException([super.message = 'Unauthorized', super.statusCode = 401]);
+}
+
+/// Forbidden exception (403)
+class ForbiddenException extends AppException {
+  ForbiddenException([super.message = 'Akses ditolak', super.statusCode = 403]);
 }

@@ -25,10 +25,10 @@ mixin _$TahunAkademikRequest {
   @JsonKey(name: 'nama_tahun')
   String get namaTahun => throw _privateConstructorUsedError;
   String get semester => throw _privateConstructorUsedError;
-  @JsonKey(name: 'status_krs')
-  String get statusKrs => throw _privateConstructorUsedError;
-  @JsonKey(name: 'status_penilaian')
-  String get statusPenilaian => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_krs_open')
+  bool get isKrsOpen => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_penilaian_open')
+  bool get isPenilaianOpen => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -46,8 +46,8 @@ abstract class $TahunAkademikRequestCopyWith<$Res> {
       {@JsonKey(name: 'kode_tahun') String kodeTahun,
       @JsonKey(name: 'nama_tahun') String namaTahun,
       String semester,
-      @JsonKey(name: 'status_krs') String statusKrs,
-      @JsonKey(name: 'status_penilaian') String statusPenilaian});
+      @JsonKey(name: 'is_krs_open') bool isKrsOpen,
+      @JsonKey(name: 'is_penilaian_open') bool isPenilaianOpen});
 }
 
 /// @nodoc
@@ -67,8 +67,8 @@ class _$TahunAkademikRequestCopyWithImpl<$Res,
     Object? kodeTahun = null,
     Object? namaTahun = null,
     Object? semester = null,
-    Object? statusKrs = null,
-    Object? statusPenilaian = null,
+    Object? isKrsOpen = null,
+    Object? isPenilaianOpen = null,
   }) {
     return _then(_value.copyWith(
       kodeTahun: null == kodeTahun
@@ -83,14 +83,14 @@ class _$TahunAkademikRequestCopyWithImpl<$Res,
           ? _value.semester
           : semester // ignore: cast_nullable_to_non_nullable
               as String,
-      statusKrs: null == statusKrs
-          ? _value.statusKrs
-          : statusKrs // ignore: cast_nullable_to_non_nullable
-              as String,
-      statusPenilaian: null == statusPenilaian
-          ? _value.statusPenilaian
-          : statusPenilaian // ignore: cast_nullable_to_non_nullable
-              as String,
+      isKrsOpen: null == isKrsOpen
+          ? _value.isKrsOpen
+          : isKrsOpen // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isPenilaianOpen: null == isPenilaianOpen
+          ? _value.isPenilaianOpen
+          : isPenilaianOpen // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 }
@@ -107,8 +107,8 @@ abstract class _$$TahunAkademikRequestImplCopyWith<$Res>
       {@JsonKey(name: 'kode_tahun') String kodeTahun,
       @JsonKey(name: 'nama_tahun') String namaTahun,
       String semester,
-      @JsonKey(name: 'status_krs') String statusKrs,
-      @JsonKey(name: 'status_penilaian') String statusPenilaian});
+      @JsonKey(name: 'is_krs_open') bool isKrsOpen,
+      @JsonKey(name: 'is_penilaian_open') bool isPenilaianOpen});
 }
 
 /// @nodoc
@@ -125,8 +125,8 @@ class __$$TahunAkademikRequestImplCopyWithImpl<$Res>
     Object? kodeTahun = null,
     Object? namaTahun = null,
     Object? semester = null,
-    Object? statusKrs = null,
-    Object? statusPenilaian = null,
+    Object? isKrsOpen = null,
+    Object? isPenilaianOpen = null,
   }) {
     return _then(_$TahunAkademikRequestImpl(
       kodeTahun: null == kodeTahun
@@ -141,14 +141,14 @@ class __$$TahunAkademikRequestImplCopyWithImpl<$Res>
           ? _value.semester
           : semester // ignore: cast_nullable_to_non_nullable
               as String,
-      statusKrs: null == statusKrs
-          ? _value.statusKrs
-          : statusKrs // ignore: cast_nullable_to_non_nullable
-              as String,
-      statusPenilaian: null == statusPenilaian
-          ? _value.statusPenilaian
-          : statusPenilaian // ignore: cast_nullable_to_non_nullable
-              as String,
+      isKrsOpen: null == isKrsOpen
+          ? _value.isKrsOpen
+          : isKrsOpen // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isPenilaianOpen: null == isPenilaianOpen
+          ? _value.isPenilaianOpen
+          : isPenilaianOpen // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -160,8 +160,8 @@ class _$TahunAkademikRequestImpl implements _TahunAkademikRequest {
       {@JsonKey(name: 'kode_tahun') required this.kodeTahun,
       @JsonKey(name: 'nama_tahun') required this.namaTahun,
       required this.semester,
-      @JsonKey(name: 'status_krs') required this.statusKrs,
-      @JsonKey(name: 'status_penilaian') required this.statusPenilaian});
+      @JsonKey(name: 'is_krs_open') required this.isKrsOpen,
+      @JsonKey(name: 'is_penilaian_open') required this.isPenilaianOpen});
 
   factory _$TahunAkademikRequestImpl.fromJson(Map<String, dynamic> json) =>
       _$$TahunAkademikRequestImplFromJson(json);
@@ -175,15 +175,15 @@ class _$TahunAkademikRequestImpl implements _TahunAkademikRequest {
   @override
   final String semester;
   @override
-  @JsonKey(name: 'status_krs')
-  final String statusKrs;
+  @JsonKey(name: 'is_krs_open')
+  final bool isKrsOpen;
   @override
-  @JsonKey(name: 'status_penilaian')
-  final String statusPenilaian;
+  @JsonKey(name: 'is_penilaian_open')
+  final bool isPenilaianOpen;
 
   @override
   String toString() {
-    return 'TahunAkademikRequest(kodeTahun: $kodeTahun, namaTahun: $namaTahun, semester: $semester, statusKrs: $statusKrs, statusPenilaian: $statusPenilaian)';
+    return 'TahunAkademikRequest(kodeTahun: $kodeTahun, namaTahun: $namaTahun, semester: $semester, isKrsOpen: $isKrsOpen, isPenilaianOpen: $isPenilaianOpen)';
   }
 
   @override
@@ -197,16 +197,16 @@ class _$TahunAkademikRequestImpl implements _TahunAkademikRequest {
                 other.namaTahun == namaTahun) &&
             (identical(other.semester, semester) ||
                 other.semester == semester) &&
-            (identical(other.statusKrs, statusKrs) ||
-                other.statusKrs == statusKrs) &&
-            (identical(other.statusPenilaian, statusPenilaian) ||
-                other.statusPenilaian == statusPenilaian));
+            (identical(other.isKrsOpen, isKrsOpen) ||
+                other.isKrsOpen == isKrsOpen) &&
+            (identical(other.isPenilaianOpen, isPenilaianOpen) ||
+                other.isPenilaianOpen == isPenilaianOpen));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
-      runtimeType, kodeTahun, namaTahun, semester, statusKrs, statusPenilaian);
+      runtimeType, kodeTahun, namaTahun, semester, isKrsOpen, isPenilaianOpen);
 
   @JsonKey(ignore: true)
   @override
@@ -229,9 +229,9 @@ abstract class _TahunAkademikRequest implements TahunAkademikRequest {
       {@JsonKey(name: 'kode_tahun') required final String kodeTahun,
       @JsonKey(name: 'nama_tahun') required final String namaTahun,
       required final String semester,
-      @JsonKey(name: 'status_krs') required final String statusKrs,
-      @JsonKey(name: 'status_penilaian')
-      required final String statusPenilaian}) = _$TahunAkademikRequestImpl;
+      @JsonKey(name: 'is_krs_open') required final bool isKrsOpen,
+      @JsonKey(name: 'is_penilaian_open')
+      required final bool isPenilaianOpen}) = _$TahunAkademikRequestImpl;
 
   factory _TahunAkademikRequest.fromJson(Map<String, dynamic> json) =
       _$TahunAkademikRequestImpl.fromJson;
@@ -245,11 +245,11 @@ abstract class _TahunAkademikRequest implements TahunAkademikRequest {
   @override
   String get semester;
   @override
-  @JsonKey(name: 'status_krs')
-  String get statusKrs;
+  @JsonKey(name: 'is_krs_open')
+  bool get isKrsOpen;
   @override
-  @JsonKey(name: 'status_penilaian')
-  String get statusPenilaian;
+  @JsonKey(name: 'is_penilaian_open')
+  bool get isPenilaianOpen;
   @override
   @JsonKey(ignore: true)
   _$$TahunAkademikRequestImplCopyWith<_$TahunAkademikRequestImpl>

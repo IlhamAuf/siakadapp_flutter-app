@@ -36,87 +36,7 @@ class KrsRepositoryImpl implements KrsRepository {
       if (response.data == null) {
         return const Right([]);
       }
-      
-      var krsList = List<KrsModel>.from(response.data!);
-        
-      try {
-        // Fetch ALL Mahasiswa data by looping through pages
-        // Backend enforces 10 items per page regardless of per_page parameter
-        List<MahasiswaModel> allMahasiswa = [];
-        int currentPage = 1;
-        int totalPages = 1;
-        
-        print('==== Fetching Mahasiswa data (paginated) ====');
-        
-        do {
-          final mahasiswaResponse = await mahasiswaRemoteDataSource.getAllMahasiswa(
-            page: currentPage,
-            perPage: 1000,
-          );
-          
-          allMahasiswa.addAll(mahasiswaResponse.data);
-          
-          // Calculate total pages from first response
-          if (currentPage == 1 && mahasiswaResponse.pagination != null) {
-            final totalData = mahasiswaResponse.pagination!.totalData ?? 0;
-            final perPage = mahasiswaResponse.pagination!.perPage ?? 10;
-            totalPages = (totalData / perPage).ceil();
-            print('Total students: $totalData, Pages: $totalPages');
-          }
-          
-          currentPage++;
-        } while (currentPage <= totalPages);
-        
-        print('✓ Fetched ${allMahasiswa.length} students from $totalPages pages');
-        
-        // Fetch Kelas and MataKuliah in parallel
-        final results = await Future.wait([
-          kelasRemoteDataSource.getKelas(perPage: 1000),
-          mataKuliahRemoteDataSource.getAllMataKuliah(perPage: 1000),
-        ]);
-        
-        final kelasResponse = results[0] as ApiResponse<List<KelasModel>>;
-        final mataKuliahResponse = results[1] as MataKuliahResponse;
-        
-        print('✓ Fetched ${mataKuliahResponse.data.length} courses');
-        print('=' * 50);
-        
-        // Create maps for quick lookup
-        final mahasiswaMap = {
-          for (var m in allMahasiswa) m.mahasiswaId: m
-        };
-        
-        final kelasMap = {
-          for (var k in kelasResponse.data!) k.kelasId: k
-        };
-
-        final mataKuliahMap = {
-          for (var mk in mataKuliahResponse.data) mk.matakuliahId: mk
-        };
-
-        // Map KRS with related data
-        krsList = krsList.map((krs) {
-          final mahasiswa = mahasiswaMap[krs.mahasiswaId];
-          var kelas = kelasMap[krs.kelasId];
-          
-          // Hydrate Kelas with MataKuliah
-          if (kelas != null) {
-            final mataKuliah = mataKuliahMap[kelas.matakuliahId];
-            kelas = kelas.copyWith(mataKuliah: mataKuliah?.toEntity());
-          }
-          
-          return krs.copyWith(
-            mahasiswa: mahasiswa?.toEntity(),
-            kelas: kelas,
-            mataKuliah: kelas?.mataKuliah,
-          ) as KrsModel;
-        }).toList();
-        
-      } catch (e) {
-        print('Hydration failed: $e');
-      }
-
-      return Right(krsList);
+      return Right(response.data!);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -143,48 +63,7 @@ class KrsRepositoryImpl implements KrsRepository {
       if (response.data == null) {
         return const Right([]);
       }
-      
-      var krsList = List<KrsModel>.from(response.data!);
-
-      try {
-        final results = await Future.wait([
-          mahasiswaRemoteDataSource.getMahasiswaById(mahasiswaId),
-          kelasRemoteDataSource.getKelas(),
-          mataKuliahRemoteDataSource.getAllMataKuliah(perPage: 1000),
-        ]);
-
-        final mahasiswa = results[0] as MahasiswaModel;
-        final kelasResponse = results[1] as ApiResponse<List<KelasModel>>;
-        final mataKuliahResponse = results[2] as MataKuliahResponse;
-        
-        final kelasMap = {
-          for (var k in kelasResponse.data!) k.kelasId: k
-        };
-
-        final mataKuliahMap = {
-          for (var mk in mataKuliahResponse.data) mk.matakuliahId: mk
-        };
-
-        krsList = krsList.map((krs) {
-          var kelas = kelasMap[krs.kelasId];
-          
-          if (kelas != null) {
-            final mataKuliah = mataKuliahMap[kelas.matakuliahId];
-            kelas = kelas.copyWith(mataKuliah: mataKuliah?.toEntity());
-          }
-          
-          return krs.copyWith(
-            mahasiswa: mahasiswa.toEntity(),
-            kelas: kelas,
-            mataKuliah: kelas?.mataKuliah,
-          ) as KrsModel;
-        }).toList();
-
-      } catch (e) {
-        print('Hydration failed: $e');
-      }
-
-      return Right(krsList);
+      return Right(response.data!);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -199,48 +78,7 @@ class KrsRepositoryImpl implements KrsRepository {
       if (response.data == null) {
         return const Right([]);
       }
-      
-      var krsList = List<KrsModel>.from(response.data!);
-
-      try {
-        final results = await Future.wait([
-          mahasiswaRemoteDataSource.getMahasiswaById(mahasiswaId),
-          kelasRemoteDataSource.getKelas(),
-          mataKuliahRemoteDataSource.getAllMataKuliah(perPage: 1000),
-        ]);
-
-        final mahasiswa = results[0] as MahasiswaModel;
-        final kelasResponse = results[1] as ApiResponse<List<KelasModel>>;
-        final mataKuliahResponse = results[2] as MataKuliahResponse;
-        
-        final kelasMap = {
-          for (var k in kelasResponse.data!) k.kelasId: k
-        };
-
-        final mataKuliahMap = {
-          for (var mk in mataKuliahResponse.data) mk.matakuliahId: mk
-        };
-
-        krsList = krsList.map((krs) {
-          var kelas = kelasMap[krs.kelasId];
-          
-          if (kelas != null) {
-            final mataKuliah = mataKuliahMap[kelas.matakuliahId];
-            kelas = kelas.copyWith(mataKuliah: mataKuliah?.toEntity());
-          }
-          
-          return krs.copyWith(
-            mahasiswa: mahasiswa.toEntity(),
-            kelas: kelas,
-            mataKuliah: kelas?.mataKuliah,
-          ) as KrsModel;
-        }).toList();
-
-      } catch (e) {
-        print('Hydration failed: $e');
-      }
-
-      return Right(krsList);
+      return Right(response.data!);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {
@@ -268,7 +106,7 @@ class KrsRepositoryImpl implements KrsRepository {
   Future<Either<Failure, Krs>> createStudentKrs(Krs krs) async {
     try {
       final response = await remoteDataSource.createStudentKrs({
-        'mahasiswa_id': krs.mahasiswaId,
+        'mahasiswa_id': krs.mahasiswaId,  // Backend requires this field
         'kelas_id': krs.kelasId,
         'tahun_akademik_id': krs.tahunAkademikId,
       });
@@ -319,6 +157,12 @@ class KrsRepositoryImpl implements KrsRepository {
   Failure _handleDioError(DioException e) {
     if (e.response?.statusCode == 401) {
       return const UnauthorizedFailure();
+    } else if (e.response?.statusCode == 403) {
+      return ForbiddenFailure(
+        (e.response?.data?['error'] as String?) ??
+        (e.response?.data?['message'] as String?) ??
+        'Anda tidak memiliki akses ke resource ini',
+      );
     } else if (e.response?.statusCode == 404) {
       return const NotFoundFailure();
     } else if (e.response?.statusCode == 400) {

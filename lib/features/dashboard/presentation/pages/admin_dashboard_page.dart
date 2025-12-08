@@ -4,136 +4,495 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../student_portal/presentation/widgets/quick_action_card.dart';
 
-class AdminDashboardPage extends StatelessWidget {
+class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
 
   @override
+  State<AdminDashboardPage> createState() => _AdminDashboardPageState();
+}
+
+class _AdminDashboardPageState extends State<AdminDashboardPage> {
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppStrings.dashboard),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () {
-              _showLogoutDialog(context);
-            },
-          ),
-        ],
-      ),
-      body: Padding(
-        padding: EdgeInsets.all(16.w),
-        child: GridView.count(
-          crossAxisCount: 2,
-          crossAxisSpacing: 16.w,
-          mainAxisSpacing: 16.h,
-          children: [
-            _buildMenuCard(
-              context,
-              icon: Icons.business,
-              title: AppStrings.fakultas,
-              onTap: () => context.go('/dashboard/fakultas'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.school,
-              title: AppStrings.programStudi,
-              onTap: () => context.go('/dashboard/program-studi'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.book,
-              title: AppStrings.kurikulum,
-              onTap: () => context.go('/dashboard/kurikulum'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.person,
-              title: AppStrings.dosen,
-              onTap: () => context.go('/dashboard/dosen'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.people,
-              title: AppStrings.mahasiswa,
-              onTap: () => context.go('/dashboard/mahasiswa'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.calendar_today,
-              title: AppStrings.tahunAkademik,
-              onTap: () => context.go('/dashboard/tahun-akademik'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.menu_book,
-              title: AppStrings.mataKuliah,
-              onTap: () => context.go('/dashboard/mata-kuliah'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.class_,
-              title: AppStrings.kelas,
-              onTap: () => context.go('/dashboard/kelas'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.assignment,
-              title: AppStrings.krs,
-              onTap: () => context.go('/dashboard/krs'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.payment,
-              title: AppStrings.tagihan,
-              onTap: () => context.go('/dashboard/tagihan'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.attach_money,
-              title: AppStrings.pembayaran,
-              onTap: () => context.go('/dashboard/pembayaran'),
-            ),
-            _buildMenuCard(
-              context,
-              icon: Icons.newspaper,
-              title: AppStrings.berita,
-              onTap: () => context.go('/dashboard/berita'),
-            ),
-          ],
-        ),
+      backgroundColor: const Color(0xFFF8F9FD),
+      body: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, authState) {
+          // Get admin info from auth state
+          String adminName = 'Administrator';
+          
+          if (authState is AuthSuccess) {
+            adminName = authState.user.namaLengkap;
+          }
+
+          return CustomScrollView(
+            slivers: [
+              // Modern Gradient Header
+              SliverAppBar(
+                expandedHeight: 120.h,
+                floating: false,
+                pinned: true,
+                automaticallyImplyLeading: false,
+                backgroundColor: const Color(0xFF10B981),
+                elevation: 0,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Gradient Background
+                      Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xFF10B981),
+                              Color(0xFF059669),
+                              Color(0xFF047857),
+                            ],
+                          ),
+                        ),
+                      ),
+                      // Decorative circles
+                      Positioned(
+                        top: -80,
+                        right: -80,
+                        child: Container(
+                          width: 200.w,
+                          height: 200.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: -50,
+                        left: -50,
+                        child: Container(
+                          width: 150.w,
+                          height: 150.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  titlePadding: EdgeInsets.only(left: 16.w, bottom: 16.h),
+                  title: Row(
+                    children: [
+                      // Profile Photo
+                      Container(
+                        width: 48.w,
+                        height: 48.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white,
+                            width: 2.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: CircleAvatar(
+                          backgroundColor: Colors.white,
+                          child: Icon(
+                            Icons.admin_panel_settings,
+                            size: 24.sp,
+                            color: const Color(0xFF10B981),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      // Greeting Text
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Halo, Admin 👨‍💼',
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.white.withOpacity(0.9),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                adminName,
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: const Offset(0, 1),
+                                      blurRadius: 3,
+                                    ),
+                                  ],
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  IconButton(
+                    icon: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.notifications_outlined,
+                        color: Colors.white,
+                        size: 20.sp,
+                      ),
+                    ),
+                    onPressed: () {
+                      // TODO: Navigate to notifications
+                    },
+                  ),
+                  IconButton(
+                    icon: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.logout,
+                        color: Colors.white,
+                        size: 20.sp,
+                      ),
+                    ),
+                    onPressed: () => _showLogoutDialog(context),
+                  ),
+                  SizedBox(width: 8.w),
+                ],
+              ),
+
+              // Content
+              SliverList(
+                delegate: SliverChildListDelegate([
+                  SizedBox(height: 16.h),
+
+                  // Admin Summary Card
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: _buildAdminSummaryCard(adminName),
+                  ),
+
+                  SizedBox(height: 20.h),
+
+                  // Quick Actions Section
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 4.w,
+                              height: 24.h,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF10B981), Color(0xFF059669)],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Text(
+                              'Akses Cepat',
+                              style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF1F2937),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16.h),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: QuickActionCard(
+                                icon: Icons.business,
+                                label: 'Fakultas',
+                                onTap: () => context.go('/dashboard/fakultas'),
+                                color: const Color(0xFF10B981),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
+                                icon: Icons.school,
+                                label: 'Prodi',
+                                onTap: () => context.go('/dashboard/program-studi'),
+                                color: const Color(0xFF059669),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
+                                icon: Icons.people,
+                                label: 'Mahasiswa',
+                                onTap: () => context.go('/dashboard/mahasiswa'),
+                                color: const Color(0xFF06B6D4),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: QuickActionCard(
+                                icon: Icons.person,
+                                label: 'Dosen',
+                                onTap: () => context.go('/dashboard/dosen'),
+                                color: const Color(0xFF8B5CF6),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: 20.h),
+
+                  // All Features Section
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 4.w,
+                              height: 24.h,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF10B981), Color(0xFF059669)],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Text(
+                              'Semua Fitur',
+                              style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF1F2937),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.business,
+                          title: AppStrings.fakultas,
+                          subtitle: 'Kelola Data Fakultas',
+                          onTap: () => context.go('/dashboard/fakultas'),
+                          gradientColors: const [Color(0xFF10B981), Color(0xFF059669)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.school,
+                          title: AppStrings.programStudi,
+                          subtitle: 'Kelola Program Studi',
+                          onTap: () => context.go('/dashboard/program-studi'),
+                          gradientColors: const [Color(0xFF059669), Color(0xFF047857)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.book,
+                          title: AppStrings.kurikulum,
+                          subtitle: 'Kelola Kurikulum',
+                          onTap: () => context.go('/dashboard/kurikulum'),
+                          gradientColors: const [Color(0xFF06B6D4), Color(0xFF0891B2)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.person,
+                          title: AppStrings.dosen,
+                          subtitle: 'Kelola Data Dosen',
+                          onTap: () => context.go('/dashboard/dosen'),
+                          gradientColors: const [Color(0xFF8B5CF6), Color(0xFF7C3AED)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.people,
+                          title: AppStrings.mahasiswa,
+                          subtitle: 'Kelola Data Mahasiswa',
+                          onTap: () => context.go('/dashboard/mahasiswa'),
+                          gradientColors: const [Color(0xFF6366F1), Color(0xFF4F46E5)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.calendar_today,
+                          title: AppStrings.tahunAkademik,
+                          subtitle: 'Kelola Tahun Akademik',
+                          onTap: () => context.go('/dashboard/tahun-akademik'),
+                          gradientColors: const [Color(0xFFF59E0B), Color(0xFFD97706)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.menu_book,
+                          title: AppStrings.mataKuliah,
+                          subtitle: 'Kelola Mata Kuliah',
+                          onTap: () => context.go('/dashboard/mata-kuliah'),
+                          gradientColors: const [Color(0xFFEC4899), Color(0xFFDB2777)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.class_,
+                          title: AppStrings.kelas,
+                          subtitle: 'Kelola Kelas Perkuliahan',
+                          onTap: () => context.go('/dashboard/kelas'),
+                          gradientColors: const [Color(0xFF14B8A6), Color(0xFF0D9488)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.assignment,
+                          title: AppStrings.krs,
+                          subtitle: 'Kelola KRS Mahasiswa',
+                          onTap: () => context.go('/dashboard/krs'),
+                          gradientColors: const [Color(0xFF10B981), Color(0xFF059669)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.payment,
+                          title: AppStrings.tagihan,
+                          subtitle: 'Kelola Tagihan Mahasiswa',
+                          onTap: () => context.go('/dashboard/tagihan'),
+                          gradientColors: const [Color(0xFFF59E0B), Color(0xFFD97706)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.attach_money,
+                          title: AppStrings.pembayaran,
+                          subtitle: 'Kelola Pembayaran',
+                          onTap: () => context.go('/dashboard/pembayaran'),
+                          gradientColors: const [Color(0xFF059669), Color(0xFF047857)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
+                          icon: Icons.newspaper,
+                          title: AppStrings.berita,
+                          subtitle: 'Kelola Berita & Pengumuman',
+                          onTap: () => context.go('/dashboard/berita'),
+                          gradientColors: const [Color(0xFF06B6D4), Color(0xFF0891B2)],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Add extra padding at bottom
+                  SizedBox(height: 100.h),
+                ]),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _buildMenuCard(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      elevation: 4,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 48.sp,
-              color: Theme.of(context).primaryColor,
-            ),
-            SizedBox(height: 12.h),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ],
+  Widget _buildAdminSummaryCard(String adminName) {
+    return Container(
+      padding: EdgeInsets.all(20.w),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF10B981), Color(0xFF059669)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        borderRadius: BorderRadius.circular(24.r),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF10B981).withOpacity(0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 60.w,
+            height: 60.w,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.3),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+            child: Icon(
+              Icons.admin_panel_settings,
+              size: 32.sp,
+              color: Colors.white,
+            ),
+          ),
+          SizedBox(width: 16.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  adminName,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  'Administrator',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.9),
+                    fontSize: 14.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.all(12.w),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Icon(
+              Icons.settings,
+              color: Colors.white,
+              size: 24.sp,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -142,12 +501,18 @@ class AdminDashboardPage extends StatelessWidget {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
         title: const Text(AppStrings.logout),
         content: const Text(AppStrings.logoutConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text(AppStrings.cancel),
+            child: Text(
+              AppStrings.cancel,
+              style: TextStyle(color: const Color(0xFF718096)),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -155,9 +520,129 @@ class AdminDashboardPage extends StatelessWidget {
               context.read<AuthBloc>().add(LogoutRequested());
               context.go('/login');
             },
-            child: const Text(AppStrings.logout),
+            child: Text(
+              AppStrings.logout,
+              style: TextStyle(color: const Color(0xFF10B981)),
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// Hamburger Menu Item Widget for Admin
+class _HamburgerMenuItem extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final List<Color> gradientColors;
+
+  const _HamburgerMenuItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    required this.gradientColors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.white, Colors.grey.shade50],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16.r),
+          child: Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Row(
+              children: [
+                // Icon with gradient background
+                Container(
+                  width: 56.w,
+                  height: 56.w,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: gradientColors,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(14.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: gradientColors.first.withOpacity(0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    icon,
+                    color: Colors.white,
+                    size: 28.sp,
+                  ),
+                ),
+                SizedBox(width: 16.w),
+                // Title and subtitle
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF1F2937),
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: const Color(0xFF6B7280),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                // Arrow icon
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: gradientColors.first.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16.sp,
+                    color: gradientColors.first,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

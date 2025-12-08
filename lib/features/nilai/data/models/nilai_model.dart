@@ -18,6 +18,8 @@ class NilaiModel with _$NilaiModel {
     @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
     @JsonKey(name: 'nilai_bobot') double? nilaiBobot,
     String? keterangan,
+    @JsonKey(name: 'tahun_akademik') Map<String, dynamic>? tahunAkademik,
+    @JsonKey(name: 'semester') String? semester,
   }) = _NilaiModel;
 
   factory NilaiModel.fromJson(Map<String, dynamic> json) =>
@@ -33,6 +35,8 @@ class NilaiModel with _$NilaiModel {
         nilaiHuruf: nilaiHuruf,
         nilaiBobot: nilaiBobot,
         keterangan: keterangan,
+        tahunAkademik: tahunAkademik,
+        semester: semester,
       );
 }
 
@@ -108,7 +112,7 @@ class TranskripModel with _$TranskripModel {
 @freezed
 class NilaiResponse with _$NilaiResponse {
   const factory NilaiResponse({
-    required List<NilaiModel> data,
+    List<NilaiModel>? data,
     required String message,
   }) = _NilaiResponse;
 
@@ -137,3 +141,57 @@ class TranskripResponse with _$TranskripResponse {
   factory TranskripResponse.fromJson(Map<String, dynamic> json) =>
       _$TranskripResponseFromJson(json);
 }
+
+// ========== DOSEN NILAI MODELS (NEW v2.0) ==========
+
+/// Model untuk nilai per kelas (dosen view)
+@freezed
+class NilaiKelasModel with _$NilaiKelasModel {
+  const NilaiKelasModel._();
+  
+  const factory NilaiKelasModel({
+    @JsonKey(name: 'krs_id') required int krsId,
+    @JsonKey(name: 'mahasiswa_id') required int mahasiswaId,
+    @JsonKey(name: 'nama_mahasiswa') required String namaMahasiswa,
+    required String nim,
+    @JsonKey(name: 'kode_mk') required String kodeMk,
+    @JsonKey(name: 'nama_mk') required String namaMk,
+    required int sks,
+    @JsonKey(name: 'nilai_tugas') double? nilaiTugas,
+    @JsonKey(name: 'nilai_uts') double? nilaiUts,
+    @JsonKey(name: 'nilai_uas') double? nilaiUas,
+    @JsonKey(name: 'nilai_akhir') double? nilaiAkhir,
+    @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
+    @JsonKey(name: 'sudah_diproses') @Default(false) bool sudahDiproses,
+  }) = _NilaiKelasModel;
+
+  factory NilaiKelasModel.fromJson(Map<String, dynamic> json) =>
+      _$NilaiKelasModelFromJson(json);
+}
+
+/// Response untuk list nilai per kelas
+@freezed
+class NilaiKelasResponse with _$NilaiKelasResponse {
+  const factory NilaiKelasResponse({
+    required List<NilaiKelasModel> data,
+    required String message,
+  }) = _NilaiKelasResponse;
+
+  factory NilaiKelasResponse.fromJson(Map<String, dynamic> json) =>
+      _$NilaiKelasResponseFromJson(json);
+}
+
+/// Response untuk bulk input nilai
+@freezed
+class NilaiBulkResponse with _$NilaiBulkResponse {
+  const factory NilaiBulkResponse({
+    required List<NilaiModel> data,
+    required String message,
+    @JsonKey(name: 'success_count') int? successCount,
+    @JsonKey(name: 'failed_count') int? failedCount,
+  }) = _NilaiBulkResponse;
+
+  factory NilaiBulkResponse.fromJson(Map<String, dynamic> json) =>
+      _$NilaiBulkResponseFromJson(json);
+}
+

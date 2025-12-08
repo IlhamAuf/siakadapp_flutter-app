@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/absensi.dart';
+import '../../domain/entities/next_meeting.dart';
 import '../../domain/repositories/absensi_repository.dart';
 import '../datasources/absensi_remote_datasource.dart';
 import '../models/absensi_model.dart';
@@ -66,6 +67,21 @@ class AbsensiRepositoryImpl implements AbsensiRepository {
     try {
       final response = await remoteDataSource.getAbsensiStats(tahunAkademikId);
       return Right(response.data);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, NextMeeting>> getNextMeeting(int krsId) async {
+    try {
+      final response = await remoteDataSource.getNextMeeting(krsId);
+      if (response.data == null) {
+        return const Left(ServerFailure('Data meeting tidak ditemukan'));
+      }
+      return Right(response.data!.toEntity());
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

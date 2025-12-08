@@ -186,6 +186,39 @@ class _DosenTugasListView extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
+                // Action menu
+                PopupMenuButton(
+                  icon: Icon(Icons.more_vert, size: 20.sp),
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit, size: 18.sp),
+                          SizedBox(width: 8.w),
+                          const Text('Edit'),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete, size: 18.sp, color: Colors.red),
+                          SizedBox(width: 8.w),
+                          const Text('Hapus', style: TextStyle(color: Colors.red)),
+                        ],
+                      ),
+                    ),
+                  ],
+                  onSelected: (value) {
+                    if (value == 'edit') {
+                      _showEditTugasDialog(context, tugas);
+                    } else if (value == 'delete') {
+                      _showDeleteTugasConfirmation(context, tugas);
+                    }
+                  },
+                ),
                 if (isOverdue)
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
@@ -250,6 +283,88 @@ class _DosenTugasListView extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showEditTugasDialog(BuildContext context, tugas) {
+    final judulController = TextEditingController(text: tugas.judul);
+    final deskripsiController = TextEditingController(text: tugas.deskripsi);
+    final deadlineController = TextEditingController(text: tugas.deadline);
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Edit Tugas'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: judulController,
+                decoration: const InputDecoration(labelText: 'Judul'),
+              ),
+              SizedBox(height: 8.h),
+              TextField(
+                controller: deskripsiController,
+                decoration: const InputDecoration(labelText: 'Deskripsi'),
+                maxLines: 3,
+              ),
+              SizedBox(height: 8.h),
+              TextField(
+                controller: deadlineController,
+                decoration: const InputDecoration(
+                  labelText: 'Deadline',
+                  hintText: 'YYYY-MM-DD HH:mm:ss',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              context.read<DosenPortalBloc>().add(UpdateTugas(
+                tugasId: tugas.tugasId,
+                judul: judulController.text,
+                deskripsi: deskripsiController.text,
+                deadline: deadlineController.text,
+              ));
+              Navigator.pop(dialogContext);
+              // Refresh
+              context.read<DosenPortalBloc>().add(LoadTugasKelas(kelasId));
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDeleteTugasConfirmation(BuildContext context, tugas) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Tugas'),
+        content: Text('Yakin ingin menghapus tugas "${tugas.judul}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () {
+              context.read<DosenPortalBloc>().add(DeleteTugas(tugas.tugasId, kelasId));
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('Hapus'),
+          ),
+        ],
       ),
     );
   }

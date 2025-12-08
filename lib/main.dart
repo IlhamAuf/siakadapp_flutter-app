@@ -111,7 +111,7 @@ class MyApp extends StatelessWidget {
             ),
           ],
           child: MaterialApp.router(
-            title: 'SIAKAD Admin',
+            title: 'SIAKAD',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
             routerConfig: AppRouter.router,

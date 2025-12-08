@@ -124,9 +124,9 @@ class DosenRepositoryImpl implements DosenRepository {
   Future<Either<Failure, void>> approveKrs(int krsId, bool disetujui, String catatan) async {
     try {
       await remoteDataSource.approveKrs(krsId, {
-        'krs_id': krsId,
+        'krs_id': krsId,  // Backend requires this despite being in path
         'disetujui': disetujui,
-        'catatan': catatan,
+        'alasan_penolakan': catatan,
       });
       return const Right(null);
     } on DioException catch (e) {
@@ -172,6 +172,108 @@ class DosenRepositoryImpl implements DosenRepository {
         'dibuat_oleh': dibuatOleh,
       });
       return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  // ========== NEW METHODS IMPLEMENTATION v2.0 ==========
+
+  @override
+  Future<Either<Failure, void>> updateJadwal(int jadwalId, String hari, String jamMulai, String jamSelesai, String ruangan) async {
+    try {
+      final dummyDate = '2000-01-01';
+      final formattedJamMulai = '$dummyDate $jamMulai:00';
+      final formattedJamSelesai = '$dummyDate $jamSelesai:00';
+
+      await remoteDataSource.updateJadwal(jadwalId, {
+        'hari': hari,
+        'jam_mulai': formattedJamMulai,
+        'jam_selesai': formattedJamSelesai,
+        'ruangan': ruangan,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteJadwal(int jadwalId) async {
+    try {
+      await remoteDataSource.deleteJadwal(jadwalId);
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateTugas(int tugasId, String judul, String deskripsi, String deadline) async {
+    try {
+      await remoteDataSource.updateTugas(tugasId, {
+        'judul': judul,
+        'deskripsi': deskripsi,
+        'deadline': deadline,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteTugas(int tugasId) async {
+    try {
+      await remoteDataSource.deleteTugas(tugasId);
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, DosenModel>> updateDosenProfile(String email, String noTelp) async {
+    try {
+      final response = await remoteDataSource.updateDosenProfile({
+        'email': email,
+        'no_telp': noTelp,
+      });
+      return Right(response.data);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<dynamic>>> getMahasiswaBimbingan() async {
+    try {
+      final response = await remoteDataSource.getMahasiswaBimbingan();
+      return Right(response.data ?? []);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<JadwalModel>>> getMyTeachingSchedule() async {
+    try {
+      final response = await remoteDataSource.getMyTeachingSchedule();
+      return Right(response.data ?? []);
     } on DioException catch (e) {
       return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
     } catch (e) {

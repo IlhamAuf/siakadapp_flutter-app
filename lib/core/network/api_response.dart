@@ -8,7 +8,7 @@ part 'api_response.g.dart';
 class ApiResponse<T> with _$ApiResponse<T> {
   const factory ApiResponse({
     @Default('success') String status,
-    required String message,
+    @Default('') String message,
     T? data,
     Map<String, dynamic>? errors,
   }) = _ApiResponse<T>;

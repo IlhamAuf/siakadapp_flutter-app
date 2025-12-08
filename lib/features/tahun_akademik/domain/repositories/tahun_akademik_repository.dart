@@ -10,16 +10,16 @@ abstract class TahunAkademikRepository {
     required String kodeTahun,
     required String namaTahun,
     required String semester,
-    required String statusKrs,
-    required String statusPenilaian,
+    required bool isKrsOpen,
+    required bool isPenilaianOpen,
   });
   Future<Either<Failure, TahunAkademikModel>> updateTahunAkademik({
     required int id,
     required String kodeTahun,
     required String namaTahun,
     required String semester,
-    required String statusKrs,
-    required String statusPenilaian,
+    required bool isKrsOpen,
+    required bool isPenilaianOpen,
   });
   Future<Either<Failure, void>> deleteTahunAkademik(int id);
 }
