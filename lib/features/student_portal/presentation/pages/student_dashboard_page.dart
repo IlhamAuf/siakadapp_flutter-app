@@ -3,12 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
+import 'package:get_it/get_it.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
 import '../../../nilai/presentation/bloc/nilai_bloc.dart';
 import '../../../nilai/presentation/bloc/nilai_event.dart';
 import '../../../nilai/presentation/bloc/nilai_state.dart';
+import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../widgets/account_summary_card.dart';
 import '../widgets/productivity_card.dart';
 
@@ -30,37 +32,68 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     context.read<MahasiswaBloc>().add(LoadMahasiswaProfile());
     // Fetch transkrip data for accurate IPK and SKS
     context.read<NilaiBloc>().add(LoadTranskrip());
+    // Fetch jadwal to get total enrolled courses
+    GetIt.I<JadwalBloc>().add(LoadJadwal());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FD),
-      body: BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, state) {
-          // Get student info from auth state
-          String studentName = 'Mahasiswa';
-          String nim = '-';
-          
-          if (state is AuthSuccess) {
-            studentName = state.user.namaLengkap;
-            // NIM would come from mahasiswa data, for now using email or placeholder
-            nim = '12345678'; // TODO: Fetch from mahasiswa profile
-          }
+      body: BlocProvider(
+        create: (context) => GetIt.I<JadwalBloc>()..add(LoadJadwal()),
+        child: BlocBuilder<AuthBloc, AuthState>(
+          builder: (context, state) {
+            // Get student info from auth state
+            String studentName = 'Mahasiswa';
+            String nim = '-';
+            
+            if (state is AuthSuccess) {
+              studentName = state.user.namaLengkap;
+              // NIM would come from mahasiswa data, for now using email or placeholder
+              nim = '12345678'; // TODO: Fetch from mahasiswa profile
+            }
 
-          return BlocBuilder<MahasiswaBloc, MahasiswaState>(
+            return BlocBuilder<MahasiswaBloc, MahasiswaState>(
             builder: (context, mahasiswaState) {
               final profile = mahasiswaState.mahasiswaProfile;
 
-              return BlocBuilder<NilaiBloc, NilaiState>(
-                builder: (context, nilaiState) {
-                  // Get IPK and SKS from transkrip data
-                  final transkrip = nilaiState.transkrip;
-                  final ipk = transkrip?.ipk ?? profile?.ipkKumulatif ?? 0.0;
-                  final totalSks = transkrip?.totalSksLulus ?? profile?.totalSksLulus ?? 0;
+              return BlocBuilder<JadwalBloc, JadwalState>(
+                builder: (context, jadwalState) {
+                  return BlocBuilder<NilaiBloc, NilaiState>(
+                    builder: (context, nilaiState) {
+                      // Get IPK and SKS from transkrip data
+                      final transkrip = nilaiState.transkrip;
+                      final ipk = transkrip?.ipk ?? profile?.ipkKumulatif ?? 0.0;
+                      final totalSks = transkrip?.totalSksLulus ?? profile?.totalSksLulus ?? 0;
 
-                  return CustomScrollView(
-                    slivers: [
+                      // Calculate realistic progress based on ALL enrolled courses from jadwal
+                      double academicProgress = 0.0;
+                      int gradedCourses = 0;
+                      int totalCourses = 0;
+                      
+                      // Get total courses from jadwal (KRS)
+                      if (jadwalState.jadwalList.isNotEmpty) {
+                        totalCourses = jadwalState.jadwalList.length;
+                        
+                        // Count graded courses from KHS or transkrip
+                        final khs = nilaiState.khs;
+                        if (khs != null && khs.nilaiList.isNotEmpty) {
+                          gradedCourses = khs.nilaiList.where((nilai) => 
+                            nilai.nilaiHuruf != null || nilai.nilaiAngka != null
+                          ).length;
+                        } else if (transkrip != null && transkrip.semesterList.isNotEmpty) {
+                          final latestSemester = transkrip.semesterList.first;
+                          gradedCourses = latestSemester.nilaiList.where((nilai) => 
+                            nilai.nilaiHuruf != null || nilai.nilaiAngka != null
+                          ).length;
+                        }
+                        
+                        academicProgress = totalCourses > 0 ? gradedCourses / totalCourses : 0.0;
+                      }
+
+                      return CustomScrollView(
+                        slivers: [
                       // Modern Gradient Header
                       SliverAppBar(
                         expandedHeight: 120.h,
@@ -263,9 +296,11 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                       verticalOffset: 50.0,
                       child: FadeInAnimation(
                         child: ProductivityCard(
-                          title: 'Semester ini berjalan lancar',
-                          subtitle: 'Bagus! Progres akademik kamu',
-                          progress: 0.80,
+                          title: totalCourses > 0 
+                              ? '$gradedCourses dari $totalCourses mata kuliah sudah dinilai'
+                              : 'Belum ada data nilai semester ini',
+                          subtitle: 'Progres akademik semester ini',
+                          progress: academicProgress,
                           onViewTask: () => context.go('/student/nilai'),
                         ),
                       ),
@@ -540,14 +575,17 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                   ),
                 ],
               );
+                    },
+                  );
+                },
+              );
             },
           );
         },
-      );
-    },
-  ),
-    );
-  }
+      ),
+    ),
+  );
+}
 
   void _showLogoutDialog(BuildContext context) {
     showDialog(

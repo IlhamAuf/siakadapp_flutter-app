@@ -406,8 +406,8 @@ class _CourseAbsensiCard extends StatelessWidget {
         child: InkWell(
           onTap: () {
             // Navigate to detail page using Jadwal data
-            // Passing kelasId as krsId fallback
-            context.push('/student/absensi/detail/${jadwal.kelasId}', extra: jadwal);
+            // Passing krsId as required by API
+            context.push('/student/absensi/detail/${jadwal.krsId}', extra: jadwal);
           },
           borderRadius: BorderRadius.circular(16),
           child: Padding(

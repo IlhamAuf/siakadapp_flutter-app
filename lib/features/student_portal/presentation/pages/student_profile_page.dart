@@ -4,9 +4,26 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
+import '../../../nilai/presentation/bloc/nilai_bloc.dart';
+import '../../../nilai/presentation/bloc/nilai_event.dart';
+import '../../../nilai/presentation/bloc/nilai_state.dart';
 
-class StudentProfilePage extends StatelessWidget {
+class StudentProfilePage extends StatefulWidget {
   const StudentProfilePage({super.key});
+
+  @override
+  State<StudentProfilePage> createState() => _StudentProfilePageState();
+}
+
+class _StudentProfilePageState extends State<StudentProfilePage> {
+  @override
+  void initState() {
+    super.initState();
+    // Fetch student profile data when page loads
+    context.read<MahasiswaBloc>().add(LoadMahasiswaProfile());
+    // Fetch transkrip data for accurate IPK and SKS
+    context.read<NilaiBloc>().add(LoadTranskrip());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +43,14 @@ class StudentProfilePage extends StatelessWidget {
             builder: (context, mahasiswaState) {
               final profile = mahasiswaState.mahasiswaProfile;
               
-              return CustomScrollView(
+              return BlocBuilder<NilaiBloc, NilaiState>(
+                builder: (context, nilaiState) {
+                  // Get IPK and SKS from transkrip data (prioritized)
+                  final transkrip = nilaiState.transkrip;
+                  final ipk = transkrip?.ipk ?? profile?.ipkKumulatif ?? 0.0;
+                  final totalSks = transkrip?.totalSksLulus ?? profile?.totalSksLulus ?? 0;
+
+                  return CustomScrollView(
                 slivers: [
                   // Modern App Bar with gradient
                   SliverAppBar(
@@ -197,7 +221,7 @@ class StudentProfilePage extends StatelessWidget {
                                 child: _buildStatCard(
                                   icon: Icons.school_rounded,
                                   label: 'IPK',
-                                  value: profile?.ipkKumulatif?.toStringAsFixed(2) ?? '0.00',
+                                  value: ipk.toStringAsFixed(2),
                                   color: const Color(0xFF10B981),
                                   gradient: const LinearGradient(
                                     colors: [Color(0xFF10B981), Color(0xFF059669)],
@@ -209,7 +233,7 @@ class StudentProfilePage extends StatelessWidget {
                                 child: _buildStatCard(
                                   icon: Icons.book_rounded,
                                   label: 'Total SKS',
-                                  value: '${profile?.totalSksLulus ?? 0}',
+                                  value: '$totalSks',
                                   color: const Color(0xFFF59E0B),
                                   gradient: const LinearGradient(
                                     colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
@@ -337,13 +361,13 @@ class StudentProfilePage extends StatelessWidget {
                             _buildModernInfoRow(
                               Icons.analytics_rounded,
                               'IPK Kumulatif',
-                              profile?.ipkKumulatif?.toStringAsFixed(2) ?? '0.00',
+                              ipk.toStringAsFixed(2),
                               const Color(0xFF10B981),
                             ),
                             _buildModernInfoRow(
                               Icons.book_rounded,
                               'Total SKS Lulus',
-                              '${profile?.totalSksLulus ?? 0} SKS',
+                              '$totalSks SKS',
                               const Color(0xFFF59E0B),
                             ),
                             _buildModernInfoRow(
@@ -364,6 +388,8 @@ class StudentProfilePage extends StatelessWidget {
                     ),
                   ),
                 ],
+              );
+                },
               );
             },
           );

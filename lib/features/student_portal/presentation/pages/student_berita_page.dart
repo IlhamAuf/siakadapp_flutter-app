@@ -215,6 +215,15 @@ class _BeritaCard extends StatelessWidget {
 
   const _BeritaCard({required this.berita});
 
+  String _constructImageUrl(String? url) {
+    if (url == null || url.isEmpty) return '';
+    if (url.startsWith('http')) return url;
+    
+    // Remove leading slash if present to avoid double slashes
+    final cleanPath = url.startsWith('/') ? url.substring(1) : url;
+    return 'https://siakad.yusufsoftware.my.id/$cleanPath';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -245,7 +254,7 @@ class _BeritaCard extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
                   child: Image.network(
-                    'https://siakad.yusufsoftware.my.id${berita.gambarUrl}',
+                    _constructImageUrl(berita.gambarUrl),
                     width: double.infinity,
                     height: 180.h,
                     fit: BoxFit.cover,
@@ -484,7 +493,7 @@ class _BeritaCard extends StatelessWidget {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12.r),
                         child: Image.network(
-                          'https://siakad.yusufsoftware.my.id${berita.gambarUrl}',
+                          _constructImageUrl(berita.gambarUrl),
                           width: double.infinity,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
