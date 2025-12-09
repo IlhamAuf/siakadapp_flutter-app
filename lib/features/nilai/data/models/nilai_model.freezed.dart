@@ -2213,12 +2213,9 @@ NilaiBulkResponse _$NilaiBulkResponseFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$NilaiBulkResponse {
-  List<NilaiModel> get data => throw _privateConstructorUsedError;
+  Map<String, dynamic> get data =>
+      throw _privateConstructorUsedError; // Backend returns {success_count, failed_count}
   String get message => throw _privateConstructorUsedError;
-  @JsonKey(name: 'success_count')
-  int? get successCount => throw _privateConstructorUsedError;
-  @JsonKey(name: 'failed_count')
-  int? get failedCount => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -2232,11 +2229,7 @@ abstract class $NilaiBulkResponseCopyWith<$Res> {
           NilaiBulkResponse value, $Res Function(NilaiBulkResponse) then) =
       _$NilaiBulkResponseCopyWithImpl<$Res, NilaiBulkResponse>;
   @useResult
-  $Res call(
-      {List<NilaiModel> data,
-      String message,
-      @JsonKey(name: 'success_count') int? successCount,
-      @JsonKey(name: 'failed_count') int? failedCount});
+  $Res call({Map<String, dynamic> data, String message});
 }
 
 /// @nodoc
@@ -2254,26 +2247,16 @@ class _$NilaiBulkResponseCopyWithImpl<$Res, $Val extends NilaiBulkResponse>
   $Res call({
     Object? data = null,
     Object? message = null,
-    Object? successCount = freezed,
-    Object? failedCount = freezed,
   }) {
     return _then(_value.copyWith(
       data: null == data
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
-              as List<NilaiModel>,
+              as Map<String, dynamic>,
       message: null == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
-      successCount: freezed == successCount
-          ? _value.successCount
-          : successCount // ignore: cast_nullable_to_non_nullable
-              as int?,
-      failedCount: freezed == failedCount
-          ? _value.failedCount
-          : failedCount // ignore: cast_nullable_to_non_nullable
-              as int?,
     ) as $Val);
   }
 }
@@ -2286,11 +2269,7 @@ abstract class _$$NilaiBulkResponseImplCopyWith<$Res>
       __$$NilaiBulkResponseImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {List<NilaiModel> data,
-      String message,
-      @JsonKey(name: 'success_count') int? successCount,
-      @JsonKey(name: 'failed_count') int? failedCount});
+  $Res call({Map<String, dynamic> data, String message});
 }
 
 /// @nodoc
@@ -2306,26 +2285,16 @@ class __$$NilaiBulkResponseImplCopyWithImpl<$Res>
   $Res call({
     Object? data = null,
     Object? message = null,
-    Object? successCount = freezed,
-    Object? failedCount = freezed,
   }) {
     return _then(_$NilaiBulkResponseImpl(
       data: null == data
           ? _value._data
           : data // ignore: cast_nullable_to_non_nullable
-              as List<NilaiModel>,
+              as Map<String, dynamic>,
       message: null == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
-      successCount: freezed == successCount
-          ? _value.successCount
-          : successCount // ignore: cast_nullable_to_non_nullable
-              as int?,
-      failedCount: freezed == failedCount
-          ? _value.failedCount
-          : failedCount // ignore: cast_nullable_to_non_nullable
-              as int?,
     ));
   }
 }
@@ -2334,35 +2303,27 @@ class __$$NilaiBulkResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$NilaiBulkResponseImpl implements _NilaiBulkResponse {
   const _$NilaiBulkResponseImpl(
-      {required final List<NilaiModel> data,
-      required this.message,
-      @JsonKey(name: 'success_count') this.successCount,
-      @JsonKey(name: 'failed_count') this.failedCount})
+      {required final Map<String, dynamic> data, required this.message})
       : _data = data;
 
   factory _$NilaiBulkResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$NilaiBulkResponseImplFromJson(json);
 
-  final List<NilaiModel> _data;
+  final Map<String, dynamic> _data;
   @override
-  List<NilaiModel> get data {
-    if (_data is EqualUnmodifiableListView) return _data;
+  Map<String, dynamic> get data {
+    if (_data is EqualUnmodifiableMapView) return _data;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_data);
+    return EqualUnmodifiableMapView(_data);
   }
 
+// Backend returns {success_count, failed_count}
   @override
   final String message;
-  @override
-  @JsonKey(name: 'success_count')
-  final int? successCount;
-  @override
-  @JsonKey(name: 'failed_count')
-  final int? failedCount;
 
   @override
   String toString() {
-    return 'NilaiBulkResponse(data: $data, message: $message, successCount: $successCount, failedCount: $failedCount)';
+    return 'NilaiBulkResponse(data: $data, message: $message)';
   }
 
   @override
@@ -2371,21 +2332,13 @@ class _$NilaiBulkResponseImpl implements _NilaiBulkResponse {
         (other.runtimeType == runtimeType &&
             other is _$NilaiBulkResponseImpl &&
             const DeepCollectionEquality().equals(other._data, _data) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.successCount, successCount) ||
-                other.successCount == successCount) &&
-            (identical(other.failedCount, failedCount) ||
-                other.failedCount == failedCount));
+            (identical(other.message, message) || other.message == message));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
-      runtimeType,
-      const DeepCollectionEquality().hash(_data),
-      message,
-      successCount,
-      failedCount);
+      runtimeType, const DeepCollectionEquality().hash(_data), message);
 
   @JsonKey(ignore: true)
   @override
@@ -2404,25 +2357,16 @@ class _$NilaiBulkResponseImpl implements _NilaiBulkResponse {
 
 abstract class _NilaiBulkResponse implements NilaiBulkResponse {
   const factory _NilaiBulkResponse(
-          {required final List<NilaiModel> data,
-          required final String message,
-          @JsonKey(name: 'success_count') final int? successCount,
-          @JsonKey(name: 'failed_count') final int? failedCount}) =
-      _$NilaiBulkResponseImpl;
+      {required final Map<String, dynamic> data,
+      required final String message}) = _$NilaiBulkResponseImpl;
 
   factory _NilaiBulkResponse.fromJson(Map<String, dynamic> json) =
       _$NilaiBulkResponseImpl.fromJson;
 
   @override
-  List<NilaiModel> get data;
-  @override
+  Map<String, dynamic> get data;
+  @override // Backend returns {success_count, failed_count}
   String get message;
-  @override
-  @JsonKey(name: 'success_count')
-  int? get successCount;
-  @override
-  @JsonKey(name: 'failed_count')
-  int? get failedCount;
   @override
   @JsonKey(ignore: true)
   _$$NilaiBulkResponseImplCopyWith<_$NilaiBulkResponseImpl> get copyWith =>

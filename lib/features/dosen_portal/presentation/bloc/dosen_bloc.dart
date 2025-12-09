@@ -218,6 +218,7 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
       (failure) => emit(state.copyWith(status: DosenStatus.failure, message: failure.message)),
       (_) {
         emit(state.copyWith(status: DosenStatus.success, message: 'Jadwal berhasil diupdate'));
+        add(LoadJadwalKelas(event.kelasId)); // Refresh the jadwal list
       },
     );
   }

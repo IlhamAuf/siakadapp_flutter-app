@@ -141,10 +141,14 @@ class NilaiRepositoryImpl implements NilaiRepository {
       
       final response = await remoteDataSource.bulkInputNilai(body);
       
+      // Extract counts from data map
+      final successCount = response.data['success_count'] as int? ?? 0;
+      final failedCount = response.data['failed_count'] as int? ?? 0;
+      
       return Right(BulkNilaiResult(
-        data: response.data.map((m) => m.toEntity()).toList(),
-        successCount: response.successCount ?? 0,
-        failedCount: response.failedCount ?? 0,
+        data: [], // Backend doesn't return nilai list, just counts
+        successCount: successCount,
+        failedCount: failedCount,
       ));
     } on DioException catch (e) {
       return Left(_handleDioError(e));

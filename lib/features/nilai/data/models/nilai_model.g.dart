@@ -190,12 +190,8 @@ Map<String, dynamic> _$$NilaiKelasResponseImplToJson(
 _$NilaiBulkResponseImpl _$$NilaiBulkResponseImplFromJson(
         Map<String, dynamic> json) =>
     _$NilaiBulkResponseImpl(
-      data: (json['data'] as List<dynamic>)
-          .map((e) => NilaiModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      data: json['data'] as Map<String, dynamic>,
       message: json['message'] as String,
-      successCount: (json['success_count'] as num?)?.toInt(),
-      failedCount: (json['failed_count'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$$NilaiBulkResponseImplToJson(
@@ -203,6 +199,4 @@ Map<String, dynamic> _$$NilaiBulkResponseImplToJson(
     <String, dynamic>{
       'data': instance.data,
       'message': instance.message,
-      'success_count': instance.successCount,
-      'failed_count': instance.failedCount,
     };

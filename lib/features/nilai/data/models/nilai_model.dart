@@ -185,10 +185,8 @@ class NilaiKelasResponse with _$NilaiKelasResponse {
 @freezed
 class NilaiBulkResponse with _$NilaiBulkResponse {
   const factory NilaiBulkResponse({
-    required List<NilaiModel> data,
+    required Map<String, dynamic> data,  // Backend returns {success_count, failed_count}
     required String message,
-    @JsonKey(name: 'success_count') int? successCount,
-    @JsonKey(name: 'failed_count') int? failedCount,
   }) = _NilaiBulkResponse;
 
   factory NilaiBulkResponse.fromJson(Map<String, dynamic> json) =>
