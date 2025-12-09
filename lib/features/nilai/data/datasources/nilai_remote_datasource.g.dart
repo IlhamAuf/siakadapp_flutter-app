@@ -188,12 +188,11 @@ class _NilaiRemoteDataSource implements NilaiRemoteDataSource {
   }
 
   @override
-  Future<NilaiBulkResponse> bulkInputNilai(
-      List<Map<String, dynamic>> body) async {
+  Future<NilaiBulkResponse> bulkInputNilai(dynamic body) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    final _data = body; // Already JSON, no toJson() needed
+    final _data = body;
     final _result = await _dio
         .fetch<Map<String, dynamic>>(_setStreamType<NilaiBulkResponse>(Options(
       method: 'POST',

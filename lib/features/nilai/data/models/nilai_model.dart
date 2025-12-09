@@ -9,7 +9,7 @@ class NilaiModel with _$NilaiModel {
   const NilaiModel._();
   
   const factory NilaiModel({
-    @JsonKey(name: 'nilai_id') required int nilaiId,
+    @JsonKey(name: 'nilai_id') @Default(0) int nilaiId,
     @JsonKey(name: 'krs_id') required int krsId,
     @JsonKey(name: 'kode_mk') required String kodeMk,
     @JsonKey(name: 'nama_mk') required String namaMk,
@@ -17,6 +17,8 @@ class NilaiModel with _$NilaiModel {
     @JsonKey(name: 'nilai_angka') double? nilaiAngka,
     @JsonKey(name: 'nilai_huruf') String? nilaiHuruf,
     @JsonKey(name: 'nilai_bobot') double? nilaiBobot,
+    @JsonKey(name: 'nilai_akhir') double? nilaiAkhir,
+    @JsonKey(name: 'nilai_indeks') double? nilaiIndeks,
     String? keterangan,
     @JsonKey(name: 'tahun_akademik') Map<String, dynamic>? tahunAkademik,
     @JsonKey(name: 'semester') String? semester,
@@ -31,9 +33,9 @@ class NilaiModel with _$NilaiModel {
         kodeMk: kodeMk,
         namaMk: namaMk,
         sks: sks,
-        nilaiAngka: nilaiAngka,
+        nilaiAngka: nilaiAngka ?? nilaiAkhir,
         nilaiHuruf: nilaiHuruf,
-        nilaiBobot: nilaiBobot,
+        nilaiBobot: nilaiBobot ?? nilaiIndeks,
         keterangan: keterangan,
         tahunAkademik: tahunAkademik,
         semester: semester,
@@ -69,11 +71,11 @@ class SemesterDataModel with _$SemesterDataModel {
   const SemesterDataModel._();
   
   const factory SemesterDataModel({
-    @JsonKey(name: 'tahun_akademik') required String tahunAkademik,
+    @JsonKey(name: 'tahun') required String tahunAkademik,
     required String semester,
-    @JsonKey(name: 'ip_semester') required double ipSemester,
-    required int sks,
-    @JsonKey(name: 'nilai_list') required List<NilaiModel> nilaiList,
+    @JsonKey(name: 'ips') required double ipSemester,
+    @JsonKey(name: 'total_sks') required int sks,
+    @JsonKey(name: 'daftar_nilai') required List<NilaiModel> nilaiList,
   }) = _SemesterDataModel;
 
   factory SemesterDataModel.fromJson(Map<String, dynamic> json) =>
@@ -93,9 +95,9 @@ class TranskripModel with _$TranskripModel {
   const TranskripModel._();
   
   const factory TranskripModel({
-    required double ipk,
+    @JsonKey(name: 'ipk_kumulatif') required double ipk,
     @JsonKey(name: 'total_sks_lulus') required int totalSksLulus,
-    @JsonKey(name: 'semester_list') required List<SemesterDataModel> semesterList,
+    @JsonKey(name: 'nilai_per_semester') required List<SemesterDataModel> semesterList,
   }) = _TranskripModel;
 
   factory TranskripModel.fromJson(Map<String, dynamic> json) =>

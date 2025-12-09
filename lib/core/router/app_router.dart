@@ -56,6 +56,7 @@ import '../../features/student_portal/presentation/pages/student_absensi_form_pa
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_kelas_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_mahasiswa_list_page.dart';
 import '../../features/dosen_portal/presentation/bloc/dosen_mahasiswa_bloc.dart';
+import '../../features/nilai/presentation/bloc/nilai_bloc.dart';
 
 
 
@@ -219,12 +220,18 @@ class AppRouter {
       // KRS route without bottom navigation
       GoRoute(
         path: '/student/krs',
-        builder: (context, state) => const StudentKrsPage(),
+        builder: (context, state) => BlocProvider(
+          create: (context) => getIt<NilaiBloc>(),
+          child: const StudentKrsPage(),
+        ),
       ),
       // Settings route without bottom navigation
       GoRoute(
         path: '/student/settings',
-        builder: (context, state) => const StudentSettingsPage(),
+        builder: (context, state) => BlocProvider(
+          create: (context) => getIt<NilaiBloc>(),
+          child: const StudentSettingsPage(),
+        ),
       ),
       // Absensi Form route without bottom navigation
       GoRoute(
@@ -242,15 +249,21 @@ class AppRouter {
             krs = state.extra;
           }
           
-          return StudentAbsensiFormPage(
-            krsId: krsId, 
-            krs: krs,
-            initialPertemuanKe: initialPertemuanKe,
+          return BlocProvider(
+            create: (context) => getIt<NilaiBloc>(),
+            child: StudentAbsensiFormPage(
+              krsId: krsId, 
+              krs: krs,
+              initialPertemuanKe: initialPertemuanKe,
+            ),
           );
         },
       ),
       ShellRoute(
-        builder: (context, state, child) => StudentMainPage(child: child),
+        builder: (context, state, child) => BlocProvider(
+          create: (context) => getIt<NilaiBloc>(),
+          child: StudentMainPage(child: child),
+        ),
         routes: [
           GoRoute(
             path: '/student',
