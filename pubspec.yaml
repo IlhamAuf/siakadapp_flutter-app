@@ -69,6 +69,7 @@ dependencies:
   # UI
   flutter_screenutil: ^5.9.3
   google_fonts: ^6.2.1
+  flutter_staggered_animations: ^1.1.1
 
   # Environment Variables
   flutter_dotenv: ^5.2.1

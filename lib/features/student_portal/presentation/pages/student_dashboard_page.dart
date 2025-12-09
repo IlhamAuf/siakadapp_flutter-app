@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
@@ -223,24 +224,40 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                 delegate: SliverChildListDelegate([
                   SizedBox(height: 16.h),
 
-                    // Account Summary Card
-                    AccountSummaryCard(
-                      studentName: studentName,
-                      nim: profile?.nim ?? nim,
-                      ipk: profile?.ipkKumulatif ?? 0.0,
-                      totalSks: profile?.totalSksLulus ?? 0,
-                      status: profile?.statusMahasiswa ?? 'Aktif',
-                      onProfileTap: () => context.go('/student/profile'),
+                    // Account Summary Card with Animation
+                    AnimationConfiguration.synchronized(
+                      duration: const Duration(milliseconds: 375),
+                      child: SlideAnimation(
+                        verticalOffset: 50.0,
+                        child: FadeInAnimation(
+                          child: AccountSummaryCard(
+                            studentName: studentName,
+                            nim: profile?.nim ?? nim,
+                            ipk: profile?.ipkKumulatif ?? 0.0,
+                            totalSks: profile?.totalSksLulus ?? 0,
+                            status: profile?.statusMahasiswa ?? 'Aktif',
+                            onProfileTap: () => context.go('/student/profile'),
+                          ),
+                        ),
+                      ),
                     ),
 
                   SizedBox(height: 20.h),
 
-                  // Productivity Card
-                  ProductivityCard(
-                    title: 'Semester ini berjalan lancar',
-                    subtitle: 'Bagus! Progres akademik kamu',
-                    progress: 0.80,
-                    onViewTask: () => context.go('/student/nilai'),
+                  // Productivity Card with Animation
+                  AnimationConfiguration.synchronized(
+                    duration: const Duration(milliseconds: 375),
+                    child: SlideAnimation(
+                      verticalOffset: 50.0,
+                      child: FadeInAnimation(
+                        child: ProductivityCard(
+                          title: 'Semester ini berjalan lancar',
+                          subtitle: 'Bagus! Progres akademik kamu',
+                          progress: 0.80,
+                          onViewTask: () => context.go('/student/nilai'),
+                        ),
+                      ),
+                    ),
                   ),
 
                   SizedBox(height: 20.h),
@@ -279,41 +296,78 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                           ],
                         ),
                         SizedBox(height: 16.h),
+                        // Quick Actions with Staggered Animation
                         Row(
                           children: [
                             Expanded(
-                              child: QuickActionCard(
-                                icon: Icons.assignment,
-                                label: 'KRS',
-                                onTap: () => context.go('/student/krs'),
-                                color: const Color(0xFF6366F1),
+                              child: AnimationConfiguration.staggeredList(
+                                position: 0,
+                                duration: const Duration(milliseconds: 375),
+                                child: SlideAnimation(
+                                  horizontalOffset: 50.0,
+                                  child: FadeInAnimation(
+                                    child: QuickActionCard(
+                                      icon: Icons.assignment,
+                                      label: 'KRS',
+                                      onTap: () => context.go('/student/krs'),
+                                      color: const Color(0xFF6366F1),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                             SizedBox(width: 12.w),
                             Expanded(
-                              child: QuickActionCard(
-                                icon: Icons.calendar_today,
-                                label: 'Jadwal',
-                                onTap: () => context.go('/student/jadwal'),
-                                color: const Color(0xFF8B5CF6),
+                              child: AnimationConfiguration.staggeredList(
+                                position: 1,
+                                duration: const Duration(milliseconds: 375),
+                                child: SlideAnimation(
+                                  horizontalOffset: 50.0,
+                                  child: FadeInAnimation(
+                                    child: QuickActionCard(
+                                      icon: Icons.calendar_today,
+                                      label: 'Jadwal',
+                                      onTap: () => context.go('/student/jadwal'),
+                                      color: const Color(0xFF8B5CF6),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                             SizedBox(width: 12.w),
                             Expanded(
-                              child: QuickActionCard(
-                                icon: Icons.grade,
-                                label: 'Nilai',
-                                onTap: () => context.go('/student/nilai'),
-                                color: const Color(0xFF10B981),
+                              child: AnimationConfiguration.staggeredList(
+                                position: 2,
+                                duration: const Duration(milliseconds: 375),
+                                child: SlideAnimation(
+                                  horizontalOffset: 50.0,
+                                  child: FadeInAnimation(
+                                    child: QuickActionCard(
+                                      icon: Icons.grade,
+                                      label: 'Nilai',
+                                      onTap: () => context.go('/student/nilai'),
+                                      color: const Color(0xFF10B981),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                             SizedBox(width: 12.w),
                             Expanded(
-                              child: QuickActionCard(
-                                icon: Icons.payment,
-                                label: 'Tagihan',
-                                onTap: () => context.go('/student/tagihan'),
-                                color: const Color(0xFFF59E0B),
+                              child: AnimationConfiguration.staggeredList(
+                                position: 3,
+                                duration: const Duration(milliseconds: 375),
+                                child: SlideAnimation(
+                                  horizontalOffset: 50.0,
+                                  child: FadeInAnimation(
+                                    child: QuickActionCard(
+                                      icon: Icons.payment,
+                                      label: 'Tagihan',
+                                      onTap: () => context.go('/student/tagihan'),
+                                      color: const Color(0xFFF59E0B),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -356,56 +410,113 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                           ],
                         ),
                         SizedBox(height: 16.h),
-                        Column(
-                          children: [
-                            _HamburgerMenuItem(
-                              icon: Icons.assignment,
-                              title: AppStrings.krs,
-                              subtitle: 'Kelola Kartu Rencana Studi',
-                              onTap: () => context.go('/student/krs'),
-                              gradientColors: const [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                            ),
-                            SizedBox(height: 12.h),
-                            _HamburgerMenuItem(
-                              icon: Icons.calendar_today,
-                              title: AppStrings.jadwal,
-                              subtitle: 'Lihat Jadwal Kuliah',
-                              onTap: () => context.go('/student/jadwal'),
-                              gradientColors: const [Color(0xFF8B5CF6), Color(0xFFA855F7)],
-                            ),
-                            SizedBox(height: 12.h),
-                            _HamburgerMenuItem(
-                              icon: Icons.grade,
-                              title: AppStrings.nilai,
-                              subtitle: 'Cek Nilai & Transkrip',
-                              onTap: () => context.go('/student/nilai'),
-                              gradientColors: const [Color(0xFF10B981), Color(0xFF059669)],
-                            ),
-                            SizedBox(height: 12.h),
-                            _HamburgerMenuItem(
-                              icon: Icons.payment,
-                              title: AppStrings.tagihan,
-                              subtitle: 'Pembayaran & Tagihan',
-                              onTap: () => context.go('/student/tagihan'),
-                              gradientColors: const [Color(0xFFF59E0B), Color(0xFFD97706)],
-                            ),
-                            SizedBox(height: 12.h),
-                            _HamburgerMenuItem(
-                              icon: Icons.newspaper,
-                              title: AppStrings.berita,
-                              subtitle: 'Berita & Pengumuman',
-                              onTap: () => context.go('/student/berita'),
-                              gradientColors: const [Color(0xFF06B6D4), Color(0xFF0891B2)],
-                            ),
-                            SizedBox(height: 12.h),
-                            _HamburgerMenuItem(
-                              icon: Icons.check_circle,
-                              title: AppStrings.absensi,
-                              subtitle: 'Rekap Kehadiran',
-                              onTap: () => context.go('/student/absensi'),
-                              gradientColors: const [Color(0xFFEC4899), Color(0xFFDB2777)],
-                            ),
-                          ],
+                        // Hamburger Menu with Staggered Animation
+                        AnimationLimiter(
+                          child: Column(
+                            children: [
+                              AnimationConfiguration.staggeredList(
+                                position: 0,
+                                duration: const Duration(milliseconds: 375),
+                                child: SlideAnimation(
+                                  verticalOffset: 50.0,
+                                  child: FadeInAnimation(
+                                    child: _HamburgerMenuItem(
+                                      icon: Icons.assignment,
+                                      title: AppStrings.krs,
+                                      subtitle: 'Kelola Kartu Rencana Studi',
+                                      onTap: () => context.go('/student/krs'),
+                                      gradientColors: const [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 12.h),
+                              AnimationConfiguration.staggeredList(
+                                position: 1,
+                                duration: const Duration(milliseconds: 375),
+                                child: SlideAnimation(
+                                  verticalOffset: 50.0,
+                                  child: FadeInAnimation(
+                                    child: _HamburgerMenuItem(
+                                      icon: Icons.calendar_today,
+                                      title: AppStrings.jadwal,
+                                      subtitle: 'Lihat Jadwal Kuliah',
+                                      onTap: () => context.go('/student/jadwal'),
+                                      gradientColors: const [Color(0xFF8B5CF6), Color(0xFFA855F7)],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 12.h),
+                              AnimationConfiguration.staggeredList(
+                                position: 2,
+                                duration: const Duration(milliseconds: 375),
+                                child: SlideAnimation(
+                                  verticalOffset: 50.0,
+                                  child: FadeInAnimation(
+                                    child: _HamburgerMenuItem(
+                                      icon: Icons.grade,
+                                      title: AppStrings.nilai,
+                                      subtitle: 'Cek Nilai & Transkrip',
+                                      onTap: () => context.go('/student/nilai'),
+                                      gradientColors: const [Color(0xFF10B981), Color(0xFF059669)],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 12.h),
+                              AnimationConfiguration.staggeredList(
+                                position: 3,
+                                duration: const Duration(milliseconds: 375),
+                                child: SlideAnimation(
+                                  verticalOffset: 50.0,
+                                  child: FadeInAnimation(
+                                    child: _HamburgerMenuItem(
+                                      icon: Icons.payment,
+                                      title: AppStrings.tagihan,
+                                      subtitle: 'Pembayaran & Tagihan',
+                                      onTap: () => context.go('/student/tagihan'),
+                                      gradientColors: const [Color(0xFFF59E0B), Color(0xFFD97706)],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 12.h),
+                              AnimationConfiguration.staggeredList(
+                                position: 4,
+                                duration: const Duration(milliseconds: 375),
+                                child: SlideAnimation(
+                                  verticalOffset: 50.0,
+                                  child: FadeInAnimation(
+                                    child: _HamburgerMenuItem(
+                                      icon: Icons.newspaper,
+                                      title: AppStrings.berita,
+                                      subtitle: 'Berita & Pengumuman',
+                                      onTap: () => context.go('/student/berita'),
+                                      gradientColors: const [Color(0xFF06B6D4), Color(0xFF0891B2)],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 12.h),
+                              AnimationConfiguration.staggeredList(
+                                position: 5,
+                                duration: const Duration(milliseconds: 375),
+                                child: SlideAnimation(
+                                  verticalOffset: 50.0,
+                                  child: FadeInAnimation(
+                                    child: _HamburgerMenuItem(
+                                      icon: Icons.check_circle,
+                                      title: AppStrings.absensi,
+                                      subtitle: 'Rekap Kehadiran',
+                                      onTap: () => context.go('/student/absensi'),
+                                      gradientColors: const [Color(0xFFEC4899), Color(0xFFDB2777)],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
