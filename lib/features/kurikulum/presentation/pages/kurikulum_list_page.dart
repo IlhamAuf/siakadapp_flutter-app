@@ -22,8 +22,18 @@ class KurikulumListPage extends StatelessWidget {
         prodiRepository: ProgramStudiRepositoryImpl(remoteDataSource: getIt()),
       )..add(LoadKurikulumList()),
       child: Scaffold(
+        backgroundColor: const Color(0xFFF8F9FD),
         appBar: AppBar(
           title: const Text('Daftar Kurikulum'),
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF10B981), Color(0xFF059669)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
         ),
         body: BlocConsumer<KurikulumBloc, KurikulumState>(
           listener: (context, state) {

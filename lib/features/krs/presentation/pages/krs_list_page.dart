@@ -19,8 +19,18 @@ class KrsListPage extends StatelessWidget {
     return BlocProvider(
       create: (context) => getIt<KrsBloc>()..add(GetKrsList()),
       child: Scaffold(
+        backgroundColor: const Color(0xFFF8F9FD),
         appBar: AppBar(
           title: const Text('Daftar KRS'),
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF10B981), Color(0xFF059669)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
         ),
         body: BlocConsumer<KrsBloc, KrsState>(
           listener: (context, state) {

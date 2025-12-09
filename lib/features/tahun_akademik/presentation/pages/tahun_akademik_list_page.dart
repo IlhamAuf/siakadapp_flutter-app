@@ -20,7 +20,19 @@ class TahunAkademikListPage extends StatelessWidget {
         repository: TahunAkademikRepositoryImpl(remoteDataSource: getIt()),
       )..add(LoadTahunAkademikList()),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Daftar Tahun Akademik')),
+        backgroundColor: const Color(0xFFF8F9FD),
+        appBar: AppBar(
+          title: const Text('Daftar Tahun Akademik'),
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF10B981), Color(0xFF059669)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
+        ),
         body: BlocConsumer<TahunAkademikBloc, TahunAkademikState>(
           listener: (context, state) {
             if (state is TahunAkademikOperationSuccess) {
