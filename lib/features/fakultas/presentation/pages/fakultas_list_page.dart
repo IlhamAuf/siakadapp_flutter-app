@@ -24,8 +24,18 @@ class FakultasListPage extends StatelessWidget {
         ),
       )..add(LoadFakultasList()),
       child: Scaffold(
+        backgroundColor: const Color(0xFFF8F9FD),
         appBar: AppBar(
           title: const Text(AppStrings.fakultasList),
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF10B981), Color(0xFF059669)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
         ),
         body: BlocConsumer<FakultasBloc, FakultasState>(
           listener: (context, state) {

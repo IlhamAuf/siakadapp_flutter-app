@@ -87,8 +87,18 @@ class _DosenFormPageState extends State<DosenFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FD),
       appBar: AppBar(
         title: Text(isEdit ? 'Edit Dosen' : 'Tambah Dosen'),
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF10B981), Color(0xFF059669)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
       ),
       body: BlocConsumer<DosenBloc, DosenState>(
         listener: (context, state) {
@@ -121,32 +131,89 @@ class _DosenFormPageState extends State<DosenFormPage> {
 
           return SingleChildScrollView(
             padding: EdgeInsets.all(16.w),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DropdownButtonFormField<int>(
-                    value: _selectedProdiId,
-                    decoration: const InputDecoration(
-                      labelText: 'Program Studi',
-                      prefixIcon: Icon(Icons.school),
-                      border: OutlineInputBorder(),
-                    ),
-                    items: state.prodiList.map((prodi) {
-                      return DropdownMenuItem(
-                        value: prodi.prodiId,
-                        child: Text(prodi.namaProdi),
-                      );
-                    }).toList(),
-                    onChanged: isLoading
-                        ? null
-                        : (value) => setState(() => _selectedProdiId = value),
-                    validator: (value) {
-                      if (value == null) return 'Program Studi harus dipilih';
-                      return null;
-                    },
+            child: Container(
+              padding: EdgeInsets.all(24.w),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
+                ],
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Header
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(12.w),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF10B981), Color(0xFF059669)],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            isEdit ? Icons.edit : Icons.person_add,
+                            color: Colors.white,
+                            size: 24.sp,
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Text(
+                          isEdit ? 'Edit Data Dosen' : 'Tambah Dosen Baru',
+                          style: TextStyle(
+                            fontSize: 20.sp,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF1F2937),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 24.h),
+                    // Divider
+                    Divider(height: 1.h, color: Colors.grey.shade300),
+                    SizedBox(height: 24.h),
+                    DropdownButtonFormField<int>(
+                      value: _selectedProdiId,
+                      decoration: InputDecoration(
+                        labelText: 'Program Studi',
+                        prefixIcon: const Icon(Icons.school, color: Color(0xFF10B981)),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey.shade300),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFF10B981), width: 2),
+                        ),
+                        filled: true,
+                        fillColor: Colors.grey.shade50,
+                      ),
+                      items: state.prodiList.map((prodi) {
+                        return DropdownMenuItem(
+                          value: prodi.prodiId,
+                          child: Text(prodi.namaProdi),
+                        );
+                      }).toList(),
+                      onChanged: isLoading
+                          ? null
+                          : (value) => setState(() => _selectedProdiId = value),
+                      validator: (value) {
+                        if (value == null) return 'Program Studi harus dipilih';
+                        return null;
+                      },
+                    ),
                   SizedBox(height: 16.h),
                   AppTextField(
                     label: 'NIDN',
@@ -190,13 +257,52 @@ class _DosenFormPageState extends State<DosenFormPage> {
                       return null;
                     },
                   ),
-                  SizedBox(height: 32.h),
-                  AppButton(
-                    text: isEdit ? 'Simpan' : 'Tambah',
-                    onPressed: isLoading ? null : _submit,
-                    isLoading: isLoading,
-                  ),
-                ],
+                    SizedBox(height: 32.h),
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF10B981), Color(0xFF059669)],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF10B981).withOpacity(0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: ElevatedButton(
+                        onPressed: isLoading ? null : _submit,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          padding: EdgeInsets.symmetric(vertical: 16.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: isLoading
+                            ? SizedBox(
+                                height: 20.h,
+                                width: 20.w,
+                                child: const CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Text(
+                                isEdit ? 'Simpan Perubahan' : 'Tambah Dosen',
+                                style: TextStyle(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );

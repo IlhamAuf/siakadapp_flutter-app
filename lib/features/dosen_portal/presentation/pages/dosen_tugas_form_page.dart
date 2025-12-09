@@ -238,7 +238,7 @@ class _DosenTugasFormPageState extends State<DosenTugasFormPage> {
 
                     // Submit Button
                     ElevatedButton(
-                      onPressed: isLoading ? null : _submitForm,
+                      onPressed: isLoading ? null : () => _submitForm(context),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF6366F1),
                         foregroundColor: Colors.white,
@@ -315,7 +315,7 @@ class _DosenTugasFormPageState extends State<DosenTugasFormPage> {
     }
   }
 
-  void _submitForm() {
+  void _submitForm(BuildContext blocContext) {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -352,7 +352,7 @@ class _DosenTugasFormPageState extends State<DosenTugasFormPage> {
     // Format deadline as YYYY-MM-DD HH:mm:ss
     final formattedDeadline = DateFormat('yyyy-MM-dd HH:mm:ss').format(_selectedDeadline!);
 
-    context.read<DosenPortalBloc>().add(
+    blocContext.read<DosenPortalBloc>().add(
           CreateTugas(
             kelasId: widget.kelasId,
             judul: _judulController.text,

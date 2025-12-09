@@ -22,6 +22,22 @@ class DosenJadwalPage extends StatelessWidget {
 class _DosenJadwalView extends StatelessWidget {
   const _DosenJadwalView();
 
+  // Helper function to extract time from timestamp (e.g., "2000-01-01T08:00:00Z" -> "08:00")
+  String _formatTime(String timestamp) {
+    try {
+      final dateTime = DateTime.parse(timestamp);
+      final hour = dateTime.hour.toString().padLeft(2, '0');
+      final minute = dateTime.minute.toString().padLeft(2, '0');
+      return '$hour:$minute';
+    } catch (e) {
+      // If parsing fails, try to extract time directly if it's already in HH:mm format
+      if (timestamp.contains(':') && timestamp.length <= 5) {
+        return timestamp;
+      }
+      return timestamp; // Return as-is if can't parse
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -109,7 +125,7 @@ class _DosenJadwalView extends StatelessWidget {
                                       Icon(Icons.access_time, size: 16.sp, color: Colors.blue),
                                       SizedBox(width: 8.w),
                                       Expanded(
-                                        child: Text('${jadwal.hari}, ${jadwal.jamMulai} - ${jadwal.jamSelesai}'),
+                                        child: Text('${jadwal.hari}, ${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}'),
                                       ),
                                       Icon(Icons.room, size: 16.sp, color: Colors.red),
                                       SizedBox(width: 8.w),
@@ -154,62 +170,144 @@ class _DosenJadwalView extends StatelessWidget {
   }
 
   void _showEditJadwalDialog(BuildContext context, dynamic jadwal, int kelasId) {
-    final hariController = TextEditingController(text: jadwal.hari);
-    final jamMulaiController = TextEditingController(text: jadwal.jamMulai);
-    final jamSelesaiController = TextEditingController(text: jadwal.jamSelesai);
+    // Save bloc reference before dialog to avoid context issues
+    final bloc = context.read<DosenPortalBloc>();
+    
+    // Extract time from timestamp for initial values
+    String _extractTime(String timestamp) {
+      try {
+        final dateTime = DateTime.parse(timestamp);
+        final hour = dateTime.hour.toString().padLeft(2, '0');
+        final minute = dateTime.minute.toString().padLeft(2, '0');
+        return '$hour:$minute';
+      } catch (e) {
+        if (timestamp.contains(':') && timestamp.length <= 5) {
+          return timestamp;
+        }
+        return '00:00';
+      }
+    }
+
+    final List<String> hariList = [
+      'Senin',
+      'Selasa',
+      'Rabu',
+      'Kamis',
+      'Jumat',
+      'Sabtu',
+    ];
+
+    String selectedHari = jadwal.hari;
+    final jamMulaiController = TextEditingController(text: _extractTime(jadwal.jamMulai));
+    final jamSelesaiController = TextEditingController(text: _extractTime(jadwal.jamSelesai));
     final ruanganController = TextEditingController(text: jadwal.ruangan);
+
+    Future<void> selectTime(BuildContext context, TextEditingController controller) async {
+      // Parse existing time
+      TimeOfDay initialTime = TimeOfDay.now();
+      try {
+        final parts = controller.text.split(':');
+        if (parts.length == 2) {
+          initialTime = TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+        }
+      } catch (e) {
+        initialTime = TimeOfDay.now();
+      }
+
+      final TimeOfDay? picked = await showTimePicker(
+        context: context,
+        initialTime: initialTime,
+      );
+      if (picked != null) {
+        final hour = picked.hour.toString().padLeft(2, '0');
+        final minute = picked.minute.toString().padLeft(2, '0');
+        controller.text = '$hour:$minute';
+      }
+    }
 
     showDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Edit Jadwal'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: hariController,
-                decoration: const InputDecoration(labelText: 'Hari'),
-              ),
-              SizedBox(height: 8.h),
-              TextField(
-                controller: jamMulaiController,
-                decoration: const InputDecoration(labelText: 'Jam Mulai (HH:mm)'),
-              ),
-              SizedBox(height: 8.h),
-              TextField(
-                controller: jamSelesaiController,
-                decoration: const InputDecoration(labelText: 'Jam Selesai (HH:mm)'),
-              ),
-              SizedBox(height: 8.h),
-              TextField(
-                controller: ruanganController,
-                decoration: const InputDecoration(labelText: 'Ruangan'),
-              ),
-            ],
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (builderContext, setState) => AlertDialog(
+          title: const Text('Edit Jadwal'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  value: selectedHari,
+                  decoration: const InputDecoration(
+                    labelText: 'Hari',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: hariList.map((hari) {
+                    return DropdownMenuItem<String>(
+                      value: hari,
+                      child: Text(hari),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      selectedHari = value!;
+                    });
+                  },
+                ),
+                SizedBox(height: 8.h),
+                TextField(
+                  controller: jamMulaiController,
+                  decoration: const InputDecoration(
+                    labelText: 'Jam Mulai',
+                    suffixIcon: Icon(Icons.access_time),
+                  ),
+                  readOnly: true,
+                  onTap: () async {
+                    await selectTime(builderContext, jamMulaiController);
+                    setState(() {}); // Refresh dialog
+                  },
+                ),
+                SizedBox(height: 8.h),
+                TextField(
+                  controller: jamSelesaiController,
+                  decoration: const InputDecoration(
+                    labelText: 'Jam Selesai',
+                    suffixIcon: Icon(Icons.access_time),
+                  ),
+                  readOnly: true,
+                  onTap: () async {
+                    await selectTime(builderContext, jamSelesaiController);
+                    setState(() {}); // Refresh dialog
+                  },
+                ),
+                SizedBox(height: 8.h),
+                TextField(
+                  controller: ruanganController,
+                  decoration: const InputDecoration(labelText: 'Ruangan'),
+                ),
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                // Use saved bloc reference instead of context.read
+                bloc.add(UpdateJadwal(
+                  jadwalId: jadwal.jadwalId,
+                  kelasId: kelasId,
+                  hari: selectedHari,
+                  jamMulai: jamMulaiController.text,
+                  jamSelesai: jamSelesaiController.text,
+                  ruangan: ruanganController.text,
+                ));
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              context.read<DosenPortalBloc>().add(UpdateJadwal(
-                jadwalId: jadwal.jadwalId,
-                hari: hariController.text,
-                jamMulai: jamMulaiController.text,
-                jamSelesai: jamSelesaiController.text,
-                ruangan: ruanganController.text,
-              ));
-              Navigator.pop(dialogContext);
-              // Refresh
-              context.read<DosenPortalBloc>().add(LoadJadwalKelas(kelasId));
-            },
-            child: const Text('Simpan'),
-          ),
-        ],
       ),
     );
   }
@@ -219,7 +317,7 @@ class _DosenJadwalView extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Hapus Jadwal'),
-        content: Text('Yakin ingin menghapus jadwal ${jadwal.hari}, ${jadwal.jamMulai}-${jadwal.jamSelesai}?'),
+        content: Text('Yakin ingin menghapus jadwal ${jadwal.hari}, ${_formatTime(jadwal.jamMulai)}-${_formatTime(jadwal.jamSelesai)}?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),

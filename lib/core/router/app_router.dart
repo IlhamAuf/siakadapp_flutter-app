@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../di/injection.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/mahasiswa_register_page.dart';
@@ -53,6 +54,9 @@ import '../../features/dosen_portal/presentation/pages/dosen_perwalian_page.dart
 import '../../features/student_portal/presentation/pages/student_absensi_detail_page.dart';
 import '../../features/student_portal/presentation/pages/student_absensi_form_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_kelas_page.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_mahasiswa_list_page.dart';
+import '../../features/dosen_portal/presentation/bloc/dosen_mahasiswa_bloc.dart';
+import '../../features/nilai/presentation/bloc/nilai_bloc.dart';
 
 
 
@@ -216,12 +220,18 @@ class AppRouter {
       // KRS route without bottom navigation
       GoRoute(
         path: '/student/krs',
-        builder: (context, state) => const StudentKrsPage(),
+        builder: (context, state) => BlocProvider(
+          create: (context) => getIt<NilaiBloc>(),
+          child: const StudentKrsPage(),
+        ),
       ),
       // Settings route without bottom navigation
       GoRoute(
         path: '/student/settings',
-        builder: (context, state) => const StudentSettingsPage(),
+        builder: (context, state) => BlocProvider(
+          create: (context) => getIt<NilaiBloc>(),
+          child: const StudentSettingsPage(),
+        ),
       ),
       // Absensi Form route without bottom navigation
       GoRoute(
@@ -239,15 +249,21 @@ class AppRouter {
             krs = state.extra;
           }
           
-          return StudentAbsensiFormPage(
-            krsId: krsId, 
-            krs: krs,
-            initialPertemuanKe: initialPertemuanKe,
+          return BlocProvider(
+            create: (context) => getIt<NilaiBloc>(),
+            child: StudentAbsensiFormPage(
+              krsId: krsId, 
+              krs: krs,
+              initialPertemuanKe: initialPertemuanKe,
+            ),
           );
         },
       ),
       ShellRoute(
-        builder: (context, state, child) => StudentMainPage(child: child),
+        builder: (context, state, child) => BlocProvider(
+          create: (context) => getIt<NilaiBloc>(),
+          child: StudentMainPage(child: child),
+        ),
         routes: [
           GoRoute(
             path: '/student',
@@ -389,28 +405,12 @@ class AppRouter {
       ),
       GoRoute(
         path: '/dosen/mahasiswa',
-        builder: (context, state) => Scaffold(
-          backgroundColor: const Color(0xFFF8F9FD),
-          appBar: AppBar(
-            title: const Text('Daftar Mahasiswa'),
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => context.go('/dosen'),
-            ),
-            flexibleSpace: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF667eea), Color(0xFF764ba2)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-            ),
-          ),
-          body: const Center(
-            child: Text('Daftar Mahasiswa - Coming Soon'),
-          ),
-        ),
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => getIt<DosenMahasiswaBloc>(),
+            child: const DosenMahasiswaListPage(),
+          );
+        },
       ),
     ],
   );

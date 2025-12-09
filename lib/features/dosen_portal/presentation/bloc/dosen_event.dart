@@ -121,6 +121,7 @@ class CreateTugas extends DosenEvent {
 // Jadwal CRUD
 class UpdateJadwal extends DosenEvent {
   final int jadwalId;
+  final int kelasId; // Added for refreshing list
   final String hari;
   final String jamMulai;
   final String jamSelesai;
@@ -128,6 +129,7 @@ class UpdateJadwal extends DosenEvent {
 
   const UpdateJadwal({
     required this.jadwalId,
+    required this.kelasId,
     required this.hari,
     required this.jamMulai,
     required this.jamSelesai,
@@ -135,7 +137,7 @@ class UpdateJadwal extends DosenEvent {
   });
 
   @override
-  List<Object> get props => [jadwalId, hari, jamMulai, jamSelesai, ruangan];
+  List<Object> get props => [jadwalId, kelasId, hari, jamMulai, jamSelesai, ruangan];
 }
 
 class DeleteJadwal extends DosenEvent {

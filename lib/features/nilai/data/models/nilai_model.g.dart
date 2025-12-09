@@ -8,7 +8,7 @@ part of 'nilai_model.dart';
 
 _$NilaiModelImpl _$$NilaiModelImplFromJson(Map<String, dynamic> json) =>
     _$NilaiModelImpl(
-      nilaiId: (json['nilai_id'] as num).toInt(),
+      nilaiId: (json['nilai_id'] as num?)?.toInt() ?? 0,
       krsId: (json['krs_id'] as num).toInt(),
       kodeMk: json['kode_mk'] as String,
       namaMk: json['nama_mk'] as String,
@@ -16,6 +16,8 @@ _$NilaiModelImpl _$$NilaiModelImplFromJson(Map<String, dynamic> json) =>
       nilaiAngka: (json['nilai_angka'] as num?)?.toDouble(),
       nilaiHuruf: json['nilai_huruf'] as String?,
       nilaiBobot: (json['nilai_bobot'] as num?)?.toDouble(),
+      nilaiAkhir: (json['nilai_akhir'] as num?)?.toDouble(),
+      nilaiIndeks: (json['nilai_indeks'] as num?)?.toDouble(),
       keterangan: json['keterangan'] as String?,
       tahunAkademik: json['tahun_akademik'] as Map<String, dynamic>?,
       semester: json['semester'] as String?,
@@ -31,6 +33,8 @@ Map<String, dynamic> _$$NilaiModelImplToJson(_$NilaiModelImpl instance) =>
       'nilai_angka': instance.nilaiAngka,
       'nilai_huruf': instance.nilaiHuruf,
       'nilai_bobot': instance.nilaiBobot,
+      'nilai_akhir': instance.nilaiAkhir,
+      'nilai_indeks': instance.nilaiIndeks,
       'keterangan': instance.keterangan,
       'tahun_akademik': instance.tahunAkademik,
       'semester': instance.semester,
@@ -59,11 +63,11 @@ Map<String, dynamic> _$$KHSModelImplToJson(_$KHSModelImpl instance) =>
 _$SemesterDataModelImpl _$$SemesterDataModelImplFromJson(
         Map<String, dynamic> json) =>
     _$SemesterDataModelImpl(
-      tahunAkademik: json['tahun_akademik'] as String,
+      tahunAkademik: json['tahun'] as String,
       semester: json['semester'] as String,
-      ipSemester: (json['ip_semester'] as num).toDouble(),
-      sks: (json['sks'] as num).toInt(),
-      nilaiList: (json['nilai_list'] as List<dynamic>)
+      ipSemester: (json['ips'] as num).toDouble(),
+      sks: (json['total_sks'] as num).toInt(),
+      nilaiList: (json['daftar_nilai'] as List<dynamic>)
           .map((e) => NilaiModel.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
@@ -71,18 +75,18 @@ _$SemesterDataModelImpl _$$SemesterDataModelImplFromJson(
 Map<String, dynamic> _$$SemesterDataModelImplToJson(
         _$SemesterDataModelImpl instance) =>
     <String, dynamic>{
-      'tahun_akademik': instance.tahunAkademik,
+      'tahun': instance.tahunAkademik,
       'semester': instance.semester,
-      'ip_semester': instance.ipSemester,
-      'sks': instance.sks,
-      'nilai_list': instance.nilaiList,
+      'ips': instance.ipSemester,
+      'total_sks': instance.sks,
+      'daftar_nilai': instance.nilaiList,
     };
 
 _$TranskripModelImpl _$$TranskripModelImplFromJson(Map<String, dynamic> json) =>
     _$TranskripModelImpl(
-      ipk: (json['ipk'] as num).toDouble(),
+      ipk: (json['ipk_kumulatif'] as num).toDouble(),
       totalSksLulus: (json['total_sks_lulus'] as num).toInt(),
-      semesterList: (json['semester_list'] as List<dynamic>)
+      semesterList: (json['nilai_per_semester'] as List<dynamic>)
           .map((e) => SemesterDataModel.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
@@ -90,9 +94,9 @@ _$TranskripModelImpl _$$TranskripModelImplFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$$TranskripModelImplToJson(
         _$TranskripModelImpl instance) =>
     <String, dynamic>{
-      'ipk': instance.ipk,
+      'ipk_kumulatif': instance.ipk,
       'total_sks_lulus': instance.totalSksLulus,
-      'semester_list': instance.semesterList,
+      'nilai_per_semester': instance.semesterList,
     };
 
 _$NilaiResponseImpl _$$NilaiResponseImplFromJson(Map<String, dynamic> json) =>
@@ -142,9 +146,9 @@ _$NilaiKelasModelImpl _$$NilaiKelasModelImplFromJson(
       mahasiswaId: (json['mahasiswa_id'] as num).toInt(),
       namaMahasiswa: json['nama_mahasiswa'] as String,
       nim: json['nim'] as String,
-      kodeMk: json['kode_mk'] as String,
-      namaMk: json['nama_mk'] as String,
-      sks: (json['sks'] as num).toInt(),
+      kodeMk: json['kode_mk'] as String?,
+      namaMk: json['nama_mk'] as String?,
+      sks: (json['sks'] as num?)?.toInt(),
       nilaiTugas: (json['nilai_tugas'] as num?)?.toDouble(),
       nilaiUts: (json['nilai_uts'] as num?)?.toDouble(),
       nilaiUas: (json['nilai_uas'] as num?)?.toDouble(),
@@ -190,12 +194,8 @@ Map<String, dynamic> _$$NilaiKelasResponseImplToJson(
 _$NilaiBulkResponseImpl _$$NilaiBulkResponseImplFromJson(
         Map<String, dynamic> json) =>
     _$NilaiBulkResponseImpl(
-      data: (json['data'] as List<dynamic>)
-          .map((e) => NilaiModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      data: json['data'] as Map<String, dynamic>,
       message: json['message'] as String,
-      successCount: (json['success_count'] as num?)?.toInt(),
-      failedCount: (json['failed_count'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$$NilaiBulkResponseImplToJson(
@@ -203,6 +203,4 @@ Map<String, dynamic> _$$NilaiBulkResponseImplToJson(
     <String, dynamic>{
       'data': instance.data,
       'message': instance.message,
-      'success_count': instance.successCount,
-      'failed_count': instance.failedCount,
     };

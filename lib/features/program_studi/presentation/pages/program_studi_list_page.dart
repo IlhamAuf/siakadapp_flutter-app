@@ -22,7 +22,19 @@ class ProgramStudiListPage extends StatelessWidget {
         fakultasRepository: FakultasRepositoryImpl(remoteDataSource: getIt()),
       )..add(LoadProgramStudiList()),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Daftar Program Studi')),
+        backgroundColor: const Color(0xFFF8F9FD),
+        appBar: AppBar(
+          title: const Text('Daftar Program Studi'),
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF10B981), Color(0xFF059669)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
+        ),
         body: BlocConsumer<ProgramStudiBloc, ProgramStudiState>(
           listener: (context, state) {
             if (state.status == ProgramStudiStatus.success && state.message != null) {
