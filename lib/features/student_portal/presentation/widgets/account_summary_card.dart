@@ -149,6 +149,7 @@ class AccountSummaryCard extends StatelessWidget {
           style: TextStyle(
             color: Colors.white.withOpacity(0.8),
             fontSize: 12.sp,
+            fontWeight: FontWeight.w500,
           ),
         ),
         SizedBox(height: 2.h),
