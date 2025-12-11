@@ -16,6 +16,7 @@ import '../widgets/productivity_card.dart';
 
 import '../widgets/quick_action_card.dart';
 import '../widgets/modern_menu_card.dart';
+import '../widgets/nearest_schedule_card.dart';
 
 class StudentDashboardPage extends StatefulWidget {
   const StudentDashboardPage({super.key});
@@ -39,7 +40,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FD),
+      backgroundColor: const Color(0xFFF2F6FF), // Soft Lavender/Blue background
       body: BlocProvider(
         create: (context) => GetIt.I<JadwalBloc>()..add(LoadJadwal()),
         child: BlocBuilder<AuthBloc, AuthState>(
@@ -94,77 +95,33 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
 
                       return CustomScrollView(
                         slivers: [
-                      // Modern Gradient Header
+                      // Clean Minimalist Header
                       SliverAppBar(
-                        expandedHeight: 120.h,
+                        expandedHeight: 100.h,
                         floating: false,
                         pinned: true,
                         automaticallyImplyLeading: false,
-                        backgroundColor: const Color(0xFF6366F1),
+                        backgroundColor: const Color(0xFFF2F6FF),
                         elevation: 0,
                         flexibleSpace: FlexibleSpaceBar(
-                          background: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              // Gradient Background
-                              Container(
-                                decoration: const BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      Color(0xFF6366F1),
-                                      Color(0xFF8B5CF6),
-                                      Color(0xFFA855F7),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              // Decorative circles
-                              Positioned(
-                                top: -80,
-                                right: -80,
-                                child: Container(
-                                  width: 200.w,
-                                  height: 200.w,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white.withOpacity(0.1),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                bottom: -50,
-                                left: -50,
-                                child: Container(
-                                  width: 150.w,
-                                  height: 150.w,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white.withOpacity(0.1),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          titlePadding: EdgeInsets.only(left: 16.w, bottom: 16.h),
+                          titlePadding: EdgeInsets.only(left: 20.w, bottom: 16.h),
                           title: Row(
                             children: [
                               // Profile Photo
                               Container(
-                                width: 48.w,
-                                height: 48.w,
+                                width: 40.w,
+                                height: 40.w,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: Colors.white,
-                                    width: 2.5,
+                                    width: 2,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
+                                      color: const Color(0xFF6366F1).withOpacity(0.2),
                                       blurRadius: 8,
-                                      offset: const Offset(0, 3),
+                                      offset: const Offset(0, 4),
                                     ),
                                   ],
                                 ),
@@ -180,7 +137,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       profile!.fotoUrl!.isEmpty)
                                       ? Icon(
                                           Icons.person,
-                                          size: 24.sp,
+                                          size: 20.sp,
                                           color: const Color(0xFF6366F1),
                                         )
                                       : null,
@@ -198,7 +155,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       'Hallo,',
                                       style: TextStyle(
                                         fontSize: 12.sp,
-                                        color: Colors.white.withOpacity(0.9),
+                                        color: const Color(0xFF64748B),
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -206,16 +163,9 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       child: Text(
                                         studentName,
                                         style: TextStyle(
-                                          fontSize: 14.sp,
-                                          color: Colors.white,
+                                          fontSize: 16.sp,
+                                          color: const Color(0xFF1E293B),
                                           fontWeight: FontWeight.bold,
-                                          shadows: [
-                                            Shadow(
-                                              color: Colors.black.withOpacity(0.2),
-                                              offset: const Offset(0, 1),
-                                              blurRadius: 3,
-                                            ),
-                                          ],
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -228,39 +178,30 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                           ),
                         ),
                         actions: [
-                          IconButton(
-                            icon: Container(
-                              padding: EdgeInsets.all(8.w),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
+                          Container(
+                            margin: EdgeInsets.only(right: 16.w),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: IconButton(
+                              icon: Icon(
                                 Icons.notifications_outlined,
-                                color: Colors.white,
-                                size: 20.sp,
+                                color: const Color(0xFF64748B),
+                                size: 22.sp,
                               ),
+                              onPressed: () {
+                                // TODO: Navigate to notifications
+                              },
                             ),
-                            onPressed: () {
-                              // TODO: Navigate to notifications
-                            },
                           ),
-                          IconButton(
-                            icon: Container(
-                              padding: EdgeInsets.all(8.w),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.logout,
-                                color: Colors.white,
-                                size: 20.sp,
-                              ),
-                            ),
-                            onPressed: () => _showLogoutDialog(context),
-                          ),
-                          SizedBox(width: 8.w),
                         ],
                       ),
 
@@ -268,6 +209,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                   SliverList(
                     delegate: SliverChildListDelegate([
                       SizedBox(height: 16.h),
+
 
                         // Account Summary Card with Animation
                         AnimationConfiguration.synchronized(
@@ -282,6 +224,22 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                 totalSks: totalSks,
                                 status: profile?.statusMahasiswa ?? 'Aktif',
                                 onProfileTap: () => context.go('/student/profile'),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(height: 20.h),
+
+                        // Nearest Schedule Card
+                        AnimationConfiguration.synchronized(
+                          duration: const Duration(milliseconds: 375),
+                          child: SlideAnimation(
+                            verticalOffset: 50.0,
+                            child: FadeInAnimation(
+                              child: NearestScheduleCard(
+                                jadwalList: jadwalState.jadwalList,
+                                onTap: () => context.go('/student/jadwal'),
                               ),
                             ),
                           ),
@@ -343,7 +301,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                           ],
                         ),
                         SizedBox(height: 16.h),
-                        // Quick Actions with Staggered Animation
+                        // Quick Actions with Staggered Animation - Single Row
                         Row(
                           children: [
                             Expanded(
@@ -363,7 +321,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                 ),
                               ),
                             ),
-                            SizedBox(width: 12.w),
+                            SizedBox(width: 8.w),
                             Expanded(
                               child: AnimationConfiguration.staggeredList(
                                 position: 1,
@@ -381,7 +339,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                 ),
                               ),
                             ),
-                            SizedBox(width: 12.w),
+                            SizedBox(width: 8.w),
                             Expanded(
                               child: AnimationConfiguration.staggeredList(
                                 position: 2,
@@ -399,7 +357,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                 ),
                               ),
                             ),
-                            SizedBox(width: 12.w),
+                            SizedBox(width: 8.w),
                             Expanded(
                               child: AnimationConfiguration.staggeredList(
                                 position: 3,
@@ -621,7 +579,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   }
 }
 
-// Hamburger Menu Item Widget
+// Hamburger Menu Item Widget - Clean List Style
 class _HamburgerMenuItem extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -641,17 +599,13 @@ class _HamburgerMenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.white, Colors.grey.shade50],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16.r),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF64748B).withOpacity(0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -659,34 +613,23 @@ class _HamburgerMenuItem extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(20.r),
           child: Padding(
             padding: EdgeInsets.all(16.w),
             child: Row(
               children: [
-                // Icon with gradient background
+                // Icon with subtle background
                 Container(
-                  width: 56.w,
-                  height: 56.w,
+                  width: 48.w,
+                  height: 48.w,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: gradientColors,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(14.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: gradientColors.first.withOpacity(0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    color: gradientColors.first.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Icon(
                     icon,
-                    color: Colors.white,
-                    size: 28.sp,
+                    color: gradientColors.first,
+                    size: 24.sp,
                   ),
                 ),
                 SizedBox(width: 16.w),
@@ -700,7 +643,7 @@ class _HamburgerMenuItem extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF1E293B),
                         ),
                       ),
                       SizedBox(height: 4.h),
@@ -708,7 +651,7 @@ class _HamburgerMenuItem extends StatelessWidget {
                         subtitle,
                         style: TextStyle(
                           fontSize: 13.sp,
-                          color: const Color(0xFF6B7280),
+                          color: const Color(0xFF94A3B8),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -717,17 +660,10 @@ class _HamburgerMenuItem extends StatelessWidget {
                   ),
                 ),
                 // Arrow icon
-                Container(
-                  padding: EdgeInsets.all(8.w),
-                  decoration: BoxDecoration(
-                    color: gradientColors.first.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Icon(
-                    Icons.arrow_forward_ios,
-                    size: 16.sp,
-                    color: gradientColors.first,
-                  ),
+                Icon(
+                  Icons.more_vert,
+                  size: 20.sp,
+                  color: const Color(0xFF94A3B8),
                 ),
               ],
             ),

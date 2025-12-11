@@ -19,17 +19,17 @@ class ProductivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
-      height: 170.h,
+      width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+          colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)], // Violet to Pink gradient
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF667eea).withOpacity(0.4),
+            color: const Color(0xFF8B5CF6).withOpacity(0.4),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -39,7 +39,7 @@ class ProductivityCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         child: Stack(
           children: [
-            // Decorative Circle 1 (Top Right)
+            // Decorative Circle 1
             Positioned(
               top: -40,
               right: -40,
@@ -52,7 +52,7 @@ class ProductivityCard extends StatelessWidget {
                 ),
               ),
             ),
-            // Decorative Circle 2 (Bottom Left)
+            // Decorative Circle 2
             Positioned(
               bottom: -20,
               left: -20,
@@ -61,19 +61,20 @@ class ProductivityCard extends StatelessWidget {
                 height: 100.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.05),
+                  color: Colors.white.withOpacity(0.1),
                 ),
               ),
             ),
             
             // Content
             Padding(
-              padding: EdgeInsets.all(20.w),
+              padding: EdgeInsets.all(24.w),
               child: Row(
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
@@ -101,17 +102,16 @@ class ProductivityCard extends StatelessWidget {
                           ElevatedButton(
                             onPressed: onViewTask,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF36D1DC),
-                              foregroundColor: Colors.white,
+                              backgroundColor: Colors.white,
+                              foregroundColor: const Color(0xFF8B5CF6),
                               padding: EdgeInsets.symmetric(
                                 horizontal: 20.w,
-                                vertical: 10.h,
+                                vertical: 12.h,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              elevation: 4,
-                              shadowColor: const Color(0xFF36D1DC).withOpacity(0.5),
+                              elevation: 0,
                             ),
                             child: Text(
                               'Lihat Detail',
@@ -125,34 +125,19 @@ class ProductivityCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 16.w),
-                  // Circular Progress with Glow
+                  // Circular Progress
                   Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Glow effect
-                      Container(
-                        width: 60.w,
-                        height: 60.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF36D1DC).withOpacity(0.4),
-                              blurRadius: 20,
-                              spreadRadius: 2,
-                            ),
-                          ],
-                        ),
-                      ),
                       SizedBox(
-                        width: 70.w,
-                        height: 70.w,
+                        width: 80.w,
+                        height: 80.w,
                         child: CircularProgressIndicator(
                           value: progress,
                           strokeWidth: 8,
-                          backgroundColor: Colors.white.withOpacity(0.15),
+                          backgroundColor: Colors.white.withOpacity(0.2),
                           valueColor: const AlwaysStoppedAnimation<Color>(
-                            Color(0xFF36D1DC),
+                            Colors.white,
                           ),
                           strokeCap: StrokeCap.round,
                         ),
@@ -161,7 +146,7 @@ class ProductivityCard extends StatelessWidget {
                         '${(progress * 100).toInt()}%',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 16.sp,
+                          fontSize: 18.sp,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
