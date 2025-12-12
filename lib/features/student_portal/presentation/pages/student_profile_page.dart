@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
 import '../../../nilai/presentation/bloc/nilai_bloc.dart';
@@ -209,181 +210,192 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                   
                   // Content
                   SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.all(20.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Statistics Cards
-                          Row(
+                    child: AnimationLimiter(
+                      child: Padding(
+                        padding: EdgeInsets.all(20.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: AnimationConfiguration.toStaggeredList(
+                            duration: const Duration(milliseconds: 375),
+                            childAnimationBuilder: (widget) => SlideAnimation(
+                              verticalOffset: 50.0,
+                              child: FadeInAnimation(
+                                child: widget,
+                              ),
+                            ),
                             children: [
-                              Expanded(
-                                child: _buildStatCard(
-                                  icon: Icons.school_rounded,
-                                  label: 'IPK',
-                                  value: ipk.toStringAsFixed(2),
-                                  color: const Color(0xFF10B981),
-                                  gradient: const LinearGradient(
-                                    colors: [Color(0xFF10B981), Color(0xFF059669)],
+                              // Statistics Cards
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildStatCard(
+                                      icon: Icons.school_rounded,
+                                      label: 'IPK',
+                                      value: ipk.toStringAsFixed(2),
+                                      color: const Color(0xFF10B981),
+                                      gradient: const LinearGradient(
+                                        colors: [Color(0xFF10B981), Color(0xFF059669)],
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: _buildStatCard(
+                                      icon: Icons.book_rounded,
+                                      label: 'Total SKS',
+                                      value: '$totalSks',
+                                      color: const Color(0xFFF59E0B),
+                                      gradient: const LinearGradient(
+                                        colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              
+                              SizedBox(height: 12.w),
+                              
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildStatCard(
+                                      icon: Icons.calendar_today_rounded,
+                                      label: 'Angkatan',
+                                      value: profile?.angkatan.toString() ?? '-',
+                                      color: const Color(0xFF6366F1),
+                                      gradient: const LinearGradient(
+                                        colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: _buildStatCard(
+                                      icon: Icons.verified_rounded,
+                                      label: 'Status',
+                                      value: profile?.statusMahasiswa ?? '-',
+                                      color: const Color(0xFFEC4899),
+                                      gradient: const LinearGradient(
+                                        colors: [Color(0xFFEC4899), Color(0xFFDB2777)],
+                                      ),
+                                      isSmallText: true,
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              SizedBox(height: 28.h),
+
+                              // Edit Profile Button
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: () => context.go('/student/profile/edit'),
+                                  icon: const Icon(Icons.edit_rounded),
+                                  label: const Text('Edit Profile'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF6366F1),
+                                    foregroundColor: Colors.white,
+                                    padding: EdgeInsets.symmetric(vertical: 16.h),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    elevation: 0,
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: _buildStatCard(
-                                  icon: Icons.book_rounded,
-                                  label: 'Total SKS',
-                                  value: '$totalSks',
-                                  color: const Color(0xFFF59E0B),
-                                  gradient: const LinearGradient(
-                                    colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
-                                  ),
+
+                              SizedBox(height: 28.h),
+
+                              // Personal Information
+                              _buildModernSectionHeader('Informasi Pribadi'),
+                              SizedBox(height: 12.h),
+                              _buildModernInfoCard([
+                                _buildModernInfoRow(
+                                  Icons.person_rounded,
+                                  'Nama Lengkap',
+                                  studentName,
+                                  const Color(0xFF6366F1),
                                 ),
-                              ),
+                                _buildModernInfoRow(
+                                  Icons.badge_rounded,
+                                  'NIM',
+                                  profile?.nim ?? '-',
+                                  const Color(0xFF8B5CF6),
+                                ),
+                                _buildModernInfoRow(
+                                  Icons.email_rounded,
+                                  'Email',
+                                  profile?.email ?? email,
+                                  const Color(0xFF06B6D4),
+                                ),
+                                _buildModernInfoRow(
+                                  Icons.phone_rounded,
+                                  'No. Telepon',
+                                  profile?.noTelp ?? '-',
+                                  const Color(0xFF10B981),
+                                ),
+                                _buildModernInfoRow(
+                                  Icons.location_on_rounded,
+                                  'Alamat',
+                                  profile?.alamat ?? '-',
+                                  const Color(0xFFF59E0B),
+                                  isLast: true,
+                                ),
+                              ]),
+
+                              SizedBox(height: 24.h),
+
+                              // Academic Information
+                              _buildModernSectionHeader('Informasi Akademik'),
+                              SizedBox(height: 12.h),
+                              _buildModernInfoCard([
+                                _buildModernInfoRow(
+                                  Icons.school_rounded,
+                                  'Program Studi',
+                                  profile?.namaProdi ?? '-',
+                                  const Color(0xFF6366F1),
+                                ),
+                                _buildModernInfoRow(
+                                  Icons.calendar_today_rounded,
+                                  'Angkatan',
+                                  profile?.angkatan.toString() ?? '-',
+                                  const Color(0xFF8B5CF6),
+                                ),
+                                _buildModernInfoRow(
+                                  Icons.verified_rounded,
+                                  'Status Mahasiswa',
+                                  profile?.statusMahasiswa ?? '-',
+                                  const Color(0xFFEC4899),
+                                ),
+                                _buildModernInfoRow(
+                                  Icons.analytics_rounded,
+                                  'IPK Kumulatif',
+                                  ipk.toStringAsFixed(2),
+                                  const Color(0xFF10B981),
+                                ),
+                                _buildModernInfoRow(
+                                  Icons.book_rounded,
+                                  'Total SKS Lulus',
+                                  '$totalSks SKS',
+                                  const Color(0xFFF59E0B),
+                                ),
+                                _buildModernInfoRow(
+                                  Icons.person_add_rounded,
+                                  'Dosen Pembimbing Akademik',
+                                  profile?.namaDosenPa ?? '-',
+                                  const Color(0xFF06B6D4),
+                                  isLast: true,
+                                ),
+                              ]),
+
+                              SizedBox(height: 40.h),
+
+                              // Add extra padding at bottom for floating navbar
+                              SizedBox(height: 100.h),
                             ],
                           ),
-                          
-                          SizedBox(height: 12.w),
-                          
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildStatCard(
-                                  icon: Icons.calendar_today_rounded,
-                                  label: 'Angkatan',
-                                  value: profile?.angkatan.toString() ?? '-',
-                                  color: const Color(0xFF6366F1),
-                                  gradient: const LinearGradient(
-                                    colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: _buildStatCard(
-                                  icon: Icons.verified_rounded,
-                                  label: 'Status',
-                                  value: profile?.statusMahasiswa ?? '-',
-                                  color: const Color(0xFFEC4899),
-                                  gradient: const LinearGradient(
-                                    colors: [Color(0xFFEC4899), Color(0xFFDB2777)],
-                                  ),
-                                  isSmallText: true,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          SizedBox(height: 28.h),
-
-                          // Edit Profile Button
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => context.go('/student/profile/edit'),
-                              icon: const Icon(Icons.edit_rounded),
-                              label: const Text('Edit Profile'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF6366F1),
-                                foregroundColor: Colors.white,
-                                padding: EdgeInsets.symmetric(vertical: 16.h),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                elevation: 0,
-                              ),
-                            ),
-                          ),
-
-                          SizedBox(height: 28.h),
-
-                          // Personal Information
-                          _buildModernSectionHeader('Informasi Pribadi'),
-                          SizedBox(height: 12.h),
-                          _buildModernInfoCard([
-                            _buildModernInfoRow(
-                              Icons.person_rounded,
-                              'Nama Lengkap',
-                              studentName,
-                              const Color(0xFF6366F1),
-                            ),
-                            _buildModernInfoRow(
-                              Icons.badge_rounded,
-                              'NIM',
-                              profile?.nim ?? '-',
-                              const Color(0xFF8B5CF6),
-                            ),
-                            _buildModernInfoRow(
-                              Icons.email_rounded,
-                              'Email',
-                              profile?.email ?? email,
-                              const Color(0xFF06B6D4),
-                            ),
-                            _buildModernInfoRow(
-                              Icons.phone_rounded,
-                              'No. Telepon',
-                              profile?.noTelp ?? '-',
-                              const Color(0xFF10B981),
-                            ),
-                            _buildModernInfoRow(
-                              Icons.location_on_rounded,
-                              'Alamat',
-                              profile?.alamat ?? '-',
-                              const Color(0xFFF59E0B),
-                              isLast: true,
-                            ),
-                          ]),
-
-                          SizedBox(height: 24.h),
-
-                          // Academic Information
-                          _buildModernSectionHeader('Informasi Akademik'),
-                          SizedBox(height: 12.h),
-                          _buildModernInfoCard([
-                            _buildModernInfoRow(
-                              Icons.school_rounded,
-                              'Program Studi',
-                              profile?.namaProdi ?? '-',
-                              const Color(0xFF6366F1),
-                            ),
-                            _buildModernInfoRow(
-                              Icons.calendar_today_rounded,
-                              'Angkatan',
-                              profile?.angkatan.toString() ?? '-',
-                              const Color(0xFF8B5CF6),
-                            ),
-                            _buildModernInfoRow(
-                              Icons.verified_rounded,
-                              'Status Mahasiswa',
-                              profile?.statusMahasiswa ?? '-',
-                              const Color(0xFFEC4899),
-                            ),
-                            _buildModernInfoRow(
-                              Icons.analytics_rounded,
-                              'IPK Kumulatif',
-                              ipk.toStringAsFixed(2),
-                              const Color(0xFF10B981),
-                            ),
-                            _buildModernInfoRow(
-                              Icons.book_rounded,
-                              'Total SKS Lulus',
-                              '$totalSks SKS',
-                              const Color(0xFFF59E0B),
-                            ),
-                            _buildModernInfoRow(
-                              Icons.person_add_rounded,
-                              'Dosen Pembimbing Akademik',
-                              profile?.namaDosenPa ?? '-',
-                              const Color(0xFF06B6D4),
-                              isLast: true,
-                            ),
-                          ]),
-
-                          SizedBox(height: 40.h),
-
-                          // Add extra padding at bottom for floating navbar
-                          SizedBox(height: 100.h),
-                        ],
+                        ),
                       ),
                     ),
                   ),

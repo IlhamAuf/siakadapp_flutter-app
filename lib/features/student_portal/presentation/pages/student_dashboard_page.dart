@@ -12,11 +12,10 @@ import '../../../nilai/presentation/bloc/nilai_event.dart';
 import '../../../nilai/presentation/bloc/nilai_state.dart';
 import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../widgets/account_summary_card.dart';
-import '../widgets/productivity_card.dart';
 
 import '../widgets/quick_action_card.dart';
 import '../widgets/modern_menu_card.dart';
-import '../widgets/nearest_schedule_card.dart';
+import '../widgets/combined_dashboard_card.dart';
 
 class StudentDashboardPage extends StatefulWidget {
   const StudentDashboardPage({super.key});
@@ -231,39 +230,25 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
 
                         SizedBox(height: 20.h),
 
-                        // Nearest Schedule Card
+                        // Combined Dashboard Card (Schedule + Productivity)
                         AnimationConfiguration.synchronized(
                           duration: const Duration(milliseconds: 375),
                           child: SlideAnimation(
                             verticalOffset: 50.0,
                             child: FadeInAnimation(
-                              child: NearestScheduleCard(
+                              child: CombinedDashboardCard(
                                 jadwalList: jadwalState.jadwalList,
-                                onTap: () => context.go('/student/jadwal'),
+                                productivityTitle: totalCourses > 0 
+                                    ? '$gradedCourses dari $totalCourses mata kuliah sudah dinilai'
+                                    : 'Belum ada data nilai semester ini',
+                                productivitySubtitle: 'Progres akademik semester ini',
+                                progress: academicProgress,
+                                onViewTask: () => context.go('/student/nilai'),
+                                onScheduleTap: () => context.go('/student/jadwal'),
                               ),
                             ),
                           ),
                         ),
-
-                  SizedBox(height: 20.h),
-
-                  // Productivity Card with Animation
-                  AnimationConfiguration.synchronized(
-                    duration: const Duration(milliseconds: 375),
-                    child: SlideAnimation(
-                      verticalOffset: 50.0,
-                      child: FadeInAnimation(
-                        child: ProductivityCard(
-                          title: totalCourses > 0 
-                              ? '$gradedCourses dari $totalCourses mata kuliah sudah dinilai'
-                              : 'Belum ada data nilai semester ini',
-                          subtitle: 'Progres akademik semester ini',
-                          progress: academicProgress,
-                          onViewTask: () => context.go('/student/nilai'),
-                        ),
-                      ),
-                    ),
-                  ),
 
                   SizedBox(height: 20.h),
 
