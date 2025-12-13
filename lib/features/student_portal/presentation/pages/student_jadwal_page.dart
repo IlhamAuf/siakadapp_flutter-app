@@ -26,10 +26,11 @@ class _StudentJadwalPageState extends State<StudentJadwalPage> {
   static const int _initialIndex = _infiniteCount ~/ 2;
   
   // Cached DateFormats for performance
+  // Using 'id_ID' for Indonesian locale and 24-hour format (HH:mm)
   static final DateFormat _monthYearFormat = DateFormat('MMMM yyyy', 'id_ID');
   static final DateFormat _dayNameFormat = DateFormat('E', 'id_ID');
-  static final DateFormat _hourFormat = DateFormat('HH');
-  static final DateFormat _timeRangeFormat = DateFormat('hh:mm a');
+  static final DateFormat _hourFormat = DateFormat('HH', 'id_ID');
+  static final DateFormat _timeRangeFormat = DateFormat('HH:mm', 'id_ID'); 
 
   @override
   void initState() {
@@ -309,6 +310,7 @@ class _StudentJadwalPageState extends State<StudentJadwalPage> {
                         index: index,
                         hourFormat: _hourFormat,
                         timeRangeFormat: _timeRangeFormat,
+                        selectedDate: _selectedDate,
                       );
                     },
                   );
@@ -383,6 +385,7 @@ class _TimelineRow extends StatelessWidget {
   final int index;
   final DateFormat hourFormat;
   final DateFormat timeRangeFormat;
+  final DateTime selectedDate;
 
   const _TimelineRow({
     required this.jadwal,
@@ -390,6 +393,7 @@ class _TimelineRow extends StatelessWidget {
     required this.index,
     required this.hourFormat,
     required this.timeRangeFormat,
+    required this.selectedDate,
   });
 
   String _formatHour(String isoTimestamp) {
@@ -454,6 +458,7 @@ class _TimelineRow extends StatelessWidget {
                   jadwal: jadwal, 
                   index: index,
                   timeRangeFormat: timeRangeFormat,
+                  selectedDate: selectedDate,
                 ),
               ),
             ),
@@ -464,36 +469,52 @@ class _TimelineRow extends StatelessWidget {
   }
 }
 
+enum ScheduleStatus { ongoing, upcoming, finished }
+
 class _TimelineCard extends StatelessWidget {
   final JadwalModel jadwal;
   final int index;
   final DateFormat timeRangeFormat;
+  final DateTime selectedDate;
 
   const _TimelineCard({
     required this.jadwal, 
     required this.index,
     required this.timeRangeFormat,
+    required this.selectedDate,
   });
 
-  bool _isOngoing() {
-    final now = TimeOfDay.now();
-    try {
-      final start = _parseTime(jadwal.jamMulai);
-      final end = _parseTime(jadwal.jamSelesai);
-      
-      final nowMinutes = now.hour * 60 + now.minute;
-      final startMinutes = start.hour * 60 + start.minute;
-      final endMinutes = end.hour * 60 + end.minute;
-      
-      return nowMinutes >= startMinutes && nowMinutes <= endMinutes;
-    } catch (e) {
-      return false;
+  ScheduleStatus _getStatus() {
+    final now = DateTime.now();
+    
+    // Check if selected date is today
+    final isToday = DateUtils.isSameDay(now, selectedDate);
+    
+    if (!isToday) {
+      // If selected date is in future -> Upcoming
+      if (selectedDate.isAfter(now)) return ScheduleStatus.upcoming;
+      // If selected date is in past -> Finished
+      return ScheduleStatus.finished;
     }
-  }
 
-  TimeOfDay _parseTime(String isoTimestamp) {
-     final dateTime = DateTime.parse(isoTimestamp);
-     return TimeOfDay.fromDateTime(dateTime);
+    // If today, check time
+    try {
+      final start = DateTime.parse(jadwal.jamMulai);
+      final end = DateTime.parse(jadwal.jamSelesai);
+      
+      final startTime = DateTime(now.year, now.month, now.day, start.hour, start.minute);
+      final endTime = DateTime(now.year, now.month, now.day, end.hour, end.minute);
+      
+      if (now.isAfter(startTime) && now.isBefore(endTime)) {
+        return ScheduleStatus.ongoing;
+      } else if (now.isBefore(startTime)) {
+        return ScheduleStatus.upcoming;
+      } else {
+        return ScheduleStatus.finished;
+      }
+    } catch (e) {
+      return ScheduleStatus.finished;
+    }
   }
 
   String _formatTimeRange(String startIso, String endIso) {
@@ -519,149 +540,264 @@ class _TimelineCard extends StatelessWidget {
     return colors[index % colors.length];
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final isOngoing = _isOngoing();
-    final stripColor = _getStripColor(index);
+  void _showDetailDialog(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: EdgeInsets.fromLTRB(
+          24.w, 
+          24.w, 
+          24.w, 
+          24.w + 80.h + MediaQuery.of(context).viewInsets.bottom // Added padding for nav bar
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            SizedBox(height: 24.h),
+            Text(
+              'Detail Jadwal',
+              style: TextStyle(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.bold,
+                color: const Color(0xFF1F2937),
+              ),
+            ),
+            SizedBox(height: 24.h),
+            _buildDetailItem('Mata Kuliah', jadwal.mataKuliah),
+            _buildDetailItem('Kode MK', jadwal.kodeMk),
+            _buildDetailItem('SKS', '${jadwal.sks} SKS'),
+            _buildDetailItem('Kelas', jadwal.namaKelas),
+            _buildDetailItem('Waktu', _formatTimeRange(jadwal.jamMulai, jadwal.jamSelesai)),
+            _buildDetailItem('Ruangan', jadwal.ruangan),
+            _buildDetailItem('Dosen', jadwal.dosen),
+            SizedBox(height: 24.h),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF6B6BE7),
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text('Tutup'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
+  Widget _buildDetailItem(String label, String value) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 16.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100.w,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: const Color(0xFF6B7280),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF1F2937),
+              ),
+            ),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              // Colored Strip
-              Container(
-                width: 6.w,
-                color: stripColor,
-              ),
-              
-              // Content
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.all(16.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Header: Title + Join Button
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  jadwal.mataKuliah,
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF1F2937),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final status = _getStatus();
+    final stripColor = _getStripColor(index);
+
+    return GestureDetector(
+      onTap: () => _showDetailDialog(context),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 15,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                // Colored Strip
+                Container(
+                  width: 6.w,
+                  color: stripColor,
+                ),
+                
+                // Content
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.all(16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Header: Title + Status/Join
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    jadwal.mataKuliah,
+                                    style: TextStyle(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: const Color(0xFF1F2937),
+                                    ),
                                   ),
-                                ),
-                                if (isOngoing)
-                                  Container(
-                                    margin: EdgeInsets.only(top: 6.h),
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
-                                      vertical: 4.h,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFD1FAE5), // Light Green
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Text(
-                                      'On Going',
-                                      style: TextStyle(
-                                        fontSize: 11.sp,
-                                        fontWeight: FontWeight.bold,
-                                        color: const Color(0xFF10B981), // Green
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          if (isOngoing)
-                            ElevatedButton(
-                              onPressed: () {
-                                 // Action for Join
-                                 if (jadwal.krsId != 0) {
-                                    context.push('/student/absensi/detail/${jadwal.krsId}', extra: jadwal);
-                                 }
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFFF7D54), // Orange
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 0),
-                                minimumSize: Size(0, 36.h),
+                                  SizedBox(height: 6.h),
+                                  // Status Badge
+                                  if (status == ScheduleStatus.ongoing)
+                                    _buildStatusBadge('Sedang Berlangsung', const Color(0xFFD1FAE5), const Color(0xFF10B981))
+                                  else if (status == ScheduleStatus.upcoming)
+                                    _buildStatusBadge('Akan Datang', const Color(0xFFDBEAFE), const Color(0xFF3B82F6))
+                                  else
+                                    _buildStatusBadge('Selesai', const Color(0xFFF3F4F6), const Color(0xFF9CA3AF)),
+                                ],
                               ),
-                              child: const Text('Join'),
                             ),
-                        ],
-                      ),
-                      
-                      SizedBox(height: 16.h),
-                      
-                      // Time Range
-                      Text(
-                        _formatTimeRange(jadwal.jamMulai, jadwal.jamSelesai),
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          color: const Color(0xFF9CA3AF),
+                            if (status == ScheduleStatus.ongoing)
+                              ElevatedButton(
+                                onPressed: () {
+                                   if (jadwal.krsId != 0) {
+                                      context.push('/student/absensi/detail/${jadwal.krsId}', extra: jadwal);
+                                   }
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFFFF7D54), // Orange
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 0),
+                                  minimumSize: Size(0, 36.h),
+                                ),
+                                child: const Text('Join'),
+                              ),
+                          ],
                         ),
-                      ),
-                      
-                      SizedBox(height: 12.h),
-                      
-                      // Footer: Location & Members (Dosen)
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            size: 18.sp,
+                        
+                        SizedBox(height: 16.h),
+                        
+                        // Time Range
+                        Text(
+                          _formatTimeRange(jadwal.jamMulai, jadwal.jamSelesai),
+                          style: TextStyle(
+                            fontSize: 13.sp,
                             color: const Color(0xFF9CA3AF),
                           ),
-                          SizedBox(width: 4.w),
-                          Text(
-                            jadwal.ruangan,
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              color: const Color(0xFF6B7280),
-                              fontWeight: FontWeight.w500,
+                        ),
+                        
+                        SizedBox(height: 12.h),
+                        
+                        // Footer: Location & Members (Dosen)
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 18.sp,
+                              color: const Color(0xFF9CA3AF),
                             ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            'Dosen: ${jadwal.dosen.split(',')[0]}', // Shorten name
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: const Color(0xFF6B7280),
+                            SizedBox(width: 4.w),
+                            Text(
+                              jadwal.ruangan,
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                color: const Color(0xFF6B7280),
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                            const Spacer(),
+                            Expanded(
+                              child: Text(
+                                'Dosen: ${jadwal.dosen.split(',')[0]}', // Shorten name
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: const Color(0xFF6B7280),
+                                ),
+                                textAlign: TextAlign.end,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(String text, Color bgColor, Color textColor) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: 10.w,
+        vertical: 4.h,
+      ),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11.sp,
+          fontWeight: FontWeight.bold,
+          color: textColor,
         ),
       ),
     );
