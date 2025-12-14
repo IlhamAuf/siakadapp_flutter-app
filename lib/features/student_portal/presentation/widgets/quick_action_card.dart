@@ -64,7 +64,7 @@ class QuickActionCard extends StatelessWidget {
                 child: Icon(
                   icon,
                   color: Colors.white,
-                  size: 24.sp,
+                  size: 20.sp,
                 ),
               ),
               SizedBox(height: 8.h),
@@ -72,7 +72,7 @@ class QuickActionCard extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: const Color(0xFF1F2937),
-                  fontSize: 11.sp,
+                  fontSize: 10.sp,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,

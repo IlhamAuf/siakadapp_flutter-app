@@ -100,7 +100,7 @@ class CombinedDashboardCard extends StatelessWidget {
                                       child: Icon(
                                         Icons.access_time_filled,
                                         color: Colors.white,
-                                        size: 20.sp,
+                                        size: 18.sp,
                                       ),
                                     ),
                                     SizedBox(width: 12.w),
@@ -111,7 +111,7 @@ class CombinedDashboardCard extends StatelessWidget {
                                           Text(
                                             'Jadwal Terdekat',
                                             style: TextStyle(
-                                              fontSize: 14.sp,
+                                              fontSize: 12.sp,
                                               color: Colors.white.withOpacity(0.9),
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -121,7 +121,7 @@ class CombinedDashboardCard extends StatelessWidget {
                                           Text(
                                             _formatJadwalTime(nearestJadwal),
                                             style: TextStyle(
-                                              fontSize: 16.sp,
+                                              fontSize: 14.sp,
                                               color: Colors.white,
                                               fontWeight: FontWeight.bold,
                                             ),
@@ -155,7 +155,7 @@ class CombinedDashboardCard extends StatelessWidget {
                           Text(
                             nearestJadwal.mataKuliah,
                             style: TextStyle(
-                              fontSize: 18.sp,
+                              fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
                             ),
@@ -174,7 +174,7 @@ class CombinedDashboardCard extends StatelessWidget {
                               Text(
                                 nearestJadwal.ruangan,
                                 style: TextStyle(
-                                  fontSize: 14.sp,
+                                  fontSize: 12.sp,
                                   color: Colors.white.withOpacity(0.9),
                                 ),
                               ),
@@ -189,7 +189,7 @@ class CombinedDashboardCard extends StatelessWidget {
                                 child: Text(
                                   nearestJadwal.dosen,
                                   style: TextStyle(
-                                    fontSize: 14.sp,
+                                    fontSize: 12.sp,
                                     color: Colors.white.withOpacity(0.9),
                                   ),
                                   maxLines: 1,
@@ -218,7 +218,7 @@ class CombinedDashboardCard extends StatelessWidget {
                               productivitySubtitle,
                               style: TextStyle(
                                 color: Colors.white.withOpacity(0.9),
-                                fontSize: 13.sp,
+                                fontSize: 11.sp,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -227,7 +227,7 @@ class CombinedDashboardCard extends StatelessWidget {
                               productivityTitle,
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 16.sp,
+                                fontSize: 14.sp,
                                 fontWeight: FontWeight.bold,
                                 height: 1.3,
                               ),
@@ -283,7 +283,7 @@ class CombinedDashboardCard extends StatelessWidget {
                             '${(progress * 100).toInt()}%',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 18.sp,
+                              fontSize: 14.sp,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

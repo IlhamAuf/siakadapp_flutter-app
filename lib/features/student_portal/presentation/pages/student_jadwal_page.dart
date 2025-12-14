@@ -161,17 +161,17 @@ class _StudentJadwalPageState extends State<StudentJadwalPage> {
             style: TextStyle(
               color: const Color(0xFF1F2937),
               fontWeight: FontWeight.bold,
-              fontSize: 20.sp,
+              fontSize: 18.sp,
             ),
           ),
           actions: [
             IconButton(
-              icon: Icon(Icons.calendar_month_rounded, size: 24.sp, color: const Color(0xFF6B6BE7)),
+              icon: Icon(Icons.calendar_month_rounded, size: 20.sp, color: const Color(0xFF6B6BE7)),
               onPressed: () => _selectDate(context),
               tooltip: 'Pilih Tanggal',
             ),
             IconButton(
-              icon: Icon(Icons.today_rounded, size: 24.sp, color: const Color(0xFF6B6BE7)),
+              icon: Icon(Icons.today_rounded, size: 20.sp, color: const Color(0xFF6B6BE7)),
               onPressed: () {
                 final now = DateTime.now();
                 setState(() {
@@ -201,7 +201,7 @@ class _StudentJadwalPageState extends State<StudentJadwalPage> {
                         Text(
                           _monthYearFormat.format(_selectedDate),
                           style: TextStyle(
-                            fontSize: 16.sp,
+                            fontSize: 14.sp,
                             fontWeight: FontWeight.w600,
                             color: const Color(0xFF1F2937),
                           ),
@@ -349,7 +349,7 @@ class _TimelineCalendarItem extends StatelessWidget {
             Text(
               dayNameFormat.format(date),
               style: TextStyle(
-                fontSize: 13.sp,
+                fontSize: 11.sp,
                 color: const Color(0xFF9CA3AF),
                 fontWeight: FontWeight.w500,
               ),
@@ -366,7 +366,7 @@ class _TimelineCalendarItem extends StatelessWidget {
               child: Text(
                 date.day.toString(),
                 style: TextStyle(
-                  fontSize: 18.sp,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                   color: isSelected ? Colors.white : const Color(0xFF1F2937),
                 ),
@@ -421,7 +421,7 @@ class _TimelineRow extends StatelessWidget {
               child: Text(
                 hour,
                 style: TextStyle(
-                  fontSize: 16.sp,
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
                   color: const Color(0xFF9CA3AF),
                 ),
@@ -574,7 +574,7 @@ class _TimelineCard extends StatelessWidget {
             Text(
               'Detail Jadwal',
               style: TextStyle(
-                fontSize: 20.sp,
+                fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
                 color: const Color(0xFF1F2937),
               ),
@@ -620,7 +620,7 @@ class _TimelineCard extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 14.sp,
+                fontSize: 12.sp,
                 color: const Color(0xFF6B7280),
               ),
             ),
@@ -629,7 +629,7 @@ class _TimelineCard extends StatelessWidget {
             child: Text(
               value,
               style: TextStyle(
-                fontSize: 14.sp,
+                fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xFF1F2937),
               ),
@@ -688,7 +688,7 @@ class _TimelineCard extends StatelessWidget {
                                   Text(
                                     jadwal.mataKuliah,
                                     style: TextStyle(
-                                      fontSize: 16.sp,
+                                      fontSize: 14.sp,
                                       fontWeight: FontWeight.bold,
                                       color: const Color(0xFF1F2937),
                                     ),
@@ -732,7 +732,7 @@ class _TimelineCard extends StatelessWidget {
                         Text(
                           _formatTimeRange(jadwal.jamMulai, jadwal.jamSelesai),
                           style: TextStyle(
-                            fontSize: 13.sp,
+                            fontSize: 11.sp,
                             color: const Color(0xFF9CA3AF),
                           ),
                         ),
@@ -744,14 +744,14 @@ class _TimelineCard extends StatelessWidget {
                           children: [
                             Icon(
                               Icons.location_on_outlined,
-                              size: 18.sp,
+                              size: 16.sp,
                               color: const Color(0xFF9CA3AF),
                             ),
                             SizedBox(width: 4.w),
                             Text(
                               jadwal.ruangan,
                               style: TextStyle(
-                                fontSize: 13.sp,
+                                fontSize: 11.sp,
                                 color: const Color(0xFF6B7280),
                                 fontWeight: FontWeight.w500,
                               ),
@@ -761,7 +761,7 @@ class _TimelineCard extends StatelessWidget {
                               child: Text(
                                 'Dosen: ${jadwal.dosen.split(',')[0]}', // Shorten name
                                 style: TextStyle(
-                                  fontSize: 12.sp,
+                                  fontSize: 11.sp,
                                   color: const Color(0xFF6B7280),
                                 ),
                                 textAlign: TextAlign.end,
@@ -795,7 +795,7 @@ class _TimelineCard extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 11.sp,
+          fontSize: 10.sp,
           fontWeight: FontWeight.bold,
           color: textColor,
         ),

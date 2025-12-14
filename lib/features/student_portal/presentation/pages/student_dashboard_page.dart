@@ -136,7 +136,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       profile!.fotoUrl!.isEmpty)
                                       ? Icon(
                                           Icons.person,
-                                          size: 20.sp,
+                                          size: 18.sp,
                                           color: const Color(0xFF6366F1),
                                         )
                                       : null,
@@ -162,7 +162,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       child: Text(
                                         studentName,
                                         style: TextStyle(
-                                          fontSize: 16.sp,
+                                          fontSize: 14.sp,
                                           color: const Color(0xFF1E293B),
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -194,7 +194,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                               icon: Icon(
                                 Icons.notifications_outlined,
                                 color: const Color(0xFF64748B),
-                                size: 22.sp,
+                                size: 20.sp,
                               ),
                               onPressed: () {
                                 // TODO: Navigate to notifications
@@ -278,7 +278,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                             Text(
                               'Akses Cepat',
                               style: TextStyle(
-                                fontSize: 20.sp,
+                                fontSize: 18.sp,
                                 fontWeight: FontWeight.bold,
                                 color: const Color(0xFF1F2937),
                               ),
@@ -392,7 +392,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                             Text(
                               'Semua Fitur',
                               style: TextStyle(
-                                fontSize: 20.sp,
+                                fontSize: 18.sp,
                                 fontWeight: FontWeight.bold,
                                 color: const Color(0xFF1F2937),
                               ),
@@ -614,10 +614,10 @@ class _HamburgerMenuItem extends StatelessWidget {
                   child: Icon(
                     icon,
                     color: gradientColors.first,
-                    size: 24.sp,
+                    size: 20.sp,
                   ),
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: 14.w),
                 // Title and subtitle
                 Expanded(
                   child: Column(
@@ -626,16 +626,16 @@ class _HamburgerMenuItem extends StatelessWidget {
                       Text(
                         title,
                         style: TextStyle(
-                          fontSize: 16.sp,
+                          fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
                           color: const Color(0xFF1E293B),
                         ),
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: 2.h),
                       Text(
                         subtitle,
                         style: TextStyle(
-                          fontSize: 13.sp,
+                          fontSize: 12.sp,
                           color: const Color(0xFF94A3B8),
                         ),
                         maxLines: 1,
@@ -647,7 +647,7 @@ class _HamburgerMenuItem extends StatelessWidget {
                 // Arrow icon
                 Icon(
                   Icons.more_vert,
-                  size: 20.sp,
+                  size: 18.sp,
                   color: const Color(0xFF94A3B8),
                 ),
               ],

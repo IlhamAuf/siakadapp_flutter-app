@@ -33,7 +33,7 @@ class _NilaiPageContent extends StatelessWidget {
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.school_rounded, size: 20.sp),
+              Icon(Icons.school_rounded, size: 18.sp),
               SizedBox(width: 8.w),
               const Text('Nilai & Transkrip'),
             ],
@@ -66,7 +66,7 @@ class _NilaiPageContent extends StatelessWidget {
                       color: Colors.white.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.refresh, size: 20.sp),
+                    child: Icon(Icons.refresh, size: 18.sp),
                   ),
                   onPressed: state.status == NilaiStatus.loading
                       ? null
@@ -113,7 +113,7 @@ class _TranskripTab extends StatelessWidget {
                   SizedBox(height: 16.h),
                   Text(
                     'Gagal Memuat Data',
-                    style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 8.h),
                   Text(
@@ -147,7 +147,7 @@ class _TranskripTab extends StatelessWidget {
                   SizedBox(height: 16.h),
                   Text(
                     'Belum Ada Data Transkrip',
-                    style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 8.h),
                   Text(
@@ -177,7 +177,7 @@ class _TranskripTab extends StatelessWidget {
               Text(
                 'Riwayat Per Semester',
                 style: TextStyle(
-                  fontSize: 18.sp,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                   color: const Color(0xFF111827),
                 ),
@@ -224,7 +224,7 @@ class _TranskripTab extends StatelessWidget {
                   color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(Icons.school, color: Colors.white, size: 32.sp),
+                child: Icon(Icons.school, color: Colors.white, size: 28.sp),
               ),
               SizedBox(width: 16.w),
               Expanded(
@@ -235,7 +235,7 @@ class _TranskripTab extends StatelessWidget {
                       'Indeks Prestasi Kumulatif',
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.9),
-                        fontSize: 13.sp,
+                        fontSize: 12.sp,
                       ),
                     ),
                     SizedBox(height: 4.h),
@@ -243,7 +243,7 @@ class _TranskripTab extends StatelessWidget {
                       ipk.toStringAsFixed(2),
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 42.sp,
+                        fontSize: 36.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -268,7 +268,7 @@ class _TranskripTab extends StatelessWidget {
                       totalSks.toString(),
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 24.sp,
+                        fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -277,7 +277,7 @@ class _TranskripTab extends StatelessWidget {
                       'SKS Lulus',
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.8),
-                        fontSize: 11.sp,
+                        fontSize: 10.sp,
                       ),
                     ),
                   ],
@@ -293,7 +293,7 @@ class _TranskripTab extends StatelessWidget {
                       _getPredikat(ipk),
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 20.sp,
+                        fontSize: 18.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -302,7 +302,7 @@ class _TranskripTab extends StatelessWidget {
                       'Predikat',
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.8),
-                        fontSize: 11.sp,
+                        fontSize: 10.sp,
                       ),
                     ),
                   ],
@@ -344,7 +344,7 @@ class _TranskripTab extends StatelessWidget {
                 child: Text(
                   semester.tahunAkademik,
                   style: TextStyle(
-                    fontSize: 12.sp,
+                    fontSize: 11.sp,
                     fontWeight: FontWeight.w600,
                     color: const Color(0xFF6366F1),
                   ),
@@ -354,7 +354,7 @@ class _TranskripTab extends StatelessWidget {
               Text(
                 'IP: ${semester.ipSemester.toStringAsFixed(2)}',
                 style: TextStyle(
-                  fontSize: 16.sp,
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
                   color: _getGradeColor(semester.ipSemester),
                 ),
@@ -365,7 +365,7 @@ class _TranskripTab extends StatelessWidget {
           Text(
             '${semester.sks} SKS',
             style: TextStyle(
-              fontSize: 13.sp,
+              fontSize: 12.sp,
               color: const Color(0xFF6B7280),
             ),
           ),
@@ -409,7 +409,7 @@ class _PerSemesterTab extends StatelessWidget {
                   SizedBox(height: 16.h),
                   Text(
                     'Pilih Semester',
-                    style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 8.h),
                   Text(
@@ -470,7 +470,7 @@ class _PerSemesterTab extends StatelessWidget {
                       Text(
                         semester.tahunAkademik,
                         style: TextStyle(
-                          fontSize: 16.sp,
+                          fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
@@ -479,7 +479,7 @@ class _PerSemesterTab extends StatelessWidget {
                       Text(
                         '${semester.sks} SKS',
                         style: TextStyle(
-                          fontSize: 12.sp,
+                          fontSize: 11.sp,
                           color: Colors.white.withOpacity(0.9),
                         ),
                       ),
@@ -497,14 +497,14 @@ class _PerSemesterTab extends StatelessWidget {
                       Text(
                         'IP',
                         style: TextStyle(
-                          fontSize: 11.sp,
+                          fontSize: 10.sp,
                           color: Colors.white.withOpacity(0.9),
                         ),
                       ),
                       Text(
                         semester.ipSemester.toStringAsFixed(2),
                         style: TextStyle(
-                          fontSize: 24.sp,
+                          fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
@@ -547,7 +547,7 @@ class _PerSemesterTab extends StatelessWidget {
                 Text(
                   nilai.namaMk,
                   style: TextStyle(
-                    fontSize: 14.sp,
+                    fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
                     color: const Color(0xFF111827),
                   ),
@@ -558,7 +558,7 @@ class _PerSemesterTab extends StatelessWidget {
                     Text(
                       nilai.kodeMk,
                       style: TextStyle(
-                        fontSize: 11.sp,
+                        fontSize: 10.sp,
                         color: const Color(0xFF6B7280),
                       ),
                     ),
@@ -566,7 +566,7 @@ class _PerSemesterTab extends StatelessWidget {
                     Text(
                       '${nilai.sks} SKS',
                       style: TextStyle(
-                        fontSize: 11.sp,
+                        fontSize: 10.sp,
                         color: const Color(0xFF6B7280),
                       ),
                     ),
@@ -584,7 +584,7 @@ class _PerSemesterTab extends StatelessWidget {
             child: Text(
               nilai.nilaiHuruf ?? '-',
               style: TextStyle(
-                fontSize: 16.sp,
+                fontSize: 14.sp,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),
