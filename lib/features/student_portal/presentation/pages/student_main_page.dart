@@ -58,7 +58,7 @@ class _StudentMainPageState extends State<StudentMainPage> {
       body: widget.child,
       extendBody: true,
       bottomNavigationBar: Container(
-        margin: EdgeInsets.fromLTRB(24.w, 0, 24.w, 24.h),
+        margin: EdgeInsets.fromLTRB(24.w, 0, 24.w, 24),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(32),
@@ -72,7 +72,7 @@ class _StudentMainPageState extends State<StudentMainPage> {
         ),
         child: SafeArea(
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
+            padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16.w),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -97,7 +97,7 @@ class _StudentMainPageState extends State<StudentMainPage> {
       borderRadius: BorderRadius.circular(16),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8),
         decoration: isSelected
             ? BoxDecoration(
                 color: Theme.of(context).primaryColor.withOpacity(0.1),

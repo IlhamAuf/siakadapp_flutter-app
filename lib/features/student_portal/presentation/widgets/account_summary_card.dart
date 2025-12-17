@@ -60,7 +60,7 @@ class AccountSummaryCard extends StatelessWidget {
                   studentName,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 22.sp,
+                    fontSize: 18.sp,
                     fontWeight: FontWeight.bold,
                   ),
                   maxLines: 1,
@@ -70,7 +70,7 @@ class AccountSummaryCard extends StatelessWidget {
                   'NIM: $nim',
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.7),
-                    fontSize: 14.sp,
+                    fontSize: 12.sp,
                   ),
                 ),
                 
@@ -84,7 +84,7 @@ class AccountSummaryCard extends StatelessWidget {
                       '$totalSks SKS Selesai',
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.9),
-                        fontSize: 14.sp,
+                        fontSize: 12.sp,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -92,7 +92,7 @@ class AccountSummaryCard extends StatelessWidget {
                       'IPK: ${ipk.toStringAsFixed(2)}',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 14.sp,
+                        fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

@@ -205,14 +205,14 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                                   child: Icon(
                                     Icons.assignment,
                                     color: Colors.white,
-                                    size: 24.sp,
+                                    size: 20.sp,
                                   ),
                                 ),
                                 SizedBox(width: 12.w),
                                 Text(
                                   'Kartu Rencana Studi',
                                   style: TextStyle(
-                                    fontSize: 18.sp,
+                                    fontSize: 16.sp,
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -382,7 +382,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                   child: Text(
                     (krs.kelas?.mataKuliah?.namaMk ?? 'Mata Kuliah').toString(),
                     style: TextStyle(
-                      fontSize: 16.sp,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.bold,
                       color: const Color(0xFF1F2937),
                     ),
@@ -394,14 +394,14 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
             SizedBox(height: 8.h),
             Row(
               children: [
-                Icon(Icons.class_outlined, size: 16.sp, color: Colors.grey),
+                Icon(Icons.class_outlined, size: 14.sp, color: Colors.grey),
                 SizedBox(width: 4.w),
                 Text(
                   'Kelas ${(krs.kelas?.namaKelas ?? '-').toString()}',
                   style: TextStyle(fontSize: 14.sp, color: Colors.grey[600]),
                 ),
                 SizedBox(width: 16.w),
-                Icon(Icons.credit_card, size: 16.sp, color: Colors.grey),
+                Icon(Icons.credit_card, size: 14.sp, color: Colors.grey),
                 SizedBox(width: 4.w),
                 Text(
                   '${(krs.kelas?.mataKuliah?.sks ?? 0).toString()} SKS',
@@ -457,7 +457,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                 : isPending
                     ? Icons.schedule
                     : Icons.cancel,
-            size: 14.sp,
+            size: 12.sp,
             color: isApproved
                 ? const Color(0xFF10B981)
                 : isPending
@@ -472,7 +472,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                     ? 'Menunggu'
                     : 'Ditolak',
             style: TextStyle(
-              fontSize: 12.sp,
+              fontSize: 10.sp,
               fontWeight: FontWeight.w600,
               color: isApproved
                   ? const Color(0xFF10B981)
@@ -559,7 +559,7 @@ class _AddKrsFormState extends State<_AddKrsForm> {
           Text(
             'Tambah Mata Kuliah',
             style: TextStyle(
-              fontSize: 20.sp,
+              fontSize: 18.sp,
               fontWeight: FontWeight.bold,
             ),
           ),

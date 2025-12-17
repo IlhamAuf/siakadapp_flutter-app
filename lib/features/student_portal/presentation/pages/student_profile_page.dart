@@ -155,7 +155,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                         profile!.fotoUrl!.isEmpty)
                                         ? Icon(
                                             Icons.person,
-                                            size: 50.sp,
+                                            size: 40.sp,
                                             color: const Color(0xFF6366F1),
                                           )
                                         : null,
@@ -166,7 +166,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                   studentName,
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 24.sp,
+                                    fontSize: 20.sp,
                                     fontWeight: FontWeight.bold,
                                     shadows: [
                                       Shadow(
@@ -195,7 +195,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                     'NIM: ${profile?.nim ?? '-'}',
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 14.sp,
+                                      fontSize: 12.sp,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -443,7 +443,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             child: Icon(
               icon,
               color: Colors.white,
-              size: 24.sp,
+              size: 20.sp,
             ),
           ),
           SizedBox(height: 12.h),
@@ -451,7 +451,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             label,
             style: TextStyle(
               color: Colors.white.withOpacity(0.9),
-              fontSize: 12.sp,
+              fontSize: 11.sp,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -460,7 +460,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             value,
             style: TextStyle(
               color: Colors.white,
-              fontSize: isSmallText ? 16.sp : 24.sp,
+              fontSize: isSmallText ? 14.sp : 20.sp,
               fontWeight: FontWeight.bold,
             ),
             maxLines: 1,
@@ -490,7 +490,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
         Text(
           title,
           style: TextStyle(
-            fontSize: 20.sp,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
             color: const Color(0xFF1F2937),
           ),
@@ -552,7 +552,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             ),
             child: Icon(
               icon,
-              size: 24.sp,
+              size: 20.sp,
               color: color,
             ),
           ),
@@ -564,7 +564,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 12.sp,
+                    fontSize: 11.sp,
                     color: const Color(0xFF6B7280),
                     fontWeight: FontWeight.w500,
                   ),
@@ -573,7 +573,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                 Text(
                   value,
                   style: TextStyle(
-                    fontSize: 15.sp,
+                    fontSize: 14.sp,
                     color: const Color(0xFF1F2937),
                     fontWeight: FontWeight.w600,
                   ),
