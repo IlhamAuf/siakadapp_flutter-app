@@ -3,17 +3,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
+import 'package:get_it/get_it.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../mahasiswa/presentation/bloc/mahasiswa_bloc.dart';
 import '../../../nilai/presentation/bloc/nilai_bloc.dart';
 import '../../../nilai/presentation/bloc/nilai_event.dart';
 import '../../../nilai/presentation/bloc/nilai_state.dart';
+import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../widgets/account_summary_card.dart';
-import '../widgets/productivity_card.dart';
 
 import '../widgets/quick_action_card.dart';
 import '../widgets/modern_menu_card.dart';
+import '../widgets/combined_dashboard_card.dart';
 
 class StudentDashboardPage extends StatefulWidget {
   const StudentDashboardPage({super.key});
@@ -30,108 +32,95 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     context.read<MahasiswaBloc>().add(LoadMahasiswaProfile());
     // Fetch transkrip data for accurate IPK and SKS
     context.read<NilaiBloc>().add(LoadTranskrip());
+    // Fetch jadwal to get total enrolled courses
+    GetIt.I<JadwalBloc>().add(LoadJadwal());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FD),
-      body: BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, state) {
-          // Get student info from auth state
-          String studentName = 'Mahasiswa';
-          String nim = '-';
-          
-          if (state is AuthSuccess) {
-            studentName = state.user.namaLengkap;
-            // NIM would come from mahasiswa data, for now using email or placeholder
-            nim = '12345678'; // TODO: Fetch from mahasiswa profile
-          }
+      backgroundColor: const Color(0xFFF2F6FF), // Soft Lavender/Blue background
+      body: BlocProvider(
+        create: (context) => GetIt.I<JadwalBloc>()..add(LoadJadwal()),
+        child: BlocBuilder<AuthBloc, AuthState>(
+          builder: (context, state) {
+            // Get student info from auth state
+            String studentName = 'Mahasiswa';
+            String nim = '-';
+            
+            if (state is AuthSuccess) {
+              studentName = state.user.namaLengkap;
+              // NIM would come from mahasiswa data, for now using email or placeholder
+              nim = '12345678'; // TODO: Fetch from mahasiswa profile
+            }
 
-          return BlocBuilder<MahasiswaBloc, MahasiswaState>(
+            return BlocBuilder<MahasiswaBloc, MahasiswaState>(
             builder: (context, mahasiswaState) {
               final profile = mahasiswaState.mahasiswaProfile;
 
-              return BlocBuilder<NilaiBloc, NilaiState>(
-                builder: (context, nilaiState) {
-                  // Get IPK and SKS from transkrip data
-                  final transkrip = nilaiState.transkrip;
-                  final ipk = transkrip?.ipk ?? profile?.ipkKumulatif ?? 0.0;
-                  final totalSks = transkrip?.totalSksLulus ?? profile?.totalSksLulus ?? 0;
+              return BlocBuilder<JadwalBloc, JadwalState>(
+                builder: (context, jadwalState) {
+                  return BlocBuilder<NilaiBloc, NilaiState>(
+                    builder: (context, nilaiState) {
+                      // Get IPK and SKS from transkrip data
+                      final transkrip = nilaiState.transkrip;
+                      final ipk = transkrip?.ipk ?? profile?.ipkKumulatif ?? 0.0;
+                      final totalSks = transkrip?.totalSksLulus ?? profile?.totalSksLulus ?? 0;
 
-                  return CustomScrollView(
-                    slivers: [
-                      // Modern Gradient Header
+                      // Calculate realistic progress based on ALL enrolled courses from jadwal
+                      double academicProgress = 0.0;
+                      int gradedCourses = 0;
+                      int totalCourses = 0;
+                      
+                      // Get total courses from jadwal (KRS)
+                      if (jadwalState.jadwalList.isNotEmpty) {
+                        totalCourses = jadwalState.jadwalList.length;
+                        
+                        // Count graded courses from KHS or transkrip
+                        final khs = nilaiState.khs;
+                        if (khs != null && khs.nilaiList.isNotEmpty) {
+                          gradedCourses = khs.nilaiList.where((nilai) => 
+                            nilai.nilaiHuruf != null || nilai.nilaiAngka != null
+                          ).length;
+                        } else if (transkrip != null && transkrip.semesterList.isNotEmpty) {
+                          final latestSemester = transkrip.semesterList.first;
+                          gradedCourses = latestSemester.nilaiList.where((nilai) => 
+                            nilai.nilaiHuruf != null || nilai.nilaiAngka != null
+                          ).length;
+                        }
+                        
+                        academicProgress = totalCourses > 0 ? gradedCourses / totalCourses : 0.0;
+                      }
+
+                      return CustomScrollView(
+                        slivers: [
+                      // Clean Minimalist Header
                       SliverAppBar(
-                        expandedHeight: 120.h,
+                        expandedHeight: 100.h,
                         floating: false,
                         pinned: true,
                         automaticallyImplyLeading: false,
-                        backgroundColor: const Color(0xFF6366F1),
+                        backgroundColor: const Color(0xFFF2F6FF),
                         elevation: 0,
                         flexibleSpace: FlexibleSpaceBar(
-                          background: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              // Gradient Background
-                              Container(
-                                decoration: const BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      Color(0xFF6366F1),
-                                      Color(0xFF8B5CF6),
-                                      Color(0xFFA855F7),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              // Decorative circles
-                              Positioned(
-                                top: -80,
-                                right: -80,
-                                child: Container(
-                                  width: 200.w,
-                                  height: 200.w,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white.withOpacity(0.1),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                bottom: -50,
-                                left: -50,
-                                child: Container(
-                                  width: 150.w,
-                                  height: 150.w,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white.withOpacity(0.1),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          titlePadding: EdgeInsets.only(left: 16.w, bottom: 16.h),
+                          titlePadding: EdgeInsets.only(left: 20.w, bottom: 16.h),
                           title: Row(
                             children: [
                               // Profile Photo
                               Container(
-                                width: 48.w,
-                                height: 48.w,
+                                width: 40.w,
+                                height: 40.w,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: Colors.white,
-                                    width: 2.5,
+                                    width: 2,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
+                                      color: const Color(0xFF6366F1).withOpacity(0.2),
                                       blurRadius: 8,
-                                      offset: const Offset(0, 3),
+                                      offset: const Offset(0, 4),
                                     ),
                                   ],
                                 ),
@@ -147,7 +136,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       profile!.fotoUrl!.isEmpty)
                                       ? Icon(
                                           Icons.person,
-                                          size: 24.sp,
+                                          size: 18.sp,
                                           color: const Color(0xFF6366F1),
                                         )
                                       : null,
@@ -165,7 +154,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       'Hallo,',
                                       style: TextStyle(
                                         fontSize: 12.sp,
-                                        color: Colors.white.withOpacity(0.9),
+                                        color: const Color(0xFF64748B),
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -174,15 +163,8 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                         studentName,
                                         style: TextStyle(
                                           fontSize: 14.sp,
-                                          color: Colors.white,
+                                          color: const Color(0xFF1E293B),
                                           fontWeight: FontWeight.bold,
-                                          shadows: [
-                                            Shadow(
-                                              color: Colors.black.withOpacity(0.2),
-                                              offset: const Offset(0, 1),
-                                              blurRadius: 3,
-                                            ),
-                                          ],
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -195,39 +177,30 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                           ),
                         ),
                         actions: [
-                          IconButton(
-                            icon: Container(
-                              padding: EdgeInsets.all(8.w),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
+                          Container(
+                            margin: EdgeInsets.only(right: 16.w),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: IconButton(
+                              icon: Icon(
                                 Icons.notifications_outlined,
-                                color: Colors.white,
+                                color: const Color(0xFF64748B),
                                 size: 20.sp,
                               ),
+                              onPressed: () {
+                                // TODO: Navigate to notifications
+                              },
                             ),
-                            onPressed: () {
-                              // TODO: Navigate to notifications
-                            },
                           ),
-                          IconButton(
-                            icon: Container(
-                              padding: EdgeInsets.all(8.w),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.logout,
-                                color: Colors.white,
-                                size: 20.sp,
-                              ),
-                            ),
-                            onPressed: () => _showLogoutDialog(context),
-                          ),
-                          SizedBox(width: 8.w),
                         ],
                       ),
 
@@ -235,6 +208,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                   SliverList(
                     delegate: SliverChildListDelegate([
                       SizedBox(height: 16.h),
+
 
                         // Account Summary Card with Animation
                         AnimationConfiguration.synchronized(
@@ -254,23 +228,27 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                           ),
                         ),
 
-                  SizedBox(height: 20.h),
+                        SizedBox(height: 20.h),
 
-                  // Productivity Card with Animation
-                  AnimationConfiguration.synchronized(
-                    duration: const Duration(milliseconds: 375),
-                    child: SlideAnimation(
-                      verticalOffset: 50.0,
-                      child: FadeInAnimation(
-                        child: ProductivityCard(
-                          title: 'Semester ini berjalan lancar',
-                          subtitle: 'Bagus! Progres akademik kamu',
-                          progress: 0.80,
-                          onViewTask: () => context.go('/student/nilai'),
+                        // Combined Dashboard Card (Schedule + Productivity)
+                        AnimationConfiguration.synchronized(
+                          duration: const Duration(milliseconds: 375),
+                          child: SlideAnimation(
+                            verticalOffset: 50.0,
+                            child: FadeInAnimation(
+                              child: CombinedDashboardCard(
+                                jadwalList: jadwalState.jadwalList,
+                                productivityTitle: totalCourses > 0 
+                                    ? '$gradedCourses dari $totalCourses mata kuliah sudah dinilai'
+                                    : 'Belum ada data nilai semester ini',
+                                productivitySubtitle: 'Progres akademik semester ini',
+                                progress: academicProgress,
+                                onViewTask: () => context.go('/student/nilai'),
+                                onScheduleTap: () => context.go('/student/jadwal'),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
 
                   SizedBox(height: 20.h),
 
@@ -300,7 +278,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                             Text(
                               'Akses Cepat',
                               style: TextStyle(
-                                fontSize: 20.sp,
+                                fontSize: 18.sp,
                                 fontWeight: FontWeight.bold,
                                 color: const Color(0xFF1F2937),
                               ),
@@ -308,7 +286,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                           ],
                         ),
                         SizedBox(height: 16.h),
-                        // Quick Actions with Staggered Animation
+                        // Quick Actions with Staggered Animation - Single Row
                         Row(
                           children: [
                             Expanded(
@@ -328,7 +306,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                 ),
                               ),
                             ),
-                            SizedBox(width: 12.w),
+                            SizedBox(width: 8.w),
                             Expanded(
                               child: AnimationConfiguration.staggeredList(
                                 position: 1,
@@ -346,7 +324,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                 ),
                               ),
                             ),
-                            SizedBox(width: 12.w),
+                            SizedBox(width: 8.w),
                             Expanded(
                               child: AnimationConfiguration.staggeredList(
                                 position: 2,
@@ -364,7 +342,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                 ),
                               ),
                             ),
-                            SizedBox(width: 12.w),
+                            SizedBox(width: 8.w),
                             Expanded(
                               child: AnimationConfiguration.staggeredList(
                                 position: 3,
@@ -414,7 +392,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                             Text(
                               'Semua Fitur',
                               style: TextStyle(
-                                fontSize: 20.sp,
+                                fontSize: 18.sp,
                                 fontWeight: FontWeight.bold,
                                 color: const Color(0xFF1F2937),
                               ),
@@ -540,14 +518,17 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                   ),
                 ],
               );
+                    },
+                  );
+                },
+              );
             },
           );
         },
-      );
-    },
-  ),
-    );
-  }
+      ),
+    ),
+  );
+}
 
   void _showLogoutDialog(BuildContext context) {
     showDialog(
@@ -583,7 +564,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   }
 }
 
-// Hamburger Menu Item Widget
+// Hamburger Menu Item Widget - Clean List Style
 class _HamburgerMenuItem extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -603,17 +584,13 @@ class _HamburgerMenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.white, Colors.grey.shade50],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16.r),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF64748B).withOpacity(0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -621,37 +598,26 @@ class _HamburgerMenuItem extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(20.r),
           child: Padding(
             padding: EdgeInsets.all(16.w),
             child: Row(
               children: [
-                // Icon with gradient background
+                // Icon with subtle background
                 Container(
-                  width: 56.w,
-                  height: 56.w,
+                  width: 48.w,
+                  height: 48.w,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: gradientColors,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(14.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: gradientColors.first.withOpacity(0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    color: gradientColors.first.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Icon(
                     icon,
-                    color: Colors.white,
-                    size: 28.sp,
+                    color: gradientColors.first,
+                    size: 20.sp,
                   ),
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: 14.w),
                 // Title and subtitle
                 Expanded(
                   child: Column(
@@ -660,17 +626,17 @@ class _HamburgerMenuItem extends StatelessWidget {
                       Text(
                         title,
                         style: TextStyle(
-                          fontSize: 16.sp,
+                          fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF1E293B),
                         ),
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: 2.h),
                       Text(
                         subtitle,
                         style: TextStyle(
-                          fontSize: 13.sp,
-                          color: const Color(0xFF6B7280),
+                          fontSize: 12.sp,
+                          color: const Color(0xFF94A3B8),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -679,17 +645,10 @@ class _HamburgerMenuItem extends StatelessWidget {
                   ),
                 ),
                 // Arrow icon
-                Container(
-                  padding: EdgeInsets.all(8.w),
-                  decoration: BoxDecoration(
-                    color: gradientColors.first.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Icon(
-                    Icons.arrow_forward_ios,
-                    size: 16.sp,
-                    color: gradientColors.first,
-                  ),
+                Icon(
+                  Icons.more_vert,
+                  size: 18.sp,
+                  color: const Color(0xFF94A3B8),
                 ),
               ],
             ),

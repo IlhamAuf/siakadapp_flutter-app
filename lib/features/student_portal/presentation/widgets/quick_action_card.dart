@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Quick action card for dashboard shortcuts - Minimalist Widget Style
+/// Quick action card for dashboard shortcuts - Soft UI Style
 class QuickActionCard extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -24,41 +24,55 @@ class QuickActionCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24.r),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(24.r),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+                color: themeColor.withOpacity(0.15),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
-          padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 12.w),
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 8.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: EdgeInsets.all(8.w),
+                padding: EdgeInsets.all(10.w),
                 decoration: BoxDecoration(
-                  color: themeColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  gradient: LinearGradient(
+                    colors: [
+                      themeColor,
+                      themeColor.withOpacity(0.7),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(16.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: themeColor.withOpacity(0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: Icon(
                   icon,
-                  color: themeColor,
-                  size: 24.sp,
+                  color: Colors.white,
+                  size: 20.sp,
                 ),
               ),
               SizedBox(height: 8.h),
               Text(
                 label,
                 style: TextStyle(
-                  color: Colors.black87,
-                  fontSize: 12.sp,
+                  color: const Color(0xFF1F2937),
+                  fontSize: 10.sp,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,

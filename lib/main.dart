@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'; // Added import
 import 'core/di/injection.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
@@ -78,7 +79,7 @@ class MyApp extends StatelessWidget {
               )..add(LoadDosenList()),
             ),
             BlocProvider(
-              create: (context) => getIt<MahasiswaBloc>()..add(LoadMahasiswaList()),
+              create: (context) => getIt<MahasiswaBloc>(),
             ),
             BlocProvider(
               create: (context) => MataKuliahBloc(
@@ -115,6 +116,15 @@ class MyApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
             routerConfig: AppRouter.router,
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [
+              Locale('id', 'ID'),
+              Locale('en', 'US'),
+            ],
           ),
         );
       },

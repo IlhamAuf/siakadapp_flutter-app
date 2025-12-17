@@ -9,7 +9,7 @@ import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../../features/krs/domain/entities/krs.dart';
 
 class StudentAbsensiDetailPage extends StatefulWidget {
-  final String krsId; // NOTE: This is actually kelasId from navigation
+  final String krsId;
   final dynamic krs; // KRS data or JadwalModel
 
   const StudentAbsensiDetailPage({

@@ -21,7 +21,7 @@ import '../../../krs/domain/entities/krs.dart';
 import '../../../../features/mahasiswa/domain/repositories/mahasiswa_repository.dart';
 
 class StudentAbsensiFormPage extends StatefulWidget {
-  final int krsId; // NOTE: This receives kelasId from Schedule Page
+  final int krsId; // NOTE: This receives krsId from Detail Page
   final dynamic krs; // Can be used to show course info
 
   const StudentAbsensiFormPage({
@@ -99,11 +99,11 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
               }
             },
             (krsList) {
-              // 3. Find KRS matching the Kelas ID (widget.krsId passed from Jadwal)
+              // 3. Find KRS matching the KRS ID (widget.krsId passed from Detail Page)
               Krs? foundKrs;
               try {
                 foundKrs = krsList.firstWhere(
-                  (k) => k.kelasId == widget.krsId,
+                  (k) => k.krsId == widget.krsId,
                 );
               } catch (e) {
                 // Not found
