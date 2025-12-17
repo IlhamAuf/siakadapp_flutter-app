@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -14,16 +15,33 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
+  late AnimationController _backgroundController;
+  late Animation<double> _backgroundAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _backgroundController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 10),
+    )..repeat(reverse: true);
+
+    _backgroundAnimation = Tween<double>(begin: 0, end: 20).animate(
+      CurvedAnimation(parent: _backgroundController, curve: Curves.easeInOut),
+    );
+  }
+
   @override
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
+    _backgroundController.dispose();
     super.dispose();
   }
 
@@ -41,17 +59,17 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthSuccess) {
-            // Navigate based on user role
             final role = state.user.role;
             if (role == 'mahasiswa') {
               context.go('/student');
             } else if (role == 'dosen') {
               context.go('/dosen');
             } else {
-              context.go('/dashboard'); // admin
+              context.go('/dashboard');
             }
           } else if (state is AuthFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -71,46 +89,66 @@ class _LoginPageState extends State<LoginPage> {
 
           return Stack(
             children: [
-              // Gradient Background
+              // Clean Gradient Background
               Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color(0xFF6366F1),
-                      Color(0xFF8B5CF6),
-                      Color(0xFFA855F7),
+                      Color(0xFFF3F4F6), // Very light grey/blue
+                      Color(0xFFE0E7FF), // Light indigo tint
                     ],
                   ),
                 ),
               ),
-              // Decorative circles
-              Positioned(
-                top: -100,
-                right: -100,
-                child: Container(
-                  width: 300.w,
-                  height: 300.w,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.1),
-                  ),
-                ),
+
+              // Animated Floating Shapes
+              AnimatedBuilder(
+                animation: _backgroundAnimation,
+                builder: (context, child) {
+                  return Stack(
+                    children: [
+                      Positioned(
+                        top: -50 + _backgroundAnimation.value,
+                        right: -50,
+                        child: Container(
+                          width: 300.w,
+                          height: 300.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [
+                                const Color(0xFF6366F1).withOpacity(0.1),
+                                const Color(0xFF8B5CF6).withOpacity(0.05),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 100 + _backgroundAnimation.value,
+                        left: -80,
+                        child: Container(
+                          width: 200.w,
+                          height: 200.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [
+                                const Color(0xFF3B82F6).withOpacity(0.1),
+                                const Color(0xFF6366F1).withOpacity(0.05),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
-              Positioned(
-                bottom: -80,
-                left: -80,
-                child: Container(
-                  width: 250.w,
-                  height: 250.w,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.1),
-                  ),
-                ),
-              ),
-              // Content
+
+              // Main Content
               SafeArea(
                 child: Center(
                   child: SingleChildScrollView(
@@ -118,21 +156,24 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Logo with gradient background
+                        // Logo Section
                         Container(
                           padding: EdgeInsets.all(20.w),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.3),
-                              width: 2,
-                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF6366F1).withOpacity(0.2),
+                                blurRadius: 20,
+                                offset: const Offset(0, 10),
+                              ),
+                            ],
                           ),
                           child: Icon(
                             Icons.school_rounded,
-                            size: 60.sp,
-                            color: Colors.white,
+                            size: 50.sp,
+                            color: const Color(0xFF6366F1),
                           ),
                         ),
                         SizedBox(height: 24.h),
@@ -140,16 +181,10 @@ class _LoginPageState extends State<LoginPage> {
                           AppStrings.appName,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 32.sp,
+                            fontSize: 28.sp,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            shadows: [
-                              Shadow(
-                                color: Colors.black.withOpacity(0.3),
-                                offset: const Offset(0, 2),
-                                blurRadius: 4,
-                              ),
-                            ],
+                            color: const Color(0xFF1F2937),
+                            letterSpacing: 0.5,
                           ),
                         ),
                         SizedBox(height: 8.h),
@@ -158,22 +193,22 @@ class _LoginPageState extends State<LoginPage> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 16.sp,
-                            color: Colors.white.withOpacity(0.9),
+                            color: const Color(0xFF6B7280),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                         SizedBox(height: 48.h),
 
-                        // Login Card with Glassmorphism
+                        // Login Form
                         Container(
-                          padding: EdgeInsets.all(24.w),
+                          padding: EdgeInsets.all(32.w),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.95),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(24),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 30,
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 40,
                                 offset: const Offset(0, 10),
                               ),
                             ],
@@ -184,18 +219,16 @@ class _LoginPageState extends State<LoginPage> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Text(
-                                  'Masuk ke Akun',
-                                  textAlign: TextAlign.center,
+                                  'Selamat Datang',
                                   style: TextStyle(
                                     fontSize: 24.sp,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF1F2937),
+                                    color: const Color(0xFF111827),
                                   ),
                                 ),
                                 SizedBox(height: 8.h),
                                 Text(
-                                  'Silakan masuk dengan akun Anda',
-                                  textAlign: TextAlign.center,
+                                  'Masuk untuk melanjutkan',
                                   style: TextStyle(
                                     fontSize: 14.sp,
                                     color: const Color(0xFF6B7280),
@@ -203,13 +236,13 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                                 SizedBox(height: 32.h),
 
-                                // Username Field
+                                // Username
                                 AppTextField(
                                   label: AppStrings.username,
-                                  hint: 'Masukkan username',
+                                  hint: 'Username',
                                   controller: _usernameController,
                                   enabled: !isLoading,
-                                  prefixIcon: const Icon(Icons.person_outline),
+                                  prefixIcon: const Icon(Icons.person_outline_rounded),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return AppStrings.errorFieldRequired;
@@ -217,21 +250,22 @@ class _LoginPageState extends State<LoginPage> {
                                     return null;
                                   },
                                 ),
-                                SizedBox(height: 16.h),
+                                SizedBox(height: 20.h),
 
-                                // Password Field
+                                // Password
                                 AppTextField(
                                   label: AppStrings.password,
-                                  hint: 'Masukkan password',
+                                  hint: 'Password',
                                   controller: _passwordController,
                                   enabled: !isLoading,
                                   obscureText: _obscurePassword,
-                                  prefixIcon: const Icon(Icons.lock_outline),
+                                  prefixIcon: const Icon(Icons.lock_outline_rounded),
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _obscurePassword
                                           ? Icons.visibility_outlined
                                           : Icons.visibility_off_outlined,
+                                      size: 20.sp,
                                     ),
                                     onPressed: () {
                                       setState(() {
@@ -257,70 +291,42 @@ class _LoginPageState extends State<LoginPage> {
                                   onPressed: isLoading ? null : _login,
                                   isLoading: isLoading,
                                 ),
-                                SizedBox(height: 24.h),
-
-                                // Divider
-                                Row(
-                                  children: [
-                                    const Expanded(child: Divider()),
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                                      child: Text(
-                                        'Belum punya akun?',
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          color: const Color(0xFF6B7280),
-                                        ),
-                                      ),
-                                    ),
-                                    const Expanded(child: Divider()),
-                                  ],
-                                ),
-                                SizedBox(height: 16.h),
-
-                                // Mahasiswa Registration Button
-                                OutlinedButton.icon(
-                                  icon: const Icon(Icons.school_outlined),
-                                  label: const Text('Daftar sebagai Mahasiswa'),
-                                  onPressed: isLoading
-                                      ? null
-                                      : () => context.go('/register/mahasiswa'),
-                                  style: OutlinedButton.styleFrom(
-                                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                                    side: const BorderSide(
-                                      color: Color(0xFF6366F1),
-                                      width: 1.5,
-                                    ),
-                                    foregroundColor: const Color(0xFF6366F1),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(height: 12.h),
-
-                                // Dosen Registration Button
-                                OutlinedButton.icon(
-                                  icon: const Icon(Icons.person_outline),
-                                  label: const Text('Daftar sebagai Dosen'),
-                                  onPressed: isLoading
-                                      ? null
-                                      : () => context.go('/register/dosen'),
-                                  style: OutlinedButton.styleFrom(
-                                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                                    side: const BorderSide(
-                                      color: Color(0xFF8B5CF6),
-                                      width: 1.5,
-                                    ),
-                                    foregroundColor: const Color(0xFF8B5CF6),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                ),
                               ],
                             ),
                           ),
+                        ),
+                        SizedBox(height: 32.h),
+
+                        // Registration Options
+                        Text(
+                          'Belum punya akun?',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            color: const Color(0xFF6B7280),
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildRegisterButton(
+                                context,
+                                'Mahasiswa',
+                                Icons.school_outlined,
+                                () => context.go('/register/mahasiswa'),
+                              ),
+                            ),
+                            SizedBox(width: 16.w),
+                            Expanded(
+                              child: _buildRegisterButton(
+                                context,
+                                'Dosen',
+                                Icons.person_outline_rounded,
+                                () => context.go('/register/dosen'),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -330,6 +336,40 @@ class _LoginPageState extends State<LoginPage> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildRegisterButton(
+    BuildContext context,
+    String label,
+    IconData icon,
+    VoidCallback onPressed,
+  ) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        padding: EdgeInsets.symmetric(vertical: 12.h),
+        side: BorderSide(color: Colors.grey.shade300),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        backgroundColor: Colors.white,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: const Color(0xFF6366F1), size: 24.sp),
+          SizedBox(height: 4.h),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF4B5563),
+            ),
+          ),
+        ],
       ),
     );
   }
