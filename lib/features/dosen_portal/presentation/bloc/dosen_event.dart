@@ -192,3 +192,22 @@ class UpdateDosenProfile extends DosenEvent {
   List<Object> get props => [email, noTelp];
 }
 
+class StartMeeting extends DosenEvent {
+  final int jadwalId;
+  final int pertemuanKe;
+
+  const StartMeeting(this.jadwalId, this.pertemuanKe);
+
+  @override
+  List<Object> get props => [jadwalId, pertemuanKe];
+}
+
+class StopMeeting extends DosenEvent {
+  final int jadwalId;
+
+  const StopMeeting(this.jadwalId);
+
+  @override
+  List<Object> get props => [jadwalId];
+}
+

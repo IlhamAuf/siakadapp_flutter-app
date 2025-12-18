@@ -118,32 +118,64 @@ class _DosenJadwalView extends StatelessWidget {
                               }
 
                               return Column(
-                                children: jadwalList.map((jadwal) => Padding(
-                                  padding: EdgeInsets.only(bottom: 4.h),
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.access_time, size: 16.sp, color: Colors.blue),
-                                      SizedBox(width: 8.w),
-                                      Expanded(
-                                        child: Text('${jadwal.hari}, ${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}'),
-                                      ),
-                                      Icon(Icons.room, size: 16.sp, color: Colors.red),
-                                      SizedBox(width: 8.w),
-                                      Expanded(child: Text(jadwal.ruangan)),
-                                      // Action buttons
-                                      IconButton(
-                                        icon: Icon(Icons.edit, size: 18.sp),
-                                        onPressed: () => _showEditJadwalDialog(context, jadwal, kelas.kelasId),
-                                        tooltip: 'Edit',
-                                      ),
-                                      IconButton(
-                                        icon: Icon(Icons.delete, size: 18.sp, color: Colors.red),
-                                        onPressed: () => _showDeleteJadwalConfirmation(context, jadwal, kelas.kelasId),
-                                        tooltip: 'Hapus',
-                                      ),
-                                    ],
-                                  ),
-                                )).toList(),
+                                children: jadwalList.map((jadwal) {
+                                  final activePertemuan = state.activeMeetings[jadwal.jadwalId];
+                                  final isMeetingActive = activePertemuan != null;
+
+                                  return Padding(
+                                    padding: EdgeInsets.only(bottom: 4.h),
+                                    child: Column(
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Icon(Icons.access_time, size: 16.sp, color: Colors.blue),
+                                            SizedBox(width: 8.w),
+                                            Expanded(
+                                              child: Text('${jadwal.hari}, ${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}'),
+                                            ),
+                                            Icon(Icons.room, size: 16.sp, color: Colors.red),
+                                            SizedBox(width: 8.w),
+                                            Expanded(child: Text(jadwal.ruangan)),
+                                            // Action buttons
+                                            IconButton(
+                                              icon: Icon(Icons.edit, size: 18.sp),
+                                              onPressed: () => _showEditJadwalDialog(context, jadwal, kelas.kelasId),
+                                              tooltip: 'Edit',
+                                            ),
+                                            IconButton(
+                                              icon: Icon(Icons.delete, size: 18.sp, color: Colors.red),
+                                              onPressed: () => _showDeleteJadwalConfirmation(context, jadwal, kelas.kelasId),
+                                              tooltip: 'Hapus',
+                                            ),
+                                          ],
+                                        ),
+                                        // Meeting Control
+                                        Container(
+                                          width: double.infinity,
+                                          margin: EdgeInsets.only(bottom: 8.h),
+                                          child: isMeetingActive
+                                              ? ElevatedButton.icon(
+                                                  onPressed: () {
+                                                    context.read<DosenPortalBloc>().add(StopMeeting(jadwal.jadwalId));
+                                                  },
+                                                  icon: const Icon(Icons.stop_circle_outlined, color: Colors.white),
+                                                  label: Text('Stop Pertemuan Ke-$activePertemuan'),
+                                                  style: ElevatedButton.styleFrom(
+                                                    backgroundColor: Colors.red,
+                                                    foregroundColor: Colors.white,
+                                                  ),
+                                                )
+                                              : OutlinedButton.icon(
+                                                  onPressed: () => _showStartMeetingDialog(context, jadwal),
+                                                  icon: const Icon(Icons.play_circle_outline),
+                                                  label: const Text('Mulai Pertemuan'),
+                                                ),
+                                        ),
+                                        const Divider(),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
                               );
                             },
                           ),
@@ -330,6 +362,47 @@ class _DosenJadwalView extends StatelessWidget {
               Navigator.pop(dialogContext);
             },
             child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showStartMeetingDialog(BuildContext context, dynamic jadwal) {
+    final pertemuanController = TextEditingController(text: '1');
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Mulai Pertemuan'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Masukkan pertemuan ke berapa ini:'),
+            SizedBox(height: 16.h),
+            TextField(
+              controller: pertemuanController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Pertemuan Ke',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final pertemuan = int.tryParse(pertemuanController.text);
+              if (pertemuan != null && pertemuan > 0) {
+                context.read<DosenPortalBloc>().add(StartMeeting(jadwal.jadwalId, pertemuan));
+                Navigator.pop(dialogContext);
+              }
+            },
+            child: const Text('Mulai'),
           ),
         ],
       ),

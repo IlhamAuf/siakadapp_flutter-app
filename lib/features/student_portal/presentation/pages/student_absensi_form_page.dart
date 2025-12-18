@@ -19,6 +19,8 @@ import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../krs/domain/repositories/krs_repository.dart';
 import '../../../krs/domain/entities/krs.dart';
 import '../../../../features/mahasiswa/domain/repositories/mahasiswa_repository.dart';
+import '../../../jadwal/domain/repositories/jadwal_repository.dart';
+import '../../../absensi/data/datasources/meeting_service.dart';
 
 class StudentAbsensiFormPage extends StatefulWidget {
   final int krsId; // NOTE: This receives krsId from Detail Page
@@ -53,6 +55,11 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
   bool _isLoadingKrs = true;
   int? _resolvedKrsId; // The real KRS ID to use for submission
   String? _krsError;
+  
+  // Meeting State
+  bool _isMeetingActive = false;
+  int? _activePertemuanKe;
+  String? _meetingError;
 
   @override
   void initState() {
@@ -115,6 +122,8 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                   _isLoadingKrs = false;
                   if (foundKrs != null) {
                     _resolvedKrsId = foundKrs!.krsId;
+                    // Check active meeting after resolving KRS
+                    _checkActiveMeeting(foundKrs.kelasId);
                   } else {
                     _krsError = 'Anda belum mengambil KRS untuk mata kuliah ini.';
                   }
@@ -129,6 +138,61 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
         setState(() {
           _isLoadingKrs = false;
           _krsError = 'Terjadi kesalahan: $e';
+        });
+      }
+    }
+  }
+
+  Future<void> _checkActiveMeeting(int kelasId) async {
+    try {
+      final jadwalRepo = GetIt.I<JadwalRepository>();
+      final meetingService = GetIt.I<MeetingService>();
+
+      // 1. Get all student schedules
+      final result = await jadwalRepo.getMyJadwal();
+      
+      result.fold(
+        (failure) {
+          if (mounted) {
+            setState(() {
+              _meetingError = 'Gagal memuat jadwal: ${failure.message}';
+            });
+          }
+        },
+        (jadwalList) {
+          // 2. Filter for this class
+          final classSchedules = jadwalList.where((j) => j.kelasId == kelasId).toList();
+          
+          // 3. Check if any schedule has an active meeting
+          int? activePertemuan;
+          bool isActive = false;
+
+          for (final jadwal in classSchedules) {
+            final pertemuan = meetingService.getActiveMeeting(jadwal.jadwalId);
+            if (pertemuan != null) {
+              activePertemuan = pertemuan;
+              isActive = true;
+              break; 
+            }
+          }
+
+          if (mounted) {
+            setState(() {
+              _isMeetingActive = isActive;
+              _activePertemuanKe = activePertemuan;
+              if (isActive && activePertemuan != null) {
+                _pertemuanKeController.text = activePertemuan.toString();
+              } else {
+                _meetingError = 'Tidak ada pertemuan yang sedang berlangsung untuk mata kuliah ini.';
+              }
+            });
+          }
+        },
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _meetingError = 'Terjadi kesalahan saat mengecek pertemuan: $e';
         });
       }
     }
@@ -243,6 +307,35 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                   ),
                 ),
               )
+            : _meetingError != null && !_isMeetingActive
+              ? Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.event_busy, size: 48, color: Colors.orange),
+                        SizedBox(height: 16),
+                        Text(
+                          _meetingError!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+                        ),
+                        SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: () {
+                             setState(() {
+                               _isLoadingKrs = true;
+                               _meetingError = null;
+                             });
+                             _resolveKrsId();
+                          }, 
+                          child: const Text("Refresh")
+                        )
+                      ],
+                    ),
+                  ),
+                )
             : BlocConsumer<AbsensiBloc, AbsensiState>(
           listener: (context, state) {
             if (state is AbsensiCreated) {
@@ -319,6 +412,14 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                         return null;
                       },
                     ),
+                    if (_isMeetingActive)
+                      Padding(
+                        padding: EdgeInsets.only(top: 8.h),
+                        child: Text(
+                          'Pertemuan otomatis terisi dari sesi dosen',
+                          style: TextStyle(color: Colors.green, fontSize: 12.sp),
+                        ),
+                      ),
                     SizedBox(height: 24.h),
 
                     // Foto Section

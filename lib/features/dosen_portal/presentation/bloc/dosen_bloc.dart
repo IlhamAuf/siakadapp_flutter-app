@@ -9,12 +9,14 @@ import '../../../krs/data/models/krs_model.dart';
 import '../../domain/repositories/dosen_repository.dart';
 import 'dosen_event.dart';
 import 'dosen_state.dart';
+import '../../../absensi/data/datasources/meeting_service.dart';
 
 @injectable
 class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
   final DosenRepository repository;
+  final MeetingService meetingService;
 
-  DosenPortalBloc(this.repository) : super(const DosenState()) {
+  DosenPortalBloc(this.repository, this.meetingService) : super(const DosenState()) {
     on<LoadDosenKelas>(_onLoadDosenKelas);
     on<LoadJadwalKelas>(_onLoadJadwalKelas);
     on<LoadTugasKelas>(_onLoadTugasKelas);
@@ -31,6 +33,8 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
     on<UpdateTugas>(_onUpdateTugas);
     on<DeleteTugas>(_onDeleteTugas);
     on<UpdateDosenProfile>(_onUpdateDosenProfile);
+    on<StartMeeting>(_onStartMeeting);
+    on<StopMeeting>(_onStopMeeting);
   }
 
 
@@ -278,6 +282,20 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
         add(LoadDosenProfile());
       },
     );
+  }
+
+  Future<void> _onStartMeeting(StartMeeting event, Emitter<DosenState> emit) async {
+    meetingService.startMeeting(event.jadwalId, event.pertemuanKe);
+    final newActiveMeetings = Map<int, int>.from(state.activeMeetings);
+    newActiveMeetings[event.jadwalId] = event.pertemuanKe;
+    emit(state.copyWith(activeMeetings: newActiveMeetings));
+  }
+
+  Future<void> _onStopMeeting(StopMeeting event, Emitter<DosenState> emit) async {
+    meetingService.stopMeeting(event.jadwalId);
+    final newActiveMeetings = Map<int, int>.from(state.activeMeetings);
+    newActiveMeetings.remove(event.jadwalId);
+    emit(state.copyWith(activeMeetings: newActiveMeetings));
   }
 }
 
