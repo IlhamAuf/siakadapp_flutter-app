@@ -240,11 +240,12 @@ class AppRouter {
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>;
           return StudentProfileSharePage(
-            studentName: extra['studentName'] as String,
-            nim: extra['nim'] as String,
-            ipk: extra['ipk'] as double,
-            totalSks: extra['totalSks'] as int,
-            prodi: extra['prodi'] as String,
+            studentName: (extra['studentName'] as String?) ?? 'Mahasiswa',
+            nim: (extra['nim'] as String?) ?? '-',
+            ipk: (extra['ipk'] as double?) ?? 0.0,
+            totalSks: (extra['totalSks'] as int?) ?? 0,
+            prodi: (extra['prodi'] as String?) ?? '-',
+            semester: (extra['semester'] as int?) ?? 1,
           );
         },
       ),

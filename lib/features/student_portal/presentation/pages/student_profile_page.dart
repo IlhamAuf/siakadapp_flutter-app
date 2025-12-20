@@ -83,6 +83,23 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                           child: const Icon(Icons.share_rounded, color: Colors.black87),
                         ),
                         onPressed: () {
+                          // Calculate semester
+                          int currentYear = DateTime.now().year;
+                          int currentMonth = DateTime.now().month;
+                          int angkatan = profile?.angkatan ?? currentYear;
+                          
+                          // Simple calculation: (Current Year - Angkatan) * 2
+                          // If month > 6 (July onwards), it's odd semester (Ganjil), add 1
+                          // If month <= 6, it's even semester (Genap) of previous academic year
+                          
+                          int semester = (currentYear - angkatan) * 2;
+                          if (currentMonth > 6) {
+                            semester += 1;
+                          }
+                          
+                          // Ensure semester is at least 1
+                          if (semester < 1) semester = 1;
+
                           context.push(
                             '/student/share-profile',
                             extra: {
@@ -91,6 +108,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                               'ipk': ipk,
                               'totalSks': totalSks,
                               'prodi': profile?.namaProdi ?? '-',
+                              'semester': semester,
                             },
                           );
                         },

@@ -16,6 +16,7 @@ class StudentProfileSharePage extends StatefulWidget {
   final double ipk;
   final int totalSks;
   final String prodi;
+  final int semester;
 
   const StudentProfileSharePage({
     super.key,
@@ -24,6 +25,7 @@ class StudentProfileSharePage extends StatefulWidget {
     required this.ipk,
     required this.totalSks,
     required this.prodi,
+    required this.semester,
   });
 
   @override
@@ -137,6 +139,7 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
                             ),
                           ),
                         ),
+
                         Positioned(
                           bottom: 200,
                           left: -100,
@@ -149,6 +152,31 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
                             ),
                           ),
                         ),
+                        // Additional decorative pattern
+                        Positioned(
+                          top: 400,
+                          left: 100,
+                          child: Container(
+                            width: 200,
+                            height: 200,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withOpacity(0.03),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 500,
+                          right: -50,
+                          child: Container(
+                            width: 300,
+                            height: 300,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withOpacity(0.03),
+                            ),
+                          ),
+                        ),
 
                         // Content
                         Padding(
@@ -156,7 +184,7 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              SizedBox(height: 80.h),
+                              SizedBox(height: 60.h),
                               Text(
                                 'Academic Insight',
                                 style: TextStyle(
@@ -166,7 +194,7 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              SizedBox(height: 120.h),
+                              SizedBox(height: 80.h),
                               
                               // Circular Progress Indicator (Custom Paint)
                               SizedBox(
@@ -209,7 +237,7 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
                                             borderRadius: BorderRadius.circular(50),
                                           ),
                                           child: Text(
-                                            'Sangat Memuaskan',
+                                            _getPredicate(widget.ipk),
                                             style: TextStyle(
                                               color: textColor,
                                               fontSize: 28.sp,
@@ -246,7 +274,7 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
                                 ),
                               ),
 
-                              SizedBox(height: 120.h),
+                              SizedBox(height: 80.h),
 
                               // Stats Row
                               Container(
@@ -268,11 +296,54 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
                                       height: 80.h,
                                       color: Colors.white.withOpacity(0.2),
                                     ),
-                                    _buildStatItem('Semester', 'Ganjil 2024', textColor),
+                                    _buildStatItem('Semester', '${widget.semester}', textColor),
                                   ],
                                 ),
                               ),
-                              SizedBox(height: 80.h),
+                              SizedBox(height: 60.h),
+
+                              // QR Code & Verified Badge
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.all(16.w),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Icon(
+                                      Icons.qr_code_2_rounded,
+                                      color: Colors.black,
+                                      size: 80.sp,
+                                    ),
+                                  ),
+                                  SizedBox(width: 24.w),
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green.withOpacity(0.2),
+                                      borderRadius: BorderRadius.circular(50),
+                                      border: Border.all(color: Colors.green.withOpacity(0.5)),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(Icons.verified_rounded, color: Colors.greenAccent, size: 32.sp),
+                                        SizedBox(width: 12.w),
+                                        Text(
+                                          'Verified Student',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 24.sp,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 120.h), // Add spacing for branding
                             ],
                           ),
                         ),
@@ -442,6 +513,7 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
           }
         }
       }
+
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -458,6 +530,13 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
         });
       }
     }
+  }
+
+  String _getPredicate(double ipk) {
+    if (ipk >= 3.51) return 'Sangat Memuaskan';
+    if (ipk >= 3.00) return 'Memuaskan';
+    if (ipk >= 2.50) return 'Cukup';
+    return 'Kurang';
   }
 }
 

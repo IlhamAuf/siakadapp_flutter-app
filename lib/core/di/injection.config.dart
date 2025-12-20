@@ -47,7 +47,7 @@ import 'package:siakadapp/features/berita/domain/usecases/update_berita.dart'
 import 'package:siakadapp/features/berita/presentation/bloc/berita_bloc.dart'
     as _i83;
 import 'package:siakadapp/features/dosen/data/datasources/dosen_remote_datasource.dart'
-    as _i9;
+    as _i8;
 import 'package:siakadapp/features/dosen/data/repositories/dosen_repository_impl.dart'
     as _i13;
 import 'package:siakadapp/features/dosen/domain/repositories/dosen_repository.dart'
@@ -55,7 +55,7 @@ import 'package:siakadapp/features/dosen/domain/repositories/dosen_repository.da
 import 'package:siakadapp/features/dosen/presentation/bloc/dosen_bloc.dart'
     as _i67;
 import 'package:siakadapp/features/dosen_portal/data/datasources/dosen_remote_datasource.dart'
-    as _i8;
+    as _i9;
 import 'package:siakadapp/features/dosen_portal/data/repositories/dosen_repository_impl.dart'
     as _i11;
 import 'package:siakadapp/features/dosen_portal/domain/repositories/dosen_repository.dart'
@@ -205,14 +205,14 @@ extension GetItInjectableX on _i1.GetIt {
       () => registerModule.dio(gh<_i5.DioClient>()),
       instanceName: 'dio',
     );
-    gh.factory<_i8.DosenRemoteDataSource>(
+    gh.lazySingleton<_i8.DosenRemoteDataSource>(
         () => _i8.DosenRemoteDataSource(gh<_i7.Dio>(instanceName: 'dio')));
-    gh.lazySingleton<_i9.DosenRemoteDataSource>(
+    gh.factory<_i9.DosenRemoteDataSource>(
         () => _i9.DosenRemoteDataSource(gh<_i7.Dio>(instanceName: 'dio')));
     gh.lazySingleton<_i10.DosenRepository>(
-        () => _i11.DosenRepositoryImpl(gh<_i8.DosenRemoteDataSource>()));
+        () => _i11.DosenRepositoryImpl(gh<_i9.DosenRemoteDataSource>()));
     gh.lazySingleton<_i12.DosenRepository>(() => _i13.DosenRepositoryImpl(
-        remoteDataSource: gh<_i9.DosenRemoteDataSource>()));
+        remoteDataSource: gh<_i8.DosenRemoteDataSource>()));
     gh.lazySingleton<_i14.FakultasRemoteDataSource>(
         () => _i14.FakultasRemoteDataSource(gh<_i7.Dio>(instanceName: 'dio')));
     gh.lazySingleton<_i15.FakultasRepository>(() => _i16.FakultasRepositoryImpl(
@@ -303,7 +303,7 @@ extension GetItInjectableX on _i1.GetIt {
           prodiRepository: gh<_i40.ProgramStudiRepository>(),
         ));
     gh.factory<_i68.DosenMahasiswaBloc>(
-        () => _i68.DosenMahasiswaBloc(gh<_i8.DosenRemoteDataSource>()));
+        () => _i68.DosenMahasiswaBloc(gh<_i9.DosenRemoteDataSource>()));
     gh.factory<_i69.DosenNilaiBloc>(
         () => _i69.DosenNilaiBloc(gh<_i34.NilaiRepository>()));
     gh.factory<_i70.DosenPortalBloc>(() => _i70.DosenPortalBloc(
