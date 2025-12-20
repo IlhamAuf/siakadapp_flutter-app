@@ -58,20 +58,20 @@ class _StudentMainPageState extends State<StudentMainPage> {
       backgroundColor: const Color(0xFFF5F7FA),
       body: widget.child,
       extendBody: true,
-      bottomNavigationBar: Container(
-        margin: EdgeInsets.fromLTRB(24.w, 0, 24.w, 24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(32),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: SafeArea(
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          margin: EdgeInsets.fromLTRB(24.w, 0, 24.w, 24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16.w),
             child: Row(

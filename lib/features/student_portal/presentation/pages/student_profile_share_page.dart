@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:go_router/go_router.dart';
 import 'dart:math' as math;
 import '../../../../core/utils/file_download.dart';
+import 'package:gal/gal.dart';
 
 class StudentProfileSharePage extends StatefulWidget {
   final String studentName;
@@ -490,35 +491,42 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
             );
           }
         } else {
-          // Mobile Save
-          final directory = await getApplicationDocumentsDirectory();
+          // Mobile Save to Gallery using Gal
+          // 1. Save to temp file first
+          final directory = await getTemporaryDirectory();
           final String filePath = '${directory.path}/$fileName';
           final File file = File(filePath);
-
           await file.writeAsBytes(pngBytes);
+
+          // 2. Save to Gallery
+          await Gal.putImage(filePath);
 
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Gambar berhasil disimpan di: $filePath'),
+              const SnackBar(
+                content: Text('Gambar berhasil disimpan ke Galeri!'),
                 backgroundColor: Colors.green,
-                duration: const Duration(seconds: 4),
-                action: SnackBarAction(
-                  label: 'OK',
-                  textColor: Colors.white,
-                  onPressed: () {},
-                ),
+                duration: Duration(seconds: 3),
               ),
             );
           }
         }
       }
 
+    } on GalException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal menyimpan ke galeri: ${e.type.message}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gagal menyimpan gambar: $e'),
+            content: Text('Terjadi kesalahan: $e'),
             backgroundColor: Colors.red,
           ),
         );
