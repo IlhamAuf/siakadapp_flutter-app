@@ -16,6 +16,7 @@ import '../widgets/account_summary_card.dart';
 import '../widgets/quick_action_card.dart';
 import '../widgets/modern_menu_card.dart';
 import '../widgets/combined_dashboard_card.dart';
+import '../../../../core/widgets/bubble_click_indicator.dart';
 
 class StudentDashboardPage extends StatefulWidget {
   const StudentDashboardPage({super.key});
@@ -596,61 +597,63 @@ class _HamburgerMenuItem extends StatelessWidget {
       ),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(20.r),
-          child: Padding(
-            padding: EdgeInsets.all(16.w),
-            child: Row(
-              children: [
-                // Icon with subtle background
-                Container(
-                  width: 48.w,
-                  height: 48.w,
-                  decoration: BoxDecoration(
-                    color: gradientColors.first.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12.r),
+        child: BubbleClickIndicator(
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(20.r),
+            child: Padding(
+              padding: EdgeInsets.all(16.w),
+              child: Row(
+                children: [
+                  // Icon with subtle background
+                  Container(
+                    width: 48.w,
+                    height: 48.w,
+                    decoration: BoxDecoration(
+                      color: gradientColors.first.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Icon(
+                      icon,
+                      color: gradientColors.first,
+                      size: 20.sp,
+                    ),
                   ),
-                  child: Icon(
-                    icon,
-                    color: gradientColors.first,
-                    size: 20.sp,
-                  ),
-                ),
-                SizedBox(width: 14.w),
-                // Title and subtitle
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF1E293B),
+                  SizedBox(width: 14.w),
+                  // Title and subtitle
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF1E293B),
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 2.h),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          color: const Color(0xFF94A3B8),
+                        SizedBox(height: 2.h),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: const Color(0xFF94A3B8),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                // Arrow icon
-                Icon(
-                  Icons.more_vert,
-                  size: 18.sp,
-                  color: const Color(0xFF94A3B8),
-                ),
-              ],
+                  // Arrow icon
+                  Icon(
+                    Icons.more_vert,
+                    size: 18.sp,
+                    color: const Color(0xFF94A3B8),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

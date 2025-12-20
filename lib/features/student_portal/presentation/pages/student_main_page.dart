@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/bubble_click_indicator.dart';
 
 class StudentMainPage extends StatefulWidget {
   final Widget child;
@@ -92,37 +93,39 @@ class _StudentMainPageState extends State<StudentMainPage> {
     final isSelected = currentIndex == index;
     final color = isSelected ? Theme.of(context).primaryColor : Colors.grey;
 
-    return InkWell(
-      onTap: () => _onItemTapped(index, context),
-      borderRadius: BorderRadius.circular(16),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8),
-        decoration: isSelected
-            ? BoxDecoration(
-                color: Theme.of(context).primaryColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(16),
-              )
-            : null,
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: color,
-              size: 24.sp,
-            ),
-            if (isSelected) ...[
-              SizedBox(width: 8.w),
-              Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12.sp,
-                ),
+    return BubbleClickIndicator(
+      child: InkWell(
+        onTap: () => _onItemTapped(index, context),
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8),
+          decoration: isSelected
+              ? BoxDecoration(
+                  color: Theme.of(context).primaryColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(16),
+                )
+              : null,
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                color: color,
+                size: 24.sp,
               ),
+              if (isSelected) ...[
+                SizedBox(width: 8.w),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12.sp,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

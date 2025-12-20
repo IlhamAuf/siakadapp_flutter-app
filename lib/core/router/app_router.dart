@@ -37,6 +37,7 @@ import '../../features/student_portal/presentation/pages/student_berita_page.dar
 import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
+import '../../features/student_portal/presentation/pages/student_profile_share_page.dart';
 import '../../features/student_portal/presentation/pages/student_settings_page.dart';
 import '../../features/student_portal/presentation/pages/student_main_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_main_page.dart';
@@ -233,6 +234,20 @@ class AppRouter {
           child: const StudentSettingsPage(),
         ),
       ),
+      // Share Profile route without bottom navigation
+      GoRoute(
+        path: '/student/share-profile',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return StudentProfileSharePage(
+            studentName: extra['studentName'] as String,
+            nim: extra['nim'] as String,
+            ipk: extra['ipk'] as double,
+            totalSks: extra['totalSks'] as int,
+            prodi: extra['prodi'] as String,
+          );
+        },
+      ),
       // Absensi Form route without bottom navigation
       GoRoute(
         path: '/student/absensi/detail/:krsId/form',
@@ -307,6 +322,7 @@ class AppRouter {
                     path: 'edit',
                     builder: (context, state) => const StudentProfileEditPage(),
                   ),
+
                 ],
               ),
 

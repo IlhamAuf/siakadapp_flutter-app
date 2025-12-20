@@ -73,6 +73,28 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                         ),
                         onPressed: () => context.push('/student/settings'),
                       ),
+                      IconButton(
+                        icon: Container(
+                          padding: EdgeInsets.all(8.w),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.9),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(Icons.share_rounded, color: Colors.black87),
+                        ),
+                        onPressed: () {
+                          context.push(
+                            '/student/share-profile',
+                            extra: {
+                              'studentName': studentName,
+                              'nim': profile?.nim ?? '-',
+                              'ipk': ipk,
+                              'totalSks': totalSks,
+                              'prodi': profile?.namaProdi ?? '-',
+                            },
+                          );
+                        },
+                      ),
                       SizedBox(width: 8.w),
                     ],
                     flexibleSpace: FlexibleSpaceBar(
