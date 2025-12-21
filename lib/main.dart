@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart'; // Added impo
 import 'core/di/injection.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/cubit/theme_cubit.dart';
+import 'core/theme/cubit/theme_state.dart';
 import 'features/auth/data/datasources/auth_local_datasource.dart';
 import 'features/auth/data/datasources/auth_remote_datasource.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
@@ -53,6 +55,9 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return MultiBlocProvider(
           providers: [
+            BlocProvider(
+              create: (context) => ThemeCubit(),
+            ),
             BlocProvider(
               create: (context) => AuthBloc(
                 repository: AuthRepositoryImpl(
@@ -111,20 +116,26 @@ class MyApp extends StatelessWidget {
               create: (context) => getIt<PembayaranBloc>(),
             ),
           ],
-          child: MaterialApp.router(
-            title: 'SIAKAD',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            routerConfig: AppRouter.router,
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: const [
-              Locale('id', 'ID'),
-              Locale('en', 'US'),
-            ],
+          child: BlocBuilder<ThemeCubit, ThemeState>(
+            builder: (context, themeState) {
+              return MaterialApp.router(
+                title: 'SIAKAD',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: themeState.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+                routerConfig: AppRouter.router,
+                localizationsDelegates: const [
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                supportedLocales: const [
+                  Locale('id', 'ID'),
+                  Locale('en', 'US'),
+                ],
+              );
+            },
           ),
         );
       },

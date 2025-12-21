@@ -29,7 +29,7 @@ class QuickActionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(24.r),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(24.r),
               boxShadow: [
                 BoxShadow(
@@ -73,7 +73,7 @@ class QuickActionCard extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    color: const Color(0xFF1F2937),
+                    color: Theme.of(context).textTheme.displayLarge?.color,
                     fontSize: 10.sp,
                     fontWeight: FontWeight.w600,
                   ),

@@ -25,19 +25,25 @@ class AccountSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Assuming S1 degree total SKS is around 144
     final double sksProgress = (totalSks / 144).clamp(0.0, 1.0);
+    
+    // Theme-aware gradient colors
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final List<Color> gradientColors = isDarkMode
+        ? [const Color(0xFF1E3A8A), const Color(0xFF6B21A8)] // Dark blue to dark purple
+        : [const Color(0xFF9C2CF3), const Color(0xFF3A49F9)]; // Purple to blue (light mode)
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF9C2CF3), Color(0xFF3A49F9)], // Purple to Blue gradient
+        gradient: LinearGradient(
+          colors: gradientColors,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(30.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF3A49F9).withOpacity(0.4),
+            color: gradientColors[1].withOpacity(0.4),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),

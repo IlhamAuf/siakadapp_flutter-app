@@ -40,7 +40,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F6FF), // Soft Lavender/Blue background
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: BlocProvider(
         create: (context) => GetIt.I<JadwalBloc>()..add(LoadJadwal()),
         child: BlocBuilder<AuthBloc, AuthState>(
@@ -101,7 +101,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                         floating: false,
                         pinned: true,
                         automaticallyImplyLeading: false,
-                        backgroundColor: const Color(0xFFF2F6FF),
+                        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                         elevation: 0,
                         flexibleSpace: FlexibleSpaceBar(
                           titlePadding: EdgeInsets.only(left: 20.w, bottom: 16.h),
@@ -155,7 +155,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       'Hallo,',
                                       style: TextStyle(
                                         fontSize: 12.sp,
-                                        color: const Color(0xFF64748B),
+                                        color: Theme.of(context).textTheme.bodyMedium?.color,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -164,7 +164,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                         studentName,
                                         style: TextStyle(
                                           fontSize: 14.sp,
-                                          color: const Color(0xFF1E293B),
+                                          color: Theme.of(context).textTheme.displayLarge?.color,
                                           fontWeight: FontWeight.bold,
                                         ),
                                         maxLines: 1,
@@ -181,7 +181,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                           Container(
                             margin: EdgeInsets.only(right: 16.w),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: Theme.of(context).cardColor,
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
@@ -194,7 +194,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                             child: IconButton(
                               icon: Icon(
                                 Icons.notifications_outlined,
-                                color: const Color(0xFF64748B),
+                                color: Theme.of(context).textTheme.bodyMedium?.color,
                                 size: 20.sp,
                               ),
                               onPressed: () {
@@ -281,7 +281,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                               style: TextStyle(
                                 fontSize: 18.sp,
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFF1F2937),
+                                color: Theme.of(context).textTheme.displayLarge?.color,
                               ),
                             ),
                           ],
@@ -395,7 +395,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                               style: TextStyle(
                                 fontSize: 18.sp,
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFF1F2937),
+                                color: Theme.of(context).textTheme.displayLarge?.color,
                               ),
                             ),
                           ],
@@ -585,7 +585,7 @@ class _HamburgerMenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
@@ -630,7 +630,7 @@ class _HamburgerMenuItem extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF1E293B),
+                            color: Theme.of(context).textTheme.displayLarge?.color,
                           ),
                         ),
                         SizedBox(height: 2.h),
@@ -638,7 +638,7 @@ class _HamburgerMenuItem extends StatelessWidget {
                           subtitle,
                           style: TextStyle(
                             fontSize: 12.sp,
-                            color: const Color(0xFF94A3B8),
+                            color: Theme.of(context).textTheme.bodyMedium?.color,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -650,7 +650,7 @@ class _HamburgerMenuItem extends StatelessWidget {
                   Icon(
                     Icons.more_vert,
                     size: 18.sp,
-                    color: const Color(0xFF94A3B8),
+                    color: Theme.of(context).textTheme.bodyMedium?.color,
                   ),
                 ],
               ),

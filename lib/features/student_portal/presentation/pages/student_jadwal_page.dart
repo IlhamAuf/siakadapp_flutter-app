@@ -151,15 +151,15 @@ class _StudentJadwalPageState extends State<StudentJadwalPage> {
     return BlocProvider(
       create: (context) => GetIt.I<JadwalBloc>()..add(LoadJadwal()),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           automaticallyImplyLeading: false,
           elevation: 0,
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           title: Text(
             'Jadwal Kuliah',
             style: TextStyle(
-              color: const Color(0xFF1F2937),
+              color: Theme.of(context).textTheme.displayLarge?.color,
               fontWeight: FontWeight.bold,
               fontSize: 18.sp,
             ),
@@ -188,7 +188,7 @@ class _StudentJadwalPageState extends State<StudentJadwalPage> {
           children: [
             // Calendar Strip
             Container(
-              color: Colors.white,
+              color: Theme.of(context).scaffoldBackgroundColor,
               padding: EdgeInsets.only(bottom: 16.h),
               child: Column(
                 children: [
@@ -203,7 +203,7 @@ class _StudentJadwalPageState extends State<StudentJadwalPage> {
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1F2937),
+                            color: Theme.of(context).textTheme.displayLarge?.color,
                           ),
                         ),
                       ],
@@ -350,7 +350,7 @@ class _TimelineCalendarItem extends StatelessWidget {
               dayNameFormat.format(date),
               style: TextStyle(
                 fontSize: 11.sp,
-                color: const Color(0xFF9CA3AF),
+                color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -368,7 +368,7 @@ class _TimelineCalendarItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.white : const Color(0xFF1F2937),
+                  color: isSelected ? Colors.white : Theme.of(context).textTheme.displayLarge?.color,
                 ),
               ),
             ),
@@ -423,7 +423,7 @@ class _TimelineRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF9CA3AF),
+                  color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -546,8 +546,8 @@ class _TimelineCard extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: EdgeInsets.fromLTRB(
@@ -576,17 +576,17 @@ class _TimelineCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFF1F2937),
+                color: Theme.of(context).textTheme.displayLarge?.color,
               ),
             ),
             SizedBox(height: 24.h),
-            _buildDetailItem('Mata Kuliah', jadwal.mataKuliah),
-            _buildDetailItem('Kode MK', jadwal.kodeMk),
-            _buildDetailItem('SKS', '${jadwal.sks} SKS'),
-            _buildDetailItem('Kelas', jadwal.namaKelas),
-            _buildDetailItem('Waktu', _formatTimeRange(jadwal.jamMulai, jadwal.jamSelesai)),
-            _buildDetailItem('Ruangan', jadwal.ruangan),
-            _buildDetailItem('Dosen', jadwal.dosen),
+            _buildDetailItem(context, 'Mata Kuliah', jadwal.mataKuliah),
+            _buildDetailItem(context, 'Kode MK', jadwal.kodeMk),
+            _buildDetailItem(context, 'SKS', '${jadwal.sks} SKS'),
+            _buildDetailItem(context, 'Kelas', jadwal.namaKelas),
+            _buildDetailItem(context, 'Waktu', _formatTimeRange(jadwal.jamMulai, jadwal.jamSelesai)),
+            _buildDetailItem(context, 'Ruangan', jadwal.ruangan),
+            _buildDetailItem(context, 'Dosen', jadwal.dosen),
             SizedBox(height: 24.h),
             SizedBox(
               width: double.infinity,
@@ -609,7 +609,7 @@ class _TimelineCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailItem(String label, String value) {
+  Widget _buildDetailItem(BuildContext context, String label, String value) {
     return Padding(
       padding: EdgeInsets.only(bottom: 16.h),
       child: Row(
@@ -621,7 +621,7 @@ class _TimelineCard extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 12.sp,
-                color: const Color(0xFF6B7280),
+                color: Theme.of(context).textTheme.bodyMedium?.color,
               ),
             ),
           ),
@@ -631,7 +631,7 @@ class _TimelineCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: Theme.of(context).textTheme.displayLarge?.color,
               ),
             ),
           ),
@@ -649,7 +649,7 @@ class _TimelineCard extends StatelessWidget {
       onTap: () => _showDetailDialog(context),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
@@ -690,7 +690,7 @@ class _TimelineCard extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 14.sp,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFF1F2937),
+                                      color: Theme.of(context).textTheme.displayLarge?.color,
                                     ),
                                   ),
                                   SizedBox(height: 6.h),
@@ -733,7 +733,7 @@ class _TimelineCard extends StatelessWidget {
                           _formatTimeRange(jadwal.jamMulai, jadwal.jamSelesai),
                           style: TextStyle(
                             fontSize: 11.sp,
-                            color: const Color(0xFF9CA3AF),
+                            color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6),
                           ),
                         ),
                         
@@ -745,14 +745,14 @@ class _TimelineCard extends StatelessWidget {
                             Icon(
                               Icons.location_on_outlined,
                               size: 16.sp,
-                              color: const Color(0xFF9CA3AF),
+                              color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6),
                             ),
                             SizedBox(width: 4.w),
                             Text(
                               jadwal.ruangan,
                               style: TextStyle(
                                 fontSize: 11.sp,
-                                color: const Color(0xFF6B7280),
+                                color: Theme.of(context).textTheme.bodyMedium?.color,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -762,7 +762,7 @@ class _TimelineCard extends StatelessWidget {
                                 'Dosen: ${jadwal.dosen.split(',')[0]}', // Shorten name
                                 style: TextStyle(
                                   fontSize: 11.sp,
-                                  color: const Color(0xFF6B7280),
+                                  color: Theme.of(context).textTheme.bodyMedium?.color,
                                 ),
                                 textAlign: TextAlign.end,
                                 overflow: TextOverflow.ellipsis,
