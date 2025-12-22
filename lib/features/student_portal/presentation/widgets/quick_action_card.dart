@@ -21,6 +21,8 @@ class QuickActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeColor = color ?? Theme.of(context).primaryColor;
 
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    
     return Material(
       color: Colors.transparent,
       child: BubbleClickIndicator(
@@ -29,11 +31,13 @@ class QuickActionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(24.r),
           child: Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
+              color: isDarkMode ? const Color(0xFF2B2A2A) : Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(24.r),
               boxShadow: [
                 BoxShadow(
-                  color: themeColor.withOpacity(0.15),
+                  color: isDarkMode 
+                      ? Colors.black.withOpacity(0.2)
+                      : themeColor.withOpacity(0.15),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),

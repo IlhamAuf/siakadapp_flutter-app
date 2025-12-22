@@ -57,60 +57,7 @@ class _StudentMainPageState extends State<StudentMainPage> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: Stack(
-        children: [
-          // Ambient Background Glow (Dark Mode Only)
-          if (Theme.of(context).brightness == Brightness.dark)
-            IgnorePointer(
-              child: Stack(
-                children: [
-                  // Top Right Blue Glow
-                  Positioned(
-                    top: -100,
-                    right: -100,
-                    child: Container(
-                      width: 300,
-                      height: 300,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xFF3B82F6).withOpacity(0.15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF3B82F6).withOpacity(0.15),
-                            blurRadius: 100,
-                            spreadRadius: 50,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Bottom Left Purple Glow
-                  Positioned(
-                    bottom: -100,
-                    left: -100,
-                    child: Container(
-                      width: 300,
-                      height: 300,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xFF8B5CF6).withOpacity(0.15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF8B5CF6).withOpacity(0.15),
-                            blurRadius: 100,
-                            spreadRadius: 50,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          // Main Content
-          widget.child,
-        ],
-      ),
+      body: widget.child,
       extendBody: true,
       bottomNavigationBar: Container(
         margin: EdgeInsets.fromLTRB(24.w, 0, 24.w, 24.h),

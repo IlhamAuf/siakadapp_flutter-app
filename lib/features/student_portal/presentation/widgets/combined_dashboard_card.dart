@@ -28,7 +28,7 @@ class CombinedDashboardCard extends StatelessWidget {
     // Theme-aware gradient colors
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final List<Color> gradientColors = isDarkMode
-        ? [const Color(0xFF1E3A8A), const Color(0xFF7C3AED)] // Dark blue to dark purple
+        ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)] // Slate 900 to Blue 800
         : [const Color(0xFF3B82F6), const Color(0xFFEC4899)]; // Blue to pink (light mode)
 
     return Container(

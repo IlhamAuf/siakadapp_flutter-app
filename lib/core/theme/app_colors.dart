@@ -40,7 +40,7 @@ class AppColors {
   static const Color overlay = Color(0x80000000);
 
   // Dark Mode Colors
-  static const Color darkBackground = Color(0xFF0F172A); // Slate 900
+  static const Color darkBackground = Color(0xFF171717); // RGB(23, 23, 23)
   static const Color darkSurface = Color(0xFF1E293B); // Slate 800
   static const Color darkSurfaceLight = Color(0xFF334155); // Slate 700
   

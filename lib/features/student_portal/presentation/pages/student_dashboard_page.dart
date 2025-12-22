@@ -583,13 +583,17 @@ class _HamburgerMenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: isDarkMode ? const Color(0xFF2B2A2A) : Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF64748B).withOpacity(0.08),
+            color: isDarkMode
+                ? Colors.black.withOpacity(0.2)
+                : const Color(0xFF64748B).withOpacity(0.08),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),

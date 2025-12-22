@@ -29,7 +29,7 @@ class AccountSummaryCard extends StatelessWidget {
     // Theme-aware gradient colors
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final List<Color> gradientColors = isDarkMode
-        ? [const Color(0xFF1E3A8A), const Color(0xFF6B21A8)] // Dark blue to dark purple
+        ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)] // Slate 900 to Blue 800
         : [const Color(0xFF9C2CF3), const Color(0xFF3A49F9)]; // Purple to blue (light mode)
 
     return Container(
