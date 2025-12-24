@@ -15,9 +15,17 @@ class BeritaRepositoryImpl implements BeritaRepository {
   BeritaRepositoryImpl(this.remoteDataSource);
 
   @override
-  Future<Either<Failure, List<Berita>>> getAllBerita(String? query) async {
+  Future<Either<Failure, List<Berita>>> getAllBerita({
+    int? page,
+    int? perPage,
+    String? query,
+  }) async {
     try {
-      final response = await remoteDataSource.getAllBerita(query);
+      final response = await remoteDataSource.getAllBerita(
+        page: page,
+        perPage: perPage,
+        query: query,
+      );
       if (response.data == null) {
         return const Right([]);
       }

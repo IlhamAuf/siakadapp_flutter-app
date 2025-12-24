@@ -8,12 +8,18 @@ class BeritaState extends Equatable {
   final BeritaFormStatus formStatus;
   final List<Berita> beritaList;
   final String? message;
+  final int page;
+  final bool hasReachedMax;
+  final bool isFetchingMore;
 
   const BeritaState({
     this.status = BeritaStatus.initial,
     this.formStatus = BeritaFormStatus.initial,
     this.beritaList = const [],
     this.message,
+    this.page = 1,
+    this.hasReachedMax = false,
+    this.isFetchingMore = false,
   });
 
   BeritaState copyWith({
@@ -21,15 +27,29 @@ class BeritaState extends Equatable {
     BeritaFormStatus? formStatus,
     List<Berita>? beritaList,
     String? message,
+    int? page,
+    bool? hasReachedMax,
+    bool? isFetchingMore,
   }) {
     return BeritaState(
       status: status ?? this.status,
       formStatus: formStatus ?? this.formStatus,
       beritaList: beritaList ?? this.beritaList,
       message: message,
+      page: page ?? this.page,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isFetchingMore: isFetchingMore ?? this.isFetchingMore,
     );
   }
 
   @override
-  List<Object?> get props => [status, formStatus, beritaList, message];
+  List<Object?> get props => [
+        status,
+        formStatus,
+        beritaList,
+        message,
+        page,
+        hasReachedMax,
+        isFetchingMore,
+      ];
 }

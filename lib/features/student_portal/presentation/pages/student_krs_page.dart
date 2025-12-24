@@ -30,12 +30,15 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return BlocBuilder<MahasiswaBloc, MahasiswaState>(
       builder: (context, mahasiswaState) {
         final profile = mahasiswaState.mahasiswaProfile;
         
         if (mahasiswaState.status == MahasiswaStatus.loading && profile == null) {
           return Scaffold(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -46,7 +49,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                     'Memuat data mahasiswa...',
                     style: TextStyle(
                       fontSize: 14.sp,
-                      color: const Color(0xFF6B7280),
+                      color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                     ),
                   ),
                 ],
@@ -57,6 +60,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
 
         if (profile == null) {
           return Scaffold(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: Center(
               child: Padding(
                 padding: EdgeInsets.all(24.w),
@@ -74,7 +78,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                       style: TextStyle(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF1F2937),
+                        color: isDark ? Colors.white : const Color(0xFF1F2937),
                       ),
                     ),
                     SizedBox(height: 24.h),
@@ -85,7 +89,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                       icon: const Icon(Icons.refresh),
                       label: const Text('Coba Lagi'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF6366F1),
+                        backgroundColor: isDark ? const Color(0xFF1E40AF) : const Color(0xFF6366F1),
                         foregroundColor: Colors.white,
                         padding: EdgeInsets.symmetric(
                           horizontal: 24.w,
@@ -106,12 +110,13 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
         return BlocProvider(
           create: (context) => getIt<KrsBloc>()..add(GetStudentKrsList(profile.mahasiswaId)),
           child: Scaffold(
-            backgroundColor: const Color(0xFFF8F9FD),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             floatingActionButton: FloatingActionButton.extended(
               onPressed: () => _showAddKrsDialog(context, profile.mahasiswaId),
               label: const Text('Tambah KRS'),
               icon: const Icon(Icons.add),
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: isDark ? const Color(0xFF1E40AF) : const Color(0xFF6366F1),
+              foregroundColor: Colors.white,
             ),
             body: SafeArea(
               bottom: false,
@@ -154,44 +159,18 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                           expandedHeight: 120.h,
                           floating: false,
                           pinned: true,
-                          backgroundColor: const Color(0xFF6366F1),
+                          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                           elevation: 0,
                           leading: IconButton(
-                            icon: const Icon(Icons.arrow_back, color: Colors.white),
+                            icon: Icon(
+                              Icons.arrow_back, 
+                              color: Theme.of(context).textTheme.displayLarge?.color,
+                            ),
                             onPressed: () => context.go('/student'),
                           ),
                           flexibleSpace: FlexibleSpaceBar(
-                            background: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                // Gradient Background
-                                Container(
-                                  decoration: const BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        Color(0xFF6366F1),
-                                        Color(0xFF8B5CF6),
-                                        Color(0xFFA855F7),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                // Decorative circles
-                                Positioned(
-                                  top: -80,
-                                  right: -80,
-                                  child: Container(
-                                    width: 200.w,
-                                    height: 200.w,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Colors.white.withOpacity(0.1),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            background: Container(
+                              color: Theme.of(context).scaffoldBackgroundColor,
                             ),
                             titlePadding: EdgeInsets.only(left: 16.w, bottom: 16.h),
                             title: Row(
@@ -199,12 +178,12 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                                 Container(
                                   padding: EdgeInsets.all(10.w),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.2),
+                                    color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
                                     Icons.assignment,
-                                    color: Colors.white,
+                                    color: isDark ? Colors.blue.shade300 : Colors.blue,
                                     size: 20.sp,
                                   ),
                                 ),
@@ -213,7 +192,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                                   'Kartu Rencana Studi',
                                   style: TextStyle(
                                     fontSize: 16.sp,
-                                    color: Colors.white,
+                                    color: Theme.of(context).textTheme.displayLarge?.color,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -235,7 +214,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                                     'Memuat data KRS...',
                                     style: TextStyle(
                                       fontSize: 14.sp,
-                                      color: const Color(0xFF6B7280),
+                                      color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                                     ),
                                   ),
                                 ],
@@ -261,7 +240,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                                       style: TextStyle(
                                         fontSize: 18.sp,
                                         fontWeight: FontWeight.bold,
-                                        color: const Color(0xFF1F2937),
+                                        color: isDark ? Colors.white : const Color(0xFF1F2937),
                                       ),
                                     ),
                                     SizedBox(height: 8.h),
@@ -270,7 +249,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 14.sp,
-                                        color: const Color(0xFF6B7280),
+                                        color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                                       ),
                                     ),
                                     SizedBox(height: 24.h),
@@ -281,7 +260,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                                       icon: const Icon(Icons.refresh),
                                       label: const Text('Coba Lagi'),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF6366F1),
+                                        backgroundColor: isDark ? const Color(0xFF1E40AF) : const Color(0xFF6366F1),
                                         foregroundColor: Colors.white,
                                         padding: EdgeInsets.symmetric(
                                           horizontal: 24.w,
@@ -308,7 +287,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                                     Icon(
                                       Icons.assignment_outlined,
                                       size: 80.sp,
-                                      color: const Color(0xFF9CA3AF),
+                                      color: isDark ? Colors.grey.shade600 : const Color(0xFF9CA3AF),
                                     ),
                                     SizedBox(height: 16.h),
                                     Text(
@@ -316,7 +295,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                                       style: TextStyle(
                                         fontSize: 20.sp,
                                         fontWeight: FontWeight.bold,
-                                        color: const Color(0xFF1F2937),
+                                        color: isDark ? Colors.white : const Color(0xFF1F2937),
                                       ),
                                     ),
                                     SizedBox(height: 8.h),
@@ -325,7 +304,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 14.sp,
-                                        color: const Color(0xFF6B7280),
+                                        color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                                       ),
                                     ),
                                     SizedBox(height: 100.h),
@@ -363,88 +342,112 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
   }
 
   Widget _buildKrsCard(BuildContext context, Krs krs, int mahasiswaId) {
-    return Card(
-      elevation: 0,
-      margin: EdgeInsets.only(bottom: 12.h),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade200),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2B2A2A) : Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade200,
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: isDark ? Colors.black.withOpacity(0.2) : Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: EdgeInsets.all(16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            // Optional: Show detail or delete confirmation
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    (krs.kelas?.mataKuliah?.namaMk ?? 'Mata Kuliah').toString(),
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1F2937),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        (krs.kelas?.mataKuliah?.namaMk ?? 'Mata Kuliah').toString(),
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : const Color(0xFF1F2937),
+                        ),
+                      ),
                     ),
-                  ),
+                    _buildStatusChip(context, krs),
+                  ],
                 ),
-                _buildStatusChip(krs),
+                SizedBox(height: 12.h),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.class_outlined, 
+                      size: 14.sp, 
+                      color: isDark ? const Color(0xFFCBD5E1) : Colors.grey,
+                    ),
+                    SizedBox(width: 4.w),
+                    Text(
+                      'Kelas ${(krs.kelas?.namaKelas ?? '-').toString()}',
+                      style: TextStyle(
+                        fontSize: 13.sp, 
+                        color: isDark ? const Color(0xFFCBD5E1) : Colors.grey[600],
+                      ),
+                    ),
+                    SizedBox(width: 16.w),
+                    Icon(
+                      Icons.credit_card, 
+                      size: 14.sp, 
+                      color: isDark ? const Color(0xFFCBD5E1) : Colors.grey,
+                    ),
+                    SizedBox(width: 4.w),
+                    Text(
+                      '${(krs.kelas?.mataKuliah?.sks ?? 0).toString()} SKS',
+                      style: TextStyle(
+                        fontSize: 13.sp, 
+                        color: isDark ? const Color(0xFFCBD5E1) : Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
-            SizedBox(height: 8.h),
-            Row(
-              children: [
-                Icon(Icons.class_outlined, size: 14.sp, color: Colors.grey),
-                SizedBox(width: 4.w),
-                Text(
-                  'Kelas ${(krs.kelas?.namaKelas ?? '-').toString()}',
-                  style: TextStyle(fontSize: 14.sp, color: Colors.grey[600]),
-                ),
-                SizedBox(width: 16.w),
-                Icon(Icons.credit_card, size: 14.sp, color: Colors.grey),
-                SizedBox(width: 4.w),
-                Text(
-                  '${(krs.kelas?.mataKuliah?.sks ?? 0).toString()} SKS',
-                  style: TextStyle(fontSize: 14.sp, color: Colors.grey[600]),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildStatusChip(Krs krs) {
+  Widget _buildStatusChip(BuildContext context, Krs krs) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final status = krs.statusPersetujuan?.toLowerCase() ?? '';
     final isApproved = status == 'approved' || status == 'disetujui';
     final isPending = status == 'pending' || status == 'menunggu persetujuan' || status == 'menunggu';
-    final isRejected = status == 'rejected' || status == 'ditolak';
-
-    // Default to pending if unknown, or rejected? 
-    // The previous logic defaulted to rejected if not approved or pending.
-    // Let's stick to the explicit checks for coloring, but we need to handle the text display carefully.
     
-    // If it doesn't match any, let's look at the logic used in the text:
-    // isApproved ? ... : isPending ? ... : 'Ditolak'
-    
-    // So if it's "Menunggu Persetujuan", isPending should be true.
+    final Color statusColor = isApproved
+        ? const Color(0xFF10B981)
+        : isPending
+            ? const Color(0xFFF59E0B)
+            : const Color(0xFFEF4444);
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: isApproved
-            ? const Color(0xFF10B981).withOpacity(0.1)
-            : isPending
-                ? const Color(0xFFF59E0B).withOpacity(0.1)
-                : const Color(0xFFEF4444).withOpacity(0.1),
+        color: statusColor.withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isApproved
-              ? const Color(0xFF10B981)
-              : isPending
-                  ? const Color(0xFFF59E0B)
-                  : const Color(0xFFEF4444),
+          color: statusColor.withOpacity(isDark ? 0.5 : 1),
           width: 1,
         ),
       ),
@@ -458,11 +461,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                     ? Icons.schedule
                     : Icons.cancel,
             size: 12.sp,
-            color: isApproved
-                ? const Color(0xFF10B981)
-                : isPending
-                    ? const Color(0xFFF59E0B)
-                    : const Color(0xFFEF4444),
+            color: statusColor,
           ),
           SizedBox(width: 6.w),
           Text(
@@ -474,11 +473,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
             style: TextStyle(
               fontSize: 10.sp,
               fontWeight: FontWeight.w600,
-              color: isApproved
-                  ? const Color(0xFF10B981)
-                  : isPending
-                      ? const Color(0xFFF59E0B)
-                      : const Color(0xFFEF4444),
+              color: statusColor,
             ),
           ),
         ],
@@ -487,15 +482,27 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
   }
 
   void _showDeleteConfirmation(BuildContext context, Krs krs, int mahasiswaId) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Batalkan KRS'),
-        content: Text('Apakah Anda yakin ingin membatalkan mata kuliah ${krs.kelas?.mataKuliah?.namaMk ?? 'ini'}?'),
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Theme.of(context).cardColor,
+        title: Text(
+          'Batalkan KRS',
+          style: TextStyle(color: isDark ? Colors.white : Colors.black),
+        ),
+        content: Text(
+          'Apakah Anda yakin ingin membatalkan mata kuliah ${krs.kelas?.mataKuliah?.namaMk ?? 'ini'}?',
+          style: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.black87),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Tidak'),
+            child: Text(
+              'Tidak',
+              style: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.grey),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -510,15 +517,19 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
   }
 
   void _showAddKrsDialog(BuildContext context, int mahasiswaId) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (sheetContext) => BlocProvider.value(
         value: context.read<KrsBloc>(),
-        child: Padding(
+        child: Container(
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E293B) : Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
           ),
@@ -549,6 +560,8 @@ class _AddKrsFormState extends State<_AddKrsForm> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: EdgeInsets.all(24.w),
       constraints: BoxConstraints(maxHeight: 0.8.sh),
@@ -561,6 +574,7 @@ class _AddKrsFormState extends State<_AddKrsForm> {
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : Colors.black,
             ),
           ),
           SizedBox(height: 24.h),
@@ -590,9 +604,15 @@ class _AddKrsFormState extends State<_AddKrsForm> {
                 children: [
                   DropdownButtonFormField<Kelas>(
                     value: _selectedKelas,
-                    decoration: const InputDecoration(
+                    dropdownColor: isDark ? const Color(0xFF1E293B) : Theme.of(context).cardColor,
+                    style: TextStyle(color: isDark ? Colors.white : Colors.black),
+                    decoration: InputDecoration(
                       labelText: 'Pilih Kelas / Mata Kuliah',
-                      border: OutlineInputBorder(),
+                      labelStyle: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.grey),
+                      border: const OutlineInputBorder(),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey),
+                      ),
                     ),
                     isExpanded: true,
                     items: state.kelasList.map((kelas) {
@@ -601,6 +621,7 @@ class _AddKrsFormState extends State<_AddKrsForm> {
                         child: Text(
                           '${kelas.mataKuliah?.namaMk ?? '-'} - ${kelas.namaKelas} (${kelas.mataKuliah?.sks ?? 0} SKS)',
                           overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: isDark ? Colors.white : Colors.black),
                         ),
                       );
                     }).toList(),
@@ -629,7 +650,8 @@ class _AddKrsFormState extends State<_AddKrsForm> {
                             }
                           : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF6366F1),
+                        backgroundColor: isDark ? const Color(0xFF1E40AF) : const Color(0xFF6366F1),
+                        foregroundColor: Colors.white,
                         padding: EdgeInsets.symmetric(vertical: 16.h),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),

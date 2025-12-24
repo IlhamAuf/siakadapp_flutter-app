@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../../../berita/presentation/bloc/berita_bloc.dart';
 import '../../../berita/domain/entities/berita.dart';
 
@@ -15,7 +16,9 @@ class StudentBeritaPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => GetIt.I<BeritaBloc>()..add(const LoadBeritaList()),
-      child: const _BeritaPageContent(),
+      child: const RepaintBoundary(
+        child: _BeritaPageContent(),
+      ),
     );
   }
 }
@@ -29,13 +32,35 @@ class _BeritaPageContent extends StatefulWidget {
 
 class _BeritaPageContentState extends State<_BeritaPageContent> {
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
   Timer? _debounce;
+  String _selectedCategory = 'Semua';
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController.dispose();
     _debounce?.cancel();
     super.dispose();
+  }
+
+  void _onScroll() {
+    if (_isBottom) {
+      context.read<BeritaBloc>().add(LoadMoreBerita(query: _searchController.text));
+    }
+  }
+
+  bool get _isBottom {
+    if (!_scrollController.hasClients) return false;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.offset;
+    return currentScroll >= (maxScroll * 0.9);
   }
 
   void _onSearchChanged(String query) {
@@ -47,351 +72,309 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FD),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text('Berita & Pengumuman'),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Theme.of(context).textTheme.displayLarge?.color,
+            size: 20.sp,
+          ),
+          onPressed: () => context.pop(),
+        ),
+        title: Text(
+          'Berita',
+          style: TextStyle(
+            color: Theme.of(context).textTheme.displayLarge?.color,
+            fontWeight: FontWeight.w900,
+            fontSize: 24.sp,
+            letterSpacing: -0.5,
+          ),
+        ),
+        centerTitle: false,
         actions: [
-          BlocBuilder<BeritaBloc, BeritaState>(
-            builder: (context, state) {
-              return IconButton(
-                icon: const Icon(Icons.refresh),
-                onPressed: state.status == BeritaStatus.loading
-                    ? null
-                    : () {
-                        context.read<BeritaBloc>().add(LoadBeritaList(query: _searchController.text));
-                      },
-              );
+          IconButton(
+            icon: Icon(
+              Icons.bookmark_border_rounded,
+              color: Theme.of(context).textTheme.displayLarge?.color,
+              size: 24.sp,
+            ),
+            onPressed: () {
+              // Fungsi simpan berita akan diimplementasikan nanti
             },
           ),
+          SizedBox(width: 8.w),
         ],
       ),
-      body: Column(
-        children: [
-          // Search Bar
-          Container(
-            padding: EdgeInsets.all(16.w),
-            color: Colors.white,
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Cari berita...',
-                hintStyle: TextStyle(color: Colors.grey[400]),
-                prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          context.read<BeritaBloc>().add(const LoadBeritaList());
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: const Color(0xFFF3F4F6),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                  borderSide: BorderSide.none,
+      body: BlocBuilder<BeritaBloc, BeritaState>(
+        buildWhen: (previous, current) => 
+            previous.status != current.status || 
+            previous.beritaList != current.beritaList ||
+            previous.isFetchingMore != current.isFetchingMore,
+        builder: (context, state) {
+          if (state.status == BeritaStatus.loading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (state.status == BeritaStatus.failure) {
+            return _buildErrorState(isDark, state.message);
+          }
+
+          final allBerita = state.beritaList;
+          if (allBerita.isEmpty) {
+            return _buildEmptyState(isDark);
+          }
+
+          // Memoize categories and filtered list
+          final categories = _getCategories(allBerita);
+          final filteredBerita = _getFilteredBerita(allBerita);
+
+          if (filteredBerita.isEmpty) {
+            return Column(
+              children: [
+                _buildCategorySelector(isDark, categories),
+                Expanded(child: _buildEmptyState(isDark)),
+              ],
+            );
+          }
+
+          // Separate trending and recent
+          final trendingBerita = filteredBerita.first;
+          final recentBerita = filteredBerita.skip(1).toList();
+
+          return RepaintBoundary(
+            child: CustomScrollView(
+              controller: _scrollController,
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                // Category Selector
+                SliverToBoxAdapter(
+                  child: _buildCategorySelector(isDark, categories),
                 ),
-                contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-              ),
-              onChanged: _onSearchChanged,
-            ),
-          ),
 
-          // Content
-          Expanded(
-            child: BlocBuilder<BeritaBloc, BeritaState>(
-              builder: (context, state) {
-                if (state.status == BeritaStatus.loading) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                if (state.status == BeritaStatus.failure) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24.w),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.error_outline,
-                            size: 64.sp,
-                            color: Colors.red,
+                // Trending Section
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+                    child: AnimationConfiguration.synchronized(
+                      duration: const Duration(milliseconds: 500),
+                      child: FadeInAnimation(
+                        child: SlideAnimation(
+                          verticalOffset: 20,
+                          child: _TrendingCard(
+                            berita: trendingBerita,
+                            onTap: () => _showBeritaDetail(context, trendingBerita),
                           ),
-                          SizedBox(height: 16.h),
-                          Text(
-                            'Gagal Memuat Berita',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-                          Text(
-                            state.message ?? 'Terjadi kesalahan',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14.sp,
-                            ),
-                          ),
-                          SizedBox(height: 24.h),
-                          ElevatedButton.icon(
-                            onPressed: () {
-                              context.read<BeritaBloc>().add(const LoadBeritaList());
-                            },
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Coba Lagi'),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  );
-                }
-
-                if (state.beritaList.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32.w),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.newspaper_outlined,
-                            size: 80.sp,
-                            color: Colors.grey,
-                          ),
-                          SizedBox(height: 16.h),
-                          Text(
-                            'Belum Ada Berita',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-                          Text(
-                            'Belum ada berita atau pengumuman yang dipublikasikan',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14.sp,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    context.read<BeritaBloc>().add(LoadBeritaList(query: _searchController.text));
-                    await Future.delayed(const Duration(seconds: 1));
-                  },
-                  child: ListView.builder(
-                    padding: EdgeInsets.all(16.w),
-                    itemCount: state.beritaList.length,
-                    itemBuilder: (context, index) {
-                      final berita = state.beritaList[index];
-                      return _BeritaCard(berita: berita);
-                    },
                   ),
-                );
-              },
+                ),
+
+                // Recent News Header
+                if (recentBerita.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 10.h),
+                      child: Text(
+                        'Berita Lainnya',
+                        style: TextStyle(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).textTheme.displayLarge?.color,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Stacked Card Slice Animation List (Lazy Loaded)
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final berita = recentBerita[index];
+                        return AnimationConfiguration.staggeredList(
+                          position: index,
+                          duration: const Duration(milliseconds: 400),
+                          child: FadeInAnimation(
+                            child: SlideAnimation(
+                              verticalOffset: 30.0,
+                              child: _StackedBeritaCard(
+                                berita: berita,
+                                index: index,
+                                onTap: () => _showBeritaDetail(context, berita),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      childCount: recentBerita.length,
+                    ),
+                  ),
+                ),
+                
+                // Loading indicator at bottom
+                if (state.isFetchingMore)
+                  SliverToBoxAdapter(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(vertical: 32.h),
+                      alignment: Alignment.center,
+                      child: const CircularProgressIndicator(),
+                    ),
+                  ),
+
+                SliverToBoxAdapter(child: SizedBox(height: 100.h)),
+              ],
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
-}
 
-class _BeritaCard extends StatelessWidget {
-  final Berita berita;
-
-  const _BeritaCard({required this.berita});
-
-  String _constructImageUrl(String? url) {
-    if (url == null || url.isEmpty) return '';
-    if (url.startsWith('http')) return url;
-    
-    // Remove leading slash if present to avoid double slashes
-    final cleanPath = url.startsWith('/') ? url.substring(1) : url;
-    return 'https://siakad.yusufsoftware.my.id/$cleanPath';
+  List<String> _getCategories(List<Berita> allBerita) {
+    return ['Semua', ...allBerita.map((e) => e.kategori).toSet().toList()];
   }
 
-  @override
-  Widget build(BuildContext context) {
+  List<Berita> _getFilteredBerita(List<Berita> allBerita) {
+    if (_selectedCategory == 'Semua') return allBerita;
+    return allBerita.where((b) => b.kategori == _selectedCategory).toList();
+  }
+
+  Widget _buildCategorySelector(bool isDark, List<String> categories) {
     return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            _showBeritaDetail(context, berita);
-          },
-          borderRadius: BorderRadius.circular(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Image
-              if (berita.gambarUrl != null && berita.gambarUrl!.isNotEmpty)
-                ClipRRect(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
-                  child: Image.network(
-                    _constructImageUrl(berita.gambarUrl),
-                    width: double.infinity,
-                    height: 180.h,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        height: 180.h,
-                        color: Colors.grey[200],
-                        child: Icon(
-                          Icons.image_not_supported,
-                          size: 48.sp,
-                          color: Colors.grey[400],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
-              Padding(
-                padding: EdgeInsets.all(16.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Category Badge
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                      decoration: BoxDecoration(
-                        color: _getCategoryColor(berita.kategori).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        berita.kategori,
-                        style: TextStyle(
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.w600,
-                          color: _getCategoryColor(berita.kategori),
-                        ),
-                      ),
-                    ),
-
-                    SizedBox(height: 12.h),
-
-                    // Title
-                    Text(
-                      berita.judul,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF111827),
-                        height: 1.3,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-
-                    SizedBox(height: 8.h),
-
-                    // Content Preview
-                    Text(
-                      berita.konten,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: const Color(0xFF6B7280),
-                        height: 1.5,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-
-                    SizedBox(height: 12.h),
-
-                    // Footer
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.person_outline,
-                          size: 14.sp,
-                          color: const Color(0xFF9CA3AF),
-                        ),
-                        SizedBox(width: 4.w),
-                        Text(
-                          berita.penulis,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: const Color(0xFF6B7280),
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Icon(
-                          Icons.calendar_today,
-                          size: 14.sp,
-                          color: const Color(0xFF9CA3AF),
-                        ),
-                        SizedBox(width: 4.w),
-                        Text(
-                          _formatDate(berita.tanggalTerbit),
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: const Color(0xFF6B7280),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+      height: 60.h,
+      margin: EdgeInsets.symmetric(vertical: 10.h),
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        itemCount: categories.length,
+        itemBuilder: (context, index) {
+          final category = categories[index];
+          final isSelected = _selectedCategory == category;
+          return GestureDetector(
+            onTap: () {
+              setState(() {
+                _selectedCategory = category;
+              });
+            },
+            child: Container(
+              margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 10.h),
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              decoration: BoxDecoration(
+                color: isSelected 
+                    ? (isDark ? Colors.white : Colors.black)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(25),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                category,
+                style: TextStyle(
+                  color: isSelected
+                      ? (isDark ? Colors.black : Colors.white)
+                      : (isDark ? Colors.grey.shade500 : Colors.grey.shade600),
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  fontSize: 14.sp,
                 ),
               ),
-            ],
-          ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildErrorState(bool isDark, String? message) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(24.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, size: 64.sp, color: Colors.red),
+            SizedBox(height: 16.h),
+            Text(
+              'Gagal Memuat Berita',
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.bold,
+                color: isDark ? Colors.white : Colors.black,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              message ?? 'Terjadi kesalahan',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isDark ? const Color(0xFFCBD5E1) : Colors.grey,
+                fontSize: 14.sp,
+              ),
+            ),
+            SizedBox(height: 24.h),
+            ElevatedButton.icon(
+              onPressed: () {
+                context.read<BeritaBloc>().add(const LoadBeritaList());
+              },
+              icon: const Icon(Icons.refresh),
+              label: const Text('Coba Lagi'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: isDark ? const Color(0xFF1E40AF) : null,
+                foregroundColor: isDark ? Colors.white : null,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Color _getCategoryColor(String kategori) {
-    switch (kategori.toLowerCase()) {
-      case 'pengumuman':
-        return const Color(0xFFEF4444);
-      case 'informasi':
-        return const Color(0xFF3B82F6);
-      case 'akademik':
-        return const Color(0xFF10B981);
-      case 'kemahasiswaan':
-        return const Color(0xFFF59E0B);
-      default:
-        return const Color(0xFF6366F1);
-    }
-  }
-
-  String _formatDate(String dateString) {
-    try {
-      final date = DateTime.parse(dateString);
-      return DateFormat('dd MMM yyyy', 'id_ID').format(date);
-    } catch (e) {
-      return dateString; // Return original if parsing fails
-    }
+  Widget _buildEmptyState(bool isDark) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(32.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.newspaper_outlined,
+              size: 80.sp,
+              color: isDark ? Colors.grey.shade600 : Colors.grey,
+            ),
+            SizedBox(height: 16.h),
+            Text(
+              'Belum Ada Berita',
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.bold,
+                color: isDark ? Colors.white : Colors.black,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              'Belum ada berita atau pengumuman yang dipublikasikan',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isDark ? const Color(0xFFCBD5E1) : Colors.grey,
+                fontSize: 14.sp,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _showBeritaDetail(BuildContext context, Berita berita) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -402,8 +385,8 @@ class _BeritaCard extends StatelessWidget {
         maxChildSize: 0.95,
         builder: (_, controller) => Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+            color: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
           ),
           child: Column(
             children: [
@@ -413,7 +396,7 @@ class _BeritaCard extends StatelessWidget {
                 width: 40.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: isDark ? Colors.white.withOpacity(0.2) : Colors.grey[300],
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -421,77 +404,107 @@ class _BeritaCard extends StatelessWidget {
               Expanded(
                 child: ListView(
                   controller: controller,
-                  padding: EdgeInsets.all(20.w),
+                  padding: EdgeInsets.all(24.w),
                   children: [
-                    // Category
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                      decoration: BoxDecoration(
-                        color: _getCategoryColor(berita.kategori).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        berita.kategori,
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                          color: _getCategoryColor(berita.kategori),
-                        ),
-                      ),
-                    ),
-
-                    SizedBox(height: 16.h),
-
-                    // Title
-                    Text(
-                      berita.judul,
-                      style: TextStyle(
-                        fontSize: 24.sp,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF111827),
-                        height: 1.3,
-                      ),
-                    ),
-
-                    SizedBox(height: 12.h),
-
-                    // Author & Date
+                    // Back button and title
                     Row(
                       children: [
-                        Icon(
-                          Icons.person,
-                          size: 16.sp,
-                          color: const Color(0xFF6B7280),
-                        ),
-                        SizedBox(width: 6.w),
-                        Text(
-                          berita.penulis,
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: const Color(0xFF6B7280),
+                        GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: Container(
+                            padding: EdgeInsets.all(8.w),
+                            decoration: BoxDecoration(
+                              color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade100,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 16.sp,
+                              color: Theme.of(context).textTheme.displayLarge?.color,
+                            ),
                           ),
                         ),
                         SizedBox(width: 16.w),
-                        Icon(
-                          Icons.calendar_today,
-                          size: 16.sp,
-                          color: const Color(0xFF6B7280),
-                        ),
-                        SizedBox(width: 6.w),
                         Text(
-                          _formatDate(berita.tanggalTerbit),
+                          berita.kategori,
                           style: TextStyle(
-                            fontSize: 13.sp,
-                            color: const Color(0xFF6B7280),
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue,
                           ),
                         ),
                       ],
                     ),
 
+                    SizedBox(height: 24.h),
+
+                    // Title
+                    Text(
+                      berita.judul,
+                      style: TextStyle(
+                        fontSize: 28.sp,
+                        fontWeight: FontWeight.w900,
+                        color: Theme.of(context).textTheme.displayLarge?.color,
+                        height: 1.1,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+
+                    SizedBox(height: 16.h),
+
+                    // Author & Date
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 14.r,
+                          backgroundColor: Colors.blue.shade100,
+                          child: Icon(Icons.person, size: 14.sp, color: Colors.blue),
+                        ),
+                        SizedBox(width: 10.w),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              berita.penulis,
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).textTheme.displayLarge?.color,
+                              ),
+                            ),
+                            Text(
+                              _formatDate(berita.tanggalTerbit),
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: Theme.of(context).textTheme.bodyMedium?.color,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.white : Colors.black,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'Ikuti',
+                            style: TextStyle(
+                              color: isDark ? Colors.black : Colors.white,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    SizedBox(height: 24.h),
+
                     if (berita.gambarUrl != null && berita.gambarUrl!.isNotEmpty) ...[
-                      SizedBox(height: 20.h),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(12.r),
+                        borderRadius: BorderRadius.circular(24.r),
                         child: Image.network(
                           _constructImageUrl(berita.gambarUrl),
                           width: double.infinity,
@@ -499,36 +512,279 @@ class _BeritaCard extends StatelessWidget {
                           errorBuilder: (context, error, stackTrace) {
                             return Container(
                               height: 200.h,
-                              color: Colors.grey[200],
-                              child: Icon(
-                                Icons.image_not_supported,
-                                size: 48.sp,
-                                color: Colors.grey[400],
-                              ),
+                              color: isDark ? Colors.grey.shade800 : Colors.grey[200],
+                              child: Icon(Icons.image_not_supported, size: 48.sp),
                             );
                           },
                         ),
                       ),
+                      SizedBox(height: 24.h),
                     ],
-
-                    SizedBox(height: 20.h),
 
                     // Content
                     Text(
                       berita.konten,
                       style: TextStyle(
-                        fontSize: 15.sp,
-                        color: const Color(0xFF374151),
-                        height: 1.7,
+                        fontSize: 16.sp,
+                        color: Theme.of(context).textTheme.bodyMedium?.color,
+                        height: 1.6,
                       ),
                     ),
 
+                    SizedBox(height: 40.h),
+                    
+                    // Interaction bar at bottom
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _buildDetailAction(Icons.thumb_up_outlined, '1.2rb'),
+                        _buildDetailAction(Icons.bookmark_border_rounded, 'Simpan'),
+                        _buildDetailAction(Icons.share_outlined, 'Bagikan'),
+                      ],
+                    ),
+                    
                     SizedBox(height: 40.h),
                   ],
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailAction(IconData icon, String label) {
+    return Column(
+      children: [
+        Icon(icon, size: 24.sp),
+        SizedBox(height: 4.h),
+        Text(label, style: TextStyle(fontSize: 12.sp)),
+      ],
+    );
+  }
+
+  String _constructImageUrl(String? url) {
+    if (url == null || url.isEmpty) return '';
+    if (url.startsWith('http')) return url;
+    final cleanPath = url.startsWith('/') ? url.substring(1) : url;
+    return 'https://siakad.yusufsoftware.my.id/$cleanPath';
+  }
+
+  String _formatDate(String dateString) {
+    try {
+      final date = DateTime.parse(dateString);
+      return DateFormat('dd MMM yyyy', 'id_ID').format(date);
+    } catch (e) {
+      return dateString;
+    }
+  }
+}
+
+class _TrendingCard extends StatelessWidget {
+  final Berita berita;
+  final VoidCallback onTap;
+
+  const _TrendingCard({required this.berita, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
+    // Theme-aware gradient colors matching AccountSummaryCard
+    final List<Color> gradientColors = isDark
+        ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)] // Slate 900 to Blue 800
+        : [const Color(0xFF9C2CF3), const Color(0xFF3A49F9)]; // Purple to blue
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: gradientColors,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(30.r),
+          boxShadow: [
+            BoxShadow(
+              color: gradientColors[1].withOpacity(0.3),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.all(24.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Title
+                  Text(
+                    berita.judul,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.bold,
+                      height: 1.2,
+                      letterSpacing: -0.5,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: 12.h),
+                  Text(
+                    'Terbaru',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.7),
+                      fontSize: 12.sp,
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+                  // Author Row
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 16.r,
+                        backgroundColor: Colors.white.withOpacity(0.2),
+                        child: Icon(Icons.person, size: 16.sp, color: Colors.white),
+                      ),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Diterbitkan oleh',
+                              style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 10.sp),
+                            ),
+                            Text(
+                              berita.penulis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'Ikuti',
+                          style: TextStyle(
+                            color: gradientColors[1],
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 20.h),
+                  // Content Snippet
+                  Text(
+                    berita.konten,
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.9),
+                      fontSize: 14.sp,
+                      height: 1.5,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: 20.h),
+                  // Interaction Row
+                  Row(
+                    children: [
+                      Icon(Icons.thumb_up_outlined, size: 20.sp, color: Colors.white.withOpacity(0.8)),
+                      SizedBox(width: 16.w),
+                      Icon(Icons.bookmark_border_rounded, size: 20.sp, color: Colors.white.withOpacity(0.8)),
+                      SizedBox(width: 16.w),
+                      Icon(Icons.share_outlined, size: 20.sp, color: Colors.white.withOpacity(0.8)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StackedBeritaCard extends StatelessWidget {
+  final Berita berita;
+  final int index;
+  final VoidCallback onTap;
+
+  const _StackedBeritaCard({
+    required this.berita,
+    required this.index,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        margin: EdgeInsets.only(bottom: 16.h),
+        padding: EdgeInsets.all(24.w),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: isDark ? Colors.black.withOpacity(0.2) : Colors.black.withOpacity(0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+          border: Border.all(
+            color: isDark ? Colors.white.withOpacity(0.1) : const Color(0xFFE5E7EB),
+            width: 1,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              berita.judul,
+              style: TextStyle(
+                color: Theme.of(context).textTheme.displayLarge?.color,
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w800,
+                height: 1.2,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            SizedBox(height: 12.h),
+            Text(
+              berita.konten,
+              style: TextStyle(
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+                fontSize: 13.sp,
+                height: 1.5,
+              ),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
       ),
     );

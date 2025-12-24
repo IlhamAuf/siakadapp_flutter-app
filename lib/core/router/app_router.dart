@@ -249,6 +249,11 @@ class AppRouter {
           );
         },
       ),
+      // Berita route without bottom navigation
+      GoRoute(
+        path: '/student/berita',
+        builder: (context, state) => const StudentBeritaPage(),
+      ),
       // Absensi Form route without bottom navigation
       GoRoute(
         path: '/student/absensi/detail/:krsId/form',
@@ -296,10 +301,6 @@ class AppRouter {
               GoRoute(
                 path: 'tagihan',
                 builder: (context, state) => const StudentTagihanPage(),
-              ),
-              GoRoute(
-                path: 'berita',
-                builder: (context, state) => const StudentBeritaPage(),
               ),
               GoRoute(
                 path: 'absensi',

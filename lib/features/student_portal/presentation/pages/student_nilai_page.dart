@@ -24,37 +24,50 @@ class _NilaiPageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8F9FD),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           automaticallyImplyLeading: false,
+          elevation: 0,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.school_rounded, size: 18.sp),
+              Icon(
+                Icons.school_rounded, 
+                size: 18.sp,
+                color: Theme.of(context).textTheme.displayLarge?.color,
+              ),
               SizedBox(width: 8.w),
-              const Text('Nilai & Transkrip'),
+              Text(
+                'Nilai & Transkrip',
+                style: TextStyle(
+                  color: Theme.of(context).textTheme.displayLarge?.color,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
-          flexibleSpace: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+          leading: IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: Theme.of(context).textTheme.displayLarge?.color,
             ),
+            onPressed: () => Navigator.of(context).pop(),
           ),
           bottom: TabBar(
             tabs: const [
               Tab(text: 'Transkrip'),
               Tab(text: 'Per Semester'),
             ],
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white.withOpacity(0.7),
-            indicatorColor: Colors.white,
+            labelColor: isDark ? Colors.blue.shade300 : const Color(0xFF6366F1),
+            unselectedLabelColor: isDark ? Colors.grey.shade500 : Colors.grey.shade600,
+            indicatorColor: isDark ? Colors.blue.shade300 : const Color(0xFF6366F1),
+            indicatorWeight: 3,
           ),
           actions: [
             BlocBuilder<NilaiBloc, NilaiState>(
@@ -63,10 +76,14 @@ class _NilaiPageContent extends StatelessWidget {
                   icon: Container(
                     padding: EdgeInsets.all(8.w),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.refresh, size: 18.sp),
+                    child: Icon(
+                      Icons.refresh, 
+                      size: 18.sp,
+                      color: isDark ? Colors.blue.shade300 : Colors.blue,
+                    ),
                   ),
                   onPressed: state.status == NilaiStatus.loading
                       ? null
@@ -96,6 +113,8 @@ class _TranskripTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return BlocBuilder<NilaiBloc, NilaiState>(
       builder: (context, state) {
         if (state.status == NilaiStatus.loading) {
@@ -113,13 +132,20 @@ class _TranskripTab extends StatelessWidget {
                   SizedBox(height: 16.h),
                   Text(
                     'Gagal Memuat Data',
-                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16.sp, 
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
                   ),
                   SizedBox(height: 8.h),
                   Text(
                     state.message ?? 'Terjadi kesalahan',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey, fontSize: 14.sp),
+                    style: TextStyle(
+                      color: isDark ? const Color(0xFFCBD5E1) : Colors.grey, 
+                      fontSize: 14.sp,
+                    ),
                   ),
                   SizedBox(height: 24.h),
                   ElevatedButton.icon(
@@ -128,6 +154,10 @@ class _TranskripTab extends StatelessWidget {
                     },
                     icon: const Icon(Icons.refresh),
                     label: const Text('Coba Lagi'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isDark ? const Color(0xFF1E40AF) : null,
+                      foregroundColor: isDark ? Colors.white : null,
+                    ),
                   ),
                 ],
               ),
@@ -143,17 +173,28 @@ class _TranskripTab extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.school_outlined, size: 80.sp, color: Colors.grey),
+                  Icon(
+                    Icons.school_outlined, 
+                    size: 80.sp, 
+                    color: isDark ? Colors.grey.shade600 : Colors.grey,
+                  ),
                   SizedBox(height: 16.h),
                   Text(
                     'Belum Ada Data Transkrip',
-                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16.sp, 
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
                   ),
                   SizedBox(height: 8.h),
                   Text(
                     'Transkrip nilai akan tersedia setelah Anda menyelesaikan semester',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey, fontSize: 14.sp),
+                    style: TextStyle(
+                      color: isDark ? const Color(0xFFCBD5E1) : Colors.grey, 
+                      fontSize: 14.sp,
+                    ),
                   ),
                 ],
               ),
@@ -170,7 +211,7 @@ class _TranskripTab extends StatelessWidget {
             padding: EdgeInsets.all(16.w),
             children: [
               // IPK Card
-              _buildIPKCard(transkrip.ipk, transkrip.totalSksLulus),
+              _buildIPKCard(context, transkrip.ipk, transkrip.totalSksLulus),
               SizedBox(height: 20.h),
 
               // Per Semester List
@@ -179,13 +220,13 @@ class _TranskripTab extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF111827),
+                  color: isDark ? Colors.white : const Color(0xFF111827),
                 ),
               ),
               SizedBox(height: 12.h),
 
               ...transkrip.semesterList.map((semester) {
-                return _buildSemesterCard(semester);
+                return _buildSemesterCard(context, semester);
               }).toList(),
 
               SizedBox(height: 100.h),
@@ -196,19 +237,23 @@ class _TranskripTab extends StatelessWidget {
     );
   }
 
-  Widget _buildIPKCard(double ipk, int totalSks) {
+  Widget _buildIPKCard(BuildContext context, double ipk, int totalSks) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: EdgeInsets.all(20.w),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+        gradient: LinearGradient(
+          colors: isDark
+              ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)]
+              : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withOpacity(0.3),
+            color: (isDark ? Colors.black : const Color(0xFF6366F1)).withOpacity(0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -315,16 +360,22 @@ class _TranskripTab extends StatelessWidget {
     );
   }
 
-  Widget _buildSemesterCard(SemesterData semester) {
+  Widget _buildSemesterCard(BuildContext context, SemesterData semester) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? Colors.white.withOpacity(0.1) : Colors.transparent,
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: isDark ? Colors.black.withOpacity(0.2) : Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -338,7 +389,7 @@ class _TranskripTab extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withOpacity(0.1),
+                  color: (isDark ? Colors.blue.shade400 : const Color(0xFF6366F1)).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -346,7 +397,7 @@ class _TranskripTab extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF6366F1),
+                    color: isDark ? Colors.blue.shade300 : const Color(0xFF6366F1),
                   ),
                 ),
               ),
@@ -366,7 +417,7 @@ class _TranskripTab extends StatelessWidget {
             '${semester.sks} SKS',
             style: TextStyle(
               fontSize: 12.sp,
-              color: const Color(0xFF6B7280),
+              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
             ),
           ),
         ],
@@ -395,6 +446,8 @@ class _PerSemesterTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return BlocBuilder<NilaiBloc, NilaiState>(
       builder: (context, state) {
         final transkrip = state.transkrip;
@@ -405,17 +458,28 @@ class _PerSemesterTab extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.list_alt, size: 80.sp, color: Colors.grey),
+                  Icon(
+                    Icons.list_alt, 
+                    size: 80.sp, 
+                    color: isDark ? Colors.grey.shade600 : Colors.grey,
+                  ),
                   SizedBox(height: 16.h),
                   Text(
                     'Pilih Semester',
-                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16.sp, 
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
                   ),
                   SizedBox(height: 8.h),
                   Text(
                     'Belum ada data nilai tersedia',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey, fontSize: 14.sp),
+                    style: TextStyle(
+                      color: isDark ? const Color(0xFFCBD5E1) : Colors.grey, 
+                      fontSize: 14.sp,
+                    ),
                   ),
                 ],
               ),
@@ -428,22 +492,28 @@ class _PerSemesterTab extends StatelessWidget {
           itemCount: transkrip.semesterList.length,
           itemBuilder: (context, index) {
             final semester = transkrip.semesterList[index];
-            return _buildDetailedSemesterCard(semester);
+            return _buildDetailedSemesterCard(context, semester);
           },
         );
       },
     );
   }
 
-  Widget _buildDetailedSemesterCard(SemesterData semester) {
+  Widget _buildDetailedSemesterCard(BuildContext context, SemesterData semester) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: EdgeInsets.only(bottom: 16.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? Colors.white.withOpacity(0.1) : Colors.transparent,
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: isDark ? Colors.black.withOpacity(0.2) : Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -457,7 +527,9 @@ class _PerSemesterTab extends StatelessWidget {
             padding: EdgeInsets.all(16.w),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [_getGradeColor(semester.ipSemester), _getGradeColor(semester.ipSemester).withOpacity(0.8)],
+                colors: isDark
+                    ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)]
+                    : [_getGradeColor(semester.ipSemester), _getGradeColor(semester.ipSemester).withOpacity(0.8)],
               ),
               borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
             ),
@@ -521,7 +593,7 @@ class _PerSemesterTab extends StatelessWidget {
             padding: EdgeInsets.all(16.w),
             child: Column(
               children: semester.nilaiList.map((nilai) {
-                return _buildNilaiRow(nilai);
+                return _buildNilaiRow(context, nilai);
               }).toList(),
             ),
           ),
@@ -530,12 +602,14 @@ class _PerSemesterTab extends StatelessWidget {
     );
   }
 
-  Widget _buildNilaiRow(Nilai nilai) {
+  Widget _buildNilaiRow(BuildContext context, Nilai nilai) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: isDark ? Colors.white.withOpacity(0.05) : const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -549,7 +623,7 @@ class _PerSemesterTab extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF111827),
+                    color: isDark ? Colors.white : const Color(0xFF111827),
                   ),
                 ),
                 SizedBox(height: 4.h),
@@ -559,7 +633,7 @@ class _PerSemesterTab extends StatelessWidget {
                       nilai.kodeMk,
                       style: TextStyle(
                         fontSize: 10.sp,
-                        color: const Color(0xFF6B7280),
+                        color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                       ),
                     ),
                     SizedBox(width: 8.w),
@@ -567,7 +641,7 @@ class _PerSemesterTab extends StatelessWidget {
                       '${nilai.sks} SKS',
                       style: TextStyle(
                         fontSize: 10.sp,
-                        color: const Color(0xFF6B7280),
+                        color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                       ),
                     ),
                   ],

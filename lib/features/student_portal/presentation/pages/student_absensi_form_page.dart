@@ -273,35 +273,60 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return BlocProvider(
       create: (context) => GetIt.I<AbsensiBloc>(),
       child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Text('Input Absensi'),
+          title: Text(
+            'Input Absensi',
+            style: TextStyle(
+              color: Theme.of(context).textTheme.displayLarge?.color,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          elevation: 0,
+          leading: IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: Theme.of(context).textTheme.displayLarge?.color,
+            ),
+            onPressed: () => context.pop(),
+          ),
         ),
         body: _isLoadingKrs 
           ? const Center(child: CircularProgressIndicator())
           : _krsError != null
             ? Center(
                 child: Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16.w),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.error_outline, size: 48, color: Colors.orange),
-                      SizedBox(height: 16),
+                      Icon(Icons.error_outline, size: 48.sp, color: Colors.orange),
+                      SizedBox(height: 16.h),
                       Text(
                         _krsError!,
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+                        style: TextStyle(
+                          fontSize: 16.sp, 
+                          color: isDark ? const Color(0xFFCBD5E1) : Colors.grey[700],
+                        ),
                       ),
-                      SizedBox(height: 16),
+                      SizedBox(height: 16.h),
                       ElevatedButton(
                         onPressed: () {
                            setState(() => _isLoadingKrs = true);
                            _resolveKrsId();
                         }, 
-                        child: const Text("Coba Lagi")
+                        child: const Text("Coba Lagi"),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isDark ? const Color(0xFF1E40AF) : null,
+                          foregroundColor: isDark ? Colors.white : null,
+                        ),
                       )
                     ],
                   ),
@@ -310,18 +335,21 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
             : _meetingError != null && !_isMeetingActive
               ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(16),
+                    padding: EdgeInsets.all(16.w),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.event_busy, size: 48, color: Colors.orange),
-                        SizedBox(height: 16),
+                        Icon(Icons.event_busy, size: 48.sp, color: Colors.orange),
+                        SizedBox(height: 16.h),
                         Text(
                           _meetingError!,
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+                          style: TextStyle(
+                            fontSize: 16.sp, 
+                            color: isDark ? const Color(0xFFCBD5E1) : Colors.grey[700],
+                          ),
                         ),
-                        SizedBox(height: 16),
+                        SizedBox(height: 16.h),
                         ElevatedButton(
                           onPressed: () {
                              setState(() {
@@ -330,7 +358,11 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                              });
                              _resolveKrsId();
                           }, 
-                          child: const Text("Refresh")
+                          child: const Text("Refresh"),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: isDark ? const Color(0xFF1E40AF) : null,
+                            foregroundColor: isDark ? Colors.white : null,
+                          ),
                         )
                       ],
                     ),
@@ -371,7 +403,7 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                         'Mata Kuliah',
                         style: TextStyle(
                           fontSize: 14.sp,
-                          color: Colors.grey,
+                          color: isDark ? const Color(0xFFCBD5E1) : Colors.grey,
                         ),
                       ),
                       SizedBox(height: 4.h),
@@ -393,6 +425,7 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                             style: TextStyle(
                               fontSize: 18.sp,
                               fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white : Colors.black,
                             ),
                           );
                         }
@@ -428,6 +461,7 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : Colors.black,
                       ),
                     ),
                     SizedBox(height: 8.h),
@@ -437,9 +471,11 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                         height: 200.h,
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
+                          color: isDark ? const Color(0xFF2B2A2A) : Colors.grey.shade100,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.grey.shade300),
+                          border: Border.all(
+                            color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300,
+                          ),
                         ),
                         child: _selectedImage != null
                             ? ClipRRect(
@@ -461,13 +497,13 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                                   Icon(
                                     Icons.camera_alt,
                                     size: 48.sp,
-                                    color: Colors.grey,
+                                    color: isDark ? Colors.grey.shade600 : Colors.grey,
                                   ),
                                   SizedBox(height: 8.h),
                                   Text(
                                     'Ambil Foto',
                                     style: TextStyle(
-                                      color: Colors.grey.shade600,
+                                      color: isDark ? const Color(0xFFCBD5E1) : Colors.grey.shade600,
                                     ),
                                   ),
                                 ],
@@ -480,7 +516,7 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                          child: Text(
                            '* Foto wajib diisi',
                            style: TextStyle(
-                             color: Colors.red.shade700,
+                             color: isDark ? Colors.red.shade300 : Colors.red.shade700,
                              fontSize: 12.sp,
                            ),
                          ),
@@ -494,6 +530,7 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : Colors.black,
                       ),
                     ),
                     SizedBox(height: 8.h),
@@ -506,7 +543,9 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                         margin: EdgeInsets.only(bottom: 12.h),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.grey.shade300),
+                          border: Border.all(
+                            color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300,
+                          ),
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
@@ -523,6 +562,17 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                               TileLayer(
                                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                                 userAgentPackageName: 'com.siakad.app',
+                                tileBuilder: isDark ? (context, tileWidget, tile) {
+                                  return ColorFiltered(
+                                    colorFilter: const ColorFilter.matrix([
+                                      -1, 0, 0, 0, 255,
+                                      0, -1, 0, 0, 255,
+                                      0, 0, -1, 0, 255,
+                                      0, 0, 0, 1, 0,
+                                    ]),
+                                    child: tileWidget,
+                                  );
+                                } : null,
                               ),
                               MarkerLayer(
                                 markers: [
@@ -549,15 +599,17 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                     Container(
                       padding: EdgeInsets.all(16.w),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.shade300),
+                        border: Border.all(
+                          color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300,
+                        ),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.location_on,
-                            color: Colors.blue,
+                            color: isDark ? Colors.blue.shade300 : Colors.blue,
                             size: 32.sp,
                           ),
                           SizedBox(width: 12.w),
@@ -566,11 +618,14 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 if (_isLoadingLocation)
-                                  const Text('Mengambil lokasi...')
+                                  Text(
+                                    'Mengambil lokasi...',
+                                    style: TextStyle(color: isDark ? Colors.white : Colors.black),
+                                  )
                                 else if (_locationError != null)
                                   Text(
                                     'Gagal: $_locationError',
-                                    style: const TextStyle(color: Colors.red),
+                                    style: TextStyle(color: isDark ? Colors.red.shade300 : Colors.red),
                                   )
                                 else if (_currentPosition != null)
                                   Column(
@@ -578,21 +633,33 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                                     children: [
                                       Text(
                                         'Lat: ${_currentPosition!.latitude.toStringAsFixed(6)}',
-                                        style: TextStyle(fontSize: 13.sp),
+                                        style: TextStyle(
+                                          fontSize: 13.sp,
+                                          color: isDark ? Colors.white : Colors.black,
+                                        ),
                                       ),
                                       Text(
                                         'Long: ${_currentPosition!.longitude.toStringAsFixed(6)}',
-                                        style: TextStyle(fontSize: 13.sp),
+                                        style: TextStyle(
+                                          fontSize: 13.sp,
+                                          color: isDark ? Colors.white : Colors.black,
+                                        ),
                                       ),
                                     ],
                                   )
                                 else
-                                  const Text('Lokasi belum tersedia'),
+                                  Text(
+                                    'Lokasi belum tersedia',
+                                    style: TextStyle(color: isDark ? Colors.white : Colors.black),
+                                  ),
                               ],
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.refresh),
+                            icon: Icon(
+                              Icons.refresh,
+                              color: isDark ? Colors.blue.shade300 : Colors.blue,
+                            ),
                             onPressed: _isLoadingLocation ? null : _getCurrentLocation,
                           ),
                         ],

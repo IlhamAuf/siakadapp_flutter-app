@@ -36,14 +36,31 @@ class StudentProfileSharePage extends StatefulWidget {
 class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
   final GlobalKey _globalKey = GlobalKey();
   bool _isCapturing = false;
-  bool _isDarkMode = false; // Toggle state
+  late bool _isDarkMode; // Toggle state, initialized from theme
 
-  // ... (capture method will be updated later)
+  @override
+  void initState() {
+    super.initState();
+    // Initialize _isDarkMode based on the current theme
+    // We use a post-frame callback or just check the context if available
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Set initial dark mode state based on system/app theme
+    _isDarkMode = Theme.of(context).brightness == Brightness.dark;
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Theme configurations
-    final bgColor = _isDarkMode ? const Color(0xFF0F172A) : Colors.grey[50];
+    // Theme configurations for the UI (not the capture card)
+    final isAppDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = Theme.of(context).scaffoldBackgroundColor;
+    final appBarColor = Theme.of(context).scaffoldBackgroundColor;
+    final appBarTextColor = Theme.of(context).textTheme.displayLarge?.color;
+
+    // Card configurations (based on internal toggle)
     final cardGradient = _isDarkMode
         ? const LinearGradient(
             begin: Alignment.topCenter,
@@ -55,24 +72,26 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
             end: Alignment.bottomRight,
             colors: [Color(0xFF4F46E5), Color(0xFF818CF8)],
           );
-    final textColor = Colors.white; // Both themes use white text for contrast
+    
+    final textColor = Colors.white; // Both themes use white text for contrast in the card
     final trackColor = _isDarkMode ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.2);
-    final buttonColor = _isDarkMode ? const Color(0xFF6366F1) : const Color(0xFF4F46E5);
+    final buttonColor = isAppDark ? const Color(0xFF1E40AF) : const Color(0xFF4F46E5);
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: appBarColor,
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new_rounded, 
-            color: _isDarkMode ? Colors.white : Colors.black87),
+            color: appBarTextColor),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Pratinjau Profil',
           style: TextStyle(
-            color: _isDarkMode ? Colors.white : Colors.black87,
+            color: appBarTextColor,
+            fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
@@ -81,7 +100,7 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
             children: [
               Icon(
                 _isDarkMode ? Icons.dark_mode : Icons.light_mode,
-                color: _isDarkMode ? Colors.white : Colors.orange,
+                color: _isDarkMode ? Colors.blue.shade300 : Colors.orange,
                 size: 20,
               ),
               Switch(
@@ -313,10 +332,10 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(16),
                                     ),
-                                    child: Icon(
+                                    child: const Icon(
                                       Icons.qr_code_2_rounded,
                                       color: Colors.black,
-                                      size: 80.sp,
+                                      size: 80, // Scaled size
                                     ),
                                   ),
                                   SizedBox(width: 24.w),
@@ -389,8 +408,6 @@ class _StudentProfileSharePageState extends State<StudentProfileSharePage> {
             ),
             ),
 
-
-            
             SizedBox(height: 40.h),
 
             // Share Button

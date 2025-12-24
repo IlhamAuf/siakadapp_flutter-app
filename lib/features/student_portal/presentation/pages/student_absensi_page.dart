@@ -7,10 +7,6 @@ import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../absensi/presentation/bloc/absensi_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
-// import '../../../tahun_akademik/presentation/bloc/tahun_akademik_bloc.dart';
-// import '../../../tahun_akademik/data/models/tahun_akademik_model.dart';
-// import '../../../tahun_akademik/presentation/bloc/tahun_akademik_event.dart';
-// import '../../../tahun_akademik/presentation/bloc/tahun_akademik_state.dart';
 
 class StudentAbsensiPage extends StatelessWidget {
   const StudentAbsensiPage({super.key});
@@ -25,9 +21,6 @@ class StudentAbsensiPage extends StatelessWidget {
         BlocProvider(
           create: (context) => GetIt.I<AbsensiBloc>(),
         ),
-        // BlocProvider(
-        //   create: (context) => GetIt.I<TahunAkademikBloc>()..add(const GetActiveTahunAkademik()),
-        // ),
       ],
       child: const _AbsensiPageContent(),
     );
@@ -39,6 +32,8 @@ class _AbsensiPageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return BlocListener<JadwalBloc, JadwalState>(
       listener: (context, state) {
         if (state.status == JadwalStatus.success && state.jadwalList.isNotEmpty) {
@@ -48,20 +43,30 @@ class _AbsensiPageContent extends StatelessWidget {
         }
       },
       child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           automaticallyImplyLeading: false,
           elevation: 0,
-          backgroundColor: Colors.white,
-          title: const Text(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          title: Text(
             'Absensi',
-            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: Theme.of(context).textTheme.displayLarge?.color,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          leading: IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: Theme.of(context).textTheme.displayLarge?.color,
+            ),
+            onPressed: () => context.pop(),
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.blue),
+              icon: Icon(Icons.refresh, color: isDark ? Colors.blue.shade300 : Colors.blue),
               onPressed: () {
                 context.read<JadwalBloc>().add(const LoadJadwal());
-                // context.read<TahunAkademikBloc>().add(const GetActiveTahunAkademik());
               },
             ),
           ],
@@ -69,7 +74,6 @@ class _AbsensiPageContent extends StatelessWidget {
         body: RefreshIndicator(
           onRefresh: () async {
             context.read<JadwalBloc>().add(const LoadJadwal());
-            // context.read<TahunAkademikBloc>().add(const GetActiveTahunAkademik());
             await Future.delayed(const Duration(seconds: 1));
           },
           child: ListView(
@@ -82,20 +86,22 @@ class _AbsensiPageContent extends StatelessWidget {
                     return _AbsensiStatsCard(stats: state.stats);
                   }
                   if (state is AbsensiFailure) {
-                    // Temporarily hide or show friendly error if "Invalid mahasiswa_id"
-                    // But we want to fix it. If it still fails, user will see the error.
                     return Card(
-                      color: Colors.red.shade50,
+                      color: isDark ? Colors.red.withOpacity(0.1) : Colors.red.shade50,
                       child: Padding(
                         padding: EdgeInsets.all(16.w),
                         child: Text(
                           state.message,
-                          style: TextStyle(color: Colors.red, fontSize: 14.sp),
+                          style: TextStyle(
+                            color: isDark ? Colors.red.shade300 : Colors.red,
+                            fontSize: 14.sp,
+                          ),
                         ),
                       ),
                     );
                   }
                   return Card(
+                    color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
                     child: Padding(
                       padding: EdgeInsets.all(32.w),
                       child: const Center(child: CircularProgressIndicator()),
@@ -113,8 +119,10 @@ class _AbsensiPageContent extends StatelessWidget {
                     width: 4.w,
                     height: 24.h,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                      gradient: LinearGradient(
+                        colors: isDark 
+                            ? [const Color(0xFF38BDF8), const Color(0xFF818CF8)]
+                            : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
@@ -128,7 +136,7 @@ class _AbsensiPageContent extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF1F2937),
+                        color: isDark ? Colors.white : const Color(0xFF1F2937),
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -137,75 +145,81 @@ class _AbsensiPageContent extends StatelessWidget {
               ),
               
               SizedBox(height: 16.h),
-        // ... rest of list uses JadwalBloc
-            BlocBuilder<JadwalBloc, JadwalState>(
-              builder: (context, state) {
-                if (state.status == JadwalStatus.loading) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32.w),
-                      child: const CircularProgressIndicator(),
-                    ),
-                  );
-                }
-
-                if (state.status == JadwalStatus.failure) {
-                  return Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(24.w),
-                      child: Column(
-                        children: [
-                          Icon(Icons.error_outline, size: 48.sp, color: Colors.red),
-                          SizedBox(height: 12.h),
-                          Text(
-                            state.message ?? 'Gagal memuat jadwal',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.red, fontSize: 14.sp),
-                          ),
-                        ],
+              
+              BlocBuilder<JadwalBloc, JadwalState>(
+                builder: (context, state) {
+                  if (state.status == JadwalStatus.loading) {
+                    return Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32.w),
+                        child: const CircularProgressIndicator(),
                       ),
-                    ),
-                  );
-                }
+                    );
+                  }
 
-                if (state.jadwalList.isEmpty) {
-                  return Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(32.w),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.calendar_today_outlined,
-                            size: 64.sp,
-                            color: Colors.grey,
-                          ),
-                          SizedBox(height: 16.h),
-                          Text(
-                            'Belum Ada Jadwal',
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.bold,
+                  if (state.status == JadwalStatus.failure) {
+                    return Card(
+                      color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
+                      child: Padding(
+                        padding: EdgeInsets.all(24.w),
+                        child: Column(
+                          children: [
+                            Icon(Icons.error_outline, size: 48.sp, color: Colors.red),
+                            SizedBox(height: 12.h),
+                            Text(
+                              state.message ?? 'Gagal memuat jadwal',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: isDark ? Colors.red.shade300 : Colors.red,
+                                fontSize: 14.sp,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }
+                    );
+                  }
 
-                return Column(
-                  children: state.jadwalList.map((jadwal) {
-                    return _CourseAbsensiCard(jadwal: jadwal);
-                  }).toList(),
-                );
-              },
-            ),
-            
-            SizedBox(height: 100.h), // Space for bottom nav
-          ],
+                  if (state.jadwalList.isEmpty) {
+                    return Card(
+                      color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
+                      child: Padding(
+                        padding: EdgeInsets.all(32.w),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              size: 64.sp,
+                              color: isDark ? Colors.grey.shade600 : Colors.grey,
+                            ),
+                            SizedBox(height: 16.h),
+                            Text(
+                              'Belum Ada Jadwal',
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? Colors.white : Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  return Column(
+                    children: state.jadwalList.map((jadwal) {
+                      return _CourseAbsensiCard(jadwal: jadwal);
+                    }).toList(),
+                  );
+                },
+              ),
+              
+              SizedBox(height: 100.h),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 }
@@ -217,17 +231,21 @@ class _AbsensiStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+        gradient: LinearGradient(
+          colors: isDark
+              ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)]
+              : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withOpacity(0.3),
+            color: (isDark ? Colors.black : const Color(0xFF6366F1)).withOpacity(0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -347,10 +365,12 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
+        color: isDark ? Colors.white.withOpacity(0.05) : Colors.white.withOpacity(0.15),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -384,18 +404,20 @@ class _CourseAbsensiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFE5E7EB),
+          color: isDark ? Colors.white.withOpacity(0.1) : const Color(0xFFE5E7EB),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: isDark ? Colors.black.withOpacity(0.2) : Colors.black.withOpacity(0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -405,8 +427,6 @@ class _CourseAbsensiCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: () {
-            // Navigate to detail page using Jadwal data
-            // Passing krsId as required by API
             context.push('/student/absensi/detail/${jadwal.krsId}', extra: jadwal);
           },
           borderRadius: BorderRadius.circular(16),
@@ -420,8 +440,10 @@ class _CourseAbsensiCard extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.all(10.w),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                        gradient: LinearGradient(
+                          colors: isDark
+                              ? [const Color(0xFF38BDF8), const Color(0xFF818CF8)]
+                              : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
                         ),
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -441,7 +463,7 @@ class _CourseAbsensiCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 15.sp,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF111827),
+                              color: isDark ? Colors.white : const Color(0xFF111827),
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -451,7 +473,7 @@ class _CourseAbsensiCard extends StatelessWidget {
                             '${jadwal.kodeMk} • ${jadwal.namaKelas}',
                             style: TextStyle(
                               fontSize: 12.sp,
-                              color: const Color(0xFF6B7280),
+                              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                             ),
                           ),
                         ],
@@ -460,7 +482,7 @@ class _CourseAbsensiCard extends StatelessWidget {
                     Icon(
                       Icons.arrow_forward_ios,
                       size: 16.sp,
-                      color: const Color(0xFF9CA3AF),
+                      color: isDark ? Colors.grey.shade600 : const Color(0xFF9CA3AF),
                     ),
                   ],
                 ),
@@ -473,7 +495,7 @@ class _CourseAbsensiCard extends StatelessWidget {
                     vertical: 8.h,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAFB),
+                    color: isDark ? Colors.white.withOpacity(0.05) : const Color(0xFFF9FAFB),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -481,7 +503,7 @@ class _CourseAbsensiCard extends StatelessWidget {
                       Icon(
                         Icons.person_outline,
                         size: 14.sp,
-                        color: const Color(0xFF6B7280),
+                        color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                       ),
                       SizedBox(width: 6.w),
                       Expanded(
@@ -489,7 +511,7 @@ class _CourseAbsensiCard extends StatelessWidget {
                           jadwal.dosen,
                           style: TextStyle(
                             fontSize: 12.sp,
-                            color: const Color(0xFF374151),
+                            color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF374151),
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),

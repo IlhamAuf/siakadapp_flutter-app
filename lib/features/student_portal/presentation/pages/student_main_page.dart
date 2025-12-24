@@ -57,49 +57,41 @@ class _StudentMainPageState extends State<StudentMainPage> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: widget.child,
+      body: RepaintBoundary(child: widget.child),
       extendBody: true,
-      bottomNavigationBar: Container(
-        margin: EdgeInsets.fromLTRB(24.w, 0, 24.w, 24.h),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32.r),
-          boxShadow: [
-            BoxShadow(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF3B82F6).withOpacity(0.25) // Blue glow in dark mode
-                  : Colors.black.withOpacity(0.1),
-              blurRadius: 30,
-              spreadRadius: Theme.of(context).brightness == Brightness.dark ? 2 : 0,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32.r),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? Colors.black.withOpacity(0.5)
-                    : Colors.white.withOpacity(0.8),
-                borderRadius: BorderRadius.circular(32.r),
-                border: Border.all(
+      bottomNavigationBar: RepaintBoundary(
+        child: Container(
+          margin: EdgeInsets.fromLTRB(24.w, 0, 24.w, 24.h),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(32.r),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(32.r),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                decoration: BoxDecoration(
                   color: Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white.withOpacity(0.1)
-                      : Colors.white.withOpacity(0.5),
-                  width: 1,
+                      ? Colors.black.withOpacity(0.5)
+                      : Colors.white.withOpacity(0.8),
+                  borderRadius: BorderRadius.circular(32.r),
+                  border: Border.all(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Colors.white.withOpacity(0.1)
+                        : Colors.white.withOpacity(0.5),
+                    width: 1,
+                  ),
                 ),
-              ),
-              padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildNavItem(context, 0, Icons.home_rounded, 'Beranda', currentIndex),
-                  _buildNavItem(context, 1, Icons.calendar_today_rounded, 'Jadwal', currentIndex),
-                  _buildNavItem(context, 2, Icons.grade_rounded, 'Nilai', currentIndex),
-                  _buildNavItem(context, 3, Icons.person_rounded, 'Profil', currentIndex),
-                ],
+                padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildNavItem(context, 0, Icons.home_rounded, 'Beranda', currentIndex),
+                    _buildNavItem(context, 1, Icons.calendar_today_rounded, 'Jadwal', currentIndex),
+                    _buildNavItem(context, 2, Icons.grade_rounded, 'Nilai', currentIndex),
+                    _buildNavItem(context, 3, Icons.person_rounded, 'Profil', currentIndex),
+                  ],
+                ),
               ),
             ),
           ),

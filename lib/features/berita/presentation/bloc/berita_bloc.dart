@@ -22,6 +22,7 @@ class BeritaBloc extends Bloc<BeritaEvent, BeritaState> {
     required this.updateBerita,
   }) : super(const BeritaState()) {
     on<LoadBeritaList>(_onLoadBeritaList);
+    on<LoadMoreBerita>(_onLoadMoreBerita);
     on<CreateBeritaEvent>(_onCreateBerita);
     on<UpdateBeritaEvent>(_onUpdateBerita);
   }
@@ -80,9 +81,18 @@ class BeritaBloc extends Bloc<BeritaEvent, BeritaState> {
     LoadBeritaList event,
     Emitter<BeritaState> emit,
   ) async {
-    emit(state.copyWith(status: BeritaStatus.loading));
+    emit(state.copyWith(
+      status: BeritaStatus.loading,
+      page: 1,
+      hasReachedMax: false,
+      beritaList: [],
+    ));
 
-    final result = await repository.getAllBerita(event.query);
+    final result = await repository.getAllBerita(
+      query: event.query,
+      page: 1,
+      perPage: 10,
+    );
 
     result.fold(
       (failure) => emit(state.copyWith(
@@ -92,7 +102,46 @@ class BeritaBloc extends Bloc<BeritaEvent, BeritaState> {
       (beritaList) => emit(state.copyWith(
         status: BeritaStatus.success,
         beritaList: beritaList,
+        hasReachedMax: beritaList.length < 10,
       )),
+    );
+  }
+
+  Future<void> _onLoadMoreBerita(
+    LoadMoreBerita event,
+    Emitter<BeritaState> emit,
+  ) async {
+    if (state.hasReachedMax || state.isFetchingMore) return;
+
+    emit(state.copyWith(isFetchingMore: true));
+
+    final nextPage = state.page + 1;
+    final result = await repository.getAllBerita(
+      query: event.query,
+      page: nextPage,
+      perPage: 10,
+    );
+
+    result.fold(
+      (failure) => emit(state.copyWith(
+        isFetchingMore: false,
+        message: _mapFailureToMessage(failure),
+      )),
+      (beritaList) {
+        if (beritaList.isEmpty) {
+          emit(state.copyWith(
+            isFetchingMore: false,
+            hasReachedMax: true,
+          ));
+        } else {
+          emit(state.copyWith(
+            isFetchingMore: false,
+            beritaList: [...state.beritaList, ...beritaList],
+            page: nextPage,
+            hasReachedMax: beritaList.length < 10,
+          ));
+        }
+      },
     );
   }
 

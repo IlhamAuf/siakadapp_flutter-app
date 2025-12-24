@@ -60,8 +60,8 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
                         end: Alignment.bottomRight,
                         colors: isDarkMode
                             ? [
-                                const Color(0xFF1E3A8A),
-                                const Color(0xFF6B21A8),
+                                const Color(0xFF0F172A), // Slate 900
+                                const Color(0xFF1E40AF), // Blue 800
                               ]
                             : [
                                 const Color(0xFF6366F1),
@@ -316,6 +316,7 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
   }
 
   Widget _buildSectionHeader(String title) {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
         Container(
@@ -337,7 +338,7 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
-              color: Theme.of(context).textTheme.displayLarge?.color,
+              color: isDarkMode ? const Color(0xFFF1F5F9) : const Color(0xFF1F2937),
             ),
           ),
         ),
@@ -346,10 +347,14 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
   }
 
   Widget _buildSettingsCard(List<Widget> children) {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: Theme.of(context).brightness == Brightness.dark 
+            ? const Color(0xFF2B2A2A) 
+            : Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: isDarkMode ? Border.all(color: Colors.white.withOpacity(0.1)) : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -373,6 +378,7 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
     Widget? trailing,
     bool isLast = false,
   }) {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
         border: isLast
@@ -419,7 +425,7 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
                         title,
                         style: TextStyle(
                           fontSize: 15.sp,
-                          color: Theme.of(context).textTheme.displayLarge?.color,
+                          color: isDarkMode ? const Color(0xFFF1F5F9) : const Color(0xFF1F2937),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -428,7 +434,7 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
                         subtitle,
                         style: TextStyle(
                           fontSize: 12.sp,
-                          color: Theme.of(context).textTheme.bodyMedium?.color,
+                          color: isDarkMode ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                         ),
                       ),
                     ],
@@ -457,6 +463,7 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
     required Function(bool)? onChanged,
     bool isLast = false,
   }) {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -497,7 +504,7 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
                   title,
                   style: TextStyle(
                     fontSize: 15.sp,
-                    color: Theme.of(context).textTheme.displayLarge?.color,
+                    color: isDarkMode ? const Color(0xFFF1F5F9) : const Color(0xFF1F2937),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -506,7 +513,7 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
                   subtitle,
                   style: TextStyle(
                     fontSize: 12.sp,
-                    color: Theme.of(context).textTheme.bodyMedium?.color,
+                    color: isDarkMode ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                   ),
                 ),
               ],
@@ -581,8 +588,13 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
     return Container(
       margin: EdgeInsets.only(bottom: isLast ? 0 : 12.h),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: Theme.of(context).brightness == Brightness.dark 
+            ? const Color(0xFF2B2A2A) 
+            : Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Theme.of(context).brightness == Brightness.dark 
+            ? Border.all(color: Colors.white.withOpacity(0.1)) 
+            : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -622,7 +634,9 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
             style: TextStyle(
               fontSize: 14.sp,
               fontWeight: FontWeight.w600,
-              color: Theme.of(context).textTheme.displayLarge?.color,
+              color: Theme.of(context).brightness == Brightness.dark 
+                  ? const Color(0xFFF1F5F9) 
+                  : const Color(0xFF1F2937),
             ),
           ),
           children: [
@@ -632,7 +646,9 @@ class _StudentSettingsPageState extends State<StudentSettingsPage> {
                 answer,
                 style: TextStyle(
                   fontSize: 13.sp,
-                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                  color: Theme.of(context).brightness == Brightness.dark 
+                      ? const Color(0xFFCBD5E1) 
+                      : const Color(0xFF6B7280),
                   height: 1.5,
                 ),
               ),

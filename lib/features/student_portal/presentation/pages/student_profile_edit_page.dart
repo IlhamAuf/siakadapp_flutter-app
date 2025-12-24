@@ -93,15 +93,25 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Edit Profile'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        title: Text(
+          'Edit Profile',
+          style: TextStyle(
+            color: Theme.of(context).textTheme.displayLarge?.color,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Theme.of(context).textTheme.displayLarge?.color,
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -159,9 +169,14 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                 children: [
                   // Photo Section
                   Card(
-                    elevation: 2,
+                    elevation: isDark ? 0 : 2,
+                    color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: isDark ? Colors.white.withOpacity(0.1) : Colors.transparent,
+                        width: 1,
+                      ),
                     ),
                     child: Padding(
                       padding: EdgeInsets.all(24.w),
@@ -176,10 +191,10 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                                   width: 120.w,
                                   height: 120.w,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF667eea).withOpacity(0.1),
+                                    color: (isDark ? Colors.blue.shade400 : const Color(0xFF667eea)).withOpacity(0.1),
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: const Color(0xFF667eea),
+                                      color: isDark ? Colors.blue.shade400 : const Color(0xFF667eea),
                                       width: 3,
                                     ),
                                   ),
@@ -192,7 +207,7 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                                               return Icon(
                                                 Icons.person,
                                                 size: 60.sp,
-                                                color: const Color(0xFF667eea),
+                                                color: isDark ? Colors.blue.shade400 : const Color(0xFF667eea),
                                               );
                                             },
                                           ),
@@ -200,7 +215,7 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                                       : Icon(
                                           Icons.person,
                                           size: 60.sp,
-                                          color: const Color(0xFF667eea),
+                                          color: isDark ? Colors.blue.shade400 : const Color(0xFF667eea),
                                         ),
                                 ),
                                 Positioned(
@@ -208,8 +223,8 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                                   right: 0,
                                   child: Container(
                                     padding: EdgeInsets.all(8.w),
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFF667eea),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? Colors.blue.shade400 : const Color(0xFF667eea),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
@@ -227,21 +242,29 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                             'Tap untuk mengubah foto',
                             style: TextStyle(
                               fontSize: 14.sp,
-                              color: Colors.grey,
+                              color: isDark ? const Color(0xFF94A3B8) : Colors.grey,
                             ),
                           ),
                           SizedBox(height: 16.h),
                           // Photo URL Field
                           TextFormField(
                             controller: _photoUrlController,
+                            style: TextStyle(color: isDark ? Colors.white : Colors.black),
                             decoration: InputDecoration(
                               labelText: 'URL Foto Profile',
+                              labelStyle: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.grey),
                               hintText: 'https://example.com/photo.jpg',
-                              prefixIcon: const Icon(Icons.link),
+                              hintStyle: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade400),
+                              prefixIcon: Icon(Icons.link, color: isDark ? Colors.blue.shade300 : Colors.grey),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
+                              ),
                               helperText: 'Masukkan URL foto atau tap ikon kamera di atas',
+                              helperStyle: TextStyle(color: isDark ? const Color(0xFF94A3B8) : Colors.grey),
                               helperMaxLines: 2,
                             ),
                             keyboardType: TextInputType.url,
@@ -256,9 +279,14 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
 
                   // Read-Only Info Card
                   Card(
-                    elevation: 2,
+                    elevation: isDark ? 0 : 2,
+                    color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: isDark ? Colors.white.withOpacity(0.1) : Colors.transparent,
+                        width: 1,
+                      ),
                     ),
                     child: Padding(
                       padding: EdgeInsets.all(16.w),
@@ -270,14 +298,14 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                              color: isDark ? Colors.white : Colors.black87,
                             ),
                           ),
                           SizedBox(height: 12.h),
-                          _buildReadOnlyField('Nama', profile?.namaMahasiswa ?? '-'),
-                          _buildReadOnlyField('NIM', profile?.nim ?? '-'),
-                          _buildReadOnlyField('Program Studi', profile?.namaProdi ?? '-'),
-                          _buildReadOnlyField('Angkatan', profile?.angkatan.toString() ?? '-'),
+                          _buildReadOnlyField(context, 'Nama', profile?.namaMahasiswa ?? '-'),
+                          _buildReadOnlyField(context, 'NIM', profile?.nim ?? '-'),
+                          _buildReadOnlyField(context, 'Program Studi', profile?.namaProdi ?? '-'),
+                          _buildReadOnlyField(context, 'Angkatan', profile?.angkatan.toString() ?? '-'),
                           SizedBox(height: 8.h),
                           Text(
                             '* Data di atas hanya dapat diubah oleh admin',
@@ -296,9 +324,14 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
 
                   // Personal Info Section
                   Card(
-                    elevation: 2,
+                    elevation: isDark ? 0 : 2,
+                    color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: isDark ? Colors.white.withOpacity(0.1) : Colors.transparent,
+                        width: 1,
+                      ),
                     ),
                     child: Padding(
                       padding: EdgeInsets.all(16.w),
@@ -310,7 +343,7 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                             style: TextStyle(
                               fontSize: 18.sp,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                              color: isDark ? Colors.white : Colors.black87,
                             ),
                           ),
                           SizedBox(height: 16.h),
@@ -318,11 +351,17 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                           // Email Field
                           TextFormField(
                             controller: _emailController,
+                            style: TextStyle(color: isDark ? Colors.white : Colors.black),
                             decoration: InputDecoration(
                               labelText: 'Email',
-                              prefixIcon: const Icon(Icons.email_outlined),
+                              labelStyle: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.grey),
+                              prefixIcon: Icon(Icons.email_outlined, color: isDark ? Colors.blue.shade300 : Colors.grey),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
                               ),
                             ),
                             keyboardType: TextInputType.emailAddress,
@@ -342,11 +381,17 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                           // Phone Field
                           TextFormField(
                             controller: _phoneController,
+                            style: TextStyle(color: isDark ? Colors.white : Colors.black),
                             decoration: InputDecoration(
                               labelText: 'No. Telepon',
-                              prefixIcon: const Icon(Icons.phone_outlined),
+                              labelStyle: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.grey),
+                              prefixIcon: Icon(Icons.phone_outlined, color: isDark ? Colors.blue.shade300 : Colors.grey),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
                               ),
                             ),
                             keyboardType: TextInputType.phone,
@@ -357,11 +402,17 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                           // Address Field
                           TextFormField(
                             controller: _addressController,
+                            style: TextStyle(color: isDark ? Colors.white : Colors.black),
                             decoration: InputDecoration(
                               labelText: 'Alamat',
-                              prefixIcon: const Icon(Icons.location_on_outlined),
+                              labelStyle: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.grey),
+                              prefixIcon: Icon(Icons.location_on_outlined, color: isDark ? Colors.blue.shade300 : Colors.grey),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
                               ),
                             ),
                             maxLines: 3,
@@ -378,7 +429,7 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                   ElevatedButton(
                     onPressed: isLoading ? null : _saveProfile,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF667eea),
+                      backgroundColor: isDark ? const Color(0xFF1E40AF) : const Color(0xFF667eea),
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(vertical: 16.h),
                       shape: RoundedRectangleBorder(
@@ -410,7 +461,8 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
                     onPressed: isLoading ? null : () => context.pop(),
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 14.h),
-                      side: const BorderSide(color: Color(0xFF667eea)),
+                      side: BorderSide(color: isDark ? Colors.blue.shade400 : const Color(0xFF667eea)),
+                      foregroundColor: isDark ? Colors.blue.shade400 : const Color(0xFF667eea),
                     ),
                     child: const Text('Batal'),
                   ),
@@ -428,7 +480,9 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
     );
   }
 
-  Widget _buildReadOnlyField(String label, String value) {
+  Widget _buildReadOnlyField(BuildContext context, String label, String value) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
       padding: EdgeInsets.only(bottom: 8.h),
       child: Row(
@@ -439,7 +493,7 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
               label,
               style: TextStyle(
                 fontSize: 13.sp,
-                color: Colors.grey.shade600,
+                color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
               ),
             ),
           ),
@@ -447,7 +501,7 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
             ': ',
             style: TextStyle(
               fontSize: 13.sp,
-              color: Colors.grey.shade600,
+              color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
             ),
           ),
           Expanded(
@@ -455,7 +509,7 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
               value,
               style: TextStyle(
                 fontSize: 13.sp,
-                color: Colors.black87,
+                color: isDark ? Colors.white : Colors.black87,
                 fontWeight: FontWeight.w500,
               ),
             ),

@@ -129,8 +129,8 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                 end: Alignment.bottomRight,
                                 colors: isDarkMode
                                     ? [
-                                        const Color(0xFF0F172A),
-                                        const Color(0xFF1E40AF),
+                                        const Color(0xFF0F172A), // Slate 900
+                                        const Color(0xFF1E40AF), // Blue 800
                                       ]
                                     : [
                                         const Color(0xFF6366F1),
@@ -212,7 +212,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                 Text(
                                   studentName,
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: isDarkMode ? const Color(0xFFF1F5F9) : Colors.white,
                                     fontSize: 20.sp,
                                     fontWeight: FontWeight.bold,
                                     shadows: [
@@ -241,7 +241,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                   child: Text(
                                     'NIM: ${profile?.nim ?? '-'}',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: isDarkMode ? const Color(0xFFF1F5F9) : Colors.white,
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -350,7 +350,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                   label: const Text('Edit Profile'),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: isDarkMode ? const Color(0xFF2B2A2A) : const Color(0xFF6366F1),
-                                    foregroundColor: Colors.white,
+                                    foregroundColor: isDarkMode ? const Color(0xFFF1F5F9) : Colors.white,
                                     padding: EdgeInsets.symmetric(vertical: 16.h),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
@@ -549,7 +549,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
-            color: isDarkMode ? Colors.white : const Color(0xFF1F2937),
+            color: isDarkMode ? const Color(0xFFF1F5F9) : const Color(0xFF1F2937),
           ),
         ),
       ],
@@ -557,12 +557,14 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   }
 
   Widget _buildModernInfoCard(List<Widget> children) {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).brightness == Brightness.dark 
             ? const Color(0xFF2B2A2A) 
             : Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: isDarkMode ? Border.all(color: Colors.white.withOpacity(0.1)) : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -625,7 +627,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                   label,
                   style: TextStyle(
                     fontSize: 11.sp,
-                    color: isDarkMode ? Colors.white.withOpacity(0.5) : const Color(0xFF6B7280),
+                    color: isDarkMode ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -634,7 +636,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                   value,
                   style: TextStyle(
                     fontSize: 14.sp,
-                    color: isDarkMode ? Colors.white : const Color(0xFF1F2937),
+                    color: isDarkMode ? const Color(0xFFF1F5F9) : const Color(0xFF1F2937),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
