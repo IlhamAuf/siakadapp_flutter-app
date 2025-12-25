@@ -30,6 +30,10 @@ import 'features/kelas/presentation/bloc/kelas_bloc.dart';
 import 'features/krs/presentation/bloc/krs_bloc.dart';
 import 'features/tagihan/presentation/bloc/tagihan_bloc.dart';
 import 'features/pembayaran/presentation/bloc/pembayaran_bloc.dart';
+import 'features/notifikasi/presentation/bloc/notifikasi_bloc.dart';
+
+
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,6 +46,8 @@ void main() async {
 
   runApp(const MyApp());
 }
+
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -115,7 +121,11 @@ class MyApp extends StatelessWidget {
             BlocProvider(
               create: (context) => getIt<PembayaranBloc>(),
             ),
+            BlocProvider(
+              create: (context) => getIt<NotifikasiBloc>()..add(LoadNotifications()),
+            ),
           ],
+
           child: BlocBuilder<ThemeCubit, ThemeState>(
             builder: (context, themeState) {
               return MaterialApp.router(

@@ -12,7 +12,7 @@ import 'package:dio/dio.dart' as _i7;
 import 'package:get_it/get_it.dart' as _i1;
 import 'package:injectable/injectable.dart' as _i2;
 import 'package:shared_preferences/shared_preferences.dart' as _i4;
-import 'package:siakadapp/core/di/register_module.dart' as _i92;
+import 'package:siakadapp/core/di/register_module.dart' as _i95;
 import 'package:siakadapp/core/network/dio_client.dart' as _i5;
 import 'package:siakadapp/features/absensi/data/datasources/absensi_remote_datasource.dart'
     as _i54;
@@ -25,7 +25,7 @@ import 'package:siakadapp/features/absensi/data/repositories/absensi_repository_
 import 'package:siakadapp/features/absensi/domain/repositories/absensi_repository.dart'
     as _i55;
 import 'package:siakadapp/features/absensi/presentation/bloc/absensi_bloc.dart'
-    as _i81;
+    as _i83;
 import 'package:siakadapp/features/auth/data/datasources/auth_local_datasource.dart'
     as _i3;
 import 'package:siakadapp/features/auth/data/datasources/auth_remote_datasource.dart'
@@ -43,23 +43,23 @@ import 'package:siakadapp/features/berita/domain/repositories/berita_repository.
 import 'package:siakadapp/features/berita/domain/usecases/create_berita.dart'
     as _i64;
 import 'package:siakadapp/features/berita/domain/usecases/update_berita.dart'
-    as _i80;
+    as _i82;
 import 'package:siakadapp/features/berita/presentation/bloc/berita_bloc.dart'
-    as _i83;
+    as _i85;
 import 'package:siakadapp/features/dosen/data/datasources/dosen_remote_datasource.dart'
     as _i8;
 import 'package:siakadapp/features/dosen/data/repositories/dosen_repository_impl.dart'
-    as _i13;
+    as _i11;
 import 'package:siakadapp/features/dosen/domain/repositories/dosen_repository.dart'
-    as _i12;
+    as _i10;
 import 'package:siakadapp/features/dosen/presentation/bloc/dosen_bloc.dart'
     as _i67;
 import 'package:siakadapp/features/dosen_portal/data/datasources/dosen_remote_datasource.dart'
     as _i9;
 import 'package:siakadapp/features/dosen_portal/data/repositories/dosen_repository_impl.dart'
-    as _i11;
+    as _i13;
 import 'package:siakadapp/features/dosen_portal/domain/repositories/dosen_repository.dart'
-    as _i10;
+    as _i12;
 import 'package:siakadapp/features/dosen_portal/presentation/bloc/dosen_bloc.dart'
     as _i70;
 import 'package:siakadapp/features/dosen_portal/presentation/bloc/dosen_mahasiswa_bloc.dart'
@@ -77,7 +77,7 @@ import 'package:siakadapp/features/jadwal/data/repositories/jadwal_repository_im
 import 'package:siakadapp/features/jadwal/domain/repositories/jadwal_repository.dart'
     as _i18;
 import 'package:siakadapp/features/jadwal/presentation/bloc/jadwal_bloc.dart'
-    as _i90;
+    as _i92;
 import 'package:siakadapp/features/kelas/data/datasources/kelas_remote_datasource.dart'
     as _i20;
 import 'package:siakadapp/features/kelas/data/repositories/kelas_repository_impl.dart'
@@ -101,18 +101,18 @@ import 'package:siakadapp/features/krs/data/repositories/krs_repository_impl.dar
 import 'package:siakadapp/features/krs/domain/repositories/krs_repository.dart'
     as _i73;
 import 'package:siakadapp/features/krs/domain/usecases/approve_krs.dart'
-    as _i82;
-import 'package:siakadapp/features/krs/domain/usecases/create_krs.dart' as _i84;
+    as _i84;
+import 'package:siakadapp/features/krs/domain/usecases/create_krs.dart' as _i86;
 import 'package:siakadapp/features/krs/domain/usecases/create_student_krs.dart'
-    as _i85;
-import 'package:siakadapp/features/krs/domain/usecases/delete_krs.dart' as _i86;
-import 'package:siakadapp/features/krs/domain/usecases/delete_student_krs.dart'
     as _i87;
-import 'package:siakadapp/features/krs/domain/usecases/get_all_krs.dart'
-    as _i88;
-import 'package:siakadapp/features/krs/domain/usecases/get_student_krs.dart'
+import 'package:siakadapp/features/krs/domain/usecases/delete_krs.dart' as _i88;
+import 'package:siakadapp/features/krs/domain/usecases/delete_student_krs.dart'
     as _i89;
-import 'package:siakadapp/features/krs/presentation/bloc/krs_bloc.dart' as _i91;
+import 'package:siakadapp/features/krs/domain/usecases/get_all_krs.dart'
+    as _i90;
+import 'package:siakadapp/features/krs/domain/usecases/get_student_krs.dart'
+    as _i91;
+import 'package:siakadapp/features/krs/presentation/bloc/krs_bloc.dart' as _i93;
 import 'package:siakadapp/features/kurikulum/data/datasources/kurikulum_remote_datasource.dart'
     as _i24;
 import 'package:siakadapp/features/kurikulum/data/repositories/kurikulum_repository_impl.dart'
@@ -145,6 +145,12 @@ import 'package:siakadapp/features/nilai/presentation/bloc/dosen_nilai_bloc.dart
     as _i69;
 import 'package:siakadapp/features/nilai/presentation/bloc/nilai_bloc.dart'
     as _i77;
+import 'package:siakadapp/features/notifikasi/data/repositories/notifikasi_repository_impl.dart'
+    as _i79;
+import 'package:siakadapp/features/notifikasi/domain/repositories/notifikasi_repository.dart'
+    as _i78;
+import 'package:siakadapp/features/notifikasi/presentation/bloc/notifikasi_bloc.dart'
+    as _i94;
 import 'package:siakadapp/features/pembayaran/data/datasources/pembayaran_remote_datasource.dart'
     as _i36;
 import 'package:siakadapp/features/pembayaran/data/repositories/pembayaran_repository_impl.dart'
@@ -164,7 +170,7 @@ import 'package:siakadapp/features/tagihan/data/repositories/tagihan_repository_
 import 'package:siakadapp/features/tagihan/domain/repositories/tagihan_repository.dart'
     as _i43;
 import 'package:siakadapp/features/tagihan/presentation/bloc/tagihan_bloc.dart'
-    as _i78;
+    as _i80;
 import 'package:siakadapp/features/tahun_akademik/data/datasources/tahun_akademik_remote_datasource.dart'
     as _i45;
 import 'package:siakadapp/features/tahun_akademik/data/repositories/tahun_akademik_repository_impl.dart'
@@ -172,7 +178,7 @@ import 'package:siakadapp/features/tahun_akademik/data/repositories/tahun_akadem
 import 'package:siakadapp/features/tahun_akademik/domain/repositories/tahun_akademik_repository.dart'
     as _i46;
 import 'package:siakadapp/features/tahun_akademik/presentation/bloc/tahun_akademik_bloc.dart'
-    as _i79;
+    as _i81;
 import 'package:siakadapp/features/tugas/data/datasources/tugas_remote_datasource.dart'
     as _i48;
 import 'package:siakadapp/features/tugas/data/repositories/tugas_repository_impl.dart'
@@ -209,10 +215,10 @@ extension GetItInjectableX on _i1.GetIt {
         () => _i8.DosenRemoteDataSource(gh<_i7.Dio>(instanceName: 'dio')));
     gh.factory<_i9.DosenRemoteDataSource>(
         () => _i9.DosenRemoteDataSource(gh<_i7.Dio>(instanceName: 'dio')));
-    gh.lazySingleton<_i10.DosenRepository>(
-        () => _i11.DosenRepositoryImpl(gh<_i9.DosenRemoteDataSource>()));
-    gh.lazySingleton<_i12.DosenRepository>(() => _i13.DosenRepositoryImpl(
+    gh.lazySingleton<_i10.DosenRepository>(() => _i11.DosenRepositoryImpl(
         remoteDataSource: gh<_i8.DosenRemoteDataSource>()));
+    gh.lazySingleton<_i12.DosenRepository>(
+        () => _i13.DosenRepositoryImpl(gh<_i9.DosenRemoteDataSource>()));
     gh.lazySingleton<_i14.FakultasRemoteDataSource>(
         () => _i14.FakultasRemoteDataSource(gh<_i7.Dio>(instanceName: 'dio')));
     gh.lazySingleton<_i15.FakultasRepository>(() => _i16.FakultasRepositoryImpl(
@@ -299,7 +305,7 @@ extension GetItInjectableX on _i1.GetIt {
     gh.lazySingleton<_i66.DeleteKelas>(
         () => _i66.DeleteKelas(gh<_i21.KelasRepository>()));
     gh.factory<_i67.DosenBloc>(() => _i67.DosenBloc(
-          repository: gh<_i12.DosenRepository>(),
+          repository: gh<_i10.DosenRepository>(),
           prodiRepository: gh<_i40.ProgramStudiRepository>(),
         ));
     gh.factory<_i68.DosenMahasiswaBloc>(
@@ -307,7 +313,7 @@ extension GetItInjectableX on _i1.GetIt {
     gh.factory<_i69.DosenNilaiBloc>(
         () => _i69.DosenNilaiBloc(gh<_i34.NilaiRepository>()));
     gh.factory<_i70.DosenPortalBloc>(() => _i70.DosenPortalBloc(
-          gh<_i10.DosenRepository>(),
+          gh<_i12.DosenRepository>(),
           gh<_i6.MeetingService>(),
         ));
     gh.lazySingleton<_i71.GetKelas>(
@@ -318,7 +324,7 @@ extension GetItInjectableX on _i1.GetIt {
           updateKelas: gh<_i51.UpdateKelas>(),
           deleteKelas: gh<_i66.DeleteKelas>(),
           mataKuliahRepository: gh<_i31.MataKuliahRepository>(),
-          dosenRepository: gh<_i12.DosenRepository>(),
+          dosenRepository: gh<_i10.DosenRepository>(),
         ));
     gh.lazySingleton<_i73.KrsRepository>(() => _i74.KrsRepositoryImpl(
           gh<_i23.KrsRemoteDataSource>(),
@@ -329,7 +335,7 @@ extension GetItInjectableX on _i1.GetIt {
     gh.factory<_i75.MahasiswaBloc>(() => _i75.MahasiswaBloc(
           repository: gh<_i28.MahasiswaRepository>(),
           prodiRepository: gh<_i40.ProgramStudiRepository>(),
-          dosenRepository: gh<_i12.DosenRepository>(),
+          dosenRepository: gh<_i10.DosenRepository>(),
           uploadRepository: gh<_i53.UploadRepository>(),
         ));
     gh.factory<_i76.MataKuliahBloc>(() => _i76.MataKuliahBloc(
@@ -341,54 +347,61 @@ extension GetItInjectableX on _i1.GetIt {
           gh<_i28.MahasiswaRepository>(),
           gh<_i73.KrsRepository>(),
         ));
-    gh.factory<_i78.TagihanBloc>(
-        () => _i78.TagihanBloc(gh<_i43.TagihanRepository>()));
-    gh.factory<_i79.TahunAkademikBloc>(() =>
-        _i79.TahunAkademikBloc(repository: gh<_i46.TahunAkademikRepository>()));
-    gh.lazySingleton<_i80.UpdateBerita>(
-        () => _i80.UpdateBerita(gh<_i62.BeritaRepository>()));
-    gh.factory<_i81.AbsensiBloc>(
-        () => _i81.AbsensiBloc(gh<_i55.AbsensiRepository>()));
-    gh.lazySingleton<_i82.ApproveKrs>(
-        () => _i82.ApproveKrs(gh<_i73.KrsRepository>()));
-    gh.factory<_i83.BeritaBloc>(() => _i83.BeritaBloc(
+    gh.lazySingleton<_i78.NotifikasiRepository>(
+        () => _i79.NotifikasiRepositoryImpl(
+              sharedPreferences: gh<_i4.SharedPreferences>(),
+              beritaRepository: gh<_i62.BeritaRepository>(),
+            ));
+    gh.factory<_i80.TagihanBloc>(
+        () => _i80.TagihanBloc(gh<_i43.TagihanRepository>()));
+    gh.factory<_i81.TahunAkademikBloc>(() =>
+        _i81.TahunAkademikBloc(repository: gh<_i46.TahunAkademikRepository>()));
+    gh.lazySingleton<_i82.UpdateBerita>(
+        () => _i82.UpdateBerita(gh<_i62.BeritaRepository>()));
+    gh.factory<_i83.AbsensiBloc>(
+        () => _i83.AbsensiBloc(gh<_i55.AbsensiRepository>()));
+    gh.lazySingleton<_i84.ApproveKrs>(
+        () => _i84.ApproveKrs(gh<_i73.KrsRepository>()));
+    gh.factory<_i85.BeritaBloc>(() => _i85.BeritaBloc(
           repository: gh<_i62.BeritaRepository>(),
           createBerita: gh<_i64.CreateBerita>(),
-          updateBerita: gh<_i80.UpdateBerita>(),
+          updateBerita: gh<_i82.UpdateBerita>(),
         ));
-    gh.lazySingleton<_i84.CreateKrs>(
-        () => _i84.CreateKrs(gh<_i73.KrsRepository>()));
-    gh.lazySingleton<_i85.CreateStudentKrs>(
-        () => _i85.CreateStudentKrs(gh<_i73.KrsRepository>()));
-    gh.lazySingleton<_i86.DeleteKrs>(
-        () => _i86.DeleteKrs(gh<_i73.KrsRepository>()));
-    gh.lazySingleton<_i87.DeleteStudentKrs>(
-        () => _i87.DeleteStudentKrs(gh<_i73.KrsRepository>()));
-    gh.lazySingleton<_i88.GetAllKrs>(
-        () => _i88.GetAllKrs(gh<_i73.KrsRepository>()));
-    gh.lazySingleton<_i89.GetStudentKrs>(
-        () => _i89.GetStudentKrs(gh<_i73.KrsRepository>()));
-    gh.factory<_i90.JadwalBloc>(() => _i90.JadwalBloc(
+    gh.lazySingleton<_i86.CreateKrs>(
+        () => _i86.CreateKrs(gh<_i73.KrsRepository>()));
+    gh.lazySingleton<_i87.CreateStudentKrs>(
+        () => _i87.CreateStudentKrs(gh<_i73.KrsRepository>()));
+    gh.lazySingleton<_i88.DeleteKrs>(
+        () => _i88.DeleteKrs(gh<_i73.KrsRepository>()));
+    gh.lazySingleton<_i89.DeleteStudentKrs>(
+        () => _i89.DeleteStudentKrs(gh<_i73.KrsRepository>()));
+    gh.lazySingleton<_i90.GetAllKrs>(
+        () => _i90.GetAllKrs(gh<_i73.KrsRepository>()));
+    gh.lazySingleton<_i91.GetStudentKrs>(
+        () => _i91.GetStudentKrs(gh<_i73.KrsRepository>()));
+    gh.factory<_i92.JadwalBloc>(() => _i92.JadwalBloc(
           gh<_i18.JadwalRepository>(),
           gh<_i73.KrsRepository>(),
           gh<_i3.AuthLocalDataSource>(),
         ));
-    gh.factory<_i91.KrsBloc>(() => _i91.KrsBloc(
-          getAllKrs: gh<_i88.GetAllKrs>(),
-          createKrs: gh<_i84.CreateKrs>(),
-          approveKrs: gh<_i82.ApproveKrs>(),
-          deleteKrs: gh<_i86.DeleteKrs>(),
-          getStudentKrs: gh<_i89.GetStudentKrs>(),
-          createStudentKrs: gh<_i85.CreateStudentKrs>(),
-          deleteStudentKrs: gh<_i87.DeleteStudentKrs>(),
+    gh.factory<_i93.KrsBloc>(() => _i93.KrsBloc(
+          getAllKrs: gh<_i90.GetAllKrs>(),
+          createKrs: gh<_i86.CreateKrs>(),
+          approveKrs: gh<_i84.ApproveKrs>(),
+          deleteKrs: gh<_i88.DeleteKrs>(),
+          getStudentKrs: gh<_i91.GetStudentKrs>(),
+          createStudentKrs: gh<_i87.CreateStudentKrs>(),
+          deleteStudentKrs: gh<_i89.DeleteStudentKrs>(),
           mahasiswaRepository: gh<_i28.MahasiswaRepository>(),
           kelasRepository: gh<_i21.KelasRepository>(),
           tahunAkademikRepository: gh<_i46.TahunAkademikRepository>(),
           mataKuliahRepository: gh<_i31.MataKuliahRepository>(),
-          dosenRepository: gh<_i12.DosenRepository>(),
+          dosenRepository: gh<_i10.DosenRepository>(),
         ));
+    gh.factory<_i94.NotifikasiBloc>(
+        () => _i94.NotifikasiBloc(repository: gh<_i78.NotifikasiRepository>()));
     return this;
   }
 }
 
-class _$RegisterModule extends _i92.RegisterModule {}
+class _$RegisterModule extends _i95.RegisterModule {}

@@ -11,7 +11,11 @@ import '../../../nilai/presentation/bloc/nilai_bloc.dart';
 import '../../../nilai/presentation/bloc/nilai_event.dart';
 import '../../../nilai/presentation/bloc/nilai_state.dart';
 import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
+import '../../../notifikasi/presentation/bloc/notifikasi_bloc.dart';
+import '../../../notifikasi/domain/entities/notifikasi.dart';
+
 import '../widgets/account_summary_card.dart';
+
 
 import '../widgets/quick_action_card.dart';
 import '../widgets/modern_menu_card.dart';
@@ -35,7 +39,10 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     context.read<NilaiBloc>().add(LoadTranskrip());
     // Fetch jadwal to get total enrolled courses
     GetIt.I<JadwalBloc>().add(LoadJadwal());
+    // Check for new notifications
+    context.read<NotifikasiBloc>().add(CheckNewNotifications());
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -174,30 +181,71 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                   ),
                                 ),
                                 actions: [
-                                  Container(
-                                    margin: EdgeInsets.only(right: 16.w),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).cardColor,
-                                      shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.05),
-                                          blurRadius: 10,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: IconButton(
-                                      icon: Icon(
-                                        Icons.notifications_outlined,
-                                        color: Theme.of(context).textTheme.bodyMedium?.color,
-                                        size: 20.sp,
-                                      ),
-                                      onPressed: () {},
+                                  BlocListener<NotifikasiBloc, NotifikasiState>(
+                                    listener: (context, state) {
+                                      if (state.lastNewNotification != null) {
+                                        _showNewNotificationPopup(context, state.lastNewNotification!);
+                                      }
+                                    },
+                                    child: BlocBuilder<NotifikasiBloc, NotifikasiState>(
+                                      builder: (context, state) {
+                                        return Stack(
+                                          children: [
+                                            Container(
+                                              margin: EdgeInsets.only(right: 16.w, top: 8.h, bottom: 8.h),
+                                              decoration: BoxDecoration(
+                                                color: Theme.of(context).cardColor,
+                                                shape: BoxShape.circle,
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.black.withOpacity(0.05),
+                                                    blurRadius: 10,
+                                                    offset: const Offset(0, 4),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: IconButton(
+                                                icon: Icon(
+                                                  Icons.notifications_outlined,
+                                                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                                                  size: 20.sp,
+                                                ),
+                                                onPressed: () => context.push('/student/notifikasi'),
+                                              ),
+                                            ),
+                                            if (state.unreadCount > 0)
+                                              Positioned(
+                                                right: 18.w,
+                                                top: 10.h,
+                                                child: Container(
+                                                  padding: EdgeInsets.all(4.w),
+                                                  decoration: const BoxDecoration(
+                                                    color: Color(0xFFEF4444),
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  constraints: BoxConstraints(
+                                                    minWidth: 16.w,
+                                                    minHeight: 16.w,
+                                                  ),
+                                                  child: Text(
+                                                    state.unreadCount > 9 ? '9+' : '${state.unreadCount}',
+                                                    style: TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 8.sp,
+                                                      fontWeight: FontWeight.bold,
+                                                    ),
+                                                    textAlign: TextAlign.center,
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        );
+                                      },
                                     ),
                                   ),
                                 ],
                               ),
+
 
                               // Content
                               SliverList(
@@ -429,7 +477,60 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     );
   }
 
+  void _showNewNotificationPopup(BuildContext context, Notifikasi notifikasi) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(Icons.newspaper, color: Colors.white, size: 20.sp),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Berita Baru!',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12.sp,
+                    ),
+                  ),
+                  Text(
+                    notifikasi.judul,
+                    style: TextStyle(fontSize: 11.sp),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: const Color(0xFF6366F1),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        margin: EdgeInsets.all(16.w),
+        duration: const Duration(seconds: 5),
+        action: SnackBarAction(
+          label: 'LIHAT',
+          textColor: Colors.white,
+          onPressed: () {
+            final String currentLocation = GoRouterState.of(context).matchedLocation;
+            if (currentLocation != '/student/notifikasi') {
+              context.push('/student/notifikasi');
+            }
+          },
+
+        ),
+      ),
+    );
+  }
+
   void _showLogoutDialog(BuildContext context) {
+
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(

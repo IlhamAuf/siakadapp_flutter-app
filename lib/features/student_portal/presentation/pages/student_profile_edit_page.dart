@@ -94,30 +94,12 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = const Color(0xFF6366F1);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text(
-          'Edit Profile',
-          style: TextStyle(
-            color: Theme.of(context).textTheme.displayLarge?.color,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            color: Theme.of(context).textTheme.displayLarge?.color,
-          ),
-          onPressed: () => context.pop(),
-        ),
-      ),
       body: BlocConsumer<MahasiswaBloc, MahasiswaState>(
         listener: (context, state) {
-          // Handle upload success
           if (state.status == MahasiswaStatus.success && state.uploadedPhotoUrl != null) {
             setState(() {
               _photoUrlController.text = state.uploadedPhotoUrl!;
@@ -126,11 +108,12 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
               SnackBar(
                 content: Text(state.message ?? 'Foto berhasil diupload'),
                 backgroundColor: Colors.green,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
             );
           }
           
-          // Handle profile update success
           if (state.status == MahasiswaStatus.success && 
               state.message != null && 
               state.message!.contains('Profile berhasil')) {
@@ -138,20 +121,20 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
               SnackBar(
                 content: Text(state.message!),
                 backgroundColor: Colors.green,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
             );
-            // Go back to profile page after successful update
             Future.delayed(const Duration(milliseconds: 500), () {
               if (mounted) context.pop();
             });
-          } 
-          
-          // Handle failures
-          else if (state.status == MahasiswaStatus.failure && state.message != null) {
+          } else if (state.status == MahasiswaStatus.failure && state.message != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message!),
                 backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
             );
           }
@@ -160,358 +143,408 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
           final isLoading = state.status == MahasiswaStatus.loading;
           final profile = state.mahasiswaProfile;
 
-          return SingleChildScrollView(
-            padding: EdgeInsets.all(16.w),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Photo Section
-                  Card(
-                    elevation: isDark ? 0 : 2,
-                    color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: isDark ? Colors.white.withOpacity(0.1) : Colors.transparent,
-                        width: 1,
+          return CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 120.h,
+                floating: false,
+                pinned: true,
+                elevation: 0,
+                backgroundColor: Colors.transparent,
+                flexibleSpace: FlexibleSpaceBar(
+                  centerTitle: true,
+                  title: Text(
+                    'Edit Profile',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18.sp,
+                    ),
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: isDark 
+                          ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)]
+                          : [const Color(0xFF6366F1), const Color(0xFF8B5CF6), const Color(0xFFA855F7)],
                       ),
                     ),
-                    child: Padding(
-                      padding: EdgeInsets.all(24.w),
-                      child: Column(
-                        children: [
-                          // Avatar
-                          GestureDetector(
+                  ),
+                ),
+                leading: IconButton(
+                  icon: Icon(
+                    Icons.arrow_back_ios_new,
+                    color: Colors.white,
+                    size: 20.sp,
+                  ),
+                  onPressed: () => context.pop(),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(height: 20.h),
+                        // Photo Section
+                        Center(
+                          child: GestureDetector(
                             onTap: isLoading ? null : _pickImage,
                             child: Stack(
                               children: [
                                 Container(
-                                  width: 120.w,
-                                  height: 120.w,
+                                  width: 130.w,
+                                  height: 130.w,
                                   decoration: BoxDecoration(
-                                    color: (isDark ? Colors.blue.shade400 : const Color(0xFF667eea)).withOpacity(0.1),
                                     shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: primaryColor.withOpacity(0.2),
+                                        blurRadius: 20,
+                                        offset: const Offset(0, 10),
+                                      ),
+                                    ],
                                     border: Border.all(
-                                      color: isDark ? Colors.blue.shade400 : const Color(0xFF667eea),
-                                      width: 3,
+                                      color: Colors.white,
+                                      width: 4,
                                     ),
                                   ),
-                                  child: _photoUrlController.text.isNotEmpty
-                                      ? ClipOval(
-                                          child: Image.network(
-                                            _photoUrlController.text,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (context, error, stackTrace) {
-                                              return Icon(
-                                                Icons.person,
-                                                size: 60.sp,
-                                                color: isDark ? Colors.blue.shade400 : const Color(0xFF667eea),
-                                              );
-                                            },
-                                          ),
-                                        )
-                                      : Icon(
-                                          Icons.person,
-                                          size: 60.sp,
-                                          color: isDark ? Colors.blue.shade400 : const Color(0xFF667eea),
-                                        ),
+                                  child: ClipOval(
+                                    child: _buildProfileImage(),
+                                  ),
                                 ),
                                 Positioned(
-                                  bottom: 0,
-                                  right: 0,
+                                  bottom: 5,
+                                  right: 5,
                                   child: Container(
                                     padding: EdgeInsets.all(8.w),
                                     decoration: BoxDecoration(
-                                      color: isDark ? Colors.blue.shade400 : const Color(0xFF667eea),
+                                      color: primaryColor,
                                       shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.white, width: 2),
                                     ),
                                     child: Icon(
-                                      Icons.camera_alt,
+                                      Icons.camera_alt_rounded,
                                       color: Colors.white,
-                                      size: 20.sp,
+                                      size: 18.sp,
                                     ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          SizedBox(height: 16.h),
-                          Text(
-                            'Tap untuk mengubah foto',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              color: isDark ? const Color(0xFF94A3B8) : Colors.grey,
+                        ),
+                        SizedBox(height: 32.h),
+                        
+                        // Form Sections
+                        _buildSectionHeader(context, 'Informasi Pribadi', Icons.person_outline),
+                        SizedBox(height: 16.h),
+                        _buildTextField(
+                          controller: _emailController,
+                          label: 'Email',
+                          hint: 'Masukkan email Anda',
+                          icon: Icons.email_outlined,
+                          keyboardType: TextInputType.emailAddress,
+                          isLoading: isLoading,
+                          validator: (value) {
+                            if (value != null && value.isNotEmpty && !value.contains('@')) {
+                              return 'Email tidak valid';
+                            }
+                            return null;
+                          },
+                        ),
+                        SizedBox(height: 16.h),
+                        _buildTextField(
+                          controller: _phoneController,
+                          label: 'No. Telepon',
+                          hint: 'Contoh: 08123456789',
+                          icon: Icons.phone_outlined,
+                          keyboardType: TextInputType.phone,
+                          isLoading: isLoading,
+                        ),
+                        SizedBox(height: 16.h),
+                        _buildTextField(
+                          controller: _addressController,
+                          label: 'Alamat',
+                          hint: 'Masukkan alamat lengkap',
+                          icon: Icons.location_on_outlined,
+                          maxLines: 3,
+                          isLoading: isLoading,
+                        ),
+                        
+                        SizedBox(height: 32.h),
+                        _buildSectionHeader(context, 'Data Akademik', Icons.school_outlined),
+                        SizedBox(height: 16.h),
+                        _buildReadOnlyCard(context, [
+                          {'label': 'Nama', 'value': profile?.namaMahasiswa ?? '-'},
+                          {'label': 'NIM', 'value': profile?.nim ?? '-'},
+                          {'label': 'Program Studi', 'value': profile?.namaProdi ?? '-'},
+                          {'label': 'Angkatan', 'value': profile?.angkatan.toString() ?? '-'},
+                        ]),
+                        
+                        SizedBox(height: 40.h),
+                        
+                        // Action Buttons
+                        ElevatedButton(
+                          onPressed: isLoading ? null : _saveProfile,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryColor,
+                            foregroundColor: Colors.white,
+                            padding: EdgeInsets.symmetric(vertical: 18.h),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16.r),
                             ),
+                            elevation: 8,
+                            shadowColor: primaryColor.withOpacity(0.4),
                           ),
-                          SizedBox(height: 16.h),
-                          // Photo URL Field
-                          TextFormField(
-                            controller: _photoUrlController,
-                            style: TextStyle(color: isDark ? Colors.white : Colors.black),
-                            decoration: InputDecoration(
-                              labelText: 'URL Foto Profile',
-                              labelStyle: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.grey),
-                              hintText: 'https://example.com/photo.jpg',
-                              hintStyle: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade400),
-                              prefixIcon: Icon(Icons.link, color: isDark ? Colors.blue.shade300 : Colors.grey),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
-                              ),
-                              helperText: 'Masukkan URL foto atau tap ikon kamera di atas',
-                              helperStyle: TextStyle(color: isDark ? const Color(0xFF94A3B8) : Colors.grey),
-                              helperMaxLines: 2,
-                            ),
-                            keyboardType: TextInputType.url,
-                            enabled: !isLoading,
-                          ),
-                        ],
-                      ),
+                          child: isLoading
+                              ? SizedBox(
+                                  height: 20.h,
+                                  width: 20.w,
+                                  child: const CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  'Simpan Perubahan',
+                                  style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                        ),
+                        SizedBox(height: 100.h),
+                      ],
                     ),
                   ),
-
-                  SizedBox(height: 16.h),
-
-                  // Read-Only Info Card
-                  Card(
-                    elevation: isDark ? 0 : 2,
-                    color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: isDark ? Colors.white.withOpacity(0.1) : Colors.transparent,
-                        width: 1,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(16.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Data Tetap',
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.white : Colors.black87,
-                            ),
-                          ),
-                          SizedBox(height: 12.h),
-                          _buildReadOnlyField(context, 'Nama', profile?.namaMahasiswa ?? '-'),
-                          _buildReadOnlyField(context, 'NIM', profile?.nim ?? '-'),
-                          _buildReadOnlyField(context, 'Program Studi', profile?.namaProdi ?? '-'),
-                          _buildReadOnlyField(context, 'Angkatan', profile?.angkatan.toString() ?? '-'),
-                          SizedBox(height: 8.h),
-                          Text(
-                            '* Data di atas hanya dapat diubah oleh admin',
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: Colors.orange,
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  SizedBox(height: 16.h),
-
-                  // Personal Info Section
-                  Card(
-                    elevation: isDark ? 0 : 2,
-                    color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: isDark ? Colors.white.withOpacity(0.1) : Colors.transparent,
-                        width: 1,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(16.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Data yang Dapat Diubah',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.white : Colors.black87,
-                            ),
-                          ),
-                          SizedBox(height: 16.h),
-                          
-                          // Email Field
-                          TextFormField(
-                            controller: _emailController,
-                            style: TextStyle(color: isDark ? Colors.white : Colors.black),
-                            decoration: InputDecoration(
-                              labelText: 'Email',
-                              labelStyle: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.grey),
-                              prefixIcon: Icon(Icons.email_outlined, color: isDark ? Colors.blue.shade300 : Colors.grey),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
-                              ),
-                            ),
-                            keyboardType: TextInputType.emailAddress,
-                            enabled: !isLoading,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return null; // Optional field
-                              }
-                              if (!value.contains('@')) {
-                                return 'Email tidak valid';
-                              }
-                              return null;
-                            },
-                          ),
-                          SizedBox(height: 16.h),
-                          
-                          // Phone Field
-                          TextFormField(
-                            controller: _phoneController,
-                            style: TextStyle(color: isDark ? Colors.white : Colors.black),
-                            decoration: InputDecoration(
-                              labelText: 'No. Telepon',
-                              labelStyle: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.grey),
-                              prefixIcon: Icon(Icons.phone_outlined, color: isDark ? Colors.blue.shade300 : Colors.grey),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
-                              ),
-                            ),
-                            keyboardType: TextInputType.phone,
-                            enabled: !isLoading,
-                          ),
-                          SizedBox(height: 16.h),
-                          
-                          // Address Field
-                          TextFormField(
-                            controller: _addressController,
-                            style: TextStyle(color: isDark ? Colors.white : Colors.black),
-                            decoration: InputDecoration(
-                              labelText: 'Alamat',
-                              labelStyle: TextStyle(color: isDark ? const Color(0xFFCBD5E1) : Colors.grey),
-                              prefixIcon: Icon(Icons.location_on_outlined, color: isDark ? Colors.blue.shade300 : Colors.grey),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
-                              ),
-                            ),
-                            maxLines: 3,
-                            enabled: !isLoading,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  SizedBox(height: 24.h),
-
-                  // Save Button
-                  ElevatedButton(
-                    onPressed: isLoading ? null : _saveProfile,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark ? const Color(0xFF1E40AF) : const Color(0xFF667eea),
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 16.h),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: isLoading
-                        ? SizedBox(
-                            height: 20.h,
-                            width: 20.w,
-                            child: const CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : Text(
-                            'Simpan Perubahan',
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
-
-                  SizedBox(height: 16.h),
-
-                  // Cancel Button
-                  OutlinedButton(
-                    onPressed: isLoading ? null : () => context.pop(),
-                    style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(vertical: 14.h),
-                      side: BorderSide(color: isDark ? Colors.blue.shade400 : const Color(0xFF667eea)),
-                      foregroundColor: isDark ? Colors.blue.shade400 : const Color(0xFF667eea),
-                    ),
-                    child: const Text('Batal'),
-                  ),
-
-                  SizedBox(height: 32.h),
-
-                  // Add extra padding at bottom for floating navbar
-                  SizedBox(height: 100.h),
-                ],
+                ),
               ),
-            ),
+            ],
           );
         },
       ),
     );
   }
 
-  Widget _buildReadOnlyField(BuildContext context, String label, String value) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  Widget _buildProfileImage() {
+    if (_selectedImagePath != null) {
+      return Image.file(
+        File(_selectedImagePath!),
+        fit: BoxFit.cover,
+      );
+    }
+    
+    if (_photoUrlController.text.isNotEmpty) {
+      return Image.network(
+        _photoUrlController.text,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _buildDefaultAvatar(),
+      );
+    }
+    
+    return _buildDefaultAvatar();
+  }
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 120.w,
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
-              ),
-            ),
+  Widget _buildDefaultAvatar() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+      child: Icon(
+        Icons.person_rounded,
+        size: 60.sp,
+        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFFCBD5E1),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(BuildContext context, String title, IconData icon) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 20.sp,
+          color: const Color(0xFF6366F1),
+        ),
+        SizedBox(width: 8.w),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.bold,
+            color: isDark ? Colors.white : Colors.black87,
           ),
-          Text(
-            ': ',
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required IconData icon,
+    int maxLines = 1,
+    TextInputType? keyboardType,
+    bool isLoading = false,
+    String? Function(String?)? validator,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 13.sp,
+            fontWeight: FontWeight.w600,
+            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+          ),
+        ),
+        SizedBox(height: 8.h),
+        Container(
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
+            borderRadius: BorderRadius.circular(12.r),
+            boxShadow: [
+              BoxShadow(
+                color: isDark
+                    ? Colors.black.withOpacity(0.2)
+                    : const Color(0xFF64748B).withOpacity(0.08),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: TextFormField(
+            controller: controller,
+            maxLines: maxLines,
+            keyboardType: keyboardType,
+            enabled: !isLoading,
+            validator: validator,
             style: TextStyle(
-              fontSize: 13.sp,
-              color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+              fontSize: 14.sp,
+              color: isDark ? Colors.white : Colors.black87,
+            ),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: TextStyle(
+                color: isDark ? const Color(0xFF475569) : const Color(0xFF94A3B8),
+                fontSize: 14.sp,
+              ),
+              prefixIcon: Icon(
+                icon,
+                size: 20.sp,
+                color: isDark ? const Color(0xFF475569) : const Color(0xFF94A3B8),
+              ),
+              filled: true,
+              fillColor: Colors.transparent,
+              contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12.r),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12.r),
+                borderSide: BorderSide(
+                  color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05),
+                  width: 1,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12.r),
+                borderSide: BorderSide(
+                  color: const Color(0xFF6366F1),
+                  width: 1.5,
+                ),
+              ),
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: isDark ? Colors.white : Colors.black87,
-                fontWeight: FontWeight.w500,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildReadOnlyCard(BuildContext context, List<Map<String, String>> data) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
+    return Container(
+      padding: EdgeInsets.all(20.w),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: isDark
+                ? Colors.black.withOpacity(0.2)
+                : const Color(0xFF64748B).withOpacity(0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          ...data.asMap().entries.map((entry) {
+            final isLast = entry.key == data.length - 1;
+            return Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 12.h),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    entry.value['label']!,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    ),
+                  ),
+                  Text(
+                    entry.value['value']!,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black87,
+                    ),
+                  ),
+                ],
               ),
+            );
+          }),
+          SizedBox(height: 16.h),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+            decoration: BoxDecoration(
+              color: Colors.orange.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8.r),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline, size: 14.sp, color: Colors.orange),
+                SizedBox(width: 8.w),
+                Expanded(
+                  child: Text(
+                    'Data ini hanya dapat diubah oleh admin',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: Colors.orange,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
