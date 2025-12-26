@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../../../berita/presentation/bloc/berita_bloc.dart';
 import '../../../berita/domain/entities/berita.dart';
+import '../../../notifikasi/presentation/bloc/notifikasi_bloc.dart';
 
 class StudentBeritaPage extends StatelessWidget {
   const StudentBeritaPage({super.key});
@@ -40,6 +41,13 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    
+    // Mark news notifications as read when this page is opened
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<NotifikasiBloc>().add(MarkNewsAsRead());
+      context.read<NotifikasiBloc>().add(ClearLastNewNotification());
+      context.read<BeritaBloc>().add(LoadBookmarks());
+    });
   }
 
   @override
@@ -99,20 +107,43 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
         ),
         centerTitle: false,
         actions: [
-          IconButton(
-            icon: Icon(
-              Icons.bookmark_border_rounded,
-              color: Theme.of(context).textTheme.displayLarge?.color,
-              size: 24.sp,
-            ),
-            onPressed: () {
-              // Fungsi simpan berita akan diimplementasikan nanti
+          BlocBuilder<BeritaBloc, BeritaState>(
+            builder: (context, state) {
+              final isFilteringBookmarks = _selectedCategory == 'Tersimpan';
+              return IconButton(
+                icon: Icon(
+                  isFilteringBookmarks ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                  color: isFilteringBookmarks ? const Color(0xFF6366F1) : Theme.of(context).textTheme.displayLarge?.color,
+                  size: 24.sp,
+                ),
+                onPressed: () {
+                  setState(() {
+                    _selectedCategory = isFilteringBookmarks ? 'Semua' : 'Tersimpan';
+                  });
+                },
+              );
             },
           ),
           SizedBox(width: 8.w),
         ],
       ),
-      body: BlocBuilder<BeritaBloc, BeritaState>(
+      body: BlocListener<BeritaBloc, BeritaState>(
+        listenWhen: (previous, current) => previous.message != current.message && current.message != null,
+        listener: (context, state) {
+          if (state.message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message!),
+                behavior: SnackBarBehavior.floating,
+                backgroundColor: state.message!.contains('berhasil') || state.message!.contains('dihapus') 
+                    ? const Color(0xFF6366F1) 
+                    : Colors.red,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+              ),
+            );
+          }
+        },
+        child: BlocBuilder<BeritaBloc, BeritaState>(
         buildWhen: (previous, current) => 
             previous.status != current.status || 
             previous.beritaList != current.beritaList ||
@@ -133,7 +164,7 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
 
           // Memoize categories and filtered list
           final categories = _getCategories(allBerita);
-          final filteredBerita = _getFilteredBerita(allBerita);
+          final filteredBerita = _getFilteredBerita(allBerita, state.bookmarkedIds);
 
           if (filteredBerita.isEmpty) {
             return Column(
@@ -236,22 +267,26 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
           );
         },
       ),
-    );
-  }
+    ),
+  );
+}
 
   List<String> _getCategories(List<Berita> allBerita) {
     return ['Semua', ...allBerita.map((e) => e.kategori).toSet().toList()];
   }
 
-  List<Berita> _getFilteredBerita(List<Berita> allBerita) {
+  List<Berita> _getFilteredBerita(List<Berita> allBerita, List<int> bookmarkedIds) {
+    if (_selectedCategory == 'Tersimpan') {
+      return allBerita.where((b) => bookmarkedIds.contains(b.id)).toList();
+    }
     if (_selectedCategory == 'Semua') return allBerita;
     return allBerita.where((b) => b.kategori == _selectedCategory).toList();
   }
 
   Widget _buildCategorySelector(bool isDark, List<String> categories) {
     return Container(
-      height: 60.h,
-      margin: EdgeInsets.symmetric(vertical: 10.h),
+      height: 50.h,
+      margin: EdgeInsets.symmetric(vertical: 8.h),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -266,13 +301,13 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
               });
             },
             child: Container(
-              margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 10.h),
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 6.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
               decoration: BoxDecoration(
                 color: isSelected 
                     ? (isDark ? Colors.white : Colors.black)
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(25),
+                borderRadius: BorderRadius.circular(20),
               ),
               alignment: Alignment.center,
               child: Text(
@@ -282,7 +317,7 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
                       ? (isDark ? Colors.black : Colors.white)
                       : (isDark ? Colors.grey.shade500 : Colors.grey.shade600),
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  fontSize: 14.sp,
+                  fontSize: 12.sp,
                 ),
               ),
             ),
@@ -337,6 +372,7 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
   }
 
   Widget _buildEmptyState(bool isDark) {
+    final isBookmarkFilter = _selectedCategory == 'Tersimpan';
     return Center(
       child: Padding(
         padding: EdgeInsets.all(32.w),
@@ -344,13 +380,13 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.newspaper_outlined,
+              isBookmarkFilter ? Icons.bookmark_border_rounded : Icons.newspaper_outlined,
               size: 80.sp,
               color: isDark ? Colors.grey.shade600 : Colors.grey,
             ),
             SizedBox(height: 16.h),
             Text(
-              'Belum Ada Berita',
+              isBookmarkFilter ? 'Belum Ada Simpanan' : 'Belum Ada Berita',
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
@@ -359,7 +395,9 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
             ),
             SizedBox(height: 8.h),
             Text(
-              'Belum ada berita atau pengumuman yang dipublikasikan',
+              isBookmarkFilter 
+                  ? 'Berita yang Anda simpan akan muncul di sini'
+                  : 'Belum ada berita atau pengumuman yang dipublikasikan',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: isDark ? const Color(0xFFCBD5E1) : Colors.grey,
@@ -374,12 +412,15 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
 
   void _showBeritaDetail(BuildContext context, Berita berita) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final beritaBloc = context.read<BeritaBloc>();
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => DraggableScrollableSheet(
+      builder: (context) => BlocProvider.value(
+        value: beritaBloc,
+        child: DraggableScrollableSheet(
         initialChildSize: 0.9,
         minChildSize: 0.5,
         maxChildSize: 0.95,
@@ -442,11 +483,11 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
                     Text(
                       berita.judul,
                       style: TextStyle(
-                        fontSize: 28.sp,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 22.sp,
+                        fontWeight: FontWeight.bold,
                         color: Theme.of(context).textTheme.displayLarge?.color,
-                        height: 1.1,
-                        letterSpacing: -0.5,
+                        height: 1.3,
+                        letterSpacing: -0.2,
                       ),
                     ),
 
@@ -524,23 +565,35 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
                     // Content
                     Text(
                       berita.konten,
+                      textAlign: TextAlign.justify,
                       style: TextStyle(
-                        fontSize: 16.sp,
+                        fontSize: 14.sp,
                         color: Theme.of(context).textTheme.bodyMedium?.color,
-                        height: 1.6,
+                        height: 1.7,
+                        letterSpacing: 0.1,
                       ),
                     ),
 
                     SizedBox(height: 40.h),
                     
                     // Interaction bar at bottom
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _buildDetailAction(Icons.thumb_up_outlined, '1.2rb'),
-                        _buildDetailAction(Icons.bookmark_border_rounded, 'Simpan'),
-                        _buildDetailAction(Icons.share_outlined, 'Bagikan'),
-                      ],
+                    BlocBuilder<BeritaBloc, BeritaState>(
+                      builder: (context, state) {
+                        final isBookmarked = state.bookmarkedIds.contains(berita.id);
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            _buildDetailAction(Icons.thumb_up_outlined, '1.2rb', () {}),
+                            _buildDetailAction(
+                              isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                              isBookmarked ? 'Tersimpan' : 'Simpan',
+                              () => context.read<BeritaBloc>().add(ToggleBookmark(berita.id)),
+                              color: isBookmarked ? const Color(0xFF6366F1) : null,
+                            ),
+                            _buildDetailAction(Icons.share_outlined, 'Bagikan', () {}),
+                          ],
+                        );
+                      },
                     ),
                     
                     SizedBox(height: 40.h),
@@ -551,16 +604,26 @@ class _BeritaPageContentState extends State<_BeritaPageContent> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
-  Widget _buildDetailAction(IconData icon, String label) {
-    return Column(
-      children: [
-        Icon(icon, size: 24.sp),
-        SizedBox(height: 4.h),
-        Text(label, style: TextStyle(fontSize: 12.sp)),
-      ],
+  Widget _buildDetailAction(IconData icon, String label, VoidCallback onTap, {Color? color}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Icon(icon, size: 24.sp, color: color),
+          SizedBox(height: 4.h),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: color,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -42,3 +42,14 @@ class UpdateBeritaEvent extends BeritaEvent {
   @override
   List<Object?> get props => [berita];
 }
+
+class LoadBookmarks extends BeritaEvent {}
+
+class ToggleBookmark extends BeritaEvent {
+  final int id;
+
+  const ToggleBookmark(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}

@@ -7,6 +7,7 @@ class BeritaState extends Equatable {
   final BeritaStatus status;
   final BeritaFormStatus formStatus;
   final List<Berita> beritaList;
+  final List<int> bookmarkedIds;
   final String? message;
   final int page;
   final bool hasReachedMax;
@@ -16,6 +17,7 @@ class BeritaState extends Equatable {
     this.status = BeritaStatus.initial,
     this.formStatus = BeritaFormStatus.initial,
     this.beritaList = const [],
+    this.bookmarkedIds = const [],
     this.message,
     this.page = 1,
     this.hasReachedMax = false,
@@ -26,6 +28,7 @@ class BeritaState extends Equatable {
     BeritaStatus? status,
     BeritaFormStatus? formStatus,
     List<Berita>? beritaList,
+    List<int>? bookmarkedIds,
     String? message,
     int? page,
     bool? hasReachedMax,
@@ -35,6 +38,7 @@ class BeritaState extends Equatable {
       status: status ?? this.status,
       formStatus: formStatus ?? this.formStatus,
       beritaList: beritaList ?? this.beritaList,
+      bookmarkedIds: bookmarkedIds ?? this.bookmarkedIds,
       message: message,
       page: page ?? this.page,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
@@ -47,6 +51,7 @@ class BeritaState extends Equatable {
         status,
         formStatus,
         beritaList,
+        bookmarkedIds,
         message,
         page,
         hasReachedMax,

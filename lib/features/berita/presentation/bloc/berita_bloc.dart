@@ -25,6 +25,45 @@ class BeritaBloc extends Bloc<BeritaEvent, BeritaState> {
     on<LoadMoreBerita>(_onLoadMoreBerita);
     on<CreateBeritaEvent>(_onCreateBerita);
     on<UpdateBeritaEvent>(_onUpdateBerita);
+    on<LoadBookmarks>(_onLoadBookmarks);
+    on<ToggleBookmark>(_onToggleBookmark);
+  }
+
+  Future<void> _onLoadBookmarks(
+    LoadBookmarks event,
+    Emitter<BeritaState> emit,
+  ) async {
+    final result = await repository.getBookmarkedIds();
+    result.fold(
+      (failure) => null, // Ignore failure for bookmarks
+      (ids) => emit(state.copyWith(bookmarkedIds: ids)),
+    );
+  }
+
+  Future<void> _onToggleBookmark(
+    ToggleBookmark event,
+    Emitter<BeritaState> emit,
+  ) async {
+    final isBookmarked = state.bookmarkedIds.contains(event.id);
+    final result = isBookmarked
+        ? await repository.removeBookmark(event.id)
+        : await repository.saveBookmark(event.id);
+
+    result.fold(
+      (failure) => emit(state.copyWith(message: _mapFailureToMessage(failure))),
+      (_) {
+        final updatedIds = List<int>.from(state.bookmarkedIds);
+        if (isBookmarked) {
+          updatedIds.remove(event.id);
+        } else {
+          updatedIds.add(event.id);
+        }
+        emit(state.copyWith(
+          bookmarkedIds: updatedIds,
+          message: isBookmarked ? 'Berita dihapus dari simpanan' : 'Berita berhasil disimpan',
+        ));
+      },
+    );
   }
 
   Future<void> _onUpdateBerita(

@@ -5,14 +5,97 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/tugas.dart';
 import '../../domain/repositories/tugas_repository.dart';
+import '../../../mahasiswa/domain/repositories/mahasiswa_repository.dart';
+import '../../../krs/domain/entities/krs.dart';
+import '../../../krs/domain/repositories/krs_repository.dart';
 import '../datasources/tugas_remote_datasource.dart';
 import '../models/tugas_model.dart';
 
 @LazySingleton(as: TugasRepository)
 class TugasRepositoryImpl implements TugasRepository {
   final TugasRemoteDataSource remoteDataSource;
+  final MahasiswaRepository mahasiswaRepository;
+  final KrsRepository krsRepository;
 
-  TugasRepositoryImpl(this.remoteDataSource);
+  TugasRepositoryImpl(
+    this.remoteDataSource,
+    this.mahasiswaRepository,
+    this.krsRepository,
+  );
+
+  @override
+  Future<Either<Failure, List<Tugas>>> getTugasByMahasiswa() async {
+    try {
+      // 1. Get student profile to get mahasiswa_id
+      final profileResult = await mahasiswaRepository.getProfile();
+      return await profileResult.fold(
+        (failure) async => Left(failure),
+        (profile) async {
+          // 2. Get student KRS to get list of classes
+          final krsResult = await krsRepository.getStudentKrs(profile.mahasiswaId);
+          return await krsResult.fold(
+            (failure) async => Left(failure),
+            (krsList) async {
+              if (krsList.isEmpty) return const Right([]);
+
+              // 3. Fetch tasks for each class in parallel
+              final List<Tugas> allTugas = [];
+              final List<Future<Either<Failure, List<Tugas>>>> futures = [];
+
+              for (final krs in krsList) {
+                futures.add(getTugasByKelas(krs.kelasId));
+              }
+
+              final results = await Future.wait(futures);
+
+              for (final result in results) {
+                result.fold(
+                  (failure) {
+                    // Log failure but continue with other classes
+                    print('Failed to fetch tasks for a class: $failure');
+                  },
+                  (tugasList) {
+                    allTugas.addAll(tugasList);
+                  },
+                );
+              }
+
+              return Right(allTugas);
+            },
+          );
+        },
+      );
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Tugas>>> getTugasByKelas(int kelasId) async {
+    try {
+      final response = await remoteDataSource.getTugasByKelas(kelasId);
+      return Right(response.data!.map((e) => e.toEntity()).toList());
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Krs>>> getStudentClasses() async {
+    try {
+      final profileResult = await mahasiswaRepository.getProfile();
+      return await profileResult.fold(
+        (failure) async => Left(failure),
+        (profile) async {
+          return await krsRepository.getStudentKrs(profile.mahasiswaId);
+        },
+      );
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 
   @override
   Future<Either<Failure, Tugas>> createTugas(Tugas tugas) async {

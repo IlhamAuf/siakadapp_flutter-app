@@ -81,7 +81,33 @@ class NotifikasiRepositoryImpl implements NotifikasiRepository {
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
+  }
 
+  @override
+  Future<Either<Failure, void>> markNewsAsRead() async {
+    try {
+      final result = await getNotifications();
+      return result.fold(
+        (failure) => Left(failure),
+        (notifications) async {
+          final readIds = _getReadIds();
+          final newsIds = notifications
+              .where((n) => n.tipe == NotifikasiType.berita)
+              .map((n) => n.id.toString());
+          
+          for (final id in newsIds) {
+            if (!readIds.contains(id)) {
+              readIds.add(id);
+            }
+          }
+          
+          await sharedPreferences.setStringList(_readIdsKey, readIds);
+          return const Right(null);
+        },
+      );
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
   }
 
   @override

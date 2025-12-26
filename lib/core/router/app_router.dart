@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../di/injection.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/jadwal/presentation/bloc/jadwal_bloc.dart';
+import '../../features/tugas/presentation/bloc/tugas_bloc.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/mahasiswa_register_page.dart';
 import '../../features/auth/presentation/pages/dosen_register_page.dart';
@@ -34,6 +36,7 @@ import '../../features/student_portal/presentation/pages/student_jadwal_page.dar
 import '../../features/student_portal/presentation/pages/student_nilai_page.dart';
 import '../../features/student_portal/presentation/pages/student_tagihan_page.dart';
 import '../../features/student_portal/presentation/pages/student_berita_page.dart';
+import '../../features/student_portal/presentation/pages/student_tugas_page.dart';
 import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
@@ -289,8 +292,18 @@ class AppRouter {
         },
       ),
       ShellRoute(
-        builder: (context, state, child) => BlocProvider(
-          create: (context) => getIt<NilaiBloc>(),
+        builder: (context, state, child) => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (context) => getIt<NilaiBloc>(),
+            ),
+            BlocProvider(
+              create: (context) => getIt<JadwalBloc>(),
+            ),
+            BlocProvider(
+              create: (context) => getIt<TugasBloc>(),
+            ),
+          ],
           child: StudentMainPage(child: child),
         ),
         routes: [
@@ -309,6 +322,14 @@ class AppRouter {
               GoRoute(
                 path: 'tagihan',
                 builder: (context, state) => const StudentTagihanPage(),
+              ),
+              GoRoute(
+                path: 'tugas',
+                builder: (context, state) => const StudentTugasPage(),
+              ),
+              GoRoute(
+                path: 'berita',
+                builder: (context, state) => const StudentBeritaPage(),
               ),
               GoRoute(
                 path: 'absensi',

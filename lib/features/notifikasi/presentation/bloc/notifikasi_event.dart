@@ -20,3 +20,7 @@ class MarkNotificationAsRead extends NotifikasiEvent {
 class MarkAllNotificationsAsRead extends NotifikasiEvent {}
 
 class CheckNewNotifications extends NotifikasiEvent {}
+ 
+class ClearLastNewNotification extends NotifikasiEvent {}
+ 
+class MarkNewsAsRead extends NotifikasiEvent {}

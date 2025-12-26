@@ -21,6 +21,39 @@ class NotifikasiBloc extends Bloc<NotifikasiEvent, NotifikasiState> {
     on<MarkNotificationAsRead>(_onMarkNotificationAsRead);
     on<MarkAllNotificationsAsRead>(_onMarkAllNotificationsAsRead);
     on<CheckNewNotifications>(_onCheckNewNotifications);
+    on<ClearLastNewNotification>(_onClearLastNewNotification);
+    on<MarkNewsAsRead>(_onMarkNewsAsRead);
+  }
+ 
+  Future<void> _onMarkNewsAsRead(
+    MarkNewsAsRead event,
+    Emitter<NotifikasiState> emit,
+  ) async {
+    final result = await repository.markNewsAsRead();
+    result.fold(
+      (failure) => emit(state.copyWith(message: failure.message)),
+      (_) {
+        final updatedNotifications = state.notifications.map((n) {
+          if (n.tipe == NotifikasiType.berita) {
+            return n.copyWith(isRead: true);
+          }
+          return n;
+        }).toList();
+        
+        final unreadCount = updatedNotifications.where((n) => !n.isRead).length;
+        emit(state.copyWith(
+          notifications: updatedNotifications,
+          unreadCount: unreadCount,
+        ));
+      },
+    );
+  }
+ 
+  void _onClearLastNewNotification(
+    ClearLastNewNotification event,
+    Emitter<NotifikasiState> emit,
+  ) {
+    emit(state.copyWith(clearLastNewNotification: true));
   }
 
   Future<void> _onLoadNotifications(

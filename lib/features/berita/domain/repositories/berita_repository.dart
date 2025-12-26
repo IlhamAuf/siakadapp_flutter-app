@@ -10,4 +10,7 @@ abstract class BeritaRepository {
   });
   Future<Either<Failure, Berita>> createBerita(Berita berita);
   Future<Either<Failure, Berita>> updateBerita(Berita berita);
+  Future<Either<Failure, List<int>>> getBookmarkedIds();
+  Future<Either<Failure, void>> saveBookmark(int id);
+  Future<Either<Failure, void>> removeBookmark(int id);
 }

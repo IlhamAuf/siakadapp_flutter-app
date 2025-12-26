@@ -13,6 +13,7 @@ import '../../../nilai/presentation/bloc/nilai_state.dart';
 import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../../../notifikasi/presentation/bloc/notifikasi_bloc.dart';
 import '../../../notifikasi/domain/entities/notifikasi.dart';
+import '../../../tugas/presentation/bloc/tugas_bloc.dart';
 
 import '../widgets/account_summary_card.dart';
 
@@ -38,9 +39,11 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     // Fetch transkrip data for accurate IPK and SKS
     context.read<NilaiBloc>().add(LoadTranskrip());
     // Fetch jadwal to get total enrolled courses
-    GetIt.I<JadwalBloc>().add(LoadJadwal());
+    context.read<JadwalBloc>().add(LoadJadwal());
     // Check for new notifications
     context.read<NotifikasiBloc>().add(CheckNewNotifications());
+    // Load tugas for pending count
+    context.read<TugasBloc>().add(const LoadStudentTugas());
   }
 
 
@@ -48,9 +51,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: BlocProvider(
-        create: (context) => GetIt.I<JadwalBloc>()..add(LoadJadwal()),
-        child: BlocBuilder<AuthBloc, AuthState>(
+      body: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
             // Get student info from auth state
             String studentName = 'Mahasiswa';
@@ -184,7 +185,12 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                   BlocListener<NotifikasiBloc, NotifikasiState>(
                                     listener: (context, state) {
                                       if (state.lastNewNotification != null) {
-                                        _showNewNotificationPopup(context, state.lastNewNotification!);
+                                        final String currentLocation = GoRouterState.of(context).matchedLocation;
+                                        if (currentLocation != '/student/notifikasi') {
+                                          _showNewNotificationPopup(context, state.lastNewNotification!);
+                                        }
+                                        // Clear the flag so it doesn't show again on next state update
+                                        context.read<NotifikasiBloc>().add(ClearLastNewNotification());
                                       }
                                     },
                                     child: BlocBuilder<NotifikasiBloc, NotifikasiState>(
@@ -365,6 +371,38 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                             ),
                                           ],
                                         ),
+                                        SizedBox(height: 12.h),
+                                        // Second row
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: BlocBuilder<TugasBloc, TugasState>(
+                                                builder: (context, tugasState) {
+                                                  return QuickActionCard(
+                                                    icon: Icons.assignment_outlined,
+                                                    label: 'Tugas',
+                                                    onTap: () => context.go('/student/tugas'),
+                                                    color: const Color(0xFFEC4899),
+                                                    badge: tugasState.pendingTugas > 0 ? tugasState.pendingTugas : null,
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                            SizedBox(width: 8.w),
+                                            Expanded(
+                                              child: QuickActionCard(
+                                                icon: Icons.article_outlined,
+                                                label: 'Berita',
+                                                onTap: () => context.go('/student/berita'),
+                                                color: const Color(0xFF3B82F6),
+                                              ),
+                                            ),
+                                            SizedBox(width: 8.w),
+                                            Expanded(child: SizedBox()),
+                                            SizedBox(width: 8.w),
+                                            Expanded(child: SizedBox()),
+                                          ],
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -473,8 +511,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
             );
           },
         ),
-      ),
-    );
+      );
   }
 
   void _showNewNotificationPopup(BuildContext context, Notifikasi notifikasi) {
@@ -523,7 +560,6 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
               context.push('/student/notifikasi');
             }
           },
-
         ),
       ),
     );
@@ -629,7 +665,7 @@ class _HamburgerMenuItem extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title,
+                           title,
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.bold,

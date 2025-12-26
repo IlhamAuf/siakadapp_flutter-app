@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/berita.dart';
@@ -11,8 +12,11 @@ import '../models/berita_model.dart';
 @LazySingleton(as: BeritaRepository)
 class BeritaRepositoryImpl implements BeritaRepository {
   final BeritaRemoteDataSource remoteDataSource;
+  final SharedPreferences sharedPreferences;
 
-  BeritaRepositoryImpl(this.remoteDataSource);
+  static const String _bookmarkIdsKey = 'bookmarked_berita_ids';
+
+  BeritaRepositoryImpl(this.remoteDataSource, this.sharedPreferences);
 
   @override
   Future<Either<Failure, List<Berita>>> getAllBerita({
@@ -70,6 +74,44 @@ class BeritaRepositoryImpl implements BeritaRepository {
       return Right(response.data!.toEntity());
     } on DioException catch (e) {
       return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<int>>> getBookmarkedIds() async {
+    try {
+      final ids = sharedPreferences.getStringList(_bookmarkIdsKey) ?? [];
+      return Right(ids.map((e) => int.parse(e)).toList());
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> saveBookmark(int id) async {
+    try {
+      final ids = sharedPreferences.getStringList(_bookmarkIdsKey) ?? [];
+      if (!ids.contains(id.toString())) {
+        ids.add(id.toString());
+        await sharedPreferences.setStringList(_bookmarkIdsKey, ids);
+      }
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> removeBookmark(int id) async {
+    try {
+      final ids = sharedPreferences.getStringList(_bookmarkIdsKey) ?? [];
+      if (ids.contains(id.toString())) {
+        ids.remove(id.toString());
+        await sharedPreferences.setStringList(_bookmarkIdsKey, ids);
+      }
+      return const Right(null);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }

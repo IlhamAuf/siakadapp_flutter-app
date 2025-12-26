@@ -7,8 +7,22 @@ import '../bloc/notifikasi_bloc.dart';
 import '../../domain/entities/notifikasi.dart';
 
 
-class NotifikasiPage extends StatelessWidget {
+class NotifikasiPage extends StatefulWidget {
   const NotifikasiPage({super.key});
+
+  @override
+  State<NotifikasiPage> createState() => _NotifikasiPageState();
+}
+
+class _NotifikasiPageState extends State<NotifikasiPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Clear the last new notification flag when this page is opened
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<NotifikasiBloc>().add(ClearLastNewNotification());
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
