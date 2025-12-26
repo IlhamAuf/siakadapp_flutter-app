@@ -32,19 +32,6 @@ class QuickActionCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(24.r),
           child: Container(
-            decoration: BoxDecoration(
-              color: isDarkMode ? const Color(0xFF2B2A2A) : Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(24.r),
-              boxShadow: [
-                BoxShadow(
-                  color: isDarkMode 
-                      ? Colors.black.withOpacity(0.2)
-                      : themeColor.withOpacity(0.15),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
             padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 8.w),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -58,7 +45,7 @@ class QuickActionCard extends StatelessWidget {
                         gradient: LinearGradient(
                           colors: [
                             themeColor,
-                            themeColor.withOpacity(0.7),
+                            themeColor.withOpacity(0.8),
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -66,9 +53,9 @@ class QuickActionCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16.r),
                         boxShadow: [
                           BoxShadow(
-                            color: themeColor.withOpacity(0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
+                            color: themeColor.withOpacity(0.4),
+                            blurRadius: 15,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),

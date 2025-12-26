@@ -12,6 +12,7 @@ class TugasState extends Equatable {
   final int totalTugas;
   final int pendingTugas;
   final int completedTugas;
+  final TugasStatus submissionStatus;
 
   const TugasState({
     this.status = TugasStatus.initial,
@@ -23,6 +24,7 @@ class TugasState extends Equatable {
     this.totalTugas = 0,
     this.pendingTugas = 0,
     this.completedTugas = 0,
+    this.submissionStatus = TugasStatus.initial,
   });
 
   TugasState copyWith({
@@ -35,6 +37,7 @@ class TugasState extends Equatable {
     int? totalTugas,
     int? pendingTugas,
     int? completedTugas,
+    TugasStatus? submissionStatus,
   }) {
     return TugasState(
       status: status ?? this.status,
@@ -46,6 +49,7 @@ class TugasState extends Equatable {
       totalTugas: totalTugas ?? this.totalTugas,
       pendingTugas: pendingTugas ?? this.pendingTugas,
       completedTugas: completedTugas ?? this.completedTugas,
+      submissionStatus: submissionStatus ?? this.submissionStatus,
     );
   }
 
@@ -60,5 +64,6 @@ class TugasState extends Equatable {
         totalTugas,
         pendingTugas,
         completedTugas,
+        submissionStatus,
       ];
 }

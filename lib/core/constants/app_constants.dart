@@ -13,5 +13,5 @@ class AppConstants {
   
   // General
   static const int defaultPageSize = 10;
-  static const int requestTimeout = 30000; // milliseconds
+  static const int requestTimeout = 3000; // milliseconds
 }

@@ -119,14 +119,19 @@ class TugasRepositoryImpl implements TugasRepository {
   @override
   Future<Either<Failure, void>> submitTugas(int id, String fileTugas, String catatan) async {
     try {
+      print('REPO: Submitting tugas to remote data source. ID: $id');
       await remoteDataSource.submitTugas(id, {
         'file_tugas': fileTugas,
         'catatan': catatan,
       });
+      print('REPO: Submission successful');
       return const Right(null);
     } on DioException catch (e) {
+      print('REPO: DioException during submission: ${e.message}');
+      print('REPO: Response data: ${e.response?.data}');
       return Left(_handleDioError(e));
     } catch (e) {
+      print('REPO: General Exception during submission: $e');
       return Left(ServerFailure(e.toString()));
     }
   }

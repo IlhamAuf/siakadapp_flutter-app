@@ -27,19 +27,6 @@ import '../../features/tagihan/domain/entities/tagihan.dart';
 import '../../features/kelas/domain/entities/kelas.dart';
 import '../../features/pembayaran/presentation/pages/pembayaran_list_page.dart';
 import '../../features/berita/domain/entities/berita.dart';
-import '../../features/berita/presentation/pages/berita_list_page.dart';
-import '../../features/berita/presentation/pages/berita_form_page.dart';
-import '../../features/berita/presentation/pages/berita_detail_page.dart';
-import '../../features/student_portal/presentation/pages/student_dashboard_page.dart';
-import '../../features/student_portal/presentation/pages/student_krs_page.dart';
-import '../../features/student_portal/presentation/pages/student_jadwal_page.dart';
-import '../../features/student_portal/presentation/pages/student_nilai_page.dart';
-import '../../features/student_portal/presentation/pages/student_tagihan_page.dart';
-import '../../features/student_portal/presentation/pages/student_berita_page.dart';
-import '../../features/student_portal/presentation/pages/student_tugas_page.dart';
-import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
-import '../../features/student_portal/presentation/pages/student_profile_page.dart';
-import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_share_page.dart';
 import '../../features/student_portal/presentation/pages/student_settings_page.dart';
 import '../../features/student_portal/presentation/pages/student_main_page.dart';
@@ -62,6 +49,21 @@ import '../../features/dosen_portal/presentation/pages/dosen_mahasiswa_list_page
 import '../../features/dosen_portal/presentation/bloc/dosen_mahasiswa_bloc.dart';
 import '../../features/notifikasi/presentation/pages/notifikasi_page.dart';
 import '../../features/nilai/presentation/bloc/nilai_bloc.dart';
+import '../../features/berita/presentation/pages/berita_list_page.dart';
+import '../../features/berita/presentation/pages/berita_form_page.dart';
+import '../../features/berita/presentation/pages/berita_detail_page.dart';
+import '../../features/student_portal/presentation/pages/student_dashboard_page.dart';
+import '../../features/student_portal/presentation/pages/student_krs_page.dart';
+import '../../features/student_portal/presentation/pages/student_jadwal_page.dart';
+import '../../features/student_portal/presentation/pages/student_nilai_page.dart';
+import '../../features/student_portal/presentation/pages/student_tagihan_page.dart';
+import '../../features/student_portal/presentation/pages/student_berita_page.dart';
+import '../../features/student_portal/presentation/pages/student_tugas_page.dart';
+import '../../features/student_portal/presentation/pages/student_tugas_detail_page.dart';
+import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
+import '../../features/student_portal/presentation/pages/student_profile_page.dart';
+import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
+import '../../features/tugas/domain/entities/tugas.dart';
 
 
 
@@ -264,6 +266,24 @@ class AppRouter {
         path: '/student/notifikasi',
         builder: (context, state) => const NotifikasiPage(),
       ),
+      // Tugas route without bottom navigation
+      GoRoute(
+        path: '/student/tugas',
+        builder: (context, state) => const StudentTugasPage(),
+        routes: [
+          GoRoute(
+            path: 'detail',
+            builder: (context, state) {
+              final extra = state.extra as Map<String, dynamic>;
+              return StudentTugasDetailPage(
+                tugas: extra['tugas'] as Tugas,
+                krs: extra['krs'] as Krs,
+                tugasBloc: extra['bloc'] as TugasBloc,
+              );
+            },
+          ),
+        ],
+      ),
 
       // Absensi Form route without bottom navigation
       GoRoute(
@@ -322,10 +342,6 @@ class AppRouter {
               GoRoute(
                 path: 'tagihan',
                 builder: (context, state) => const StudentTagihanPage(),
-              ),
-              GoRoute(
-                path: 'tugas',
-                builder: (context, state) => const StudentTugasPage(),
               ),
               GoRoute(
                 path: 'berita',

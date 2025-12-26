@@ -17,6 +17,7 @@ class TugasBloc extends Bloc<TugasEvent, TugasState> {
     on<LoadStudentClasses>(_onLoadStudentClasses);
     on<LoadTugasForClass>(_onLoadTugasForClass);
     on<RefreshTugas>(_onRefreshTugas);
+    on<SubmitTugas>(_onSubmitTugas);
   }
 
   Future<void> _onLoadStudentClasses(
@@ -146,6 +147,30 @@ class TugasBloc extends Bloc<TugasEvent, TugasState> {
     // Just call the same logic as LoadStudentTugas but without the full page loading state if preferred
     // For simplicity, let's just trigger LoadStudentTugas logic
     await _onLoadStudentTugas(const LoadStudentTugas(), emit);
+  }
+
+  Future<void> _onSubmitTugas(
+    SubmitTugas event,
+    Emitter<TugasState> emit,
+  ) async {
+    print('BLOC: Starting submission for tugasId: ${event.tugasId}');
+    emit(state.copyWith(submissionStatus: TugasStatus.loading));
+
+    final result = await repository.submitTugas(event.tugasId, event.fileTugas, event.catatan);
+    print('BLOC: Repository result received');
+
+    result.fold(
+      (failure) => emit(state.copyWith(
+        submissionStatus: TugasStatus.failure,
+        message: _mapFailureToMessage(failure),
+      )),
+      (_) {
+        print('BLOC: Submission successful');
+        emit(state.copyWith(submissionStatus: TugasStatus.success));
+        // Refresh the list to update the task status
+        add(const LoadStudentTugas());
+      },
+    );
   }
 
   String _mapFailureToMessage(dynamic failure) {

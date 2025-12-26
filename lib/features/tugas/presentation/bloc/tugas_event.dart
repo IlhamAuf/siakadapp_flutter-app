@@ -26,3 +26,18 @@ class LoadTugasForClass extends TugasEvent {
 class RefreshTugas extends TugasEvent {
   const RefreshTugas();
 }
+
+class SubmitTugas extends TugasEvent {
+  final int tugasId;
+  final String fileTugas;
+  final String catatan;
+
+  const SubmitTugas({
+    required this.tugasId,
+    required this.fileTugas,
+    required this.catatan,
+  });
+
+  @override
+  List<Object?> get props => [tugasId, fileTugas, catatan];
+}

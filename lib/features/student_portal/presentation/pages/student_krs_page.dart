@@ -378,7 +378,7 @@ class _StudentKrsPageState extends State<StudentKrsPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        (krs.kelas?.mataKuliah?.namaMk ?? 'Mata Kuliah').toString(),
+                        (krs.mataKuliah?.namaMk ?? krs.kelas?.mataKuliah?.namaMk ?? 'Mata Kuliah').toString(),
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
