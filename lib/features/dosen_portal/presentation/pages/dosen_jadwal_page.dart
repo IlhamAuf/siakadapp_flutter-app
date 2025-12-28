@@ -207,77 +207,71 @@ class _DosenJadwalView extends StatelessWidget {
                   );
                 }
 
-                              return Column(
-                                children: jadwalList.map((jadwal) {
-                                  final activePertemuan = state.activeMeetings[jadwal.jadwalId];
-                                  final isMeetingActive = activePertemuan != null;
 
-                                  return Padding(
-                                    padding: EdgeInsets.only(bottom: 4.h),
-                                    child: Column(
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Icon(Icons.access_time, size: 16.sp, color: Colors.blue),
-                                            SizedBox(width: 8.w),
-                                            Expanded(
-                                              child: Text('${jadwal.hari}, ${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}'),
-                                            ),
-                                            Icon(Icons.room, size: 16.sp, color: Colors.red),
-                                            SizedBox(width: 8.w),
-                                            Expanded(child: Text(jadwal.ruangan)),
-                                            // Action buttons
-                                            IconButton(
-                                              icon: Icon(Icons.edit, size: 18.sp),
-                                              onPressed: () => _showEditJadwalDialog(context, jadwal, kelas.kelasId),
-                                              tooltip: 'Edit',
-                                            ),
-                                            IconButton(
-                                              icon: Icon(Icons.delete, size: 18.sp, color: Colors.red),
-                                              onPressed: () => _showDeleteJadwalConfirmation(context, jadwal, kelas.kelasId),
-                                              tooltip: 'Hapus',
-                                            ),
-                                          ],
-                                        ),
-                                        // Meeting Control
-                                        Container(
-                                          width: double.infinity,
-                                          margin: EdgeInsets.only(bottom: 8.h),
-                                          child: isMeetingActive
-                                              ? ElevatedButton.icon(
-                                                  onPressed: () {
-                                                    context.read<DosenPortalBloc>().add(StopMeeting(jadwal.jadwalId));
-                                                  },
-                                                  icon: const Icon(Icons.stop_circle_outlined, color: Colors.white),
-                                                  label: Text('Stop Pertemuan Ke-$activePertemuan'),
-                                                  style: ElevatedButton.styleFrom(
-                                                    backgroundColor: Colors.red,
-                                                    foregroundColor: Colors.white,
-                                                  ),
-                                                )
-                                              : OutlinedButton.icon(
-                                                  onPressed: () => _showStartMeetingDialog(context, jadwal),
-                                                  icon: const Icon(Icons.play_circle_outline),
-                                                  label: const Text('Mulai Pertemuan'),
-                                                ),
-                                        ),
-                                        const Divider(),
-                                      ],
-                                    ),
-                                  );
-                                }).toList(),
-                              );
-                            },
+                return Column(
+                  children: jadwalList.map((jadwal) {
+                    final activePertemuan = state.ongoingMeetings[kelas.kelasId];
+                    final isMeetingActive = activePertemuan != null;
+
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 4.h),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.access_time, size: 16.sp, color: Colors.blue),
+                              SizedBox(width: 8.w),
+                              Expanded(
+                                child: Text('${jadwal.hari}, ${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}'),
+                              ),
+                              Icon(Icons.room, size: 16.sp, color: Colors.red),
+                              SizedBox(width: 8.w),
+                              Expanded(child: Text(jadwal.ruangan)),
+                              // Action buttons
+                              IconButton(
+                                icon: Icon(Icons.edit, size: 18.sp),
+                                onPressed: () => _showEditJadwalDialog(context, jadwal, kelas.kelasId),
+                                tooltip: 'Edit',
+                              ),
+                              IconButton(
+                                icon: Icon(Icons.delete, size: 18.sp, color: Colors.red),
+                                onPressed: () => _showDeleteJadwalConfirmation(context, jadwal, kelas.kelasId),
+                                tooltip: 'Hapus',
+                              ),
+                            ],
                           ),
+                          // Meeting Control
+                          Container(
+                            width: double.infinity,
+                            margin: EdgeInsets.only(bottom: 8.h),
+                            child: isMeetingActive
+                                ? ElevatedButton.icon(
+                                    onPressed: () {
+                                      context.read<DosenPortalBloc>().add(StopMeeting(jadwal.jadwalId));
+                                    },
+                                    icon: const Icon(Icons.stop_circle_outlined, color: Colors.white),
+                                    label: Text('Stop Pertemuan Ke-${activePertemuan.pertemuanKe}'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red,
+                                      foregroundColor: Colors.white,
+                                    ),
+                                  )
+                                : OutlinedButton.icon(
+                                    onPressed: () => _showStartMeetingDialog(context, jadwal),
+                                    icon: const Icon(Icons.play_circle_outline),
+                                    label: const Text('Mulai Pertemuan'),
+                                  ),
+                          ),
+                          const Divider(),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -431,11 +425,14 @@ class _DosenJadwalView extends StatelessWidget {
   }
 
   void _showDeleteJadwalConfirmation(BuildContext context, dynamic jadwal, int kelasId) {
+    final jamMulai = _formatTime(jadwal.jamMulai);
+    final jamSelesai = _formatTime(jadwal.jamSelesai);
+    
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Hapus Jadwal'),
-        content: Text('Yakin ingin menghapus jadwal ${jadwal.hari}, ${_formatTime(jadwal.jamMulai)}-${_formatTime(jadwal.jamSelesai)}?'),
+        content: Text('Yakin ingin menghapus jadwal ${jadwal.hari}, $jamMulai-$jamSelesai?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
