@@ -15,7 +15,7 @@ abstract class AbsensiRemoteDataSource {
   factory AbsensiRemoteDataSource(@Named('dio') Dio dio) = _AbsensiRemoteDataSource;
 
   // Get available pertemuan sessions for student
-  @GET('/pertemuan/available')
+  @GET('/my/pertemuan/available')
   Future<PertemuanListResponse> getAvailablePertemuan();
 
   // Submit attendance using pertemuan_id
@@ -41,17 +41,17 @@ abstract class AbsensiRemoteDataSource {
   // ========== DOSEN ENDPOINTS ==========
   
   // Check if there's an ongoing pertemuan for a class
-  @GET('/pertemuan/ongoing')
+  @GET('/dosen/pertemuan/ongoing')
   Future<ApiResponse<PertemuanModel>> getOngoingPertemuan(@Query('kelas_id') int kelasId);
 
   // Start a new pertemuan session
-  @POST('/pertemuan/start')
+  @POST('/dosen/pertemuan/start')
   Future<ApiResponse<PertemuanModel>> startPertemuan({
     @Body() required Map<String, dynamic> data,
   });
 
   // End a pertemuan session
-  @POST('/pertemuan/{pertemuanId}/end')
+  @POST('/dosen/pertemuan/{pertemuanId}/end')
   Future<ApiResponse<PertemuanModel>> endPertemuan(
     @Path('pertemuanId') int pertemuanId,
     @Body() Map<String, dynamic> data,

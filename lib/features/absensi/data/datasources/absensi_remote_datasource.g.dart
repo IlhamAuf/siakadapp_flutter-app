@@ -32,7 +32,7 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/pertemuan/available',
+              '/my/pertemuan/available',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -178,7 +178,7 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/pertemuan/ongoing',
+              '/dosen/pertemuan/ongoing',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -210,7 +210,7 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/pertemuan/start',
+              '/dosen/pertemuan/start',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -244,7 +244,7 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/pertemuan/${pertemuanId}/end',
+              '/dosen/pertemuan/${pertemuanId}/end',
               queryParameters: queryParameters,
               data: _data,
             )

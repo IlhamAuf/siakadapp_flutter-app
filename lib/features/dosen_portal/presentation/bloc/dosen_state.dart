@@ -1,4 +1,4 @@
-import 'package:equatable/equatable';
+import 'package:equatable/equatable.dart';
 import '../../../kelas/data/models/kelas_model.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../tugas/data/models/tugas_model.dart';
