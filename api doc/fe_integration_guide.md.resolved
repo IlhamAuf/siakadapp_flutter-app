@@ -1,0 +1,526 @@
+# 📱 Frontend Integration Guide - Pertemuan Feature
+
+## 🎯 Overview
+Fitur Pertemuan membutuhkan **2 halaman utama** untuk diupdate:
+1. **Halaman Dosen** - Jadwal Manager (start/end pertemuan)
+2. **Halaman Mahasiswa** - Absensi (lihat pertemuan tersedia, submit absensi)
+
+---
+
+## 👨‍🏫 HALAMAN DOSEN: Jadwal Manager
+
+### **UI Changes Required**
+
+#### **Before (Current):**
+```
+┌─────────────────────────────────┐
+│ Jadwal Hari Ini                 │
+├─────────────────────────────────┤
+│ IF-D                            │
+│ Senin, 13:00 - 15:00            │
+│ Lab 566                         │
+│                                 │
+│ [Tidak ada action]              │
+└─────────────────────────────────┘
+```
+
+#### **After (New):**
+```
+┌─────────────────────────────────┐
+│ Jadwal Hari Ini                 │
+├─────────────────────────────────┤
+│ IF-D - Database Systems         │
+│ Senin, 13:00 - 15:00            │
+│ Lab 566                         │
+│                                 │
+│ Status: Belum Dimulai           │
+│ [🚀 Mulai Pertemuan]            │ ← NEW BUTTON
+└─────────────────────────────────┘
+
+--- After clicking "Mulai Pertemuan" ---
+
+┌─────────────────────────────────┐
+│ IF-D - Database Systems         │
+│ Pertemuan ke-5                  │
+│ Dimulai: 13:05 (5 menit lalu)   │
+│                                 │
+│ Status: 🟢 Sedang Berlangsung   │
+│ Mahasiswa hadir: 23/40          │
+│                                 │
+│ [⏹️ Selesai Pertemuan]          │ ← NEW BUTTON
+│ [❌ Batalkan]                   │ ← NEW BUTTON
+└─────────────────────────────────┘
+```
+
+### **API Integration**
+
+#### **1. Get Jadwal Hari Ini (Existing - No Change)**
+```javascript
+GET /api/v1/jadwal/my
+Authorization: Bearer {dosen_token}
+
+Response:
+{
+  "data": [
+    {
+      "jadwal_id": 456,
+      "kelas_id": 123,
+      "nama_kelas": "IF-D",
+      "mata_kuliah": "Database Systems",
+      "hari": "Senin",
+      "jam_mulai": "13:00",
+      "jam_selesai": "15:00",
+      "ruangan": "Lab 566"
+    }
+  ]
+}
+```
+
+#### **2. Check if Pertemuan Ongoing (NEW)**
+```javascript
+// Check for each jadwal saat page load
+GET /api/v1/pertemuan/ongoing?kelas_id=123
+Authorization: Bearer {dosen_token}
+
+Response 200 (if ongoing):
+{
+  "data": {
+    "pertemuan_id": 789,
+    "pertemuan_ke": 5,
+    "status": "Ongoing",
+    "waktu_mulai": "2025-12-28T13:05:00Z",
+    "is_auto_started": false,
+    "topik_materi": "PostgreSQL Introduction"
+  }
+}
+
+Response 404 (if none):
+{
+  "error": "tidak ada pertemuan yang sedang berlangsung"
+}
+```
+
+#### **3. Start Pertemuan (NEW)**
+```javascript
+POST /api/v1/pertemuan/start
+Authorization: Bearer {dosen_token}
+Content-Type: application/json
+
+Request:
+{
+  "kelas_id": 123,
+  "topik_materi": "Introduction to PostgreSQL" // optional
+}
+
+Response 201:
+{
+  "message": "Pertemuan berhasil dimulai",
+  "data": {
+    "pertemuan_id": 789,
+    "pertemuan_ke": 5,
+    "status": "Ongoing",
+    "waktu_mulai": "2025-12-28T13:05:00Z"
+  }
+}
+```
+
+#### **4. End Pertemuan (NEW)**
+```javascript
+POST /api/v1/pertemuan/789/end
+Authorization: Bearer {dosen_token}
+Content-Type: application/json
+
+Request:
+{
+  "catatan_dosen": "Mahasiswa aktif bertanya" // optional
+}
+
+Response 200:
+{
+  "message": "Pertemuan berhasil diakhiri",
+  "data": {
+    "pertemuan_id": 789,
+    "status": "Completed",
+    "waktu_selesai": "2025-12-28T15:10:00Z",
+    "durasi_menit": 125
+  }
+}
+```
+
+### **UI Flow Dosen**
+
+```
+[Dosen buka halaman Jadwal]
+         ↓
+[Load jadwal hari ini via GET /jadwal/my]
+         ↓
+[For each kelas, check ongoing via GET /pertemuan/ongoing?kelas_id=X]
+         ↓
+┌─────────────────────┐
+│ Status checking...  │
+└─────────────────────┘
+         ↓
+    ╔═══════╤════════╗
+    ║ Ongoing? │ Show │
+    ╠═══════╪════════╣
+    ║ Yes   │ "Sedang Berlangsung" + [Selesai] button
+    ║ No    │ [Mulai Pertemuan] button
+    ╚═══════╧════════╝
+         ↓
+[Dosen click "Mulai Pertemuan"]
+         ↓
+[POST /pertemuan/start dengan kelas_id]
+         ↓
+[Update UI: show "Sedang Berlangsung"]
+         ↓
+[Enable auto-refresh untuk monitoring jumlah hadir]
+         ↓
+[Dosen click "Selesai Pertemuan"]
+         ↓
+[POST /pertemuan/:id/end]
+         ↓
+[Update UI: show "Pertemuan Selesai"]
+```
+
+---
+
+## 👨‍🎓 HALAMAN MAHASISWA: Absensi
+
+### **UI Changes Required**
+
+#### **Before (Current):**
+```
+┌─────────────────────────────────┐
+│ Submit Absensi                  │
+├─────────────────────────────────┤
+│ Pilih Kelas: [Dropdown]         │ ← OLD
+│ Pertemuan Ke: [Input number]    │ ← OLD (REMOVED)
+│ Status: [Radio: Hadir/Izin...]  │
+│ Foto: [Upload]                  │
+│                                 │
+│ [Submit Absensi]                │
+└─────────────────────────────────┘
+```
+
+#### **After (New):**
+```
+┌─────────────────────────────────┐
+│ Pertemuan Tersedia              │
+├─────────────────────────────────┤
+│ 🟢 Database Systems (IF-D)      │
+│    Pertemuan ke-5               │
+│    Dimulai: 13:05               │
+│    Sisa waktu: 25 menit         │
+│    [📷 Absen Sekarang]          │ ← NEW
+├─────────────────────────────────┤
+│ 🟢 Pemrograman Web (IF-D)       │
+│    Pertemuan ke-4               │
+│    Dimulai: 13:00               │
+│    Sisa waktu: 30 menit         │
+│    ✅ Sudah Absen               │
+└─────────────────────────────────┘
+
+--- After clicking "Absen Sekarang" ---
+
+┌─────────────────────────────────┐
+│ Absensi - Database Systems      │
+│ Pertemuan ke-5                  │
+├─────────────────────────────────┤
+│ Status: ● Hadir ○ Izin          │
+│         ○ Sakit ○ Alpha         │
+│                                 │
+│ 📸 Ambil Foto Selfie:           │
+│ [Camera Preview]                │
+│ [📷 Capture] atau [Upload]      │
+│                                 │
+│ 📍 Lokasi: Terdeteksi           │
+│ Lat: -6.2088, Lng: 106.8456     │
+│                                 │
+│ Catatan (opsional):             │
+│ [Text area]                     │
+│                                 │
+│ [✅ Submit Absensi]             │
+└─────────────────────────────────┘
+```
+
+### **API Integration**
+
+#### **1. Get Available Pertemuan (NEW)**
+```javascript
+GET /api/v1/pertemuan/available
+Authorization: Bearer {mahasiswa_token}
+
+Response:
+{
+  "message": "Daftar pertemuan yang tersedia",
+  "data": [
+    {
+      "pertemuan_id": 789,
+      "pertemuan_ke": 5,
+      "kelas_id": 123,
+      "nama_kelas": "IF-D",
+      "mata_kuliah": "Database Systems",
+      "kode_mk": "CS302",
+      "status": "Ongoing",
+      "waktu_mulai": "2025-12-28T13:05:00Z",
+      "window_selesai": "2025-12-28T15:00:00Z",
+      "time_remaining_minutes": 25,
+      "can_attend": true,
+      "already_attended": false
+    },
+    {
+      "pertemuan_id": 790,
+      "pertemuan_ke": 4,
+      "mata_kuliah": "Pemrograman Web",
+      "already_attended": true  // Sudah absen
+    }
+  ]
+}
+```
+
+#### **2. Submit Absensi (MODIFIED - BREAKING CHANGE)**
+```javascript
+POST /api/v1/absensi
+Authorization: Bearer {mahasiswa_token}
+Content-Type: multipart/form-data
+
+--- OLD REQUEST (DEPRECATED) ---
+FormData:
+  krs_id: 456              ❌ REMOVED
+  pertemuan_ke: 5          ❌ REMOVED
+  status_kehadiran: Hadir
+  foto: <file>
+  latitude: -6.2088
+  longitude: 106.8456
+
+--- NEW REQUEST ---
+FormData:
+  pertemuan_id: 789        ✅ REQUIRED (from available list)
+  status_kehadiran: Hadir
+  foto: <file>
+  latitude: -6.2088
+  longitude: 106.8456
+  catatan: "Terlambat 5 menit" // optional
+
+Response 201:
+{
+  "message": "Absensi berhasil disimpan",
+  "data": {
+    "absensi_id": 1001,
+    "pertemuan_id": 789,
+    "pertemuan_ke": 5,
+    "status_kehadiran": "Hadir",
+    "waktu_absen": "2025-12-28T13:15:00Z",
+    "foto_url": "https://storage.../absensi_1001.jpg"
+  }
+}
+```
+
+### **UI Flow Mahasiswa**
+
+```
+[Mahasiswa buka halaman Absensi]
+         ↓
+[Load available pertemuan via GET /pertemuan/available]
+         ↓
+┌─────────────────────────┐
+│ Empty?                  │
+├─────────────────────────┤
+│ Yes → "Tidak ada        │
+│       pertemuan aktif"  │
+│ No  → Show list         │
+└─────────────────────────┘
+         ↓
+[Show list dengan:
+ - Status icon (🟢 ongoing)
+ - Countdown timer
+ - "Sudah Absen" badge if already_attended]
+         ↓
+[Mahasiswa click "Absen Sekarang"]
+         ↓
+[Open modal/form dengan:
+ - Auto-fill pertemuan_id
+ - Camera untuk foto
+ - GPS auto-detect
+ - Status kehadiran radio]
+         ↓
+[Take photo + fill form]
+         ↓
+[POST /absensi dengan pertemuan_id]
+         ↓
+[Success → Update list, show "Sudah Absen"]
+```
+
+---
+
+## 🔄 Auto-Refresh Strategy
+
+### **Dosen Page:**
+```javascript
+// Poll every 30 seconds untuk update jumlah hadir
+setInterval(async () => {
+  if (pertemuanOngoing) {
+    const stats = await fetch(`/api/v1/absensi/krs/${krsId}`);
+    updateAttendanceCount(stats.data.length);
+  }
+}, 30000);
+```
+
+### **Mahasiswa Page:**
+```javascript
+// Poll every 60 seconds untuk check available pertemuan
+setInterval(async () => {
+  const available = await fetch('/api/v1/pertemuan/available');
+  updateAvailableList(available.data);
+  
+  // Update countdown timers
+  available.data.forEach(p => {
+    updateCountdown(p.pertemuan_id, p.time_remaining_minutes);
+  });
+}, 60000);
+```
+
+---
+
+## 📋 Component Suggestions (React/Vue/Flutter)
+
+### **Dosen Components:**
+```
+components/
+├── JadwalCard.jsx
+│   ├── Props: jadwal, ongoingPertemuan
+│   ├── State: loading, error
+│   └── Actions: handleStartPertemuan, handleEndPertemuan
+│
+└── PertemuanStatusBadge.jsx
+    ├── Props: status, waktuMulai, isAutoStarted
+    └── UI: Color-coded badge
+```
+
+### **Mahasiswa Components:**
+```
+components/
+├── AvailablePertemuanList.jsx
+│   ├── Props: pertemuanList
+│   ├── Actions: onSelectPertemuan
+│   └── Features: Countdown timer, filter
+│
+└── AbsensiForm.jsx
+    ├── Props: pertemuanId
+    ├── Features: Camera, GPS, validation
+    └── Actions: handleSubmit
+```
+
+---
+
+## ⚠️ Migration Checklist for FE
+
+### **Immediate (Breaking Changes):**
+- [ ] **Update absensi submit** - change from `krs_id + pertemuan_ke` to `pertemuan_id`
+- [ ] **Remove manual pertemuan_ke input** from forms
+- [ ] **Implement available pertemuan list** for mahasiswa
+
+### **New Features:**
+- [ ] **Dosen: Start/End buttons** on jadwal cards
+- [ ] **Dosen: Status indicator** (Belum Mulai, Ongoing, Selesai)
+- [ ] **Mahasiswa: Available sessions page** with countdown
+- [ ] **Mahasiswa: "Sudah Absen" indicator**
+
+### **Nice to Have:**
+- [ ] Real-time updates (WebSocket/polling)
+- [ ] Notifications when pertemuan starts
+- [ ] History view untuk dosen (GET /pertemuan/kelas/:id/history)
+- [ ] QR code scanning (future enhancement)
+
+---
+
+## 🧪 Testing Scenarios
+
+### **Dosen Testing:**
+1. ✅ Start pertemuan manually → Check status = "Ongoing"
+2. ✅ Auto-start happens → Check is_auto_started = true
+3. ✅ End pertemuan → Check status = "Completed"
+4. ✅ Try start twice → Should error
+
+### **Mahasiswa Testing:**
+1. ✅ See available pertemuan when ongoing
+2. ✅ Submit absensi dengan pertemuan_id
+3. ✅ Try submit twice → Should error (duplicate)
+4. ✅ Try submit after window closed → Should error
+
+---
+
+## 📱 Mobile App Specific (Flutter)
+
+### **Permissions Needed:**
+```dart
+// Add to AndroidManifest.xml / Info.plist
+- Camera permission
+- Location permission (GPS)
+- Storage permission (for photos)
+```
+
+### **Packages:**
+```yaml
+dependencies:
+  camera: ^0.10.0
+  geolocator: ^9.0.0
+  image_picker: ^0.8.6
+  http: ^0.13.5
+```
+
+### **Example API Call:**
+```dart
+// Get available pertemuan
+Future<List<Pertemuan>> getAvailablePertemuan() async {
+  final response = await http.get(
+    Uri.parse('$baseUrl/api/v1/pertemuan/available'),
+    headers: {'Authorization': 'Bearer $token'},
+  );
+  
+  if (response.statusCode == 200) {
+    final data = json.decode(response.body);
+    return (data['data'] as List)
+        .map((json) => Pertemuan.fromJson(json))
+        .toList();
+  }
+  throw Exception('Failed to load');
+}
+
+// Submit absensi with photo
+Future<void> submitAbsensi(int pertemuanId, File photo) async {
+  var request = http.MultipartRequest(
+    'POST',
+    Uri.parse('$baseUrl/api/v1/absensi'),
+  );
+  
+  request.headers['Authorization'] = 'Bearer $token';
+  request.fields['pertemuan_id'] = pertemuanId.toString();
+  request.fields['status_kehadiran'] = 'Hadir';
+  request.fields['latitude'] = currentLat.toString();
+  request.fields['longitude'] = currentLng.toString();
+  
+  request.files.add(
+    await http.MultipartFile.fromPath('foto', photo.path)
+  );
+  
+  final response = await request.send();
+  // Handle response...
+}
+```
+
+---
+
+## 🎨 UI/UX Best Practices
+
+1. **Loading States** - Show skeleton/spinner saat fetch data
+2. **Error Handling** - User-friendly error messages
+3. **Countdown Timer** - Visual countdown untuk attendance window
+4. **Camera Preview** - Live preview sebelum capture
+5. **GPS Indicator** - Show GPS accuracy/status
+6. **Offline Handling** - Queue absensi untuk sync nanti
+7. **Success Feedback** - Checkmark animation setelah submit
+
+---
+
+**Questions?** Coordinate dengan backend team untuk testing!

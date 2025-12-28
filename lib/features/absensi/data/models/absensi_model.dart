@@ -25,7 +25,10 @@ class AbsensiModel with _$AbsensiModel {
 extension AbsensiModelX on AbsensiModel {
   Absensi toEntity() => Absensi(
         absensiId: absensiId,
-        krsId: krsId,
+        // Note: Model has krsId from API response, but entity expects pertemuanId
+        // For GET responses (history), we don't have pertemuanId, so use krsId as placeholder
+        // This is a limitation - ideally backend should return pertemuan_id too
+        pertemuanId: krsId, // TODO: Backend should return pertemuan_id
         pertemuanKe: pertemuanKe,
         tanggal: tanggal,
         statusKehadiran: statusKehadiran,

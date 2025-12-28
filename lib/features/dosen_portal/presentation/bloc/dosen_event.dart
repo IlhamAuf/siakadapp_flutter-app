@@ -193,21 +193,30 @@ class UpdateDosenProfile extends DosenEvent {
 }
 
 class StartMeeting extends DosenEvent {
-  final int jadwalId;
-  final int pertemuanKe;
+  final int kelasId;
+  final String? topikMateri;
 
-  const StartMeeting(this.jadwalId, this.pertemuanKe);
+  const StartMeeting(this.kelasId, {this.topikMateri});
 
   @override
-  List<Object> get props => [jadwalId, pertemuanKe];
+  List<Object?> get props => [kelasId, topikMateri];
 }
 
 class StopMeeting extends DosenEvent {
-  final int jadwalId;
+  final int pertemuanId;
+  final String? catatanDosen;
 
-  const StopMeeting(this.jadwalId);
+  const StopMeeting(this.pertemuanId, {this.catatanDosen});
 
   @override
-  List<Object> get props => [jadwalId];
+  List<Object?> get props => [pertemuanId, catatanDosen];
 }
 
+class CheckOngoingMeeting extends DosenEvent {
+  final int kelasId;
+
+  const CheckOngoingMeeting(this.kelasId);
+
+  @override
+  List<Object> get props => [kelasId];
+}

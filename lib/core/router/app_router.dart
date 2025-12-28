@@ -42,8 +42,6 @@ import '../../features/dosen_portal/presentation/pages/dosen_nilai_tugas_page.da
 import '../../features/dosen_portal/presentation/pages/dosen_grading_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_profile_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_perwalian_page.dart';
-import '../../features/student_portal/presentation/pages/student_absensi_detail_page.dart';
-import '../../features/student_portal/presentation/pages/student_absensi_form_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_kelas_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_mahasiswa_list_page.dart';
 import '../../features/dosen_portal/presentation/bloc/dosen_mahasiswa_bloc.dart';
@@ -61,6 +59,8 @@ import '../../features/student_portal/presentation/pages/student_berita_page.dar
 import '../../features/student_portal/presentation/pages/student_tugas_page.dart';
 import '../../features/student_portal/presentation/pages/student_tugas_detail_page.dart';
 import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
+import '../../features/student_portal/presentation/pages/student_absensi_form_page.dart';
+import '../../features/absensi/data/models/pertemuan_model.dart';
 import '../../features/student_portal/presentation/pages/student_profile_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
 import '../../features/tugas/domain/entities/tugas.dart';
@@ -285,32 +285,7 @@ class AppRouter {
         ],
       ),
 
-      // Absensi Form route without bottom navigation
-      GoRoute(
-        path: '/student/absensi/detail/:krsId/form',
-        builder: (context, state) {
-          final krsId = int.parse(state.pathParameters['krsId']!);
-          dynamic krs;
-          int? initialPertemuanKe;
 
-          if (state.extra is Map<String, dynamic>) {
-            final map = state.extra as Map<String, dynamic>;
-            krs = map['krs'];
-            initialPertemuanKe = map['pertemuanKe'] as int?;
-          } else {
-            krs = state.extra;
-          }
-          
-          return BlocProvider(
-            create: (context) => getIt<NilaiBloc>(),
-            child: StudentAbsensiFormPage(
-              krsId: krsId, 
-              krs: krs,
-              initialPertemuanKe: initialPertemuanKe,
-            ),
-          );
-        },
-      ),
       ShellRoute(
         builder: (context, state, child) => MultiBlocProvider(
           providers: [
@@ -352,11 +327,10 @@ class AppRouter {
                 builder: (context, state) => const StudentAbsensiPage(),
                 routes: [
                   GoRoute(
-                    path: 'detail/:krsId',
+                    path: 'form',
                     builder: (context, state) {
-                      final krsId = state.pathParameters['krsId']!;
-                      final krs = state.extra;
-                      return StudentAbsensiDetailPage(krsId: krsId, krs: krs);
+                      final pertemuan = state.extra as PertemuanModel;
+                      return StudentAbsensiFormPage(pertemuan: pertemuan);
                     },
                   ),
                 ],

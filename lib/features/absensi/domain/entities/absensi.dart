@@ -4,8 +4,8 @@ import 'package:equatable/equatable.dart';
 
 class Absensi extends Equatable {
   final int? absensiId;
-  final int krsId;
-  final int pertemuanKe;
+  final int pertemuanId; // Changed from krsId
+  final int? pertemuanKe; // Now optional, for display only
   final String tanggal;
   final String statusKehadiran; // Hadir, Izin, Sakit, Alpha
   final double? latitude;
@@ -13,11 +13,12 @@ class Absensi extends Equatable {
   final double? akurasiLokasi;
   final String? fotoUrl;
   final XFile? fotoFile; // Changed from File? to XFile? for Web support
+  final String? catatan; // New field for optional notes
 
   const Absensi({
     this.absensiId,
-    required this.krsId,
-    required this.pertemuanKe,
+    required this.pertemuanId,
+    this.pertemuanKe,
     required this.tanggal,
     required this.statusKehadiran,
     this.latitude,
@@ -25,12 +26,13 @@ class Absensi extends Equatable {
     this.akurasiLokasi,
     this.fotoUrl,
     this.fotoFile,
+    this.catatan,
   });
 
   @override
   List<Object?> get props => [
         absensiId,
-        krsId,
+        pertemuanId,
         pertemuanKe,
         tanggal,
         statusKehadiran,
@@ -39,5 +41,6 @@ class Absensi extends Equatable {
         akurasiLokasi,
         fotoUrl,
         fotoFile,
+        catatan,
       ];
 }

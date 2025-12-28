@@ -1,11 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
-import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../absensi/presentation/bloc/absensi_bloc.dart';
+import '../../../absensi/data/models/pertemuan_model.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class StudentAbsensiPage extends StatelessWidget {
@@ -13,174 +13,180 @@ class StudentAbsensiPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) => GetIt.I<JadwalBloc>()..add(const LoadJadwal()),
-        ),
-        BlocProvider(
-          create: (context) => GetIt.I<AbsensiBloc>(),
-        ),
-      ],
+    return BlocProvider(
+      create: (context) => GetIt.I<AbsensiBloc>()..add(const LoadAvailablePertemuan()),
       child: const _AbsensiPageContent(),
     );
   }
 }
 
-class _AbsensiPageContent extends StatelessWidget {
+class _AbsensiPageContent extends StatefulWidget {
   const _AbsensiPageContent();
+
+  @override
+  State<_AbsensiPageContent> createState() => _AbsensiPageContentState();
+}
+
+class _AbsensiPageContentState extends State<_AbsensiPageContent> {
+  Timer? _refreshTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Auto-refresh every 60 seconds
+    _refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      if (mounted) {
+        context.read<AbsensiBloc>().add(const LoadAvailablePertemuan());
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return BlocListener<JadwalBloc, JadwalState>(
-      listener: (context, state) {
-        if (state.status == JadwalStatus.success && state.jadwalList.isNotEmpty) {
-           context.read<AbsensiBloc>().add(const LoadAbsensiStats());
-        } else if (state.status == JadwalStatus.success && state.jadwalList.isEmpty) {
-           context.read<AbsensiBloc>().add(const LoadAbsensiStats());
-        }
-      },
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        elevation: 0,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          elevation: 0,
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          title: Text(
-            'Absensi',
-            style: TextStyle(
-              color: Theme.of(context).textTheme.displayLarge?.color,
-              fontWeight: FontWeight.bold,
-            ),
+        title: Text(
+          'Absensi',
+          style: TextStyle(
+            color: Theme.of(context).textTheme.displayLarge?.color,
+            fontWeight: FontWeight.bold,
           ),
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios_new,
-              color: Theme.of(context).textTheme.displayLarge?.color,
-            ),
-            onPressed: () => context.pop(),
+        ),
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Theme.of(context).textTheme.displayLarge?.color,
           ),
-          actions: [
-            IconButton(
-              icon: Icon(Icons.refresh, color: isDark ? Colors.blue.shade300 : Colors.blue),
-              onPressed: () {
-                context.read<JadwalBloc>().add(const LoadJadwal());
+          onPressed: () => context.pop(),
+        ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.refresh, color: isDark ? Colors.blue.shade300 : Colors.blue),
+            onPressed: () {
+              context.read<AbsensiBloc>().add(const LoadAvailablePertemuan());
+            },
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          context.read<AbsensiBloc>().add(const LoadAvailablePertemuan());
+          await Future.delayed(const Duration(seconds: 1));
+        },
+        child: ListView(
+          padding: EdgeInsets.all(16.w),
+          children: [
+            // Stats Card
+            BlocBuilder<AbsensiBloc, AbsensiState>(
+              builder: (context, state) {
+                // Load stats on first load
+                if (state is AbsensiInitial || state is AvailablePertemuanLoaded) {
+                  Future.microtask(() {
+                    if (mounted && state is! AbsensiStatsLoaded) {
+                      context.read<AbsensiBloc>().add(const LoadAbsensiStats());
+                    }
+                  });
+                }
+                
+                if (state is AbsensiStatsLoaded) {
+                  return _AbsensiStatsCard(stats: state.stats);
+                }
+                
+                return Card(
+                  color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
+                  child: Padding(
+                    padding: EdgeInsets.all(32.w),
+                    child: const Center(child: CircularProgressIndicator()),
+                  ),
+                );
               },
             ),
-          ],
-        ),
-        body: RefreshIndicator(
-          onRefresh: () async {
-            context.read<JadwalBloc>().add(const LoadJadwal());
-            await Future.delayed(const Duration(seconds: 1));
-          },
-          child: ListView(
-            padding: EdgeInsets.all(16.w),
-            children: [
-              // Stats Card
-              BlocBuilder<AbsensiBloc, AbsensiState>(
-                builder: (context, state) {
-                  if (state is AbsensiStatsLoaded) {
-                    return _AbsensiStatsCard(stats: state.stats);
-                  }
-                  if (state is AbsensiFailure) {
-                    return Card(
-                      color: isDark ? Colors.red.withOpacity(0.1) : Colors.red.shade50,
-                      child: Padding(
-                        padding: EdgeInsets.all(16.w),
-                        child: Text(
-                          state.message,
-                          style: TextStyle(
-                            color: isDark ? Colors.red.shade300 : Colors.red,
-                            fontSize: 14.sp,
-                          ),
-                        ),
-                      ),
-                    );
-                  }
+            
+            SizedBox(height: 20.h),
+            
+            // Section Header
+            Row(
+              children: [
+                Container(
+                  width: 4.w,
+                  height: 24.h,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: isDark 
+                          ? [const Color(0xFF38BDF8), const Color(0xFF818CF8)]
+                          : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Text(
+                    'Pertemuan Tersedia',
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : const Color(0xFF1F2937),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            
+            SizedBox(height: 16.h),
+            
+            // Available Pertemuan List
+            BlocBuilder<AbsensiBloc, AbsensiState>(
+              builder: (context, state) {
+                if (state is AbsensiLoading) {
+                  return Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(32.w),
+                      child: const CircularProgressIndicator(),
+                    ),
+                  );
+                }
+
+                if (state is AbsensiFailure) {
                   return Card(
                     color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
                     child: Padding(
-                      padding: EdgeInsets.all(32.w),
-                      child: const Center(child: CircularProgressIndicator()),
+                      padding: EdgeInsets.all(24.w),
+                      child: Column(
+                        children: [
+                          Icon(Icons.error_outline, size: 48.sp, color: Colors.red),
+                          SizedBox(height: 12.h),
+                          Text(
+                            state.message,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: isDark ? Colors.red.shade300 : Colors.red,
+                              fontSize: 14.sp,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
-                },
-              ),
-              
-              SizedBox(height: 20.h),
-              
-              // Section Header
-              Row(
-                children: [
-                  Container(
-                    width: 4.w,
-                    height: 24.h,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: isDark 
-                            ? [const Color(0xFF38BDF8), const Color(0xFF818CF8)]
-                            : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Text(
-                      'Daftar Mata Kuliah (Jadwal)',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : const Color(0xFF1F2937),
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-              
-              SizedBox(height: 16.h),
-              
-              BlocBuilder<JadwalBloc, JadwalState>(
-                builder: (context, state) {
-                  if (state.status == JadwalStatus.loading) {
-                    return Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(32.w),
-                        child: const CircularProgressIndicator(),
-                      ),
-                    );
-                  }
+                }
 
-                  if (state.status == JadwalStatus.failure) {
-                    return Card(
-                      color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
-                      child: Padding(
-                        padding: EdgeInsets.all(24.w),
-                        child: Column(
-                          children: [
-                            Icon(Icons.error_outline, size: 48.sp, color: Colors.red),
-                            SizedBox(height: 12.h),
-                            Text(
-                              state.message ?? 'Gagal memuat jadwal',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: isDark ? Colors.red.shade300 : Colors.red,
-                                fontSize: 14.sp,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-
-                  if (state.jadwalList.isEmpty) {
+                if (state is AvailablePertemuanLoaded) {
+                  if (state.pertemuanList.isEmpty) {
                     return Card(
                       color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
                       child: Padding(
@@ -188,17 +194,26 @@ class _AbsensiPageContent extends StatelessWidget {
                         child: Column(
                           children: [
                             Icon(
-                              Icons.calendar_today_outlined,
+                              Icons.event_busy,
                               size: 64.sp,
                               color: isDark ? Colors.grey.shade600 : Colors.grey,
                             ),
                             SizedBox(height: 16.h),
                             Text(
-                              'Belum Ada Jadwal',
+                              'Tidak Ada Pertemuan Aktif',
                               style: TextStyle(
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.bold,
                                 color: isDark ? Colors.white : Colors.black,
+                              ),
+                            ),
+                            SizedBox(height: 8.h),
+                            Text(
+                              'Belum ada pertemuan yang sedang berlangsung',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                               ),
                             ),
                           ],
@@ -208,16 +223,19 @@ class _AbsensiPageContent extends StatelessWidget {
                   }
 
                   return Column(
-                    children: state.jadwalList.map((jadwal) {
-                      return _CourseAbsensiCard(jadwal: jadwal);
+                    children: state.pertemuanList.map((pertemuan) {
+                      return _PertemuanCard(pertemuan: pertemuan);
                     }).toList(),
                   );
-                },
-              ),
-              
-              SizedBox(height: 100.h),
-            ],
-          ),
+                }
+
+                // Default state
+                return const SizedBox.shrink();
+              },
+            ),
+            
+            SizedBox(height: 100.h),
+          ],
         ),
       ),
     );
@@ -397,14 +415,16 @@ class _StatItem extends StatelessWidget {
   }
 }
 
-class _CourseAbsensiCard extends StatelessWidget {
-  final JadwalModel jadwal;
+class _PertemuanCard extends StatelessWidget {
+  final PertemuanModel pertemuan;
 
-  const _CourseAbsensiCard({required this.jadwal});
+  const _PertemuanCard({required this.pertemuan});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bool isOngoing = pertemuan.status == 'Ongoing';
+    final bool alreadyAttended = pertemuan.alreadyAttended;
 
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
@@ -412,8 +432,10 @@ class _CourseAbsensiCard extends StatelessWidget {
         color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.1) : const Color(0xFFE5E7EB),
-          width: 1,
+          color: isOngoing 
+              ? (isDark ? Colors.green.shade700 : Colors.green.shade300)
+              : (isDark ? Colors.white.withOpacity(0.1) : const Color(0xFFE5E7EB)),
+          width: isOngoing ? 2 : 1,
         ),
         boxShadow: [
           BoxShadow(
@@ -423,105 +445,136 @@ class _CourseAbsensiCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            context.push('/student/absensi/detail/${jadwal.krsId}', extra: jadwal);
-          },
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: EdgeInsets.all(16.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: Padding(
+        padding: EdgeInsets.all(16.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(10.w),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: isDark
-                              ? [const Color(0xFF38BDF8), const Color(0xFF818CF8)]
-                              : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.class_outlined,
-                        color: Colors.white,
-                        size: 20.sp,
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            jadwal.mataKuliah,
-                            style: TextStyle(
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.white : const Color(0xFF111827),
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            '${jadwal.kodeMk} • ${jadwal.namaKelas}',
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16.sp,
-                      color: isDark ? Colors.grey.shade600 : const Color(0xFF9CA3AF),
-                    ),
-                  ],
-                ),
-                
-                SizedBox(height: 12.h),
-                
+                // Status indicator
                 Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 8.h,
-                  ),
+                  width: 10.w,
+                  height: 10.h,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.05) : const Color(0xFFF9FAFB),
-                    borderRadius: BorderRadius.circular(8),
+                    color: isOngoing ? Colors.green : Colors.grey,
+                    shape: BoxShape.circle,
                   ),
-                  child: Row(
+                ),
+                SizedBox(width: 8.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.person_outline,
-                        size: 14.sp,
-                        color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
+                      Text(
+                        pertemuan.mataKuliah,
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : const Color(0xFF111827),
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      SizedBox(width: 6.w),
-                      Expanded(
-                        child: Text(
-                          jadwal.dosen,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF374151),
-                          ),
-                          overflow: TextOverflow.ellipsis,
+                      SizedBox(height: 2.h),
+                      Text(
+                        '${pertemuan.kodeMk} • ${pertemuan.namaKelas}',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                         ),
                       ),
                     ],
                   ),
                 ),
+                if (alreadyAttended)
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.check_circle, color: Colors.green, size: 14.sp),
+                        SizedBox(width: 4.w),
+                        Text(
+                          'Sudah Absen',
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            color: Colors.green,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
-          ),
+            
+            SizedBox(height: 12.h),
+            
+            Container(
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                color: isDark ? Colors.white.withOpacity(0.05) : const Color(0xFFF9FAFB),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.event, size: 14.sp, color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280)),
+                      SizedBox(width: 6.w),
+                      Text(
+                        'Pertemuan ke-${pertemuan.pertemuanKe}',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF374151),
+                        ),
+                      ),
+                      const Spacer(),
+                      Icon(Icons.access_time, size: 14.sp, color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280)),
+                      SizedBox(width: 6.w),
+                      Text(
+                        'Sisa ${pertemuan.timeRemainingMinutes} menit',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.bold,
+                          color: pertemuan.timeRemainingMinutes < 15 
+                              ? Colors.red 
+                              : (isDark ? const Color(0xFFCBD5E1) : const Color(0xFF374151)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            
+            if (pertemuan.canAttend && !alreadyAttended) ...[
+              SizedBox(height: 12.h),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  icon: Icon(Icons.camera_alt, size: 18.sp),
+                  label: const Text('Absen Sekarang'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: isDark ? const Color(0xFF1E40AF) : const Color(0xFF6366F1),
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onPressed: () {
+                    context.push('/student/absensi/form', extra: pertemuan);
+                  },
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

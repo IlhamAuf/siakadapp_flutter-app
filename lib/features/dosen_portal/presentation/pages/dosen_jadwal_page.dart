@@ -119,8 +119,9 @@ class _DosenJadwalView extends StatelessWidget {
 
                               return Column(
                                 children: jadwalList.map((jadwal) {
-                                  final activePertemuan = state.activeMeetings[jadwal.jadwalId];
-                                  final isMeetingActive = activePertemuan != null;
+                                  // Check ongoing meeting for this kelas
+                                  final ongoingPertemuan = state.ongoingMeetings[kelas.kelasId];
+                                  final isMeetingActive = ongoingPertemuan != null;
 
                                   return Padding(
                                     padding: EdgeInsets.only(bottom: 4.h),
@@ -136,7 +137,7 @@ class _DosenJadwalView extends StatelessWidget {
                                             Icon(Icons.room, size: 16.sp, color: Colors.red),
                                             SizedBox(width: 8.w),
                                             Expanded(child: Text(jadwal.ruangan)),
-                                            // Action buttons
+                                            //Action buttons
                                             IconButton(
                                               icon: Icon(Icons.edit, size: 18.sp),
                                               onPressed: () => _showEditJadwalDialog(context, jadwal, kelas.kelasId),
@@ -156,17 +157,17 @@ class _DosenJadwalView extends StatelessWidget {
                                           child: isMeetingActive
                                               ? ElevatedButton.icon(
                                                   onPressed: () {
-                                                    context.read<DosenPortalBloc>().add(StopMeeting(jadwal.jadwalId));
+                                                    _showStopMeetingDialog(context, ongoingPertemuan!);
                                                   },
                                                   icon: const Icon(Icons.stop_circle_outlined, color: Colors.white),
-                                                  label: Text('Stop Pertemuan Ke-$activePertemuan'),
+                                                  label: Text('Stop Pertemuan Ke-${ongoingPertemuan.pertemuanKe}'),
                                                   style: ElevatedButton.styleFrom(
                                                     backgroundColor: Colors.red,
                                                     foregroundColor: Colors.white,
                                                   ),
                                                 )
                                               : OutlinedButton.icon(
-                                                  onPressed: () => _showStartMeetingDialog(context, jadwal),
+                                                  onPressed: () => _showStartMeetingDialog(context, kelas.kelasId),
                                                   icon: const Icon(Icons.play_circle_outline),
                                                   label: const Text('Mulai Pertemuan'),
                                                 ),
@@ -368,8 +369,8 @@ class _DosenJadwalView extends StatelessWidget {
     );
   }
 
-  void _showStartMeetingDialog(BuildContext context, dynamic jadwal) {
-    final pertemuanController = TextEditingController(text: '1');
+  void _showStartMeetingDialog(BuildContext context, int kelasId) {
+    final topikController = TextEditingController();
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -377,15 +378,16 @@ class _DosenJadwalView extends StatelessWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Masukkan pertemuan ke berapa ini:'),
+            const Text('Topik materi pertemuan (opsional):'),
             SizedBox(height: 16.h),
             TextField(
-              controller: pertemuanController,
-              keyboardType: TextInputType.number,
+              controller: topikController,
               decoration: const InputDecoration(
-                labelText: 'Pertemuan Ke',
+                labelText: 'Topik Materi',
                 border: OutlineInputBorder(),
+                hintText: 'Contoh: Pengenalan OOP',
               ),
+              maxLines: 2,
             ),
           ],
         ),
@@ -396,13 +398,56 @@ class _DosenJadwalView extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () {
-              final pertemuan = int.tryParse(pertemuanController.text);
-              if (pertemuan != null && pertemuan > 0) {
-                context.read<DosenPortalBloc>().add(StartMeeting(jadwal.jadwalId, pertemuan));
-                Navigator.pop(dialogContext);
-              }
+              final topik = topikController.text.trim();
+              context.read<DosenPortalBloc>().add(
+                StartMeeting(kelasId, topikMateri: topik.isEmpty ? null : topik),
+              );
+              Navigator.pop(dialogContext);
             },
             child: const Text('Mulai'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showStopMeetingDialog(BuildContext context, dynamic pertemuan) {
+    final catatanController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Akhiri Pertemuan'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Akhiri pertemuan ke-${pertemuan.pertemuanKe}?'),
+            SizedBox(height: 16.h),
+            TextField(
+              controller: catatanController,
+              decoration: const InputDecoration(
+                labelText: 'Catatan (opsional)',
+                border: OutlineInputBorder(),
+                hintText: 'Contoh: Materi selesai sampai slide 15',
+              ),
+              maxLines: 3,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () {
+              final catatan = catatanController.text.trim();
+              context.read<DosenPortalBloc>().add(
+                StopMeeting(pertemuan.pertemuanId, catatanDosen: catatan.isEmpty ? null : catatan),
+              );
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('Akhiri'),
           ),
         ],
       ),

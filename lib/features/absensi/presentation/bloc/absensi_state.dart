@@ -15,12 +15,11 @@ class AbsensiLoading extends AbsensiState {}
 
 class AbsensiByKrsLoaded extends AbsensiState {
   final List<AbsensiModel> absensiList;
-  final NextMeeting? nextMeeting;
 
-  const AbsensiByKrsLoaded(this.absensiList, {this.nextMeeting});
+  const AbsensiByKrsLoaded(this.absensiList);
 
   @override
-  List<Object?> get props => [absensiList, nextMeeting];
+  List<Object?> get props => [absensiList];
 }
 
 class AbsensiStatsLoaded extends AbsensiState {
@@ -34,14 +33,15 @@ class AbsensiStatsLoaded extends AbsensiState {
 
 class AbsensiCreated extends AbsensiState {}
 
-class NextMeetingLoaded extends AbsensiState {
-  final NextMeeting nextMeeting;
+class AvailablePertemuanLoaded extends AbsensiState {
+  final List<PertemuanModel> pertemuanList;
 
-  const NextMeetingLoaded(this.nextMeeting);
+  const AvailablePertemuanLoaded(this.pertemuanList);
 
   @override
-  List<Object?> get props => [nextMeeting];
+  List<Object?> get props => [pertemuanList];
 }
+
 
 class AbsensiFailure extends AbsensiState {
   final String message;

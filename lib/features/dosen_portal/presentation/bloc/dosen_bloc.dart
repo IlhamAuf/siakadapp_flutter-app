@@ -7,16 +7,17 @@ import '../../../tugas/data/models/submission_model.dart';
 import '../../../dosen/data/models/dosen_model.dart';
 import '../../../krs/data/models/krs_model.dart';
 import '../../domain/repositories/dosen_repository.dart';
+import '../../../absensi/domain/repositories/absensi_repository.dart';
+import '../../../absensi/data/models/pertemuan_model.dart';
 import 'dosen_event.dart';
 import 'dosen_state.dart';
-import '../../../absensi/data/datasources/meeting_service.dart';
 
 @injectable
 class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
   final DosenRepository repository;
-  final MeetingService meetingService;
+  final AbsensiRepository absensiRepository;
 
-  DosenPortalBloc(this.repository, this.meetingService) : super(const DosenState()) {
+  DosenPortalBloc(this.repository, this.absensiRepository) : super(const DosenState()) {
     on<LoadDosenKelas>(_onLoadDosenKelas);
     on<LoadJadwalKelas>(_onLoadJadwalKelas);
     on<LoadTugasKelas>(_onLoadTugasKelas);
@@ -35,6 +36,7 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
     on<UpdateDosenProfile>(_onUpdateDosenProfile);
     on<StartMeeting>(_onStartMeeting);
     on<StopMeeting>(_onStopMeeting);
+    on<CheckOngoingMeeting>(_onCheckOngoingMeeting);
   }
 
 
@@ -285,17 +287,60 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
   }
 
   Future<void> _onStartMeeting(StartMeeting event, Emitter<DosenState> emit) async {
-    meetingService.startMeeting(event.jadwalId, event.pertemuanKe);
-    final newActiveMeetings = Map<int, int>.from(state.activeMeetings);
-    newActiveMeetings[event.jadwalId] = event.pertemuanKe;
-    emit(state.copyWith(activeMeetings: newActiveMeetings));
+    emit(state.copyWith(status: DosenStatus.loading));
+    final result = await absensiRepository.startPertemuan(event.kelasId, topikMateri: event.topikMateri);
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: DosenStatus.failure,
+        message: failure.message,
+      )),
+      (pertemuan) {
+        final newOngoingMeetings = Map<int, PertemuanModel>.from(state.ongoingMeetings);
+        newOngoingMeetings[event.kelasId] = pertemuan;
+        emit(state.copyWith(
+          status: DosenStatus.success,
+          ongoingMeetings: newOngoingMeetings,
+          message: 'Pertemuan ke-${pertemuan.pertemuanKe} berhasil dimulai',
+        ));
+      },
+    );
   }
 
   Future<void> _onStopMeeting(StopMeeting event, Emitter<DosenState> emit) async {
-    meetingService.stopMeeting(event.jadwalId);
-    final newActiveMeetings = Map<int, int>.from(state.activeMeetings);
-    newActiveMeetings.remove(event.jadwalId);
-    emit(state.copyWith(activeMeetings: newActiveMeetings));
+    emit(state.copyWith(status: DosenStatus.loading));
+    final result = await absensiRepository.endPertemuan(event.pertemuanId, catatanDosen: event.catatanDosen);
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: DosenStatus.failure,
+        message: failure.message,
+      )),
+      (pertemuan) {
+        // Remove from ongoing meetings map
+        final newOngoingMeetings = Map<int, PertemuanModel>.from(state.ongoingMeetings);
+        newOngoingMeetings.remove(pertemuan.kelasId);
+        emit(state.copyWith(
+          status: DosenStatus.success,
+          ongoingMeetings: newOngoingMeetings,
+          message: 'Pertemuan berhasil diakhiri',
+        ));
+      },
+    );
+  }
+
+  Future<void> _onCheckOngoingMeeting(CheckOngoingMeeting event, Emitter<DosenState> emit) async {
+    final result = await absensiRepository.getOngoingPertemuan(event.kelasId);
+    result.fold(
+      (failure) {
+        // Silently fail, no ongoing meeting is okay
+      },
+      (pertemuan) {
+        if (pertemuan != null) {
+          final newOngoingMeetings = Map<int, PertemuanModel>.from(state.ongoingMeetings);
+          newOngoingMeetings[event.kelasId] = pertemuan;
+          emit(state.copyWith(ongoingMeetings: newOngoingMeetings));
+        }
+      },
+    );
   }
 }
 

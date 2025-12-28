@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/absensi.dart';
-import '../../domain/entities/next_meeting.dart';
+import '../models/pertemuan_model.dart';
 import '../../domain/repositories/absensi_repository.dart';
 import '../datasources/absensi_remote_datasource.dart';
 import '../models/absensi_model.dart';
@@ -26,19 +26,19 @@ class AbsensiRepositoryImpl implements AbsensiRepository {
       
       // Manual FormData request to support Web (File path issue) & Mobile
       final formData = FormData.fromMap({
-        'krs_id': absensi.krsId,
-        'pertemuan_ke': absensi.pertemuanKe,
+        'pertemuan_id': absensi.pertemuanId,
+        'status_kehadiran': absensi.statusKehadiran,
         'latitude': absensi.latitude ?? 0.0,
         'longitude': absensi.longitude ?? 0.0,
-        'status_kehadiran': absensi.statusKehadiran, // Fixed key name
         'foto': MultipartFile.fromBytes(
           await absensi.fotoFile!.readAsBytes(),
           filename: absensi.fotoFile!.name,
         ),
+        if (absensi.catatan != null) 'catatan': absensi.catatan,
       });
 
       await dio.post(
-        '/my/absensi',
+        '/absensi',
         data: formData,
       );
 
@@ -75,13 +75,63 @@ class AbsensiRepositoryImpl implements AbsensiRepository {
   }
 
   @override
-  Future<Either<Failure, NextMeeting>> getNextMeeting(int krsId) async {
+  Future<Either<Failure, List<PertemuanModel>>> getAvailablePertemuan() async {
     try {
-      final response = await remoteDataSource.getNextMeeting(krsId);
-      if (response.data == null) {
-        return const Left(ServerFailure('Data meeting tidak ditemukan'));
+      final response = await remoteDataSource.getAvailablePertemuan();
+      return Right(response.data);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, PertemuanModel?>> getOngoingPertemuan(int kelasId) async {
+    try {
+      final response = await remoteDataSource.getOngoingPertemuan(kelasId);
+      return Right(response.data);
+    } on DioException catch (e) {
+      // 404 is expected when no ongoing pertemuan
+      if (e.response?.statusCode == 404) {
+        return const Right(null);
       }
-      return Right(response.data!.toEntity());
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, PertemuanModel>> startPertemuan(int kelasId, {String? topikMateri}) async {
+    try {
+      final data = {
+        'kelas_id': kelasId,
+        if (topikMateri != null) 'topik_materi': topikMateri,
+      };
+      final response = await remoteDataSource.startPertemuan(data: data);
+      if (response.data == null) {
+        return const Left(ServerFailure('Data pertemuan tidak ditemukan'));
+      }
+      return Right(response.data!);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, PertemuanModel>> endPertemuan(int pertemuanId, {String? catatanDosen}) async {
+    try {
+      final data = catatanDosen != null && catatanDosen.isNotEmpty 
+          ? {'catatan_dosen': catatanDosen} 
+          : <String, dynamic>{};
+      final response = await remoteDataSource.endPertemuan(pertemuanId, data);
+      if (response.data == null) {
+        return const Left(ServerFailure('Data pertemuan tidak ditemukan'));
+      }
+      return Right(response.data!);
     } on DioException catch (e) {
       return Left(_handleDioError(e));
     } catch (e) {

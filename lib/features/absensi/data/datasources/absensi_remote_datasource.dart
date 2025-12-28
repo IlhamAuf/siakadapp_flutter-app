@@ -4,8 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:retrofit/retrofit.dart';
 import '../../../../core/network/api_response.dart';
 import '../models/absensi_model.dart';
-
-import '../models/next_meeting_model.dart';
+import '../models/pertemuan_model.dart';
 
 part 'absensi_remote_datasource.g.dart';
 
@@ -15,25 +14,46 @@ abstract class AbsensiRemoteDataSource {
   @factoryMethod
   factory AbsensiRemoteDataSource(@Named('dio') Dio dio) = _AbsensiRemoteDataSource;
 
-  @POST('/my/absensi')
+  // Get available pertemuan sessions for student
+  @GET('/pertemuan/available')
+  Future<PertemuanListResponse> getAvailablePertemuan();
+
+  // Submit attendance using pertemuan_id
+  @POST('/absensi')
   @MultiPart()
   Future<void> absenMasuk({
-    @Part(name: 'krs_id') required int krsId,
-    @Part(name: 'pertemuan_ke') required int pertemuanKe,
+    @Part(name: 'pertemuan_id') required int pertemuanId,
+    @Part(name: 'status_kehadiran') required String statusKehadiran,
     @Part(name: 'latitude') required double latitude,
     @Part(name: 'longitude') required double longitude,
-    @Part(name: 'status') required String status,
     @Part(name: 'foto') required File foto,
+    @Part(name: 'catatan') String? catatan,
   });
 
-  @GET('/my/absensi/next')
-  Future<ApiResponse<NextMeetingModel>> getNextMeeting(
-    @Query('krs_id') int krsId,
-  );
-
+  // Get student's attendance records by KRS
   @GET('/my/absensi/krs/{krsId}')
   Future<AbsensiResponse> getAbsensiByKrs(@Path('krsId') int krsId);
 
+  // Get student's attendance statistics
   @GET('/my/absensi/stats')
   Future<AbsensiStatsResponse> getAbsensiStats(@Query('tahun_akademik_id') int? tahunAkademikId);
+
+  // ========== DOSEN ENDPOINTS ==========
+  
+  // Check if there's an ongoing pertemuan for a class
+  @GET('/pertemuan/ongoing')
+  Future<ApiResponse<PertemuanModel>> getOngoingPertemuan(@Query('kelas_id') int kelasId);
+
+  // Start a new pertemuan session
+  @POST('/pertemuan/start')
+  Future<ApiResponse<PertemuanModel>> startPertemuan({
+    @Body() required Map<String, dynamic> data,
+  });
+
+  // End a pertemuan session
+  @POST('/pertemuan/{pertemuanId}/end')
+  Future<ApiResponse<PertemuanModel>> endPertemuan(
+    @Path('pertemuanId') int pertemuanId,
+    @Body() Map<String, dynamic> data,
+  );
 }

@@ -1,10 +1,11 @@
-import 'package:equatable/equatable.dart';
+import 'package:equatable/equatable';
 import '../../../kelas/data/models/kelas_model.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../tugas/data/models/tugas_model.dart';
 import '../../../tugas/data/models/submission_model.dart';
 import '../../../dosen/data/models/dosen_model.dart';
 import '../../../krs/data/models/krs_model.dart';
+import '../../../absensi/data/models/pertemuan_model.dart';
 
 enum DosenStatus { initial, loading, success, failure }
 
@@ -19,7 +20,7 @@ class DosenState extends Equatable {
   final List<KrsModel> krsList; // For Perwalian
   final String? message;
 
-  final Map<int, int> activeMeetings; // jadwalId -> pertemuanKe
+  final Map<int, PertemuanModel> ongoingMeetings; // kelasId -> PertemuanModel
 
   const DosenState({
     this.status = DosenStatus.initial,
@@ -30,7 +31,7 @@ class DosenState extends Equatable {
     this.submissionMap = const {},
     this.dosenProfile,
     this.krsList = const [],
-    this.activeMeetings = const {},
+    this.ongoingMeetings = const {},
     this.message,
   });
 
@@ -43,7 +44,7 @@ class DosenState extends Equatable {
     Map<int, List<SubmissionModel>>? submissionMap,
     DosenModel? dosenProfile,
     List<KrsModel>? krsList,
-    Map<int, int>? activeMeetings,
+    Map<int, PertemuanModel>? ongoingMeetings,
     String? message,
   }) {
     return DosenState(
@@ -55,11 +56,11 @@ class DosenState extends Equatable {
       submissionMap: submissionMap ?? this.submissionMap,
       dosenProfile: dosenProfile ?? this.dosenProfile,
       krsList: krsList ?? this.krsList,
-      activeMeetings: activeMeetings ?? this.activeMeetings,
+      ongoingMeetings: ongoingMeetings ?? this.ongoingMeetings,
       message: message ?? this.message,
     );
   }
 
   @override
-  List<Object?> get props => [status, dosenKelas, jadwalKelas, jadwalMap, tugasMap, submissionMap, dosenProfile, krsList, activeMeetings, message];
+  List<Object?> get props => [status, dosenKelas, jadwalKelas, jadwalMap, tugasMap, submissionMap, dosenProfile, krsList, ongoingMeetings, message];
 }
