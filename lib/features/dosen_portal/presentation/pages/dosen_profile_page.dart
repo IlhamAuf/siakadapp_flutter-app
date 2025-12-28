@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/dosen_bloc.dart';
 import '../bloc/dosen_event.dart';
 import '../bloc/dosen_state.dart';
@@ -28,39 +29,29 @@ class _DosenProfileView extends StatefulWidget {
 
 class _DosenProfileViewState extends State<_DosenProfileView> {
   @override
-  void initState() {
-    super.initState();
-    // Event loaded in create
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FD),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Profil Dosen'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/dosen'),
         ),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF667eea), Color(0xFF764ba2)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        elevation: 0,
+        foregroundColor: Theme.of(context).textTheme.displayLarge?.color,
         actions: [
           Container(
             margin: EdgeInsets.only(right: 8.w),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Theme.of(context).primaryColor.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(Icons.edit, color: Colors.white),
+              icon: Icon(Icons.edit_outlined, color: Theme.of(context).primaryColor),
               tooltip: 'Edit Profil',
               onPressed: () {
                 final profile = context.read<DosenPortalBloc>().state.dosenProfile;
@@ -82,7 +73,7 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
                 backgroundColor: isError ? Colors.red : Colors.green,
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
               ),
             );
@@ -96,22 +87,24 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
           }
 
           return SingleChildScrollView(
-            padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 16.w, bottom: 100.w),
+            padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 16.h, bottom: 100.h),
             child: Column(
               children: [
                 // Profile Header Card
                 Container(
                   padding: EdgeInsets.all(24.w),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+                    gradient: LinearGradient(
+                      colors: isDarkMode
+                          ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)]
+                          : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(24.r),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF667eea).withOpacity(0.3),
+                        color: const Color(0xFF6366F1).withOpacity(0.3),
                         blurRadius: 20,
                         offset: const Offset(0, 10),
                       ),
@@ -140,7 +133,7 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
                             style: TextStyle(
                               fontSize: 40.sp,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF667eea),
+                              color: const Color(0xFF6366F1),
                             ),
                           ),
                         ),
@@ -149,7 +142,7 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
                       Text(
                         profile.namaDosen,
                         style: TextStyle(
-                          fontSize: 24.sp,
+                          fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
@@ -160,7 +153,7 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
                         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(20.r),
                         ),
                         child: Text(
                           'NIDN: ${profile.nidn}',
@@ -177,13 +170,99 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
                 SizedBox(height: 24.h),
                 
                 // Info Cards
-                _buildInfoCard('Email', profile.email ?? '-', Icons.email_outlined, const Color(0xFF667eea)),
-                _buildInfoCard('No. Telepon', profile.noTelp ?? '-', Icons.phone_outlined, const Color(0xFF10B981)),
-                _buildInfoCard('Program Studi', profile.namaProdi ?? '-', Icons.school_outlined, const Color(0xFFF59E0B)),
+                _buildInfoCard(
+                  'Email',
+                  profile.email ?? '-',
+                  Icons.email_outlined,
+                  const Color(0xFF6366F1),
+                  isDarkMode,
+                ),
+                _buildInfoCard(
+                  'No. Telepon',
+                  profile.noTelp ?? '-',
+                  Icons.phone_outlined,
+                  const Color(0xFF10B981),
+                  isDarkMode,
+                ),
+                _buildInfoCard(
+                  'Program Studi',
+                  profile.namaProdi ?? '-',
+                  Icons.school_outlined,
+                  const Color(0xFFF59E0B),
+                  isDarkMode,
+                ),
+
+                SizedBox(height: 24.h),
+
+                // Logout Button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _showLogoutDialog(context),
+                    icon: const Icon(Icons.logout),
+                    label: const Text('Logout'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(vertical: 16.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                color: Colors.red.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: const Icon(Icons.logout, color: Colors.red, size: 24),
+            ),
+            SizedBox(width: 12.w),
+            const Text('Logout'),
+          ],
+        ),
+        content: const Text('Apakah Anda yakin ingin keluar dari aplikasi?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              context.read<AuthBloc>().add(LogoutRequested());
+              context.go('/login');
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+            ),
+            child: const Text('Logout'),
+          ),
+        ],
       ),
     );
   }
@@ -196,19 +275,17 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(20.r),
         ),
         title: Row(
           children: [
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF667eea), Color(0xFF764ba2)],
-                ),
-                borderRadius: BorderRadius.circular(10),
+                color: const Color(0xFF6366F1).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10.r),
               ),
-              child: const Icon(Icons.edit, color: Colors.white, size: 20),
+              child: const Icon(Icons.edit_outlined, color: Color(0xFF6366F1), size: 24),
             ),
             SizedBox(width: 12.w),
             const Text('Edit Profil'),
@@ -224,10 +301,8 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
                   labelText: 'Email',
                   prefixIcon: const Icon(Icons.email_outlined),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
-                  filled: true,
-                  fillColor: Colors.grey.shade50,
                 ),
                 keyboardType: TextInputType.emailAddress,
               ),
@@ -238,10 +313,8 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
                   labelText: 'No. Telepon',
                   prefixIcon: const Icon(Icons.phone_outlined),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
-                  filled: true,
-                  fillColor: Colors.grey.shade50,
                 ),
                 keyboardType: TextInputType.phone,
               ),
@@ -250,7 +323,7 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
                 padding: EdgeInsets.all(12.w),
                 decoration: BoxDecoration(
                   color: Colors.orange.shade50,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(color: Colors.orange.shade200),
                 ),
                 child: Row(
@@ -279,7 +352,6 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
           ),
           ElevatedButton(
             onPressed: () {
-              // Dispatch update event
               context.read<DosenPortalBloc>().add(UpdateDosenProfile(
                 email: emailController.text.trim(),
                 noTelp: noTelpController.text.trim(),
@@ -287,11 +359,11 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
               Navigator.pop(dialogContext);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF667eea),
+              backgroundColor: const Color(0xFF6366F1),
               foregroundColor: Colors.white,
               padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12.r),
               ),
             ),
             child: const Text('Simpan'),
@@ -301,18 +373,20 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
     );
   }
 
-  Widget _buildInfoCard(String title, String value, IconData icon, Color color) {
+  Widget _buildInfoCard(String title, String value, IconData icon, Color color, bool isDarkMode) {
     return Container(
       margin: EdgeInsets.only(bottom: 16.h),
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: isDarkMode
+                ? Colors.black.withOpacity(0.2)
+                : const Color(0xFF64748B).withOpacity(0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -321,12 +395,10 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
           Container(
             padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [color, color.withOpacity(0.7)],
-              ),
-              borderRadius: BorderRadius.circular(12),
+              color: color.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12.r),
             ),
-            child: Icon(icon, color: Colors.white, size: 24.sp),
+            child: Icon(icon, color: color, size: 24.sp),
           ),
           SizedBox(width: 16.w),
           Expanded(
@@ -337,7 +409,7 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
                   title,
                   style: TextStyle(
                     fontSize: 12.sp,
-                    color: Colors.grey.shade600,
+                    color: Theme.of(context).textTheme.bodyMedium?.color,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -347,7 +419,7 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF1F2937),
+                    color: Theme.of(context).textTheme.displayLarge?.color,
                   ),
                 ),
               ],
