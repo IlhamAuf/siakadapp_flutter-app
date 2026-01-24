@@ -90,18 +90,24 @@ class _AbsensiPageContentState extends State<_AbsensiPageContent> {
           children: [
             // Stats Card
             BlocBuilder<AbsensiBloc, AbsensiState>(
+              buildWhen: (previous, current) {
+                // Only rebuild when stats change
+                if (current is AbsensiDataLoaded) return true;
+                if (current is AbsensiLoading && previous is! AbsensiDataLoaded) return true;
+                return false;
+              },
               builder: (context, state) {
                 // Load stats on first load
-                if (state is AbsensiInitial || state is AvailablePertemuanLoaded) {
+                if (state is AbsensiInitial) {
                   Future.microtask(() {
-                    if (mounted && state is! AbsensiStatsLoaded) {
+                    if (mounted) {
                       context.read<AbsensiBloc>().add(const LoadAbsensiStats());
                     }
                   });
                 }
                 
-                if (state is AbsensiStatsLoaded) {
-                  return _AbsensiStatsCard(stats: state.stats);
+                if (state is AbsensiDataLoaded && state.stats != null) {
+                  return _AbsensiStatsCard(stats: state.stats!);
                 }
                 
                 return Card(
@@ -152,6 +158,13 @@ class _AbsensiPageContentState extends State<_AbsensiPageContent> {
             
             // Available Pertemuan List
             BlocBuilder<AbsensiBloc, AbsensiState>(
+              buildWhen: (previous, current) {
+                // Only rebuild when pertemuan list changes
+                if (current is AbsensiDataLoaded) return true;
+                if (current is AbsensiLoading) return true;
+                if (current is AbsensiFailure) return true;
+                return false;
+              },
               builder: (context, state) {
                 if (state is AbsensiLoading) {
                   return Center(
@@ -185,7 +198,7 @@ class _AbsensiPageContentState extends State<_AbsensiPageContent> {
                   );
                 }
 
-                if (state is AvailablePertemuanLoaded) {
+                if (state is AbsensiDataLoaded) {
                   if (state.pertemuanList.isEmpty) {
                     return Card(
                       color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
@@ -229,8 +242,13 @@ class _AbsensiPageContentState extends State<_AbsensiPageContent> {
                   );
                 }
 
-                // Default state
-                return const SizedBox.shrink();
+                // Default state - loading indicator as we're waiting for data
+                return Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32.w),
+                    child: const CircularProgressIndicator(),
+                  ),
+                );
               },
             ),
             
@@ -528,7 +546,9 @@ class _PertemuanCard extends StatelessWidget {
                       Icon(Icons.event, size: 14.sp, color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280)),
                       SizedBox(width: 6.w),
                       Text(
-                        'Pertemuan ke-${pertemuan.pertemuanKe}',
+                        pertemuan.pertemuanKe != null 
+                            ? 'Pertemuan ke-${pertemuan.pertemuanKe}'
+                            : 'Pertemuan Aktif',
                         style: TextStyle(
                           fontSize: 12.sp,
                           color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF374151),
@@ -553,7 +573,7 @@ class _PertemuanCard extends StatelessWidget {
               ),
             ),
             
-            if (pertemuan.canAttend && !alreadyAttended) ...[
+            if (pertemuan.canAttend && !alreadyAttended && pertemuan.pertemuanId != null) ...[
               SizedBox(height: 12.h),
               SizedBox(
                 width: double.infinity,

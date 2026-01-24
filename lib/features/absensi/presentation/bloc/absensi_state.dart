@@ -43,6 +43,29 @@ class AvailablePertemuanLoaded extends AbsensiState {
 }
 
 
+class AbsensiDataLoaded extends AbsensiState {
+  final AbsensiStatsModel? stats;
+  final List<PertemuanModel> pertemuanList;
+
+  const AbsensiDataLoaded({
+    this.stats,
+    this.pertemuanList = const [],
+  });
+
+  AbsensiDataLoaded copyWith({
+    AbsensiStatsModel? stats,
+    List<PertemuanModel>? pertemuanList,
+  }) {
+    return AbsensiDataLoaded(
+      stats: stats ?? this.stats,
+      pertemuanList: pertemuanList ?? this.pertemuanList,
+    );
+  }
+
+  @override
+  List<Object?> get props => [stats, pertemuanList];
+}
+
 class AbsensiFailure extends AbsensiState {
   final String message;
 
