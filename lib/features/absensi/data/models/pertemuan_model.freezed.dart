@@ -557,16 +557,18 @@ class __$$PertemuanListResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$PertemuanListResponseImpl implements _PertemuanListResponse {
   const _$PertemuanListResponseImpl(
-      {required this.message, required final List<PertemuanModel> data})
+      {this.message = '', final List<PertemuanModel> data = const []})
       : _data = data;
 
   factory _$PertemuanListResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$PertemuanListResponseImplFromJson(json);
 
   @override
+  @JsonKey()
   final String message;
   final List<PertemuanModel> _data;
   @override
+  @JsonKey()
   List<PertemuanModel> get data {
     if (_data is EqualUnmodifiableListView) return _data;
     // ignore: implicit_dynamic_type
@@ -609,8 +611,8 @@ class _$PertemuanListResponseImpl implements _PertemuanListResponse {
 
 abstract class _PertemuanListResponse implements PertemuanListResponse {
   const factory _PertemuanListResponse(
-      {required final String message,
-      required final List<PertemuanModel> data}) = _$PertemuanListResponseImpl;
+      {final String message,
+      final List<PertemuanModel> data}) = _$PertemuanListResponseImpl;
 
   factory _PertemuanListResponse.fromJson(Map<String, dynamic> json) =
       _$PertemuanListResponseImpl.fromJson;

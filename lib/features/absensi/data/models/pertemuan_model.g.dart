@@ -44,10 +44,11 @@ Map<String, dynamic> _$$PertemuanModelImplToJson(
 _$PertemuanListResponseImpl _$$PertemuanListResponseImplFromJson(
         Map<String, dynamic> json) =>
     _$PertemuanListResponseImpl(
-      message: json['message'] as String,
-      data: (json['data'] as List<dynamic>)
-          .map((e) => PertemuanModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      message: json['message'] as String? ?? '',
+      data: (json['data'] as List<dynamic>?)
+              ?.map((e) => PertemuanModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$$PertemuanListResponseImplToJson(

@@ -28,8 +28,8 @@ class PertemuanModel with _$PertemuanModel {
 @freezed
 class PertemuanListResponse with _$PertemuanListResponse {
   const factory PertemuanListResponse({
-    required String message,
-    required List<PertemuanModel> data,
+    @Default('') String message,
+    @Default([]) List<PertemuanModel> data,
   }) = _PertemuanListResponse;
 
   factory PertemuanListResponse.fromJson(Map<String, dynamic> json) =>
