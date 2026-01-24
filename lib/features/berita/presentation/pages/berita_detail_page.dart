@@ -91,9 +91,11 @@ class BeritaDetailPage extends StatelessWidget {
             ],
             Text(
               berita.konten,
+              textAlign: TextAlign.justify,
               style: TextStyle(
-                fontSize: 16.sp,
-                height: 1.5,
+                fontSize: 14.sp,
+                height: 1.7,
+                letterSpacing: 0.1,
               ),
             ),
           ],

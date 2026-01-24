@@ -19,9 +19,17 @@ class _BeritaRemoteDataSource implements BeritaRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<ApiResponse<List<BeritaModel>>> getAllBerita(String? query) async {
+  Future<ApiResponse<List<BeritaModel>>> getAllBerita({
+    int? page,
+    int? perPage,
+    String? query,
+  }) async {
     const _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'q': query};
+    final queryParameters = <String, dynamic>{
+      r'page': page,
+      r'per_page': perPage,
+      r'q': query,
+    };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;

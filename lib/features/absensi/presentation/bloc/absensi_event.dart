@@ -34,11 +34,10 @@ class CreateAbsensi extends AbsensiEvent {
   List<Object?> get props => [absensi];
 }
 
-class CheckNextMeeting extends AbsensiEvent {
-  final int krsId;
-
-  const CheckNextMeeting(this.krsId);
+class LoadAvailablePertemuan extends AbsensiEvent {
+  const LoadAvailablePertemuan();
 
   @override
-  List<Object?> get props => [krsId];
+  List<Object?> get props => [];
 }
+

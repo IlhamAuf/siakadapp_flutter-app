@@ -12,10 +12,16 @@ abstract class TugasRemoteDataSource {
   @factoryMethod
   factory TugasRemoteDataSource(@Named('dio') Dio dio) = _TugasRemoteDataSource;
 
+  @GET('/my/tugas')
+  Future<ApiResponse<List<TugasModel>>> getTugasByMahasiswa();
+
+  @GET('/my/tugas/kelas/{id}')
+  Future<ApiResponse<List<TugasModel>>> getTugasByKelas(@Path('id') int id);
+
   @POST('/dosen/tugas')
   Future<ApiResponse<TugasModel>> createTugas(@Body() Map<String, dynamic> body);
 
-  @POST('/mahasiswa/tugas/{id}/submit')
+  @POST('/my/tugas/{id}/submit')
   Future<ApiResponse<dynamic>> submitTugas(
     @Path('id') int id,
     @Body() Map<String, dynamic> body,

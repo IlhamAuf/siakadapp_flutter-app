@@ -38,4 +38,22 @@ class AppColors {
   // Additional
   static const Color shadow = Color(0x1F000000);
   static const Color overlay = Color(0x80000000);
+
+  // Dark Mode Colors
+  static const Color darkBackground = Color(0xFF171717); // RGB(23, 23, 23)
+  static const Color darkSurface = Color(0xFF1E293B); // Slate 800
+  static const Color darkSurfaceLight = Color(0xFF334155); // Slate 700
+  
+  // Dark Mode Text Colors
+  static const Color darkTextPrimary = Color(0xFFF1F5F9); // Slate 100
+  static const Color darkTextSecondary = Color(0xFFCBD5E1); // Slate 300
+  static const Color darkTextHint = Color(0xFF64748B); // Slate 500
+  
+  // Dark Mode Card Colors
+  static const Color darkCard = Color(0xFF1E293B); // Slate 800
+  static const Color darkCardElevated = Color(0xFF334155); // Slate 700
+  
+  // Dark Mode Border & Divider
+  static const Color darkBorder = Color(0xFF334155); // Slate 700
+  static const Color darkDivider = Color(0xFF475569); // Slate 600
 }

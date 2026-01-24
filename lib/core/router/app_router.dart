@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../di/injection.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/jadwal/presentation/bloc/jadwal_bloc.dart';
+import '../../features/tugas/presentation/bloc/tugas_bloc.dart';
+import '../../features/berita/presentation/bloc/berita_bloc.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/mahasiswa_register_page.dart';
 import '../../features/auth/presentation/pages/dosen_register_page.dart';
@@ -25,18 +28,7 @@ import '../../features/tagihan/domain/entities/tagihan.dart';
 import '../../features/kelas/domain/entities/kelas.dart';
 import '../../features/pembayaran/presentation/pages/pembayaran_list_page.dart';
 import '../../features/berita/domain/entities/berita.dart';
-import '../../features/berita/presentation/pages/berita_list_page.dart';
-import '../../features/berita/presentation/pages/berita_form_page.dart';
-import '../../features/berita/presentation/pages/berita_detail_page.dart';
-import '../../features/student_portal/presentation/pages/student_dashboard_page.dart';
-import '../../features/student_portal/presentation/pages/student_krs_page.dart';
-import '../../features/student_portal/presentation/pages/student_jadwal_page.dart';
-import '../../features/student_portal/presentation/pages/student_nilai_page.dart';
-import '../../features/student_portal/presentation/pages/student_tagihan_page.dart';
-import '../../features/student_portal/presentation/pages/student_berita_page.dart';
-import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
-import '../../features/student_portal/presentation/pages/student_profile_page.dart';
-import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
+import '../../features/student_portal/presentation/pages/student_profile_share_page.dart';
 import '../../features/student_portal/presentation/pages/student_settings_page.dart';
 import '../../features/student_portal/presentation/pages/student_main_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_main_page.dart';
@@ -51,12 +43,29 @@ import '../../features/dosen_portal/presentation/pages/dosen_nilai_tugas_page.da
 import '../../features/dosen_portal/presentation/pages/dosen_grading_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_profile_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_perwalian_page.dart';
-import '../../features/student_portal/presentation/pages/student_absensi_detail_page.dart';
-import '../../features/student_portal/presentation/pages/student_absensi_form_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_kelas_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_mahasiswa_list_page.dart';
 import '../../features/dosen_portal/presentation/bloc/dosen_mahasiswa_bloc.dart';
+import '../../features/notifikasi/presentation/pages/notifikasi_page.dart';
 import '../../features/nilai/presentation/bloc/nilai_bloc.dart';
+import '../../features/berita/presentation/pages/berita_list_page.dart';
+import '../../features/berita/presentation/pages/berita_form_page.dart';
+import '../../features/berita/presentation/pages/berita_detail_page.dart';
+import '../../features/student_portal/presentation/pages/student_dashboard_page.dart';
+import '../../features/student_portal/presentation/pages/student_krs_page.dart';
+import '../../features/student_portal/presentation/pages/student_jadwal_page.dart';
+import '../../features/student_portal/presentation/pages/student_nilai_page.dart';
+import '../../features/student_portal/presentation/pages/student_tagihan_page.dart';
+import '../../features/student_portal/presentation/pages/student_berita_page.dart';
+import '../../features/student_portal/presentation/pages/student_tugas_page.dart';
+import '../../features/student_portal/presentation/pages/student_tugas_detail_page.dart';
+import '../../features/student_portal/presentation/pages/student_absensi_page.dart';
+import '../../features/student_portal/presentation/pages/student_absensi_form_page.dart';
+import '../../features/absensi/data/models/pertemuan_model.dart';
+import '../../features/student_portal/presentation/pages/student_profile_page.dart';
+import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
+import '../../features/tugas/domain/entities/tugas.dart';
+
 
 
 
@@ -233,35 +242,67 @@ class AppRouter {
           child: const StudentSettingsPage(),
         ),
       ),
-      // Absensi Form route without bottom navigation
+      // Share Profile route without bottom navigation
       GoRoute(
-        path: '/student/absensi/detail/:krsId/form',
+        path: '/student/share-profile',
         builder: (context, state) {
-          final krsId = int.parse(state.pathParameters['krsId']!);
-          dynamic krs;
-          int? initialPertemuanKe;
-
-          if (state.extra is Map<String, dynamic>) {
-            final map = state.extra as Map<String, dynamic>;
-            krs = map['krs'];
-            initialPertemuanKe = map['pertemuanKe'] as int?;
-          } else {
-            krs = state.extra;
-          }
-          
-          return BlocProvider(
-            create: (context) => getIt<NilaiBloc>(),
-            child: StudentAbsensiFormPage(
-              krsId: krsId, 
-              krs: krs,
-              initialPertemuanKe: initialPertemuanKe,
-            ),
+          final extra = state.extra as Map<String, dynamic>;
+          return StudentProfileSharePage(
+            studentName: (extra['studentName'] as String?) ?? 'Mahasiswa',
+            nim: (extra['nim'] as String?) ?? '-',
+            ipk: (extra['ipk'] as double?) ?? 0.0,
+            totalSks: (extra['totalSks'] as int?) ?? 0,
+            prodi: (extra['prodi'] as String?) ?? '-',
+            semester: (extra['semester'] as int?) ?? 1,
           );
         },
       ),
+      // Berita route without bottom navigation
+      GoRoute(
+        path: '/student/berita',
+        builder: (context, state) => const StudentBeritaPage(),
+      ),
+      // Notifikasi route without bottom navigation
+      GoRoute(
+        path: '/student/notifikasi',
+        builder: (context, state) => const NotifikasiPage(),
+      ),
+      // Tugas route without bottom navigation
+      GoRoute(
+        path: '/student/tugas',
+        builder: (context, state) => const StudentTugasPage(),
+        routes: [
+          GoRoute(
+            path: 'detail',
+            builder: (context, state) {
+              final extra = state.extra as Map<String, dynamic>;
+              return StudentTugasDetailPage(
+                tugas: extra['tugas'] as Tugas,
+                krs: extra['krs'] as Krs,
+                tugasBloc: extra['bloc'] as TugasBloc,
+              );
+            },
+          ),
+        ],
+      ),
+
+
       ShellRoute(
-        builder: (context, state, child) => BlocProvider(
-          create: (context) => getIt<NilaiBloc>(),
+        builder: (context, state, child) => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (context) => getIt<NilaiBloc>(),
+            ),
+            BlocProvider(
+              create: (context) => getIt<JadwalBloc>(),
+            ),
+            BlocProvider(
+              create: (context) => getIt<TugasBloc>(),
+            ),
+            BlocProvider(
+              create: (context) => getIt<BeritaBloc>(),
+            ),
+          ],
           child: StudentMainPage(child: child),
         ),
         routes: [
@@ -290,11 +331,10 @@ class AppRouter {
                 builder: (context, state) => const StudentAbsensiPage(),
                 routes: [
                   GoRoute(
-                    path: 'detail/:krsId',
+                    path: 'form',
                     builder: (context, state) {
-                      final krsId = state.pathParameters['krsId']!;
-                      final krs = state.extra;
-                      return StudentAbsensiDetailPage(krsId: krsId, krs: krs);
+                      final pertemuan = state.extra as PertemuanModel;
+                      return StudentAbsensiFormPage(pertemuan: pertemuan);
                     },
                   ),
                 ],
@@ -307,6 +347,7 @@ class AppRouter {
                     path: 'edit',
                     builder: (context, state) => const StudentProfileEditPage(),
                   ),
+
                 ],
               ),
 

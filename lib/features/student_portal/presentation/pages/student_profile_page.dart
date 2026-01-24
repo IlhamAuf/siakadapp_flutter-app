@@ -28,8 +28,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FD),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, authState) {
           String studentName = 'Mahasiswa';
@@ -66,12 +68,52 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                         icon: Container(
                           padding: EdgeInsets.all(8.w),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.9),
+                            color: isDarkMode ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.9),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.settings, color: Colors.black87),
+                          child: Icon(Icons.settings, color: isDarkMode ? Colors.white : Colors.black87),
                         ),
                         onPressed: () => context.push('/student/settings'),
+                      ),
+                      IconButton(
+                        icon: Container(
+                          padding: EdgeInsets.all(8.w),
+                          decoration: BoxDecoration(
+                            color: isDarkMode ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.9),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(Icons.share_rounded, color: isDarkMode ? Colors.white : Colors.black87),
+                        ),
+                        onPressed: () {
+                          // Calculate semester
+                          int currentYear = DateTime.now().year;
+                          int currentMonth = DateTime.now().month;
+                          int angkatan = profile?.angkatan ?? currentYear;
+                          
+                          // Simple calculation: (Current Year - Angkatan) * 2
+                          // If month > 6 (July onwards), it's odd semester (Ganjil), add 1
+                          // If month <= 6, it's even semester (Genap) of previous academic year
+                          
+                          int semester = (currentYear - angkatan) * 2;
+                          if (currentMonth > 6) {
+                            semester += 1;
+                          }
+                          
+                          // Ensure semester is at least 1
+                          if (semester < 1) semester = 1;
+
+                          context.push(
+                            '/student/share-profile',
+                            extra: {
+                              'studentName': studentName,
+                              'nim': profile?.nim ?? '-',
+                              'ipk': ipk,
+                              'totalSks': totalSks,
+                              'prodi': profile?.namaProdi ?? '-',
+                              'semester': semester,
+                            },
+                          );
+                        },
                       ),
                       SizedBox(width: 8.w),
                     ],
@@ -81,15 +123,20 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                         children: [
                           // Gradient Background
                           Container(
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                colors: [
-                                  Color(0xFF6366F1),
-                                  Color(0xFF8B5CF6),
-                                  Color(0xFFA855F7),
-                                ],
+                                colors: isDarkMode
+                                    ? [
+                                        const Color(0xFF0F172A), // Slate 900
+                                        const Color(0xFF1E40AF), // Blue 800
+                                      ]
+                                    : [
+                                        const Color(0xFF6366F1),
+                                        const Color(0xFF8B5CF6),
+                                        const Color(0xFFA855F7),
+                                      ],
                               ),
                             ),
                           ),
@@ -102,7 +149,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                               height: 200.w,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Colors.white.withOpacity(0.1),
+                                color: isDarkMode ? Colors.white.withOpacity(0.05) : Colors.white.withOpacity(0.1),
                               ),
                             ),
                           ),
@@ -114,7 +161,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                               height: 150.w,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Colors.white.withOpacity(0.1),
+                                color: isDarkMode ? Colors.white.withOpacity(0.05) : Colors.white.withOpacity(0.1),
                               ),
                             ),
                           ),
@@ -132,7 +179,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: Colors.white,
+                                      color: isDarkMode ? Colors.white.withOpacity(0.2) : Colors.white,
                                       width: 4,
                                     ),
                                     boxShadow: [
@@ -156,7 +203,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                         ? Icon(
                                             Icons.person,
                                             size: 40.sp,
-                                            color: const Color(0xFF6366F1),
+                                            color: isDarkMode ? Colors.white : const Color(0xFF6366F1),
                                           )
                                         : null,
                                   ),
@@ -165,7 +212,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                 Text(
                                   studentName,
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: isDarkMode ? const Color(0xFFF1F5F9) : Colors.white,
                                     fontSize: 20.sp,
                                     fontWeight: FontWeight.bold,
                                     shadows: [
@@ -188,13 +235,13 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                     color: Colors.white.withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
-                                      color: Colors.white.withOpacity(0.3),
+                                      color: isDarkMode ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.3),
                                     ),
                                   ),
                                   child: Text(
                                     'NIM: ${profile?.nim ?? '-'}',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: isDarkMode ? const Color(0xFFF1F5F9) : Colors.white,
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -233,8 +280,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                       label: 'IPK',
                                       value: ipk.toStringAsFixed(2),
                                       color: const Color(0xFF10B981),
-                                      gradient: const LinearGradient(
-                                        colors: [Color(0xFF10B981), Color(0xFF059669)],
+                                      gradient: LinearGradient(
+                                        colors: isDarkMode
+                                            ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)]
+                                            : [const Color(0xFF10B981), const Color(0xFF059669)],
                                       ),
                                     ),
                                   ),
@@ -245,8 +294,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                       label: 'Total SKS',
                                       value: '$totalSks',
                                       color: const Color(0xFFF59E0B),
-                                      gradient: const LinearGradient(
-                                        colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+                                      gradient: LinearGradient(
+                                        colors: isDarkMode
+                                            ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)]
+                                            : [const Color(0xFFF59E0B), const Color(0xFFD97706)],
                                       ),
                                     ),
                                   ),
@@ -263,8 +314,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                       label: 'Angkatan',
                                       value: profile?.angkatan.toString() ?? '-',
                                       color: const Color(0xFF6366F1),
-                                      gradient: const LinearGradient(
-                                        colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+                                      gradient: LinearGradient(
+                                        colors: isDarkMode
+                                            ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)]
+                                            : [const Color(0xFF6366F1), const Color(0xFF4F46E5)],
                                       ),
                                     ),
                                   ),
@@ -275,8 +328,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                       label: 'Status',
                                       value: profile?.statusMahasiswa ?? '-',
                                       color: const Color(0xFFEC4899),
-                                      gradient: const LinearGradient(
-                                        colors: [Color(0xFFEC4899), Color(0xFFDB2777)],
+                                      gradient: LinearGradient(
+                                        colors: isDarkMode
+                                            ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)]
+                                            : [const Color(0xFFEC4899), const Color(0xFFDB2777)],
                                       ),
                                       isSmallText: true,
                                     ),
@@ -294,13 +349,14 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                                   icon: const Icon(Icons.edit_rounded),
                                   label: const Text('Edit Profile'),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF6366F1),
-                                    foregroundColor: Colors.white,
+                                    backgroundColor: isDarkMode ? const Color(0xFF2B2A2A) : const Color(0xFF6366F1),
+                                    foregroundColor: isDarkMode ? const Color(0xFFF1F5F9) : Colors.white,
                                     padding: EdgeInsets.symmetric(vertical: 16.h),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),
                                     elevation: 0,
+                                    side: isDarkMode ? BorderSide(color: Colors.white.withOpacity(0.1)) : null,
                                   ),
                                 ),
                               ),
@@ -472,6 +528,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   }
 
   Widget _buildModernSectionHeader(String title) {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
         Container(
@@ -492,7 +549,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF1F2937),
+            color: isDarkMode ? const Color(0xFFF1F5F9) : const Color(0xFF1F2937),
           ),
         ),
       ],
@@ -500,10 +557,14 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   }
 
   Widget _buildModernInfoCard(List<Widget> children) {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).brightness == Brightness.dark 
+            ? const Color(0xFF2B2A2A) 
+            : Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: isDarkMode ? Border.all(color: Colors.white.withOpacity(0.1)) : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -525,6 +586,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
     Color color, {
     bool isLast = false,
   }) {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -565,7 +627,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                   label,
                   style: TextStyle(
                     fontSize: 11.sp,
-                    color: const Color(0xFF6B7280),
+                    color: isDarkMode ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -574,7 +636,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                   value,
                   style: TextStyle(
                     fontSize: 14.sp,
-                    color: const Color(0xFF1F2937),
+                    color: isDarkMode ? const Color(0xFFF1F5F9) : const Color(0xFF1F2937),
                     fontWeight: FontWeight.w600,
                   ),
                 ),

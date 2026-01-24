@@ -25,7 +25,10 @@ class AbsensiModel with _$AbsensiModel {
 extension AbsensiModelX on AbsensiModel {
   Absensi toEntity() => Absensi(
         absensiId: absensiId,
-        krsId: krsId,
+        // Note: Model has krsId from API response, but entity expects pertemuanId
+        // For GET responses (history), we don't have pertemuanId, so use krsId as placeholder
+        // This is a limitation - ideally backend should return pertemuan_id too
+        pertemuanId: krsId, // TODO: Backend should return pertemuan_id
         pertemuanKe: pertemuanKe,
         tanggal: tanggal,
         statusKehadiran: statusKehadiran,
@@ -55,7 +58,7 @@ class AbsensiStatsModel with _$AbsensiStatsModel {
 class AbsensiResponse with _$AbsensiResponse {
   const factory AbsensiResponse({
     @Default('') String message,
-    required List<AbsensiModel> data,
+    @Default([]) List<AbsensiModel> data,
   }) = _AbsensiResponse;
 
   factory AbsensiResponse.fromJson(Map<String, dynamic> json) =>
@@ -66,7 +69,7 @@ class AbsensiResponse with _$AbsensiResponse {
 class AbsensiStatsResponse with _$AbsensiStatsResponse {
   const factory AbsensiStatsResponse({
     @Default('') String message,
-    required AbsensiStatsModel data,
+    @Default(AbsensiStatsModel()) AbsensiStatsModel data,
   }) = _AbsensiStatsResponse;
 
   factory AbsensiStatsResponse.fromJson(Map<String, dynamic> json) =>

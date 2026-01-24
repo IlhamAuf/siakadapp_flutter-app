@@ -13,7 +13,11 @@ abstract class BeritaRemoteDataSource {
   factory BeritaRemoteDataSource(@Named('dio') Dio dio) = _BeritaRemoteDataSource;
 
   @GET('/berita')
-  Future<ApiResponse<List<BeritaModel>>> getAllBerita(@Query('q') String? query);
+  Future<ApiResponse<List<BeritaModel>>> getAllBerita({
+    @Query('page') int? page,
+    @Query('per_page') int? perPage,
+    @Query('q') String? query,
+  });
 
   @POST('/berita')
   Future<ApiResponse<BeritaModel>> createBerita(@Body() Map<String, dynamic> body);

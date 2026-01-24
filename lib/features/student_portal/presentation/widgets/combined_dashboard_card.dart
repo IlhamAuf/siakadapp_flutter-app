@@ -24,20 +24,26 @@ class CombinedDashboardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nearestJadwal = _findNearestJadwal();
+    
+    // Theme-aware gradient colors
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final List<Color> gradientColors = isDarkMode
+        ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)] // Slate 900 to Blue 800
+        : [const Color(0xFF3B82F6), const Color(0xFFEC4899)]; // Blue to pink (light mode)
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF3B82F6), Color(0xFFEC4899)], // Blue to Pink gradient
+        gradient: LinearGradient(
+          colors: gradientColors,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF3B82F6).withOpacity(0.3),
+            color: gradientColors[0].withOpacity(0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),

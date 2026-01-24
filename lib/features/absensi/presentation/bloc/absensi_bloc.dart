@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 import '../../data/models/absensi_model.dart';
 import '../../domain/entities/absensi.dart';
 import '../../domain/repositories/absensi_repository.dart';
-import '../../domain/entities/next_meeting.dart';
+import '../../data/models/pertemuan_model.dart';
 
 part 'absensi_event.dart';
 part 'absensi_state.dart';
@@ -17,7 +17,7 @@ class AbsensiBloc extends Bloc<AbsensiEvent, AbsensiState> {
     on<LoadAbsensiByKrs>(_onLoadAbsensiByKrs);
     on<LoadAbsensiStats>(_onLoadAbsensiStats);
     on<CreateAbsensi>(_onCreateAbsensi);
-    on<CheckNextMeeting>(_onCheckNextMeeting);
+    on<LoadAvailablePertemuan>(_onLoadAvailablePertemuan);
   }
 
   Future<void> _onLoadAbsensiByKrs(
@@ -26,23 +26,11 @@ class AbsensiBloc extends Bloc<AbsensiEvent, AbsensiState> {
   ) async {
     emit(AbsensiLoading());
     
-    // Fetch History
     final historyResult = await repository.getAbsensiByKrs(event.krsId);
-    
-    // Fetch Next Meeting (independently)
-    NextMeeting? nextMeeting;
-    final nextMeetingResult = await repository.getNextMeeting(event.krsId);
-    nextMeetingResult.fold(
-      (failure) => null, // Ignore failure for next meeting, just show null
-      (data) => nextMeeting = data,
-    );
 
     historyResult.fold(
       (failure) => emit(AbsensiFailure(failure.message)),
-      (absensiList) => emit(AbsensiByKrsLoaded(
-        absensiList, 
-        nextMeeting: nextMeeting
-      )),
+      (absensiList) => emit(AbsensiByKrsLoaded(absensiList)),
     );
   }
 
@@ -70,15 +58,15 @@ class AbsensiBloc extends Bloc<AbsensiEvent, AbsensiState> {
     );
   }
 
-  Future<void> _onCheckNextMeeting(
-    CheckNextMeeting event,
+  Future<void> _onLoadAvailablePertemuan(
+    LoadAvailablePertemuan event,
     Emitter<AbsensiState> emit,
   ) async {
     emit(AbsensiLoading());
-    final result = await repository.getNextMeeting(event.krsId);
+    final result = await repository.getAvailablePertemuan();
     result.fold(
       (failure) => emit(AbsensiFailure(failure.message)),
-      (nextMeeting) => emit(NextMeetingLoaded(nextMeeting)),
+      (pertemuanList) => emit(AvailablePertemuanLoaded(pertemuanList)),
     );
   }
 }

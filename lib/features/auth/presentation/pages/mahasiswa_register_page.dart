@@ -15,7 +15,7 @@ class MahasiswaRegisterPage extends StatefulWidget {
   State<MahasiswaRegisterPage> createState() => _MahasiswaRegisterPageState();
 }
 
-class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
+class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _mahasiswaIdController = TextEditingController();
   final _usernameController = TextEditingController();
@@ -24,12 +24,29 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
+  late AnimationController _backgroundController;
+  late Animation<double> _backgroundAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _backgroundController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 10),
+    )..repeat(reverse: true);
+
+    _backgroundAnimation = Tween<double>(begin: 0, end: 20).animate(
+      CurvedAnimation(parent: _backgroundController, curve: Curves.easeInOut),
+    );
+  }
+
   @override
   void dispose() {
     _mahasiswaIdController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _backgroundController.dispose();
     super.dispose();
   }
 
@@ -63,6 +80,7 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is RegistrationSuccess) {
@@ -100,45 +118,65 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
 
           return Stack(
             children: [
-              // Gradient Background
+              // Clean Gradient Background
               Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color(0xFF6366F1),
-                      Color(0xFF8B5CF6),
-                      Color(0xFFA855F7),
+                      Color(0xFFF3F4F6), // Very light grey/blue
+                      Color(0xFFE0E7FF), // Light indigo tint
                     ],
                   ),
                 ),
               ),
-              // Decorative circles
-              Positioned(
-                top: -100,
-                right: -100,
-                child: Container(
-                  width: 300.w,
-                  height: 300.w,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.1),
-                  ),
-                ),
+
+              // Animated Floating Shapes
+              AnimatedBuilder(
+                animation: _backgroundAnimation,
+                builder: (context, child) {
+                  return Stack(
+                    children: [
+                      Positioned(
+                        top: -50 + _backgroundAnimation.value,
+                        right: -50,
+                        child: Container(
+                          width: 300.w,
+                          height: 300.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [
+                                const Color(0xFF6366F1).withOpacity(0.1),
+                                const Color(0xFF8B5CF6).withOpacity(0.05),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 100 + _backgroundAnimation.value,
+                        left: -80,
+                        child: Container(
+                          width: 200.w,
+                          height: 200.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [
+                                const Color(0xFF3B82F6).withOpacity(0.1),
+                                const Color(0xFF6366F1).withOpacity(0.05),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
-              Positioned(
-                bottom: -80,
-                left: -80,
-                child: Container(
-                  width: 250.w,
-                  height: 250.w,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.1),
-                  ),
-                ),
-              ),
+
               // Content
               SafeArea(
                 child: Column(
@@ -150,11 +188,18 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
                         children: [
                           Container(
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
+                              color: Colors.white,
                               shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: IconButton(
-                              icon: const Icon(Icons.arrow_back, color: Colors.white),
+                              icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF4B5563)),
                               onPressed: () => context.pop(),
                             ),
                           ),
@@ -173,17 +218,20 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
                               Container(
                                 padding: EdgeInsets.all(16.w),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.2),
+                                  color: Colors.white,
                                   shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white.withOpacity(0.3),
-                                    width: 2,
-                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF6366F1).withOpacity(0.2),
+                                      blurRadius: 20,
+                                      offset: const Offset(0, 10),
+                                    ),
+                                  ],
                                 ),
                                 child: Icon(
                                   Icons.school_rounded,
-                                  size: 48.sp,
-                                  color: Colors.white,
+                                  size: 40.sp,
+                                  color: const Color(0xFF6366F1),
                                 ),
                               ),
                               SizedBox(height: 16.h),
@@ -191,16 +239,9 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
                                 'Daftar Sebagai Mahasiswa',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 28.sp,
+                                  fontSize: 24.sp,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                  shadows: [
-                                    Shadow(
-                                      color: Colors.black.withOpacity(0.3),
-                                      offset: const Offset(0, 2),
-                                      blurRadius: 4,
-                                    ),
-                                  ],
+                                  color: const Color(0xFF1F2937),
                                 ),
                               ),
                               SizedBox(height: 8.h),
@@ -209,8 +250,7 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 14.sp,
-                                  color: Colors.white.withOpacity(0.9),
-                                  fontWeight: FontWeight.w500,
+                                  color: const Color(0xFF6B7280),
                                 ),
                               ),
                               SizedBox(height: 32.h),
@@ -219,12 +259,12 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
                               Container(
                                 padding: EdgeInsets.all(24.w),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.95),
+                                  color: Colors.white,
                                   borderRadius: BorderRadius.circular(24),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 30,
+                                      color: Colors.black.withOpacity(0.05),
+                                      blurRadius: 40,
                                       offset: const Offset(0, 10),
                                     ),
                                   ],
@@ -238,31 +278,19 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
                                       Container(
                                         padding: EdgeInsets.all(14.w),
                                         decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              const Color(0xFF6366F1).withOpacity(0.1),
-                                              const Color(0xFF8B5CF6).withOpacity(0.1),
-                                            ],
-                                          ),
+                                          color: const Color(0xFFEEF2FF),
                                           borderRadius: BorderRadius.circular(16),
                                           border: Border.all(
-                                            color: const Color(0xFF6366F1).withOpacity(0.3),
-                                            width: 1.5,
+                                            color: const Color(0xFFC7D2FE),
+                                            width: 1,
                                           ),
                                         ),
                                         child: Row(
                                           children: [
-                                            Container(
-                                              padding: EdgeInsets.all(8.w),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFF6366F1).withOpacity(0.2),
-                                                borderRadius: BorderRadius.circular(10),
-                                              ),
-                                              child: Icon(
-                                                Icons.info_outline,
-                                                color: const Color(0xFF6366F1),
-                                                size: 20.sp,
-                                              ),
+                                            Icon(
+                                              Icons.info_outline_rounded,
+                                              color: const Color(0xFF6366F1),
+                                              size: 20.sp,
                                             ),
                                             SizedBox(width: 12.w),
                                             Expanded(
@@ -270,7 +298,7 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
                                                 'ID Mahasiswa dapat dilihat dari admin atau kartu mahasiswa Anda',
                                                 style: TextStyle(
                                                   fontSize: 12.sp,
-                                                  color: const Color(0xFF6366F1),
+                                                  color: const Color(0xFF4338CA),
                                                   fontWeight: FontWeight.w500,
                                                 ),
                                               ),
@@ -307,7 +335,7 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
                                         hint: 'Pilih username unik',
                                         controller: _usernameController,
                                         enabled: !isLoading,
-                                        prefixIcon: const Icon(Icons.person_outline),
+                                        prefixIcon: const Icon(Icons.person_outline_rounded),
                                         validator: (value) {
                                           if (value == null || value.isEmpty) {
                                             return AppStrings.errorFieldRequired;
@@ -327,12 +355,13 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
                                         controller: _passwordController,
                                         enabled: !isLoading,
                                         obscureText: _obscurePassword,
-                                        prefixIcon: const Icon(Icons.lock_outline),
+                                        prefixIcon: const Icon(Icons.lock_outline_rounded),
                                         suffixIcon: IconButton(
                                           icon: Icon(
                                             _obscurePassword
                                                 ? Icons.visibility_outlined
                                                 : Icons.visibility_off_outlined,
+                                            size: 20.sp,
                                           ),
                                           onPressed: () {
                                             setState(() {
@@ -359,12 +388,13 @@ class _MahasiswaRegisterPageState extends State<MahasiswaRegisterPage> {
                                         controller: _confirmPasswordController,
                                         enabled: !isLoading,
                                         obscureText: _obscureConfirmPassword,
-                                        prefixIcon: const Icon(Icons.lock_outline),
+                                        prefixIcon: const Icon(Icons.lock_outline_rounded),
                                         suffixIcon: IconButton(
                                           icon: Icon(
                                             _obscureConfirmPassword
                                                 ? Icons.visibility_outlined
                                                 : Icons.visibility_off_outlined,
+                                            size: 20.sp,
                                           ),
                                           onPressed: () {
                                             setState(() {

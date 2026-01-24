@@ -26,14 +26,29 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Pass resolved ID to Bloc
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return BlocProvider(
       create: (context) => GetIt.I<AbsensiBloc>()..add(LoadAbsensiByKrs(int.parse(widget.krsId))),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8F9FD),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Text('Detail Absensi'),
+          title: Text(
+            'Detail Absensi',
+            style: TextStyle(
+              color: Theme.of(context).textTheme.displayLarge?.color,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           elevation: 0,
+          leading: IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: Theme.of(context).textTheme.displayLarge?.color,
+            ),
+            onPressed: () => context.pop(),
+          ),
         ),
         body: BlocBuilder<AbsensiBloc, AbsensiState>(
           builder: (context, state) {
@@ -59,6 +74,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                         style: TextStyle(
                           fontSize: 18.sp,
                           fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black,
                         ),
                       ),
                       SizedBox(height: 8.h),
@@ -66,7 +82,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                         state.message,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Colors.grey,
+                          color: isDark ? const Color(0xFFCBD5E1) : Colors.grey,
                           fontSize: 14.sp,
                         ),
                       ),
@@ -79,6 +95,10 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                         },
                         icon: const Icon(Icons.refresh),
                         label: const Text('Coba Lagi'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isDark ? const Color(0xFF1E40AF) : null,
+                          foregroundColor: isDark ? Colors.white : null,
+                        ),
                       ),
                     ],
                   ),
@@ -111,8 +131,10 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                           width: 4.w,
                           height: 24.h,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                            gradient: LinearGradient(
+                              colors: isDark
+                                  ? [const Color(0xFF38BDF8), const Color(0xFF818CF8)]
+                                  : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),
@@ -125,7 +147,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                           style: TextStyle(
                             fontSize: 18.sp,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF1F2937),
+                            color: isDark ? Colors.white : const Color(0xFF1F2937),
                           ),
                         ),
                       ],
@@ -136,6 +158,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                     // Absensi List
                     if (absensiList.isEmpty)
                       Card(
+                        color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
                         child: Padding(
                           padding: EdgeInsets.all(32.w),
                           child: Column(
@@ -143,7 +166,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                               Icon(
                                 Icons.event_busy,
                                 size: 64.sp,
-                                color: Colors.grey,
+                                color: isDark ? Colors.grey.shade600 : Colors.grey,
                               ),
                               SizedBox(height: 16.h),
                               Text(
@@ -151,6 +174,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                                 style: TextStyle(
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.bold,
+                                  color: isDark ? Colors.white : Colors.black,
                                 ),
                               ),
                               SizedBox(height: 8.h),
@@ -158,7 +182,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                                 'Belum ada riwayat kehadiran untuk mata kuliah ini',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: Colors.grey,
+                                  color: isDark ? const Color(0xFFCBD5E1) : Colors.grey,
                                   fontSize: 14.sp,
                                 ),
                               ),
@@ -192,7 +216,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                     onPressed: null,
                     label: Text(next.info),
                     icon: const Icon(Icons.block),
-                    backgroundColor: Colors.grey,
+                    backgroundColor: isDark ? Colors.grey.shade800 : Colors.grey,
                   );
                 }
 
@@ -212,7 +236,7 @@ class _StudentAbsensiDetailPageState extends State<StudentAbsensiDetailPage> {
                   },
                   label: Text('Absen Pertemuan ${next.nextPertemuan}'),
                   icon: const Icon(Icons.camera_alt),
-                  backgroundColor: const Color(0xFF6366F1),
+                  backgroundColor: isDark ? const Color(0xFF1E40AF) : const Color(0xFF6366F1),
                 );
               }
               
@@ -233,6 +257,7 @@ class _CourseInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     String namaMk = 'N/A';
     String kodeMk = 'N/A';
     String namaDosen = 'N/A';
@@ -251,8 +276,6 @@ class _CourseInfoCard extends StatelessWidget {
        namaDosen = krsData.kelas?.dosen?.namaDosen ?? 'N/A';
        sks = (krsData.kelas?.mataKuliah?.sks ?? 0).toString();
     } else if (krs is Map<String, dynamic>) {
-       // Serialize from Map if needed or access manually
-       // Assuming standard structure if passed as JSON
        final kelas = krs['kelas'] as Map<String, dynamic>?;
        final mataKuliah = kelas?['mata_kuliah'] as Map<String, dynamic>?;
        final dosen = kelas?['dosen'] as Map<String, dynamic>?;
@@ -262,8 +285,6 @@ class _CourseInfoCard extends StatelessWidget {
        namaDosen = dosen?['nama_dosen'] ?? 'N/A';
        sks = (mataKuliah?['sks'] ?? 0).toString();
     } else {
-       // Fallback for safety
-       // Try to access via dynamic only if we are sure it's not null
        try {
          namaMk = krs.kelas?.mataKuliah?.namaMk ?? 'N/A';
          kodeMk = krs.kelas?.mataKuliah?.kodeMk ?? 'N/A';
@@ -274,15 +295,17 @@ class _CourseInfoCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+        gradient: LinearGradient(
+          colors: isDark
+              ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)]
+              : [const Color(0xFF6366F1), const Color(0xFF8B5CF6)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withOpacity(0.3),
+            color: (isDark ? Colors.black : const Color(0xFF6366F1)).withOpacity(0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -424,20 +447,21 @@ class _AbsensiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final statusColor = _getStatusColor();
     
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: statusColor.withOpacity(0.3),
+          color: isDark ? Colors.white.withOpacity(0.1) : statusColor.withOpacity(0.3),
           width: 2,
         ),
         boxShadow: [
           BoxShadow(
-            color: statusColor.withOpacity(0.1),
+            color: isDark ? Colors.black.withOpacity(0.2) : statusColor.withOpacity(0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -473,7 +497,7 @@ class _AbsensiCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15.sp,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF111827),
+                          color: isDark ? Colors.white : const Color(0xFF111827),
                         ),
                       ),
                       const Spacer(),
@@ -503,14 +527,14 @@ class _AbsensiCard extends StatelessWidget {
                       Icon(
                         Icons.calendar_today,
                         size: 12.sp,
-                        color: const Color(0xFF6B7280),
+                        color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                       ),
                       SizedBox(width: 4.w),
                       Text(
                         absensi.tanggal,
                         style: TextStyle(
                           fontSize: 12.sp,
-                          color: const Color(0xFF6B7280),
+                          color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280),
                         ),
                       ),
                     ],
