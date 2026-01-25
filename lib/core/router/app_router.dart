@@ -5,6 +5,7 @@ import '../di/injection.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../../features/tugas/presentation/bloc/tugas_bloc.dart';
+import '../../features/berita/presentation/bloc/berita_bloc.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/mahasiswa_register_page.dart';
 import '../../features/auth/presentation/pages/dosen_register_page.dart';
@@ -297,6 +298,9 @@ class AppRouter {
             ),
             BlocProvider(
               create: (context) => getIt<TugasBloc>(),
+            ),
+            BlocProvider(
+              create: (context) => getIt<BeritaBloc>(),
             ),
           ],
           child: StudentMainPage(child: child),

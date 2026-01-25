@@ -689,7 +689,7 @@ class __$$AbsensiResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$AbsensiResponseImpl implements _AbsensiResponse {
   const _$AbsensiResponseImpl(
-      {this.message = '', required final List<AbsensiModel> data})
+      {this.message = '', final List<AbsensiModel> data = const []})
       : _data = data;
 
   factory _$AbsensiResponseImpl.fromJson(Map<String, dynamic> json) =>
@@ -700,6 +700,7 @@ class _$AbsensiResponseImpl implements _AbsensiResponse {
   final String message;
   final List<AbsensiModel> _data;
   @override
+  @JsonKey()
   List<AbsensiModel> get data {
     if (_data is EqualUnmodifiableListView) return _data;
     // ignore: implicit_dynamic_type
@@ -743,7 +744,7 @@ class _$AbsensiResponseImpl implements _AbsensiResponse {
 abstract class _AbsensiResponse implements AbsensiResponse {
   const factory _AbsensiResponse(
       {final String message,
-      required final List<AbsensiModel> data}) = _$AbsensiResponseImpl;
+      final List<AbsensiModel> data}) = _$AbsensiResponseImpl;
 
   factory _AbsensiResponse.fromJson(Map<String, dynamic> json) =
       _$AbsensiResponseImpl.fromJson;
@@ -866,7 +867,8 @@ class __$$AbsensiStatsResponseImplCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$AbsensiStatsResponseImpl implements _AbsensiStatsResponse {
-  const _$AbsensiStatsResponseImpl({this.message = '', required this.data});
+  const _$AbsensiStatsResponseImpl(
+      {this.message = '', this.data = const AbsensiStatsModel()});
 
   factory _$AbsensiStatsResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$AbsensiStatsResponseImplFromJson(json);
@@ -875,6 +877,7 @@ class _$AbsensiStatsResponseImpl implements _AbsensiStatsResponse {
   @JsonKey()
   final String message;
   @override
+  @JsonKey()
   final AbsensiStatsModel data;
 
   @override
@@ -914,7 +917,7 @@ class _$AbsensiStatsResponseImpl implements _AbsensiStatsResponse {
 abstract class _AbsensiStatsResponse implements AbsensiStatsResponse {
   const factory _AbsensiStatsResponse(
       {final String message,
-      required final AbsensiStatsModel data}) = _$AbsensiStatsResponseImpl;
+      final AbsensiStatsModel data}) = _$AbsensiStatsResponseImpl;
 
   factory _AbsensiStatsResponse.fromJson(Map<String, dynamic> json) =
       _$AbsensiStatsResponseImpl.fromJson;

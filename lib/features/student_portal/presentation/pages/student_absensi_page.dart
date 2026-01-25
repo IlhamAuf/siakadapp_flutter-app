@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -200,6 +201,9 @@ class _AbsensiPageContentState extends State<_AbsensiPageContent> {
 
                 if (state is AbsensiDataLoaded) {
                   if (state.pertemuanList.isEmpty) {
+                    final now = DateTime.now();
+                    final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+                    
                     return Card(
                       color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
                       child: Padding(
@@ -222,11 +226,31 @@ class _AbsensiPageContentState extends State<_AbsensiPageContent> {
                             ),
                             SizedBox(height: 8.h),
                             Text(
-                              'Belum ada pertemuan yang sedang berlangsung',
+                              'Waktu sekarang: $timeStr WIB',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
+                              ),
+                            ),
+                            SizedBox(height: 8.h),
+                            Text(
+                              'Belum ada pertemuan yang sedang berlangsung.\n\nKemungkinan:\n• Tidak ada jadwal hari ini\n• Di luar waktu absen\n• Pertemuan sudah selesai',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 13.sp,
                                 color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                              ),
+                            ),
+                            SizedBox(height: 16.h),
+                            TextButton.icon(
+                              onPressed: () {
+                                context.read<AbsensiBloc>().add(const LoadAvailablePertemuan());
+                              },
+                              icon: Icon(Icons.refresh, size: 18.sp),
+                              label: const Text('Muat Ulang'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: isDark ? Colors.blue.shade300 : Colors.blue,
                               ),
                             ),
                           ],
@@ -443,6 +467,35 @@ class _PertemuanCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bool isOngoing = pertemuan.status == 'Ongoing';
     final bool alreadyAttended = pertemuan.alreadyAttended;
+    
+    // Determine status message and color
+    String statusMessage = '';
+    Color statusColor = Colors.grey;
+    IconData statusIcon = Icons.info_outline;
+    
+    if (alreadyAttended) {
+      statusMessage = 'Sudah Absen';
+      statusColor = Colors.green;
+      statusIcon = Icons.check_circle;
+    } else if (!pertemuan.canAttend) {
+      if (pertemuan.status == 'Scheduled') {
+        statusMessage = 'Belum Dimulai';
+        statusColor = Colors.orange;
+        statusIcon = Icons.schedule;
+      } else if (pertemuan.status == 'Completed') {
+        statusMessage = 'Sudah Selesai';
+        statusColor = Colors.grey;
+        statusIcon = Icons.event_available;
+      } else {
+        statusMessage = 'Di Luar Waktu Absen';
+        statusColor = Colors.red;
+        statusIcon = Icons.access_time;
+      }
+    } else if (isOngoing) {
+      statusMessage = 'Sedang Berlangsung';
+      statusColor = Colors.green;
+      statusIcon = Icons.play_circle_outline;
+    }
 
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
@@ -450,10 +503,10 @@ class _PertemuanCard extends StatelessWidget {
         color: isDark ? const Color(0xFF2B2A2A) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isOngoing 
+          color: isOngoing && pertemuan.canAttend
               ? (isDark ? Colors.green.shade700 : Colors.green.shade300)
               : (isDark ? Colors.white.withOpacity(0.1) : const Color(0xFFE5E7EB)),
-          width: isOngoing ? 2 : 1,
+          width: isOngoing && pertemuan.canAttend ? 2 : 1,
         ),
         boxShadow: [
           BoxShadow(
@@ -470,13 +523,23 @@ class _PertemuanCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                // Status indicator
-                Container(
+                // Status indicator with animation for ongoing
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
                   width: 10.w,
                   height: 10.h,
                   decoration: BoxDecoration(
-                    color: isOngoing ? Colors.green : Colors.grey,
+                    color: isOngoing && pertemuan.canAttend ? Colors.green : statusColor,
                     shape: BoxShape.circle,
+                    boxShadow: isOngoing && pertemuan.canAttend
+                        ? [
+                            BoxShadow(
+                              color: Colors.green.withOpacity(0.5),
+                              blurRadius: 8,
+                              spreadRadius: 2,
+                            ),
+                          ]
+                        : null,
                   ),
                 ),
                 SizedBox(width: 8.w),
@@ -505,23 +568,28 @@ class _PertemuanCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (alreadyAttended)
+                // Status badge
+                if (statusMessage.isNotEmpty)
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.2),
+                      color: statusColor.withOpacity(0.15),
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: statusColor.withOpacity(0.3),
+                        width: 1,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.check_circle, color: Colors.green, size: 14.sp),
+                        Icon(statusIcon, color: statusColor, size: 14.sp),
                         SizedBox(width: 4.w),
                         Text(
-                          'Sudah Absen',
+                          statusMessage,
                           style: TextStyle(
                             fontSize: 11.sp,
-                            color: Colors.green,
+                            color: statusColor,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -569,6 +637,45 @@ class _PertemuanCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (kDebugMode) ...[
+                    SizedBox(height: 8.h),
+                    Divider(height: 1, color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
+                    SizedBox(height: 8.h),
+                    // Debug info
+                    Row(
+                      children: [
+                        Icon(Icons.bug_report, size: 12.sp, color: Colors.orange),
+                        SizedBox(width: 6.w),
+                        Expanded(
+                          child: Text(
+                            'Debug: Status=${pertemuan.status}, CanAttend=${pertemuan.canAttend}',
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              color: Colors.orange,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 4.h),
+                    Row(
+                      children: [
+                        Icon(Icons.schedule, size: 12.sp, color: Colors.orange),
+                        SizedBox(width: 6.w),
+                        Expanded(
+                          child: Text(
+                            'Mulai: ${pertemuan.waktuMulai} | Selesai: ${pertemuan.windowSelesai}',
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              color: Colors.orange,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -587,10 +694,40 @@ class _PertemuanCard extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
+                    elevation: isOngoing ? 4 : 2,
                   ),
                   onPressed: () {
                     context.push('/student/absensi/form', extra: pertemuan);
                   },
+                ),
+              ),
+            ] else if (!alreadyAttended && !pertemuan.canAttend) ...[
+              SizedBox(height: 12.h),
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
+                decoration: BoxDecoration(
+                  color: statusColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: statusColor.withOpacity(0.3),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(statusIcon, color: statusColor, size: 16.sp),
+                    SizedBox(width: 8.w),
+                    Text(
+                      statusMessage,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: statusColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

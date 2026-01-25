@@ -14,8 +14,10 @@ import '../../../jadwal/presentation/bloc/jadwal_bloc.dart';
 import '../../../notifikasi/presentation/bloc/notifikasi_bloc.dart';
 import '../../../notifikasi/domain/entities/notifikasi.dart';
 import '../../../tugas/presentation/bloc/tugas_bloc.dart';
+import '../../../berita/presentation/bloc/berita_bloc.dart';
 
 import '../widgets/account_summary_card.dart';
+import '../widgets/latest_news_card.dart';
 
 
 import '../widgets/quick_action_card.dart';
@@ -44,6 +46,8 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     context.read<NotifikasiBloc>().add(CheckNewNotifications());
     // Load tugas for pending count
     context.read<TugasBloc>().add(const LoadStudentTugas());
+    // Load latest news
+    context.read<BeritaBloc>().add(const LoadBeritaList());
   }
 
 
@@ -258,21 +262,38 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                 delegate: SliverChildListDelegate([
                                   SizedBox(height: 16.h),
 
-                                  // Account Summary Card
-                                  AnimationConfiguration.synchronized(
-                                    duration: const Duration(milliseconds: 375),
-                                    child: SlideAnimation(
-                                      verticalOffset: 50.0,
-                                      child: FadeInAnimation(
-                                        child: AccountSummaryCard(
-                                          studentName: studentName,
-                                          nim: profile?.nim ?? nim,
-                                          ipk: ipk,
-                                          totalSks: totalSks,
-                                          status: profile?.statusMahasiswa ?? 'Aktif',
-                                          onProfileTap: () => context.go('/student/profile'),
-                                        ),
-                                      ),
+                                  // Latest News Card
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: 0),
+                                    child: BlocBuilder<BeritaBloc, BeritaState>(
+                                      builder: (context, beritaState) {
+                                        // Get only published news and sort by date (newest first)
+                                        final latestNews = beritaState.beritaList
+                                            .where((berita) => berita.isPublished)
+                                            .toList()
+                                          ..sort((a, b) {
+                                            try {
+                                              final dateA = DateTime.parse(a.tanggalTerbit);
+                                              final dateB = DateTime.parse(b.tanggalTerbit);
+                                              return dateB.compareTo(dateA); // Newest first
+                                            } catch (e) {
+                                              return 0;
+                                            }
+                                          });
+
+                                        return AnimationConfiguration.synchronized(
+                                          duration: const Duration(milliseconds: 375),
+                                          child: SlideAnimation(
+                                            verticalOffset: 50.0,
+                                            child: FadeInAnimation(
+                                              child: LatestNewsCard(
+                                                latestNews: latestNews,
+                                                onViewAllTap: () => context.push('/student/berita'),
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
                                   ),
 
