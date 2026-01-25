@@ -96,7 +96,7 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
     )
         .compose(
           _dio.options,
-          '/absensi',
+          '/my/absensi',
           queryParameters: queryParameters,
           data: _data,
         )

@@ -19,7 +19,7 @@ abstract class AbsensiRemoteDataSource {
   Future<PertemuanListResponse> getAvailablePertemuan();
 
   // Submit attendance using pertemuan_id
-  @POST('/absensi')
+  @POST('/my/absensi')
   @MultiPart()
   Future<void> absenMasuk({
     @Part(name: 'pertemuan_id') required int pertemuanId,

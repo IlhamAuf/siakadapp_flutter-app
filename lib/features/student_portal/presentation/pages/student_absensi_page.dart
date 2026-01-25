@@ -573,7 +573,7 @@ class _PertemuanCard extends StatelessWidget {
               ),
             ),
             
-            if (pertemuan.canAttend && !alreadyAttended && pertemuan.pertemuanId != null) ...[
+            if (pertemuan.canAttend && !alreadyAttended) ...[
               SizedBox(height: 12.h),
               SizedBox(
                 width: double.infinity,
