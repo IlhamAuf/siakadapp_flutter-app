@@ -220,3 +220,47 @@ class CheckOngoingMeeting extends DosenEvent {
   @override
   List<Object> get props => [kelasId];
 }
+
+// ========== VALIDASI ABSENSI EVENTS ==========
+
+/// Load attendance list for a specific meeting
+class LoadAbsensiPertemuan extends DosenEvent {
+  final int pertemuanId;
+
+  const LoadAbsensiPertemuan(this.pertemuanId);
+
+  @override
+  List<Object> get props => [pertemuanId];
+}
+
+/// Validate a single attendance
+class ValidateSingleAbsensi extends DosenEvent {
+  final int absensiId;
+  final bool isValid;
+  final String? catatan;
+  final int pertemuanId; // For refreshing list
+
+  const ValidateSingleAbsensi({
+    required this.absensiId,
+    required this.isValid,
+    this.catatan,
+    required this.pertemuanId,
+  });
+
+  @override
+  List<Object?> get props => [absensiId, isValid, catatan, pertemuanId];
+}
+
+/// Bulk validate multiple attendances
+class BulkValidateAbsensi extends DosenEvent {
+  final int pertemuanId;
+  final List<Map<String, dynamic>> validations;
+
+  const BulkValidateAbsensi({
+    required this.pertemuanId,
+    required this.validations,
+  });
+
+  @override
+  List<Object> get props => [pertemuanId, validations];
+}

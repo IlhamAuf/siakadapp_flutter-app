@@ -175,6 +175,8 @@ class _DosenJadwalView extends StatelessWidget {
               if (jadwalList == null) {
                 context.read<DosenPortalBloc>().add(LoadJadwalKelas(kelas.kelasId));
               }
+              // Always check for ongoing meetings when expanded
+              context.read<DosenPortalBloc>().add(CheckOngoingMeeting(kelas.kelasId));
             }
           },
           children: [
@@ -245,16 +247,50 @@ class _DosenJadwalView extends StatelessWidget {
                             width: double.infinity,
                             margin: EdgeInsets.only(bottom: 8.h),
                             child: isMeetingActive
-                                ? ElevatedButton.icon(
-                                    onPressed: () {
-                                      context.read<DosenPortalBloc>().add(StopMeeting(jadwal.jadwalId));
-                                    },
-                                    icon: const Icon(Icons.stop_circle_outlined, color: Colors.white),
-                                    label: Text('Stop Pertemuan Ke-${activePertemuan.pertemuanKe}'),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.red,
-                                      foregroundColor: Colors.white,
-                                    ),
+                                ? Column(
+                                    children: [
+                                      // Row with Stop and Validasi buttons
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: ElevatedButton.icon(
+                                              onPressed: () {
+                                                context.read<DosenPortalBloc>().add(StopMeeting(activePertemuan.pertemuanId!));
+                                              },
+                                              icon: const Icon(Icons.stop_circle_outlined, color: Colors.white, size: 18),
+                                              label: Text('Stop Pertemuan ${activePertemuan.pertemuanKe}', style: TextStyle(fontSize: 12.sp)),
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: Colors.red,
+                                                foregroundColor: Colors.white,
+                                                padding: EdgeInsets.symmetric(vertical: 10.h),
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(width: 8.w),
+                                          Expanded(
+                                            child: ElevatedButton.icon(
+                                              onPressed: () {
+                                                context.push(
+                                                  '/dosen/absensi/validasi/${activePertemuan.pertemuanId!}',
+                                                  extra: {
+                                                    'namaKelas': kelas.namaKelas,
+                                                    'mataKuliah': kelas.mataKuliah?.namaMk ?? '',
+                                                    'pertemuanKe': activePertemuan.pertemuanKe,
+                                                  },
+                                                );
+                                              },
+                                              icon: const Icon(Icons.fact_check, color: Colors.white, size: 18),
+                                              label: Text('Validasi Absensi', style: TextStyle(fontSize: 12.sp)),
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: const Color(0xFF6366F1),
+                                                foregroundColor: Colors.white,
+                                                padding: EdgeInsets.symmetric(vertical: 10.h),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   )
                                 : OutlinedButton.icon(
                                     onPressed: () => _showStartMeetingDialog(context, jadwal),
@@ -262,7 +298,9 @@ class _DosenJadwalView extends StatelessWidget {
                                     label: const Text('Mulai Pertemuan'),
                                   ),
                           ),
+
                           const Divider(),
+
                         ],
                       ),
                     );

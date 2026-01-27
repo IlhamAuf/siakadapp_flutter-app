@@ -9,6 +9,7 @@ import '../../../krs/data/models/krs_model.dart';
 import '../../domain/repositories/dosen_repository.dart';
 import '../../../absensi/domain/repositories/absensi_repository.dart';
 import '../../../absensi/data/models/pertemuan_model.dart';
+import '../../data/models/dosen_absensi_model.dart';
 import 'dosen_event.dart';
 import 'dosen_state.dart';
 
@@ -37,6 +38,10 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
     on<StartMeeting>(_onStartMeeting);
     on<StopMeeting>(_onStopMeeting);
     on<CheckOngoingMeeting>(_onCheckOngoingMeeting);
+    // Validasi Absensi
+    on<LoadAbsensiPertemuan>(_onLoadAbsensiPertemuan);
+    on<ValidateSingleAbsensi>(_onValidateSingleAbsensi);
+    on<BulkValidateAbsensi>(_onBulkValidateAbsensi);
   }
 
 
@@ -342,5 +347,67 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
       },
     );
   }
+
+  // ========== VALIDASI ABSENSI HANDLERS ==========
+
+  Future<void> _onLoadAbsensiPertemuan(LoadAbsensiPertemuan event, Emitter<DosenState> emit) async {
+    emit(state.copyWith(status: DosenStatus.loading));
+    final result = await repository.getAbsensiByPertemuan(event.pertemuanId);
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: DosenStatus.failure,
+        message: failure.message,
+      )),
+      (absensiList) {
+        final newMap = Map<int, List<DosenAbsensiModel>>.from(state.absensiPertemuanMap);
+        newMap[event.pertemuanId] = absensiList;
+        emit(state.copyWith(
+          status: DosenStatus.success,
+          absensiPertemuanMap: newMap,
+        ));
+      },
+    );
+  }
+
+  Future<void> _onValidateSingleAbsensi(ValidateSingleAbsensi event, Emitter<DosenState> emit) async {
+    emit(state.copyWith(status: DosenStatus.loading));
+    final result = await repository.validateAbsensi(event.absensiId, event.isValid, event.catatan);
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: DosenStatus.failure,
+        message: failure.message,
+      )),
+      (_) {
+        final statusText = event.isValid ? 'valid' : 'invalid (Alpha)';
+        emit(state.copyWith(
+          status: DosenStatus.success,
+          message: 'Absensi berhasil divalidasi sebagai $statusText',
+        ));
+        // Refresh absensi list
+        add(LoadAbsensiPertemuan(event.pertemuanId));
+      },
+    );
+  }
+
+  Future<void> _onBulkValidateAbsensi(BulkValidateAbsensi event, Emitter<DosenState> emit) async {
+    emit(state.copyWith(status: DosenStatus.loading));
+    final result = await repository.bulkValidateAbsensi(event.pertemuanId, event.validations);
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: DosenStatus.failure,
+        message: failure.message,
+      )),
+      (stats) {
+        emit(state.copyWith(
+          status: DosenStatus.success,
+          message: 'Bulk validation berhasil: ${stats['total_valid']} valid, ${stats['total_invalid']} invalid',
+        ));
+        // Refresh absensi list
+        add(LoadAbsensiPertemuan(event.pertemuanId));
+      },
+    );
+  }
 }
+
+
 
