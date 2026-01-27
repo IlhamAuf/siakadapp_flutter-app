@@ -42,12 +42,12 @@ extension AbsensiModelX on AbsensiModel {
 @freezed
 class AbsensiStatsModel with _$AbsensiStatsModel {
   const factory AbsensiStatsModel({
-    @Default(0) int totalAbsensi,
-    @Default(0) int totalHadir,
-    @Default(0) int totalIzin,
-    @Default(0) int totalSakit,
-    @Default(0) int totalAlpha,
-    @Default(0.0) double persentaseKehadiran,
+    @JsonKey(name: 'total_pertemuan') @Default(0) int totalAbsensi,
+    @JsonKey(name: 'total_hadir') @Default(0) int totalHadir,
+    @JsonKey(name: 'total_izin') @Default(0) int totalIzin,
+    @JsonKey(name: 'total_sakit') @Default(0) int totalSakit,
+    @JsonKey(name: 'total_alpha') @Default(0) int totalAlpha,
+    @JsonKey(name: 'persentase_hadir') @Default(0.0) double persentaseKehadiran,
   }) = _AbsensiStatsModel;
 
   factory AbsensiStatsModel.fromJson(Map<String, dynamic> json) =>

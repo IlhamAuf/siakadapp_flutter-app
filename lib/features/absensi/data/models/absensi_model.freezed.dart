@@ -346,11 +346,17 @@ AbsensiStatsModel _$AbsensiStatsModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$AbsensiStatsModel {
+  @JsonKey(name: 'total_pertemuan')
   int get totalAbsensi => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_hadir')
   int get totalHadir => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_izin')
   int get totalIzin => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_sakit')
   int get totalSakit => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_alpha')
   int get totalAlpha => throw _privateConstructorUsedError;
+  @JsonKey(name: 'persentase_hadir')
   double get persentaseKehadiran => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -366,12 +372,12 @@ abstract class $AbsensiStatsModelCopyWith<$Res> {
       _$AbsensiStatsModelCopyWithImpl<$Res, AbsensiStatsModel>;
   @useResult
   $Res call(
-      {int totalAbsensi,
-      int totalHadir,
-      int totalIzin,
-      int totalSakit,
-      int totalAlpha,
-      double persentaseKehadiran});
+      {@JsonKey(name: 'total_pertemuan') int totalAbsensi,
+      @JsonKey(name: 'total_hadir') int totalHadir,
+      @JsonKey(name: 'total_izin') int totalIzin,
+      @JsonKey(name: 'total_sakit') int totalSakit,
+      @JsonKey(name: 'total_alpha') int totalAlpha,
+      @JsonKey(name: 'persentase_hadir') double persentaseKehadiran});
 }
 
 /// @nodoc
@@ -432,12 +438,12 @@ abstract class _$$AbsensiStatsModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int totalAbsensi,
-      int totalHadir,
-      int totalIzin,
-      int totalSakit,
-      int totalAlpha,
-      double persentaseKehadiran});
+      {@JsonKey(name: 'total_pertemuan') int totalAbsensi,
+      @JsonKey(name: 'total_hadir') int totalHadir,
+      @JsonKey(name: 'total_izin') int totalIzin,
+      @JsonKey(name: 'total_sakit') int totalSakit,
+      @JsonKey(name: 'total_alpha') int totalAlpha,
+      @JsonKey(name: 'persentase_hadir') double persentaseKehadiran});
 }
 
 /// @nodoc
@@ -491,33 +497,33 @@ class __$$AbsensiStatsModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$AbsensiStatsModelImpl implements _AbsensiStatsModel {
   const _$AbsensiStatsModelImpl(
-      {this.totalAbsensi = 0,
-      this.totalHadir = 0,
-      this.totalIzin = 0,
-      this.totalSakit = 0,
-      this.totalAlpha = 0,
-      this.persentaseKehadiran = 0.0});
+      {@JsonKey(name: 'total_pertemuan') this.totalAbsensi = 0,
+      @JsonKey(name: 'total_hadir') this.totalHadir = 0,
+      @JsonKey(name: 'total_izin') this.totalIzin = 0,
+      @JsonKey(name: 'total_sakit') this.totalSakit = 0,
+      @JsonKey(name: 'total_alpha') this.totalAlpha = 0,
+      @JsonKey(name: 'persentase_hadir') this.persentaseKehadiran = 0.0});
 
   factory _$AbsensiStatsModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$AbsensiStatsModelImplFromJson(json);
 
   @override
-  @JsonKey()
+  @JsonKey(name: 'total_pertemuan')
   final int totalAbsensi;
   @override
-  @JsonKey()
+  @JsonKey(name: 'total_hadir')
   final int totalHadir;
   @override
-  @JsonKey()
+  @JsonKey(name: 'total_izin')
   final int totalIzin;
   @override
-  @JsonKey()
+  @JsonKey(name: 'total_sakit')
   final int totalSakit;
   @override
-  @JsonKey()
+  @JsonKey(name: 'total_alpha')
   final int totalAlpha;
   @override
-  @JsonKey()
+  @JsonKey(name: 'persentase_hadir')
   final double persentaseKehadiran;
 
   @override
@@ -566,27 +572,34 @@ class _$AbsensiStatsModelImpl implements _AbsensiStatsModel {
 
 abstract class _AbsensiStatsModel implements AbsensiStatsModel {
   const factory _AbsensiStatsModel(
-      {final int totalAbsensi,
-      final int totalHadir,
-      final int totalIzin,
-      final int totalSakit,
-      final int totalAlpha,
+      {@JsonKey(name: 'total_pertemuan') final int totalAbsensi,
+      @JsonKey(name: 'total_hadir') final int totalHadir,
+      @JsonKey(name: 'total_izin') final int totalIzin,
+      @JsonKey(name: 'total_sakit') final int totalSakit,
+      @JsonKey(name: 'total_alpha') final int totalAlpha,
+      @JsonKey(name: 'persentase_hadir')
       final double persentaseKehadiran}) = _$AbsensiStatsModelImpl;
 
   factory _AbsensiStatsModel.fromJson(Map<String, dynamic> json) =
       _$AbsensiStatsModelImpl.fromJson;
 
   @override
+  @JsonKey(name: 'total_pertemuan')
   int get totalAbsensi;
   @override
+  @JsonKey(name: 'total_hadir')
   int get totalHadir;
   @override
+  @JsonKey(name: 'total_izin')
   int get totalIzin;
   @override
+  @JsonKey(name: 'total_sakit')
   int get totalSakit;
   @override
+  @JsonKey(name: 'total_alpha')
   int get totalAlpha;
   @override
+  @JsonKey(name: 'persentase_hadir')
   double get persentaseKehadiran;
   @override
   @JsonKey(ignore: true)

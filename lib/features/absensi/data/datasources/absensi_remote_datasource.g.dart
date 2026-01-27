@@ -165,13 +165,13 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
   }
 
   @override
-  Future<ApiResponse<dynamic>> getOngoingPertemuan(int kelasId) async {
+  Future<ApiResponse<PertemuanModel?>> getOngoingPertemuan(int kelasId) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'kelas_id': kelasId};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio.fetch<Map<String, dynamic>>(
-        _setStreamType<ApiResponse<dynamic>>(Options(
+        _setStreamType<ApiResponse<PertemuanModel>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -187,15 +187,17 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = ApiResponse<dynamic>.fromJson(
+    final value = ApiResponse<PertemuanModel?>.fromJson(
       _result.data!,
-      (json) => json as dynamic,
+      (json) => json == null
+          ? null
+          : PertemuanModel.fromJson(json as Map<String, dynamic>),
     );
     return value;
   }
 
   @override
-  Future<ApiResponse<dynamic>> startPertemuan(
+  Future<ApiResponse<PertemuanModel>> startPertemuan(
       {required Map<String, dynamic> data}) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -203,7 +205,7 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
     final _data = <String, dynamic>{};
     _data.addAll(data);
     final _result = await _dio.fetch<Map<String, dynamic>>(
-        _setStreamType<ApiResponse<dynamic>>(Options(
+        _setStreamType<ApiResponse<PertemuanModel>>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -219,15 +221,15 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = ApiResponse<dynamic>.fromJson(
+    final value = ApiResponse<PertemuanModel>.fromJson(
       _result.data!,
-      (json) => json as dynamic,
+      (json) => PertemuanModel.fromJson(json as Map<String, dynamic>),
     );
     return value;
   }
 
   @override
-  Future<ApiResponse<dynamic>> endPertemuan(
+  Future<ApiResponse<PertemuanModel>> endPertemuan(
     int pertemuanId,
     Map<String, dynamic> data,
   ) async {
@@ -237,7 +239,7 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
     final _data = <String, dynamic>{};
     _data.addAll(data);
     final _result = await _dio.fetch<Map<String, dynamic>>(
-        _setStreamType<ApiResponse<dynamic>>(Options(
+        _setStreamType<ApiResponse<PertemuanModel>>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -253,9 +255,9 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = ApiResponse<dynamic>.fromJson(
+    final value = ApiResponse<PertemuanModel>.fromJson(
       _result.data!,
-      (json) => json as dynamic,
+      (json) => PertemuanModel.fromJson(json as Map<String, dynamic>),
     );
     return value;
   }

@@ -42,17 +42,17 @@ abstract class AbsensiRemoteDataSource {
   
   // Check if there's an ongoing pertemuan for a class
   @GET('/dosen/pertemuan/ongoing')
-  Future<ApiResponse<dynamic>> getOngoingPertemuan(@Query('kelas_id') int kelasId);
+  Future<ApiResponse<PertemuanModel?>> getOngoingPertemuan(@Query('kelas_id') int kelasId);
 
   // Start a new pertemuan session
   @POST('/dosen/pertemuan/start')
-  Future<ApiResponse<dynamic>> startPertemuan({
+  Future<ApiResponse<PertemuanModel>> startPertemuan({
     @Body() required Map<String, dynamic> data,
   });
 
   // End a pertemuan session
   @POST('/dosen/pertemuan/{pertemuanId}/end')
-  Future<ApiResponse<dynamic>> endPertemuan(
+  Future<ApiResponse<PertemuanModel>> endPertemuan(
     @Path('pertemuanId') int pertemuanId,
     @Body() Map<String, dynamic> data,
   );
