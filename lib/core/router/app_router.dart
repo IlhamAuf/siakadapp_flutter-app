@@ -46,6 +46,7 @@ import '../../features/dosen_portal/presentation/pages/dosen_perwalian_page.dart
 import '../../features/dosen_portal/presentation/pages/dosen_nilai_kelas_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_mahasiswa_list_page.dart';
 import '../../features/dosen_portal/presentation/bloc/dosen_mahasiswa_bloc.dart';
+import '../../features/dosen_portal/presentation/pages/dosen_validasi_absensi_page.dart';
 import '../../features/notifikasi/presentation/pages/notifikasi_page.dart';
 import '../../features/nilai/presentation/bloc/nilai_bloc.dart';
 import '../../features/berita/presentation/pages/berita_list_page.dart';
@@ -450,6 +451,20 @@ class AppRouter {
           return BlocProvider(
             create: (context) => getIt<DosenMahasiswaBloc>(),
             child: const DosenMahasiswaListPage(),
+          );
+        },
+      ),
+      // Validasi Absensi Route
+      GoRoute(
+        path: '/dosen/absensi/validasi/:pertemuanId',
+        builder: (context, state) {
+          final pertemuanId = int.parse(state.pathParameters['pertemuanId']!);
+          final extra = state.extra as Map<String, dynamic>?;
+          return DosenValidasiAbsensiPage(
+            pertemuanId: pertemuanId,
+            namaKelas: extra?['namaKelas'] ?? '',
+            mataKuliah: extra?['mataKuliah'] ?? '',
+            pertemuanKe: extra?['pertemuanKe'] ?? 0,
           );
         },
       ),

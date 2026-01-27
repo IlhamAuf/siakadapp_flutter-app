@@ -38,11 +38,17 @@ class AbsensiBloc extends Bloc<AbsensiEvent, AbsensiState> {
     LoadAbsensiStats event,
     Emitter<AbsensiState> emit,
   ) async {
-    emit(AbsensiLoading());
+    // Preserve existing pertemuan list if available
+    final currentState = state;
+    List<PertemuanModel> existingPertemuan = [];
+    if (currentState is AbsensiDataLoaded) {
+      existingPertemuan = currentState.pertemuanList;
+    }
+    
     final result = await repository.getAbsensiStats(tahunAkademikId: event.tahunAkademikId);
     result.fold(
       (failure) => emit(AbsensiFailure(failure.message)),
-      (stats) => emit(AbsensiStatsLoaded(stats)),
+      (stats) => emit(AbsensiDataLoaded(stats: stats, pertemuanList: existingPertemuan)),
     );
   }
 
@@ -62,11 +68,18 @@ class AbsensiBloc extends Bloc<AbsensiEvent, AbsensiState> {
     LoadAvailablePertemuan event,
     Emitter<AbsensiState> emit,
   ) async {
+    // Preserve existing stats if available
+    final currentState = state;
+    AbsensiStatsModel? existingStats;
+    if (currentState is AbsensiDataLoaded) {
+      existingStats = currentState.stats;
+    }
+    
     emit(AbsensiLoading());
     final result = await repository.getAvailablePertemuan();
     result.fold(
       (failure) => emit(AbsensiFailure(failure.message)),
-      (pertemuanList) => emit(AvailablePertemuanLoaded(pertemuanList)),
+      (pertemuanList) => emit(AbsensiDataLoaded(stats: existingStats, pertemuanList: pertemuanList)),
     );
   }
 }

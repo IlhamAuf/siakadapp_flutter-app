@@ -96,7 +96,7 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
     )
         .compose(
           _dio.options,
-          '/absensi',
+          '/my/absensi',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -165,7 +165,7 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
   }
 
   @override
-  Future<ApiResponse<PertemuanModel>> getOngoingPertemuan(int kelasId) async {
+  Future<ApiResponse<PertemuanModel?>> getOngoingPertemuan(int kelasId) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'kelas_id': kelasId};
     final _headers = <String, dynamic>{};
@@ -187,9 +187,11 @@ class _AbsensiRemoteDataSource implements AbsensiRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = ApiResponse<PertemuanModel>.fromJson(
+    final value = ApiResponse<PertemuanModel?>.fromJson(
       _result.data!,
-      (json) => PertemuanModel.fromJson(json as Map<String, dynamic>),
+      (json) => json == null
+          ? null
+          : PertemuanModel.fromJson(json as Map<String, dynamic>),
     );
     return value;
   }

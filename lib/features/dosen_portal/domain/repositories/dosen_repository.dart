@@ -8,6 +8,7 @@ import '../../../tugas/data/models/tugas_model.dart';
 import '../../../tugas/data/models/submission_model.dart';
 import '../../../dosen/data/models/dosen_model.dart';
 import '../../../krs/data/models/krs_model.dart';
+import '../../data/models/dosen_absensi_model.dart';
 
 abstract class DosenRepository {
   Future<Either<Failure, List<KelasModel>>> getDosenKelas();
@@ -31,5 +32,10 @@ abstract class DosenRepository {
   // Helper endpoints
   Future<Either<Failure, List<dynamic>>> getMahasiswaBimbingan();
   Future<Either<Failure, List<JadwalModel>>> getMyTeachingSchedule();
+
+  // ========== VALIDASI ABSENSI ==========
+  Future<Either<Failure, List<DosenAbsensiModel>>> getAbsensiByPertemuan(int pertemuanId);
+  Future<Either<Failure, void>> validateAbsensi(int absensiId, bool isValid, String? catatan);
+  Future<Either<Failure, Map<String, int>>> bulkValidateAbsensi(int pertemuanId, List<Map<String, dynamic>> validations);
 }
 

@@ -19,7 +19,7 @@ abstract class AbsensiRemoteDataSource {
   Future<PertemuanListResponse> getAvailablePertemuan();
 
   // Submit attendance using pertemuan_id
-  @POST('/absensi')
+  @POST('/my/absensi')
   @MultiPart()
   Future<void> absenMasuk({
     @Part(name: 'pertemuan_id') required int pertemuanId,
@@ -42,7 +42,7 @@ abstract class AbsensiRemoteDataSource {
   
   // Check if there's an ongoing pertemuan for a class
   @GET('/dosen/pertemuan/ongoing')
-  Future<ApiResponse<PertemuanModel>> getOngoingPertemuan(@Query('kelas_id') int kelasId);
+  Future<ApiResponse<PertemuanModel?>> getOngoingPertemuan(@Query('kelas_id') int kelasId);
 
   // Start a new pertemuan session
   @POST('/dosen/pertemuan/start')

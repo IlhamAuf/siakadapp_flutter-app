@@ -9,6 +9,7 @@ import '../../../kelas/data/models/kelas_model.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../dosen/data/models/dosen_model.dart';
 import '../../../krs/data/models/krs_model.dart';
+import '../models/dosen_absensi_model.dart';
 
 part 'dosen_remote_datasource.g.dart';
 
@@ -82,5 +83,22 @@ abstract class DosenRemoteDataSource {
 
   @GET('/dosen/jadwal/saya')
   Future<ApiResponse<List<JadwalModel>>> getMyTeachingSchedule();
+
+  // ========== VALIDASI ABSENSI ENDPOINTS ==========
+
+  /// Get list of attendance for a specific meeting
+  @GET('/dosen/absensi/pertemuan/{pertemuanId}')
+  Future<DosenAbsensiListResponse> getAbsensiByPertemuan(@Path('pertemuanId') int pertemuanId);
+
+  /// Validate single attendance
+  @PUT('/dosen/absensi/{absensiId}/validate')
+  Future<ApiResponse<dynamic>> validateAbsensi(
+    @Path('absensiId') int absensiId,
+    @Body() Map<String, dynamic> body,
+  );
+
+  /// Bulk validate multiple attendances
+  @POST('/dosen/absensi/bulk-validate')
+  Future<ApiResponse<dynamic>> bulkValidateAbsensi(@Body() Map<String, dynamic> body);
 }
 

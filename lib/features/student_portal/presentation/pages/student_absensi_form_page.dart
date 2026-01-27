@@ -553,8 +553,8 @@ class _StudentAbsensiFormPageState extends State<StudentAbsensiFormPage> {
                           }
 
                           final absensi = Absensi(
-                            pertemuanId: widget.pertemuan.pertemuanId,
-                            pertemuanKe: widget.pertemuan.pertemuanKe,
+                            pertemuanId: widget.pertemuan.pertemuanId ?? 0,
+                            pertemuanKe: widget.pertemuan.pertemuanKe ?? 0,
                             tanggal: DateFormat('yyyy-MM-dd').format(DateTime.now()),
                             statusKehadiran: _selectedStatus,
                             latitude: _currentPosition!.latitude,

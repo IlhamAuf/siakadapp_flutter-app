@@ -6,6 +6,7 @@ import '../../../tugas/data/models/submission_model.dart';
 import '../../../dosen/data/models/dosen_model.dart';
 import '../../../krs/data/models/krs_model.dart';
 import '../../../absensi/data/models/pertemuan_model.dart';
+import '../../data/models/dosen_absensi_model.dart';
 
 enum DosenStatus { initial, loading, success, failure }
 
@@ -21,6 +22,8 @@ class DosenState extends Equatable {
   final String? message;
 
   final Map<int, PertemuanModel> ongoingMeetings; // kelasId -> PertemuanModel
+  final Map<int, PertemuanModel> completedMeetings; // kelasId -> PertemuanModel
+  final Map<int, List<DosenAbsensiModel>> absensiPertemuanMap; // pertemuanId -> list absensi
 
   const DosenState({
     this.status = DosenStatus.initial,
@@ -32,6 +35,8 @@ class DosenState extends Equatable {
     this.dosenProfile,
     this.krsList = const [],
     this.ongoingMeetings = const {},
+    this.completedMeetings = const {},
+    this.absensiPertemuanMap = const {},
     this.message,
   });
 
@@ -45,6 +50,8 @@ class DosenState extends Equatable {
     DosenModel? dosenProfile,
     List<KrsModel>? krsList,
     Map<int, PertemuanModel>? ongoingMeetings,
+    Map<int, PertemuanModel>? completedMeetings,
+    Map<int, List<DosenAbsensiModel>>? absensiPertemuanMap,
     String? message,
   }) {
     return DosenState(
@@ -57,10 +64,12 @@ class DosenState extends Equatable {
       dosenProfile: dosenProfile ?? this.dosenProfile,
       krsList: krsList ?? this.krsList,
       ongoingMeetings: ongoingMeetings ?? this.ongoingMeetings,
+      completedMeetings: completedMeetings ?? this.completedMeetings,
+      absensiPertemuanMap: absensiPertemuanMap ?? this.absensiPertemuanMap,
       message: message ?? this.message,
     );
   }
 
   @override
-  List<Object?> get props => [status, dosenKelas, jadwalKelas, jadwalMap, tugasMap, submissionMap, dosenProfile, krsList, ongoingMeetings, message];
+  List<Object?> get props => [status, dosenKelas, jadwalKelas, jadwalMap, tugasMap, submissionMap, dosenProfile, krsList, ongoingMeetings, completedMeetings, absensiPertemuanMap, message];
 }

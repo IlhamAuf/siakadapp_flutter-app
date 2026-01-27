@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -91,18 +91,24 @@ class _AbsensiPageContentState extends State<_AbsensiPageContent> {
           children: [
             // Stats Card
             BlocBuilder<AbsensiBloc, AbsensiState>(
+              buildWhen: (previous, current) {
+                // Only rebuild when stats change
+                if (current is AbsensiDataLoaded) return true;
+                if (current is AbsensiLoading && previous is! AbsensiDataLoaded) return true;
+                return false;
+              },
               builder: (context, state) {
                 // Load stats on first load
-                if (state is AbsensiInitial || state is AvailablePertemuanLoaded) {
+                if (state is AbsensiInitial) {
                   Future.microtask(() {
-                    if (mounted && state is! AbsensiStatsLoaded) {
+                    if (mounted) {
                       context.read<AbsensiBloc>().add(const LoadAbsensiStats());
                     }
                   });
                 }
                 
-                if (state is AbsensiStatsLoaded) {
-                  return _AbsensiStatsCard(stats: state.stats);
+                if (state is AbsensiDataLoaded && state.stats != null) {
+                  return _AbsensiStatsCard(stats: state.stats!);
                 }
                 
                 return Card(
@@ -153,6 +159,13 @@ class _AbsensiPageContentState extends State<_AbsensiPageContent> {
             
             // Available Pertemuan List
             BlocBuilder<AbsensiBloc, AbsensiState>(
+              buildWhen: (previous, current) {
+                // Only rebuild when pertemuan list changes
+                if (current is AbsensiDataLoaded) return true;
+                if (current is AbsensiLoading) return true;
+                if (current is AbsensiFailure) return true;
+                return false;
+              },
               builder: (context, state) {
                 if (state is AbsensiLoading) {
                   return Center(
@@ -186,25 +199,7 @@ class _AbsensiPageContentState extends State<_AbsensiPageContent> {
                   );
                 }
 
-                if (state is AvailablePertemuanLoaded) {
-                  // Debug logging
-                  if (kDebugMode) {
-                    print('=== ABSENSI DEBUG ===');
-                    print('Total pertemuan: ${state.pertemuanList.length}');
-                    print('Waktu sekarang: ${DateTime.now()}');
-                    for (var p in state.pertemuanList) {
-                      print('---');
-                      print('Mata Kuliah: ${p.mataKuliah}');
-                      print('Status: ${p.status}');
-                      print('Can Attend: ${p.canAttend}');
-                      print('Already Attended: ${p.alreadyAttended}');
-                      print('Waktu Mulai: ${p.waktuMulai}');
-                      print('Window Selesai: ${p.windowSelesai}');
-                      print('Sisa Waktu: ${p.timeRemainingMinutes} menit');
-                    }
-                    print('===================');
-                  }
-                  
+                if (state is AbsensiDataLoaded) {
                   if (state.pertemuanList.isEmpty) {
                     final now = DateTime.now();
                     final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
@@ -271,8 +266,13 @@ class _AbsensiPageContentState extends State<_AbsensiPageContent> {
                   );
                 }
 
-                // Default state
-                return const SizedBox.shrink();
+                // Default state - loading indicator as we're waiting for data
+                return Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32.w),
+                    child: const CircularProgressIndicator(),
+                  ),
+                );
               },
             ),
             
@@ -614,7 +614,9 @@ class _PertemuanCard extends StatelessWidget {
                       Icon(Icons.event, size: 14.sp, color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF6B7280)),
                       SizedBox(width: 6.w),
                       Text(
-                        'Pertemuan ke-${pertemuan.pertemuanKe}',
+                        pertemuan.pertemuanKe != null 
+                            ? 'Pertemuan ke-${pertemuan.pertemuanKe}'
+                            : 'Pertemuan Aktif',
                         style: TextStyle(
                           fontSize: 12.sp,
                           color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF374151),
@@ -635,45 +637,7 @@ class _PertemuanCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (kDebugMode) ...[
-                    SizedBox(height: 8.h),
-                    Divider(height: 1, color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
-                    SizedBox(height: 8.h),
-                    // Debug info
-                    Row(
-                      children: [
-                        Icon(Icons.bug_report, size: 12.sp, color: Colors.orange),
-                        SizedBox(width: 6.w),
-                        Expanded(
-                          child: Text(
-                            'Debug: Status=${pertemuan.status}, CanAttend=${pertemuan.canAttend}',
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: Colors.orange,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        Icon(Icons.schedule, size: 12.sp, color: Colors.orange),
-                        SizedBox(width: 6.w),
-                        Expanded(
-                          child: Text(
-                            'Mulai: ${pertemuan.waktuMulai} | Selesai: ${pertemuan.windowSelesai}',
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: Colors.orange,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+
                 ],
               ),
             ),

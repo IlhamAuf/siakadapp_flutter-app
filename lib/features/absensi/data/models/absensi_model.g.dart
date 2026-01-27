@@ -35,24 +35,24 @@ Map<String, dynamic> _$$AbsensiModelImplToJson(_$AbsensiModelImpl instance) =>
 _$AbsensiStatsModelImpl _$$AbsensiStatsModelImplFromJson(
         Map<String, dynamic> json) =>
     _$AbsensiStatsModelImpl(
-      totalAbsensi: (json['totalAbsensi'] as num?)?.toInt() ?? 0,
-      totalHadir: (json['totalHadir'] as num?)?.toInt() ?? 0,
-      totalIzin: (json['totalIzin'] as num?)?.toInt() ?? 0,
-      totalSakit: (json['totalSakit'] as num?)?.toInt() ?? 0,
-      totalAlpha: (json['totalAlpha'] as num?)?.toInt() ?? 0,
+      totalAbsensi: (json['total_pertemuan'] as num?)?.toInt() ?? 0,
+      totalHadir: (json['total_hadir'] as num?)?.toInt() ?? 0,
+      totalIzin: (json['total_izin'] as num?)?.toInt() ?? 0,
+      totalSakit: (json['total_sakit'] as num?)?.toInt() ?? 0,
+      totalAlpha: (json['total_alpha'] as num?)?.toInt() ?? 0,
       persentaseKehadiran:
-          (json['persentaseKehadiran'] as num?)?.toDouble() ?? 0.0,
+          (json['persentase_hadir'] as num?)?.toDouble() ?? 0.0,
     );
 
 Map<String, dynamic> _$$AbsensiStatsModelImplToJson(
         _$AbsensiStatsModelImpl instance) =>
     <String, dynamic>{
-      'totalAbsensi': instance.totalAbsensi,
-      'totalHadir': instance.totalHadir,
-      'totalIzin': instance.totalIzin,
-      'totalSakit': instance.totalSakit,
-      'totalAlpha': instance.totalAlpha,
-      'persentaseKehadiran': instance.persentaseKehadiran,
+      'total_pertemuan': instance.totalAbsensi,
+      'total_hadir': instance.totalHadir,
+      'total_izin': instance.totalIzin,
+      'total_sakit': instance.totalSakit,
+      'total_alpha': instance.totalAlpha,
+      'persentase_hadir': instance.persentaseKehadiran,
     };
 
 _$AbsensiResponseImpl _$$AbsensiResponseImplFromJson(

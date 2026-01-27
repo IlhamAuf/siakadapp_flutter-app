@@ -38,7 +38,7 @@ class AbsensiRepositoryImpl implements AbsensiRepository {
       });
 
       await dio.post(
-        '/absensi',
+        '/my/absensi',  // ✅ Fixed: use /my/ prefix for mahasiswa endpoint
         data: formData,
       );
 

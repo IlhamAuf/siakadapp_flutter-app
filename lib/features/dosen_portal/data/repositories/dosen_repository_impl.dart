@@ -12,6 +12,7 @@ import '../../../dosen/data/models/dosen_model.dart';
 import '../../../krs/data/models/krs_model.dart';
 import '../../domain/repositories/dosen_repository.dart';
 import '../datasources/dosen_remote_datasource.dart';
+import '../models/dosen_absensi_model.dart';
 
 @LazySingleton(as: DosenRepository)
 class DosenRepositoryImpl implements DosenRepository {
@@ -274,6 +275,56 @@ class DosenRepositoryImpl implements DosenRepository {
     try {
       final response = await remoteDataSource.getMyTeachingSchedule();
       return Right(response.data ?? []);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  // ========== VALIDASI ABSENSI IMPLEMENTATION ==========
+
+  @override
+  Future<Either<Failure, List<DosenAbsensiModel>>> getAbsensiByPertemuan(int pertemuanId) async {
+    try {
+      final response = await remoteDataSource.getAbsensiByPertemuan(pertemuanId);
+      return Right(response.data);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> validateAbsensi(int absensiId, bool isValid, String? catatan) async {
+    try {
+      await remoteDataSource.validateAbsensi(absensiId, {
+        'is_valid': isValid,
+        if (catatan != null) 'catatan': catatan,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Map<String, int>>> bulkValidateAbsensi(int pertemuanId, List<Map<String, dynamic>> validations) async {
+    try {
+      final response = await remoteDataSource.bulkValidateAbsensi({
+        'pertemuan_id': pertemuanId,
+        'validations': validations,
+      });
+      // Extract response data
+      final data = response.data as Map<String, dynamic>?;
+      return Right({
+        'total_processed': (data?['total_processed'] as num?)?.toInt() ?? validations.length,
+        'total_valid': (data?['total_valid'] as num?)?.toInt() ?? 0,
+        'total_invalid': (data?['total_invalid'] as num?)?.toInt() ?? 0,
+      });
     } on DioException catch (e) {
       return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
     } catch (e) {
