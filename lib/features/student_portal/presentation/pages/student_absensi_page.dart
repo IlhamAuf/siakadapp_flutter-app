@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -637,45 +637,7 @@ class _PertemuanCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (kDebugMode) ...[
-                    SizedBox(height: 8.h),
-                    Divider(height: 1, color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300),
-                    SizedBox(height: 8.h),
-                    // Debug info
-                    Row(
-                      children: [
-                        Icon(Icons.bug_report, size: 12.sp, color: Colors.orange),
-                        SizedBox(width: 6.w),
-                        Expanded(
-                          child: Text(
-                            'Debug: Status=${pertemuan.status}, CanAttend=${pertemuan.canAttend}',
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: Colors.orange,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        Icon(Icons.schedule, size: 12.sp, color: Colors.orange),
-                        SizedBox(width: 6.w),
-                        Expanded(
-                          child: Text(
-                            'Mulai: ${pertemuan.waktuMulai} | Selesai: ${pertemuan.windowSelesai}',
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: Colors.orange,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+
                 ],
               ),
             ),
