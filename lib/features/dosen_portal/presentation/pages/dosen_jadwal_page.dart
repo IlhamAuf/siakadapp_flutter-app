@@ -36,6 +36,54 @@ class _DosenJadwalView extends StatelessWidget {
     }
   }
 
+  String _extractTime(String timestamp) {
+    try {
+      final dateTime = DateTime.parse(timestamp);
+      final hour = dateTime.hour.toString().padLeft(2, '0');
+      final minute = dateTime.minute.toString().padLeft(2, '0');
+      return '$hour:$minute';
+    } catch (e) {
+      if (timestamp.contains(':') && timestamp.length <= 5) {
+        return timestamp;
+      }
+      return '00:00';
+    }
+  }
+
+  String _getDayName(DateTime date) {
+    const days = [
+      'Minggu',
+      'Senin',
+      'Selasa',
+      'Rabu',
+      'Kamis',
+      'Jumat',
+      'Sabtu',
+    ];
+    return days[date.weekday % 7];
+  }
+
+  bool _isScheduleTime(dynamic jadwal) {
+    final now = DateTime.now();
+    final dayName = _getDayName(now);
+    
+    if (jadwal.hari.trim().toLowerCase() != dayName.toLowerCase()) {
+      return false;
+    }
+
+    try {
+      final startParts = _extractTime(jadwal.jamMulai).split(':');
+      final endParts = _extractTime(jadwal.jamSelesai).split(':');
+      
+      final startTime = DateTime(now.year, now.month, now.day, int.parse(startParts[0]), int.parse(startParts[1]));
+      final endTime = DateTime(now.year, now.month, now.day, int.parse(endParts[0]), int.parse(endParts[1]));
+      
+      return now.isAfter(startTime) && now.isBefore(endTime);
+    } catch (e) {
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
@@ -212,7 +260,7 @@ class _DosenJadwalView extends StatelessWidget {
 
                 return Column(
                   children: jadwalList.map((jadwal) {
-                    final activePertemuan = state.ongoingMeetings[kelas.kelasId];
+                    final activePertemuan = (state.ongoingMeetings ?? {})[kelas.kelasId];
                     final isMeetingActive = activePertemuan != null;
 
                     return Padding(
@@ -246,8 +294,10 @@ class _DosenJadwalView extends StatelessWidget {
                           Container(
                             width: double.infinity,
                             margin: EdgeInsets.only(bottom: 8.h),
-                            child: isMeetingActive
-                                ? Column(
+                            child: Builder(
+                              builder: (context) {
+                                if (isMeetingActive) {
+                                  return Column(
                                     children: [
                                       // Row with Stop and Validasi buttons
                                       Row(
@@ -291,12 +341,84 @@ class _DosenJadwalView extends StatelessWidget {
                                         ],
                                       ),
                                     ],
-                                  )
-                                : OutlinedButton.icon(
-                                    onPressed: () => _showStartMeetingDialog(context, jadwal),
-                                    icon: const Icon(Icons.play_circle_outline),
-                                    label: const Text('Mulai Pertemuan'),
+                                  );
+                                }
+
+                                // Priority 1: Check if meeting is marked as completed
+                                final isCompleted = (state.completedMeetings ?? {}).containsKey(kelas.kelasId);
+                                
+                                // Priority 2: Check if meeting is ongoing
+                                // Priority 3: Check if schedule time allows starting
+                                
+                                // If completed: show green button regardless of schedule time
+                                if (isCompleted) {
+                                  return ElevatedButton.icon(
+                                    onPressed: () {
+                                      // Show alert when clicking completed meeting button
+                                      showDialog(
+                                        context: context,
+                                        builder: (dialogContext) => AlertDialog(
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+                                          title: Row(
+                                            children: [
+                                              Icon(Icons.check_circle, color: Colors.green, size: 28.sp),
+                                              SizedBox(width: 12.w),
+                                              const Text('Sudah Selesai'),
+                                            ],
+                                          ),
+                                          content: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'Pertemuan untuk jadwal ini sudah selesai.',
+                                                style: TextStyle(fontSize: 14.sp),
+                                              ),
+                                              SizedBox(height: 8.h),
+                                              Text(
+                                                'Tidak dapat memulai pertemuan lagi.',
+                                                style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+                                              ),
+                                            ],
+                                          ),
+                                          actions: [
+                                            ElevatedButton(
+                                              onPressed: () => Navigator.pop(dialogContext),
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: Colors.green,
+                                                foregroundColor: Colors.white,
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                                              ),
+                                              child: const Text('OK'),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.check_circle_outline, size: 18),
+                                    label: const Text('Sudah selesai'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.green.withOpacity(0.2),
+                                      foregroundColor: Colors.green,
+                                      padding: EdgeInsets.symmetric(vertical: 10.h),
+                                      elevation: 0,
+                                    ),
+                                  );
+                                }
+
+                                // If not completed, check schedule time
+                                final isTime = _isScheduleTime(jadwal);
+                                return OutlinedButton.icon(
+                                  onPressed: isTime ? () => _showStartMeetingDialog(context, jadwal) : null,
+                                  icon: const Icon(Icons.play_circle_outline),
+                                  label: Text(isTime ? 'Mulai Pertemuan' : 'Belum Waktunya'),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: isTime ? const Color(0xFF6366F1) : Colors.grey,
+                                    side: BorderSide(color: isTime ? const Color(0xFF6366F1) : Colors.grey.withOpacity(0.5)),
                                   ),
+                                );
+                              },
+                            ),
                           ),
 
                           const Divider(),
@@ -493,6 +615,55 @@ class _DosenJadwalView extends StatelessWidget {
   }
 
   void _showStartMeetingDialog(BuildContext context, dynamic jadwal) {
+    // First check if this meeting is already completed
+    final bloc = context.read<DosenPortalBloc>();
+    final isCompleted = (bloc.state.completedMeetings ?? {}).containsKey(jadwal.kelasId);
+    
+    if (isCompleted) {
+      // Show modern alert for completed meeting
+      showDialog(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+          title: Row(
+            children: [
+              Icon(Icons.check_circle, color: Colors.green, size: 28.sp),
+              SizedBox(width: 12.w),
+              const Text('Sudah Selesai'),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Pertemuan untuk jadwal ini sudah selesai.',
+                style: TextStyle(fontSize: 14.sp),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                'Tidak dapat memulai pertemuan lagi.',
+                style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+              ),
+            ],
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+              ),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    
+    // Proceed with normal start meeting dialog
     final topikController = TextEditingController();
     showDialog(
       context: context,
@@ -523,7 +694,7 @@ class _DosenJadwalView extends StatelessWidget {
             onPressed: () {
               final topik = topikController.text.trim();
               context.read<DosenPortalBloc>().add(
-                StartMeeting(jadwal.jadwalId, topikMateri: topik.isEmpty ? null : topik),
+                StartMeeting(jadwal.kelasId, topikMateri: topik.isEmpty ? null : topik),
               );
               Navigator.pop(dialogContext);
             },

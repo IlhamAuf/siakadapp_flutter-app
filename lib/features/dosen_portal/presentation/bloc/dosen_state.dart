@@ -22,6 +22,7 @@ class DosenState extends Equatable {
   final String? message;
 
   final Map<int, PertemuanModel> ongoingMeetings; // kelasId -> PertemuanModel
+  final Map<int, PertemuanModel> completedMeetings; // kelasId -> PertemuanModel
   final Map<int, List<DosenAbsensiModel>> absensiPertemuanMap; // pertemuanId -> list absensi
 
   const DosenState({
@@ -34,6 +35,7 @@ class DosenState extends Equatable {
     this.dosenProfile,
     this.krsList = const [],
     this.ongoingMeetings = const {},
+    this.completedMeetings = const {},
     this.absensiPertemuanMap = const {},
     this.message,
   });
@@ -48,6 +50,7 @@ class DosenState extends Equatable {
     DosenModel? dosenProfile,
     List<KrsModel>? krsList,
     Map<int, PertemuanModel>? ongoingMeetings,
+    Map<int, PertemuanModel>? completedMeetings,
     Map<int, List<DosenAbsensiModel>>? absensiPertemuanMap,
     String? message,
   }) {
@@ -61,11 +64,12 @@ class DosenState extends Equatable {
       dosenProfile: dosenProfile ?? this.dosenProfile,
       krsList: krsList ?? this.krsList,
       ongoingMeetings: ongoingMeetings ?? this.ongoingMeetings,
+      completedMeetings: completedMeetings ?? this.completedMeetings,
       absensiPertemuanMap: absensiPertemuanMap ?? this.absensiPertemuanMap,
       message: message ?? this.message,
     );
   }
 
   @override
-  List<Object?> get props => [status, dosenKelas, jadwalKelas, jadwalMap, tugasMap, submissionMap, dosenProfile, krsList, ongoingMeetings, absensiPertemuanMap, message];
+  List<Object?> get props => [status, dosenKelas, jadwalKelas, jadwalMap, tugasMap, submissionMap, dosenProfile, krsList, ongoingMeetings, completedMeetings, absensiPertemuanMap, message];
 }
