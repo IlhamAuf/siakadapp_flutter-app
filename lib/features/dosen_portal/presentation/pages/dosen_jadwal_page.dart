@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../bloc/dosen_bloc.dart';
 import '../bloc/dosen_event.dart';
 import '../bloc/dosen_state.dart';
+import 'dosen_jadwal_detail_page.dart';
 
 class DosenJadwalPage extends StatelessWidget {
   const DosenJadwalPage({super.key});
@@ -19,8 +20,61 @@ class DosenJadwalPage extends StatelessWidget {
   }
 }
 
-class _DosenJadwalView extends StatelessWidget {
+class _DosenJadwalView extends StatefulWidget {
   const _DosenJadwalView();
+
+  @override
+  State<_DosenJadwalView> createState() => _DosenJadwalViewState();
+}
+
+class _DosenJadwalViewState extends State<_DosenJadwalView> {
+  final Set<int> _loadedKelas = {};
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  int _selectedDayIndex = DateTime.now().weekday - 1; // 0 for Monday, 6 for Sunday
+
+  final List<String> _days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+  DateTime _selectedDate = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDayIndex = _selectedDate.weekday - 1;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+      locale: const Locale('id', 'ID'),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: Theme.of(context).primaryColor,
+              onPrimary: Colors.white,
+              onSurface: Theme.of(context).textTheme.displayLarge?.color ?? Colors.black,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null && picked != _selectedDate) {
+      setState(() {
+        _selectedDate = picked;
+        _selectedDayIndex = picked.weekday - 1;
+      });
+    }
+  }
 
   String _formatTime(String timestamp) {
     try {
@@ -36,57 +90,10 @@ class _DosenJadwalView extends StatelessWidget {
     }
   }
 
-  String _extractTime(String timestamp) {
-    try {
-      final dateTime = DateTime.parse(timestamp);
-      final hour = dateTime.hour.toString().padLeft(2, '0');
-      final minute = dateTime.minute.toString().padLeft(2, '0');
-      return '$hour:$minute';
-    } catch (e) {
-      if (timestamp.contains(':') && timestamp.length <= 5) {
-        return timestamp;
-      }
-      return '00:00';
-    }
-  }
-
-  String _getDayName(DateTime date) {
-    const days = [
-      'Minggu',
-      'Senin',
-      'Selasa',
-      'Rabu',
-      'Kamis',
-      'Jumat',
-      'Sabtu',
-    ];
-    return days[date.weekday % 7];
-  }
-
-  bool _isScheduleTime(dynamic jadwal) {
-    final now = DateTime.now();
-    final dayName = _getDayName(now);
-    
-    if (jadwal.hari.trim().toLowerCase() != dayName.toLowerCase()) {
-      return false;
-    }
-
-    try {
-      final startParts = _extractTime(jadwal.jamMulai).split(':');
-      final endParts = _extractTime(jadwal.jamSelesai).split(':');
-      
-      final startTime = DateTime(now.year, now.month, now.day, int.parse(startParts[0]), int.parse(startParts[1]));
-      final endTime = DateTime(now.year, now.month, now.day, int.parse(endParts[0]), int.parse(endParts[1]));
-      
-      return now.isAfter(startTime) && now.isBefore(endTime);
-    } catch (e) {
-      return false;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).primaryColor;
     
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -97,16 +104,26 @@ class _DosenJadwalView extends StatelessWidget {
           onPressed: () => context.go('/dosen'),
         ),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        elevation: 0,
         foregroundColor: Theme.of(context).textTheme.displayLarge?.color,
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.calendar_month),
+            onPressed: () => _selectDate(context),
+          ),
+          IconButton(
+            icon: const Icon(Icons.notifications_none),
+            onPressed: () {},
+          ),
+        ],
       ),
       body: BlocBuilder<DosenPortalBloc, DosenState>(
         builder: (context, state) {
-          if (state.status == DosenStatus.loading) {
+          if (state.status == DosenStatus.loading && state.dosenKelas.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state.status == DosenStatus.failure) {
+          if (state.status == DosenStatus.failure && state.dosenKelas.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -119,439 +136,328 @@ class _DosenJadwalView extends StatelessWidget {
             );
           }
 
-          if (state.dosenKelas.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 64.sp,
-                    color: Colors.grey,
-                  ),
-                  SizedBox(height: 16.h),
-                  Text(
-                    'Belum ada kelas yang diampu',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      color: Colors.grey,
-                    ),
-                  ),
-                ],
-              ),
-            );
+          // Auto-load jadwal for all classes
+          for (final kelas in state.dosenKelas) {
+            if (!_loadedKelas.contains(kelas.kelasId) && state.jadwalMap[kelas.kelasId] == null) {
+              _loadedKelas.add(kelas.kelasId);
+              context.read<DosenPortalBloc>().add(LoadJadwalKelas(kelas.kelasId));
+              context.read<DosenPortalBloc>().add(CheckOngoingMeeting(kelas.kelasId));
+            }
           }
 
-          return ListView.builder(
-            padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 16.h, bottom: 100.h),
-            itemCount: state.dosenKelas.length,
-            itemBuilder: (context, index) {
-              final kelas = state.dosenKelas[index];
-              return _buildKelasCard(context, kelas, state, isDarkMode);
-            },
+          // Flatten and filter schedules
+          final schedules = <Map<String, dynamic>>[];
+          for (final kelas in state.dosenKelas) {
+            final jadwalList = state.jadwalMap[kelas.kelasId];
+            if (jadwalList != null && jadwalList.isNotEmpty) {
+              for (final jadwal in jadwalList) {
+                final courseName = (kelas.mataKuliah?.namaMk ?? '').toLowerCase();
+                final className = (kelas.namaKelas ?? '').toLowerCase();
+                final query = _searchQuery.toLowerCase();
+                final dayMatch = jadwal.hari.trim().toLowerCase() == _days[_selectedDayIndex].toLowerCase();
+                
+                if ((courseName.contains(query) || className.contains(query)) && dayMatch) {
+                  schedules.add({'kelas': kelas, 'jadwal': jadwal});
+                }
+              }
+            }
+          }
+
+          // Sort schedules by start time
+          schedules.sort((a, b) => a['jadwal'].jamMulai.compareTo(b['jadwal'].jamMulai));
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Search Bar
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  decoration: InputDecoration(
+                    hintText: 'Cari mata kuliah...',
+                    prefixIcon: const Icon(Icons.search),
+                    filled: true,
+                    fillColor: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16.r),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ),
+
+              // Day Selector
+              Container(
+                height: 80.h,
+                padding: EdgeInsets.symmetric(vertical: 10.h),
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.symmetric(horizontal: 15.w),
+                  itemCount: _days.length,
+                  itemBuilder: (context, index) {
+                    final isSelected = _selectedDayIndex == index;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedDayIndex = index;
+                          // Update selected date to the next occurrence of this day if needed, 
+                          // but for now just changing the filter is enough
+                        });
+                      },
+                      child: Container(
+                        width: 50.w,
+                        margin: EdgeInsets.symmetric(horizontal: 5.w),
+                        decoration: BoxDecoration(
+                          color: isSelected ? primaryColor : (isDarkMode ? const Color(0xFF2B2A2A) : Colors.white),
+                          borderRadius: BorderRadius.circular(15.r),
+                          boxShadow: [
+                            if (!isSelected)
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.03),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _days[index].substring(0, 1),
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.bold,
+                                color: isSelected ? Colors.white : Colors.grey,
+                              ),
+                            ),
+                            if (isSelected)
+                              Container(
+                                margin: EdgeInsets.only(top: 4.h),
+                                width: 4.w,
+                                height: 4.w,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 5.h),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Jadwal Hari ${_days[_selectedDayIndex]}',
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).textTheme.displayLarge?.color,
+                      ),
+                    ),
+                    Text(
+                      _getIndonesianDate(_selectedDate),
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Expanded(
+                child: schedules.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.event_busy, size: 64.sp, color: Colors.grey.withOpacity(0.5)),
+                            SizedBox(height: 16.h),
+                            Text(
+                              'Tidak ada jadwal untuk hari ini',
+                              style: TextStyle(fontSize: 14.sp, color: Colors.grey),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+                        itemCount: schedules.length,
+                        itemBuilder: (context, index) {
+                          final item = schedules[index];
+                          return _buildTimelineItem(context, item['kelas'], item['jadwal'], state, isDarkMode, index == schedules.length - 1);
+                        },
+                      ),
+              ),
+            ],
           );
         },
       ),
     );
   }
 
-  Widget _buildKelasCard(BuildContext context, dynamic kelas, DosenState state, bool isDarkMode) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      decoration: BoxDecoration(
-        color: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
-        borderRadius: BorderRadius.circular(20.r),
-        boxShadow: [
-          BoxShadow(
-            color: isDarkMode
-                ? Colors.black.withOpacity(0.2)
-                : const Color(0xFF64748B).withOpacity(0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          tilePadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
-          childrenPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-          leading: Container(
-            width: 48.w,
-            height: 48.w,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Icon(
-              Icons.school_rounded,
-              color: Colors.white,
-              size: 24.sp,
-            ),
-          ),
-          title: Text(
-            kelas.mataKuliah?.namaMk ?? kelas.namaKelas,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16.sp,
-              color: Theme.of(context).textTheme.displayLarge?.color,
+  Widget _buildTimelineItem(BuildContext context, dynamic kelas, dynamic jadwal, DosenState state, bool isDarkMode, bool isLast) {
+    final activePertemuan = (state.ongoingMeetings ?? {})[kelas.kelasId];
+    final isMeetingActive = activePertemuan != null;
+    final isCompleted = (state.completedMeetings ?? {}).containsKey(kelas.kelasId);
+    final primaryColor = Theme.of(context).primaryColor;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Timeline Column
+          SizedBox(
+            width: 60.w,
+            child: Column(
+              children: [
+                Text(
+                  _extractHour(jadwal.jamMulai),
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).textTheme.displayLarge?.color,
+                  ),
+                ),
+                Text(
+                  _getTimeLabel(jadwal.jamMulai),
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    color: Colors.grey,
+                  ),
+                ),
+                Expanded(
+                  child: Container(
+                    width: 2.w,
+                    margin: EdgeInsets.symmetric(vertical: 10.h),
+                    color: isLast ? Colors.transparent : Colors.grey.withOpacity(0.2),
+                  ),
+                ),
+              ],
             ),
           ),
-          subtitle: Text(
-            '${kelas.namaKelas} • Kuota: ${kelas.kuota}',
-            style: TextStyle(
-              fontSize: 12.sp,
-              color: Theme.of(context).textTheme.bodyMedium?.color,
-            ),
-          ),
-          onExpansionChanged: (expanded) {
-            if (expanded) {
-              final jadwalList = state.jadwalMap[kelas.kelasId];
-              if (jadwalList == null) {
-                context.read<DosenPortalBloc>().add(LoadJadwalKelas(kelas.kelasId));
-              }
-              // Always check for ongoing meetings when expanded
-              context.read<DosenPortalBloc>().add(CheckOngoingMeeting(kelas.kelasId));
-            }
-          },
-          children: [
-            Builder(
-              builder: (context) {
-                final jadwalList = state.jadwalMap[kelas.kelasId];
-                
-                if (jadwalList == null) {
-                  return Padding(
-                    padding: EdgeInsets.all(20.h),
-                    child: const Center(child: CircularProgressIndicator()),
-                  );
-                }
-                
-                if (jadwalList.isEmpty) {
-                  return Padding(
-                    padding: EdgeInsets.all(20.h),
-                    child: Center(
+
+          // Card Column
+          Expanded(
+            child: GestureDetector(
+              onTap: () {
+                final bloc = context.read<DosenPortalBloc>();
+                Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute(
+                    builder: (_) => BlocProvider.value(
+                      value: bloc,
+                      child: DosenJadwalDetailPage(jadwal: jadwal, kelas: kelas),
+                    ),
+                  ),
+                );
+              },
+              child: Container(
+                margin: EdgeInsets.only(bottom: 20.h),
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  color: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
+                  borderRadius: BorderRadius.circular(20.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    // Status Icon
+                    Container(
+                      padding: EdgeInsets.all(10.w),
+                      decoration: BoxDecoration(
+                        color: (isMeetingActive ? Colors.red : (isCompleted ? Colors.green : primaryColor)).withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isMeetingActive ? Icons.play_arrow : (isCompleted ? Icons.check : Icons.school),
+                        size: 20.sp,
+                        color: isMeetingActive ? Colors.red : (isCompleted ? Colors.green : primaryColor),
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    // Info
+                    Expanded(
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.event_busy, size: 48.sp, color: Colors.grey),
-                          SizedBox(height: 8.h),
                           Text(
-                            'Belum ada jadwal',
-                            style: TextStyle(color: Colors.grey, fontSize: 14.sp),
+                            kelas.mataKuliah?.namaMk ?? 'Mata Kuliah',
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).textTheme.displayLarge?.color,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          SizedBox(height: 4.h),
+                          Text(
+                            '${kelas.namaKelas} • ${jadwal.ruangan}',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: Colors.grey,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  );
-                }
-
-
-                return Column(
-                  children: jadwalList.map((jadwal) {
-                    final activePertemuan = (state.ongoingMeetings ?? {})[kelas.kelasId];
-                    final isMeetingActive = activePertemuan != null;
-
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: 4.h),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.access_time, size: 16.sp, color: Colors.blue),
-                              SizedBox(width: 8.w),
-                              Expanded(
-                                child: Text('${jadwal.hari}, ${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}'),
-                              ),
-                              Icon(Icons.room, size: 16.sp, color: Colors.red),
-                              SizedBox(width: 8.w),
-                              Expanded(child: Text(jadwal.ruangan)),
-                            ],
-                          ),
-                          // Meeting Control
-                          Container(
-                            width: double.infinity,
-                            margin: EdgeInsets.only(bottom: 8.h),
-                            child: Builder(
-                              builder: (context) {
-                                if (isMeetingActive) {
-                                  return Column(
-                                    children: [
-                                      // Row with Stop and Validasi buttons
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: ElevatedButton.icon(
-                                              onPressed: () {
-                                                context.read<DosenPortalBloc>().add(StopMeeting(activePertemuan.pertemuanId!));
-                                              },
-                                              icon: const Icon(Icons.stop_circle_outlined, color: Colors.white, size: 18),
-                                              label: Text('Stop Pertemuan ${activePertemuan.pertemuanKe}', style: TextStyle(fontSize: 12.sp)),
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: Colors.red,
-                                                foregroundColor: Colors.white,
-                                                padding: EdgeInsets.symmetric(vertical: 10.h),
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(width: 8.w),
-                                          Expanded(
-                                            child: ElevatedButton.icon(
-                                              onPressed: () {
-                                                context.push(
-                                                  '/dosen/absensi/validasi/${activePertemuan.pertemuanId!}',
-                                                  extra: {
-                                                    'namaKelas': kelas.namaKelas,
-                                                    'mataKuliah': kelas.mataKuliah?.namaMk ?? '',
-                                                    'pertemuanKe': activePertemuan.pertemuanKe,
-                                                  },
-                                                );
-                                              },
-                                              icon: const Icon(Icons.fact_check, color: Colors.white, size: 18),
-                                              label: Text('Validasi Absensi', style: TextStyle(fontSize: 12.sp)),
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: const Color(0xFF6366F1),
-                                                foregroundColor: Colors.white,
-                                                padding: EdgeInsets.symmetric(vertical: 10.h),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  );
-                                }
-
-                                // Priority 1: Check if meeting is marked as completed
-                                final isCompleted = (state.completedMeetings ?? {}).containsKey(kelas.kelasId);
-                                
-                                // Priority 2: Check if meeting is ongoing
-                                // Priority 3: Check if schedule time allows starting
-                                
-                                // If completed: show green button regardless of schedule time
-                                if (isCompleted) {
-                                  return ElevatedButton.icon(
-                                    onPressed: () {
-                                      // Show alert when clicking completed meeting button
-                                      showDialog(
-                                        context: context,
-                                        builder: (dialogContext) => AlertDialog(
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-                                          title: Row(
-                                            children: [
-                                              Icon(Icons.check_circle, color: Colors.green, size: 28.sp),
-                                              SizedBox(width: 12.w),
-                                              const Text('Sudah Selesai'),
-                                            ],
-                                          ),
-                                          content: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                'Pertemuan untuk jadwal ini sudah selesai.',
-                                                style: TextStyle(fontSize: 14.sp),
-                                              ),
-                                              SizedBox(height: 8.h),
-                                              Text(
-                                                'Tidak dapat memulai pertemuan lagi.',
-                                                style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-                                              ),
-                                            ],
-                                          ),
-                                          actions: [
-                                            ElevatedButton(
-                                              onPressed: () => Navigator.pop(dialogContext),
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: Colors.green,
-                                                foregroundColor: Colors.white,
-                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
-                                              ),
-                                              child: const Text('OK'),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                    icon: const Icon(Icons.check_circle_outline, size: 18),
-                                    label: const Text('Sudah selesai'),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.green.withOpacity(0.2),
-                                      foregroundColor: Colors.green,
-                                      padding: EdgeInsets.symmetric(vertical: 10.h),
-                                      elevation: 0,
-                                    ),
-                                  );
-                                }
-
-                                // If not completed, check schedule time
-                                final isTime = _isScheduleTime(jadwal);
-                                return OutlinedButton.icon(
-                                  onPressed: isTime ? () => _showStartMeetingDialog(context, jadwal) : null,
-                                  icon: const Icon(Icons.play_circle_outline),
-                                  label: Text(isTime ? 'Mulai Pertemuan' : 'Belum Waktunya'),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: isTime ? const Color(0xFF6366F1) : Colors.grey,
-                                    side: BorderSide(color: isTime ? const Color(0xFF6366F1) : Colors.grey.withOpacity(0.5)),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-
-                          const Divider(),
-
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                );
-              },
+                    Icon(Icons.chevron_right, color: Colors.grey.withOpacity(0.5)),
+                  ],
+                ),
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-
-  void _showStartMeetingDialog(BuildContext context, dynamic jadwal) {
-    // First check if this meeting is already completed
-    final bloc = context.read<DosenPortalBloc>();
-    final isCompleted = (bloc.state.completedMeetings ?? {}).containsKey(jadwal.kelasId);
-    
-    if (isCompleted) {
-      // Show modern alert for completed meeting
-      showDialog(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-          title: Row(
-            children: [
-              Icon(Icons.check_circle, color: Colors.green, size: 28.sp),
-              SizedBox(width: 12.w),
-              const Text('Sudah Selesai'),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Pertemuan untuk jadwal ini sudah selesai.',
-                style: TextStyle(fontSize: 14.sp),
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                'Tidak dapat memulai pertemuan lagi.',
-                style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-              ),
-            ],
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
-              ),
-              child: const Text('OK'),
-            ),
-          ],
-        ),
-      );
-      return;
+  String _extractHour(String timestamp) {
+    try {
+      final dateTime = DateTime.parse(timestamp);
+      int hour = dateTime.hour;
+      if (hour > 12) hour -= 12;
+      if (hour == 0) hour = 12;
+      return hour.toString().padLeft(2, '0');
+    } catch (e) {
+      return timestamp.split(':').first;
     }
-    
-    // Proceed with normal start meeting dialog
-    final topikController = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Mulai Pertemuan'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Topik materi pertemuan (opsional):'),
-            SizedBox(height: 16.h),
-            TextField(
-              controller: topikController,
-              decoration: const InputDecoration(
-                labelText: 'Topik Materi',
-                border: OutlineInputBorder(),
-                hintText: 'Contoh: Pengenalan OOP',
-              ),
-              maxLines: 2,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final topik = topikController.text.trim();
-              context.read<DosenPortalBloc>().add(
-                StartMeeting(jadwal.kelasId, topikMateri: topik.isEmpty ? null : topik),
-              );
-              Navigator.pop(dialogContext);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Mulai'),
-          ),
-        ],
-      ),
-    );
   }
 
-  void _showStopMeetingDialog(BuildContext context, dynamic pertemuan) {
-    final catatanController = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Akhiri Pertemuan'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Akhiri pertemuan ke-${pertemuan.pertemuanKe}?'),
-            SizedBox(height: 16.h),
-            TextField(
-              controller: catatanController,
-              decoration: const InputDecoration(
-                labelText: 'Catatan (opsional)',
-                border: OutlineInputBorder(),
-                hintText: 'Contoh: Materi selesai sampai slide 15',
-              ),
-              maxLines: 3,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: () {
-              final catatan = catatanController.text.trim();
-              context.read<DosenPortalBloc>().add(
-                StopMeeting(pertemuan.pertemuanId, catatanDosen: catatan.isEmpty ? null : catatan),
-              );
-              Navigator.pop(dialogContext);
-            },
-            child: const Text('Akhiri'),
-          ),
-        ],
-      ),
-    );
+  String _getTimeLabel(String timestamp) {
+    try {
+      final dateTime = DateTime.parse(timestamp);
+      final hour = dateTime.hour;
+      if (hour >= 4 && hour < 11) return 'Pagi';
+      if (hour >= 11 && hour < 15) return 'Siang';
+      if (hour >= 15 && hour < 18) return 'Sore';
+      return 'Malam';
+    } catch (e) {
+      return 'Pagi';
+    }
+  }
+
+  String _getIndonesianDate(DateTime date) {
+    const months = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 }
