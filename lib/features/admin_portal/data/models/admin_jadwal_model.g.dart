@@ -18,6 +18,8 @@ AdminJadwalModel _$AdminJadwalModelFromJson(Map<String, dynamic> json) =>
       hari: json['hari'] as String,
       jamMulai: json['jam_mulai'] as String,
       jamSelesai: json['jam_selesai'] as String,
+      ruanganId: (json['ruangan_id'] as num?)?.toInt(),
+      ruanganKode: json['ruangan_kode'] as String?,
       ruangan: json['ruangan'] as String,
       tahunAkademik: json['tahun_akademik'] as String?,
     );
@@ -34,6 +36,8 @@ Map<String, dynamic> _$AdminJadwalModelToJson(AdminJadwalModel instance) =>
       'hari': instance.hari,
       'jam_mulai': instance.jamMulai,
       'jam_selesai': instance.jamSelesai,
+      'ruangan_id': instance.ruanganId,
+      'ruangan_kode': instance.ruanganKode,
       'ruangan': instance.ruangan,
       'tahun_akademik': instance.tahunAkademik,
     };

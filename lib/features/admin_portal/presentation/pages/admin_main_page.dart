@@ -39,6 +39,14 @@ class AdminMainPage extends StatelessWidget {
 
                 _buildNavItem(
                   context,
+                  icon: Icons.meeting_room_rounded,
+                  label: 'Ruangan',
+                  route: '/admin/ruangan',
+                  isDarkMode: isDarkMode,
+                ),
+
+                _buildNavItem(
+                  context,
                   icon: Icons.dashboard_rounded,
                   label: 'Dashboard',
                   route: '/dashboard',

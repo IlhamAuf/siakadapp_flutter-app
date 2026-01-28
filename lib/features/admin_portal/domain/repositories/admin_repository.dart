@@ -3,6 +3,9 @@ import '../../../../core/error/failures.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../data/models/admin_pertemuan_model.dart';
 import '../../data/models/admin_jadwal_model.dart';
+import '../../data/models/ruangan_model.dart';
+import '../../data/models/ruangan_detail_model.dart';
+import '../../data/models/conflict_check_model.dart';
 
 abstract class AdminRepository {
   // ========== JADWAL MANAGEMENT ==========
@@ -17,7 +20,7 @@ abstract class AdminRepository {
     String hari,
     String jamMulai,
     String jamSelesai,
-    String ruangan,
+    int ruanganId,
   );
 
   Future<Either<Failure, List<JadwalModel>>> getJadwalByKelas(int kelasId);
@@ -27,7 +30,7 @@ abstract class AdminRepository {
     String hari,
     String jamMulai,
     String jamSelesai,
-    String ruangan,
+    int ruanganId,
   );
 
   Future<Either<Failure, void>> deleteJadwal(int jadwalId);
@@ -49,4 +52,39 @@ abstract class AdminRepository {
   Future<Either<Failure, void>> restartPertemuan(int pertemuanId);
 
   Future<Either<Failure, void>> cancelPertemuan(int pertemuanId);
+
+  // ========== RUANGAN MANAGEMENT ==========
+  
+  Future<Either<Failure, List<RuanganDetailModel>>> getAllRuangan({bool? activeOnly});
+
+  Future<Either<Failure, List<RuanganModel>>> getAvailableRuangan();
+
+  Future<Either<Failure, void>> createRuangan({
+    required String kodeRuangan,
+    required String namaRuangan,
+    int? kapasitas,
+    String? gedung,
+    int? lantai,
+    String? fasilitas,
+  });
+
+  Future<Either<Failure, void>> updateRuangan(
+    int ruanganId, {
+    String? namaRuangan,
+    int? kapasitas,
+    String? gedung,
+    int? lantai,
+    String? fasilitas,
+    bool? isActive,
+  });
+
+  Future<Either<Failure, void>> deleteRuangan(int ruanganId);
+
+  Future<Either<Failure, ConflictCheckModel>> checkRuanganConflict(
+    int ruanganId,
+    String hari,
+    String jamMulai,
+    String jamSelesai, {
+    int? excludeJadwalId,
+  });
 }

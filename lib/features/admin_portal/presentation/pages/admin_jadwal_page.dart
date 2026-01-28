@@ -7,6 +7,7 @@ import '../../../../core/di/injection.dart';
 import '../../../kelas/domain/entities/kelas.dart';
 import '../../../kelas/domain/repositories/kelas_repository.dart';
 import '../../data/models/admin_pertemuan_model.dart';
+import '../../data/models/ruangan_model.dart';
 import '../bloc/admin_bloc.dart';
 import '../bloc/admin_event.dart';
 import '../bloc/admin_state.dart';
@@ -652,149 +653,207 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
   // (Copied and adapted from original file)
 
   void _showCreateJadwalDialog(BuildContext context) {
+    // Get bloc instance before showing dialog
+    final bloc = context.read<AdminPortalBloc>();
+    bloc.add(const LoadAvailableRuangan());
+    
     final List<String> hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     String selectedHari = 'Senin';
     final jamMulaiController = TextEditingController(text: '08:00');
     final jamSelesaiController = TextEditingController(text: '10:00');
-    final ruanganController = TextEditingController();
+    RuanganModel? selectedRuangan;
 
     showDialog(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (builderContext, setState) => AlertDialog(
-          title: const Text('Tambah Jadwal'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  value: selectedHari,
-                  decoration: const InputDecoration(labelText: 'Hari', border: OutlineInputBorder()),
-                  items: hariList.map((hari) => DropdownMenuItem(value: hari, child: Text(hari))).toList(),
-                  onChanged: (value) => setState(() => selectedHari = value!),
+      builder: (dialogContext) => BlocProvider.value(
+        value: bloc,
+        child: BlocBuilder<AdminPortalBloc, AdminState>(
+          buildWhen: (previous, current) => previous.ruanganList != current.ruanganList,
+          builder: (blocContext, state) => StatefulBuilder(
+            builder: (builderContext, setState) => AlertDialog(
+              title: const Text('Tambah Jadwal'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DropdownButtonFormField<String>(
+                      value: selectedHari,
+                      decoration: const InputDecoration(labelText: 'Hari', border: OutlineInputBorder()),
+                      items: hariList.map((hari) => DropdownMenuItem(value: hari, child: Text(hari))).toList(),
+                      onChanged: (value) => setState(() => selectedHari = value!),
+                    ),
+                    SizedBox(height: 12.h),
+                    TextField(
+                      controller: jamMulaiController,
+                      decoration: const InputDecoration(labelText: 'Jam Mulai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
+                      readOnly: true,
+                      onTap: () async {
+                        final time = await _selectTime(builderContext, jamMulaiController.text);
+                        if (time != null) jamMulaiController.text = time;
+                      },
+                    ),
+                    SizedBox(height: 12.h),
+                    TextField(
+                      controller: jamSelesaiController,
+                      decoration: const InputDecoration(labelText: 'Jam Selesai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
+                      readOnly: true,
+                      onTap: () async {
+                        final time = await _selectTime(builderContext, jamSelesaiController.text);
+                        if (time != null) jamSelesaiController.text = time;
+                      },
+                    ),
+                    SizedBox(height: 12.h),
+                    DropdownButtonFormField<RuanganModel>(
+                      value: selectedRuangan,
+                      decoration: const InputDecoration(
+                        labelText: 'Ruangan',
+                        border: OutlineInputBorder(),
+                        hintText: 'Pilih ruangan',
+                      ),
+                      items: state.ruanganList.map((ruangan) => DropdownMenuItem(
+                        value: ruangan,
+                        child: Text(ruangan.displayName),
+                      )).toList(),
+                      onChanged: (value) => setState(() => selectedRuangan = value),
+                      isExpanded: true,
+                    ),
+                  ],
                 ),
-                SizedBox(height: 12.h),
-                TextField(
-                  controller: jamMulaiController,
-                  decoration: const InputDecoration(labelText: 'Jam Mulai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
-                  readOnly: true,
-                  onTap: () async {
-                    final time = await _selectTime(builderContext, jamMulaiController.text);
-                    if (time != null) jamMulaiController.text = time;
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Batal')),
+                ElevatedButton(
+                  onPressed: () {
+                    if (selectedRuangan == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ruangan harus dipilih')));
+                      return;
+                    }
+                    bloc.add(CreateJadwal(
+                      kelasId: _selectedKelas!.kelasId,
+                      hari: selectedHari,
+                      jamMulai: jamMulaiController.text,
+                      jamSelesai: jamSelesaiController.text,
+                      ruanganId: selectedRuangan!.ruanganId,
+                    ));
+                    Navigator.pop(dialogContext);
                   },
-                ),
-                SizedBox(height: 12.h),
-                TextField(
-                  controller: jamSelesaiController,
-                  decoration: const InputDecoration(labelText: 'Jam Selesai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
-                  readOnly: true,
-                  onTap: () async {
-                    final time = await _selectTime(builderContext, jamSelesaiController.text);
-                    if (time != null) jamSelesaiController.text = time;
-                  },
-                ),
-                SizedBox(height: 12.h),
-                TextField(
-                  controller: ruanganController,
-                  decoration: const InputDecoration(labelText: 'Ruangan', border: OutlineInputBorder(), hintText: 'Contoh: Lab 101'),
+                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1), foregroundColor: Colors.white),
+                  child: const Text('Simpan'),
                 ),
               ],
             ),
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Batal')),
-            ElevatedButton(
-              onPressed: () {
-                if (ruanganController.text.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ruangan tidak boleh kosong')));
-                  return;
-                }
-                context.read<AdminPortalBloc>().add(CreateJadwal(
-                  kelasId: _selectedKelas!.kelasId,
-                  hari: selectedHari,
-                  jamMulai: jamMulaiController.text,
-                  jamSelesai: jamSelesaiController.text,
-                  ruangan: ruanganController.text,
-                ));
-                Navigator.pop(dialogContext);
-              },
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1), foregroundColor: Colors.white),
-              child: const Text('Simpan'),
-            ),
-          ],
         ),
       ),
     );
   }
 
   void _showEditJadwalDialog(BuildContext context, dynamic jadwal) {
+    // Get bloc instance before showing dialog
+    final bloc = context.read<AdminPortalBloc>();
+    bloc.add(const LoadAvailableRuangan());
+    
     final List<String> hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     String selectedHari = jadwal.hari;
     final jamMulaiController = TextEditingController(text: _formatTime(jadwal.jamMulai));
     final jamSelesaiController = TextEditingController(text: _formatTime(jadwal.jamSelesai));
-    final ruanganController = TextEditingController(text: jadwal.ruangan);
+    // Note: jadwal.ruanganId may be null for old data, we need to handle that
+    int? selectedRuanganId = jadwal.ruanganId;
 
     showDialog(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (builderContext, setState) => AlertDialog(
-          title: const Text('Edit Jadwal'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  value: selectedHari,
-                  decoration: const InputDecoration(labelText: 'Hari', border: OutlineInputBorder()),
-                  items: hariList.map((hari) => DropdownMenuItem(value: hari, child: Text(hari))).toList(),
-                  onChanged: (value) => setState(() => selectedHari = value!),
+      builder: (dialogContext) => BlocProvider.value(
+        value: bloc,
+        child: BlocBuilder<AdminPortalBloc, AdminState>(
+          buildWhen: (previous, current) => previous.ruanganList != current.ruanganList,
+          builder: (blocContext, state) {
+            // Try to find matching ruangan from list
+            RuanganModel? selectedRuangan;
+            if (selectedRuanganId != null && state.ruanganList.isNotEmpty) {
+              selectedRuangan = state.ruanganList.where((r) => r.ruanganId == selectedRuanganId).firstOrNull;
+            }
+            
+            return StatefulBuilder(
+              builder: (builderContext, setState) => AlertDialog(
+                title: const Text('Edit Jadwal'),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        value: selectedHari,
+                        decoration: const InputDecoration(labelText: 'Hari', border: OutlineInputBorder()),
+                        items: hariList.map((hari) => DropdownMenuItem(value: hari, child: Text(hari))).toList(),
+                        onChanged: (value) => setState(() => selectedHari = value!),
+                      ),
+                      SizedBox(height: 12.h),
+                      TextField(
+                        controller: jamMulaiController,
+                        decoration: const InputDecoration(labelText: 'Jam Mulai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
+                        readOnly: true,
+                        onTap: () async {
+                          final time = await _selectTime(builderContext, jamMulaiController.text);
+                          if (time != null) jamMulaiController.text = time;
+                        },
+                      ),
+                      SizedBox(height: 12.h),
+                      TextField(
+                        controller: jamSelesaiController,
+                        decoration: const InputDecoration(labelText: 'Jam Selesai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
+                        readOnly: true,
+                        onTap: () async {
+                          final time = await _selectTime(builderContext, jamSelesaiController.text);
+                          if (time != null) jamSelesaiController.text = time;
+                        },
+                      ),
+                      SizedBox(height: 12.h),
+                      DropdownButtonFormField<RuanganModel>(
+                        value: selectedRuangan,
+                        decoration: InputDecoration(
+                          labelText: 'Ruangan',
+                          border: const OutlineInputBorder(),
+                          hintText: jadwal.ruangan ?? 'Pilih ruangan',
+                        ),
+                        items: state.ruanganList.map((ruangan) => DropdownMenuItem(
+                          value: ruangan,
+                          child: Text(ruangan.displayName),
+                        )).toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            selectedRuangan = value;
+                            selectedRuanganId = value?.ruanganId;
+                          });
+                        },
+                        isExpanded: true,
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox(height: 12.h),
-                TextField(
-                  controller: jamMulaiController,
-                  decoration: const InputDecoration(labelText: 'Jam Mulai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
-                  readOnly: true,
-                  onTap: () async {
-                    final time = await _selectTime(builderContext, jamMulaiController.text);
-                    if (time != null) jamMulaiController.text = time;
-                  },
-                ),
-                SizedBox(height: 12.h),
-                TextField(
-                  controller: jamSelesaiController,
-                  decoration: const InputDecoration(labelText: 'Jam Selesai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
-                  readOnly: true,
-                  onTap: () async {
-                    final time = await _selectTime(builderContext, jamSelesaiController.text);
-                    if (time != null) jamSelesaiController.text = time;
-                  },
-                ),
-                SizedBox(height: 12.h),
-                TextField(
-                  controller: ruanganController,
-                  decoration: const InputDecoration(labelText: 'Ruangan', border: OutlineInputBorder()),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Batal')),
-            ElevatedButton(
-              onPressed: () {
-                context.read<AdminPortalBloc>().add(UpdateJadwal(
-                  jadwalId: jadwal.jadwalId,
-                  kelasId: _selectedKelas!.kelasId,
-                  hari: selectedHari,
-                  jamMulai: jamMulaiController.text,
-                  jamSelesai: jamSelesaiController.text,
-                  ruangan: ruanganController.text,
-                ));
-                Navigator.pop(dialogContext);
-              },
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1), foregroundColor: Colors.white),
-              child: const Text('Simpan'),
-            ),
-          ],
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Batal')),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (selectedRuanganId == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ruangan harus dipilih')));
+                        return;
+                      }
+                      bloc.add(UpdateJadwal(
+                        jadwalId: jadwal.jadwalId,
+                        kelasId: _selectedKelas!.kelasId,
+                        hari: selectedHari,
+                        jamMulai: jamMulaiController.text,
+                        jamSelesai: jamSelesaiController.text,
+                        ruanganId: selectedRuanganId!,
+                      ));
+                      Navigator.pop(dialogContext);
+                    },
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1), foregroundColor: Colors.white),
+                    child: const Text('Simpan'),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );

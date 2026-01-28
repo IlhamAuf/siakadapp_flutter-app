@@ -67,6 +67,7 @@ import '../../features/student_portal/presentation/pages/student_profile_edit_pa
 import '../../features/tugas/domain/entities/tugas.dart';
 import '../../features/admin_portal/presentation/pages/admin_jadwal_page.dart';
 import '../../features/admin_portal/presentation/pages/admin_pertemuan_page.dart';
+import '../../features/admin_portal/presentation/pages/admin_ruangan_page.dart';
 
 
 
@@ -469,6 +470,10 @@ class AppRouter {
       GoRoute(
         path: '/admin/jadwal',
         builder: (context, state) => const AdminJadwalPage(),
+      ),
+      GoRoute(
+        path: '/admin/ruangan',
+        builder: (context, state) => const AdminRuanganPage(),
       ),
     ],
   );

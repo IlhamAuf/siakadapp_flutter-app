@@ -33,6 +33,12 @@ class AdminJadwalModel extends Equatable {
   @JsonKey(name: 'jam_selesai')
   final String jamSelesai;
 
+  @JsonKey(name: 'ruangan_id')
+  final int? ruanganId;
+
+  @JsonKey(name: 'ruangan_kode')
+  final String? ruanganKode;
+
   final String ruangan;
 
   @JsonKey(name: 'tahun_akademik')
@@ -49,6 +55,8 @@ class AdminJadwalModel extends Equatable {
     required this.hari,
     required this.jamMulai,
     required this.jamSelesai,
+    this.ruanganId,
+    this.ruanganKode,
     required this.ruangan,
     this.tahunAkademik,
   });
@@ -70,6 +78,8 @@ class AdminJadwalModel extends Equatable {
         hari,
         jamMulai,
         jamSelesai,
+        ruanganId,
+        ruanganKode,
         ruangan,
         tahunAkademik,
       ];

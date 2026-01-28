@@ -21,6 +21,12 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
     on<UpdatePertemuan>(_onUpdatePertemuan);
     on<RestartPertemuan>(_onRestartPertemuan);
     on<CancelPertemuan>(_onCancelPertemuan);
+    // Ruangan
+    on<LoadAvailableRuangan>(_onLoadAvailableRuangan);
+    on<LoadAllRuangan>(_onLoadAllRuangan);
+    on<CreateRuangan>(_onCreateRuangan);
+    on<UpdateRuangan>(_onUpdateRuangan);
+    on<DeleteRuangan>(_onDeleteRuangan);
   }
 
   // ========== JADWAL HANDLERS ==========
@@ -53,7 +59,7 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       event.hari,
       event.jamMulai,
       event.jamSelesai,
-      event.ruangan,
+      event.ruanganId,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
@@ -71,7 +77,7 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       event.hari,
       event.jamMulai,
       event.jamSelesai,
-      event.ruangan,
+      event.ruanganId,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
@@ -153,6 +159,76 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       (_) {
         emit(state.copyWith(status: AdminStatus.success, message: 'Pertemuan berhasil dibatalkan'));
         add(const LoadPertemuanList());
+      },
+    );
+  }
+
+  // ========== RUANGAN HANDLERS ==========
+
+  Future<void> _onLoadAvailableRuangan(LoadAvailableRuangan event, Emitter<AdminState> emit) async {
+    final result = await repository.getAvailableRuangan();
+    result.fold(
+      (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
+      (ruanganList) => emit(state.copyWith(ruanganList: ruanganList)),
+    );
+  }
+
+  Future<void> _onLoadAllRuangan(LoadAllRuangan event, Emitter<AdminState> emit) async {
+    emit(state.copyWith(status: AdminStatus.loading));
+    final result = await repository.getAllRuangan(activeOnly: event.activeOnly);
+    result.fold(
+      (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
+      (allRuanganList) => emit(state.copyWith(status: AdminStatus.success, allRuanganList: allRuanganList)),
+    );
+  }
+
+  Future<void> _onCreateRuangan(CreateRuangan event, Emitter<AdminState> emit) async {
+    emit(state.copyWith(status: AdminStatus.loading));
+    final result = await repository.createRuangan(
+      kodeRuangan: event.kodeRuangan,
+      namaRuangan: event.namaRuangan,
+      kapasitas: event.kapasitas,
+      gedung: event.gedung,
+      lantai: event.lantai,
+      fasilitas: event.fasilitas,
+    );
+    result.fold(
+      (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
+      (_) {
+        emit(state.copyWith(status: AdminStatus.success, message: 'Ruangan berhasil dibuat'));
+        add(const LoadAllRuangan());
+      },
+    );
+  }
+
+  Future<void> _onUpdateRuangan(UpdateRuangan event, Emitter<AdminState> emit) async {
+    emit(state.copyWith(status: AdminStatus.loading));
+    final result = await repository.updateRuangan(
+      event.ruanganId,
+      namaRuangan: event.namaRuangan,
+      kapasitas: event.kapasitas,
+      gedung: event.gedung,
+      lantai: event.lantai,
+      fasilitas: event.fasilitas,
+      isActive: event.isActive,
+    );
+    result.fold(
+      (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
+      (_) {
+        emit(state.copyWith(status: AdminStatus.success, message: 'Ruangan berhasil diupdate'));
+        add(const LoadAllRuangan());
+      },
+    );
+  }
+
+  Future<void> _onDeleteRuangan(DeleteRuangan event, Emitter<AdminState> emit) async {
+    emit(state.copyWith(status: AdminStatus.loading));
+    final result = await repository.deleteRuangan(event.ruanganId);
+    result.fold(
+      (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
+      (_) {
+        emit(state.copyWith(status: AdminStatus.success, message: 'Ruangan berhasil dihapus'));
+        add(const LoadAllRuangan());
       },
     );
   }

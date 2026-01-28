@@ -7,6 +7,9 @@ import '../../domain/repositories/admin_repository.dart';
 import '../datasources/admin_remote_datasource.dart';
 import '../models/admin_pertemuan_model.dart';
 import '../models/admin_jadwal_model.dart';
+import '../models/ruangan_model.dart';
+import '../models/ruangan_detail_model.dart';
+import '../models/conflict_check_model.dart';
 
 @LazySingleton(as: AdminRepository)
 class AdminRepositoryImpl implements AdminRepository {
@@ -40,7 +43,7 @@ class AdminRepositoryImpl implements AdminRepository {
     String hari,
     String jamMulai,
     String jamSelesai,
-    String ruangan,
+    int ruanganId,
   ) async {
     try {
       await remoteDataSource.createJadwal({
@@ -48,7 +51,7 @@ class AdminRepositoryImpl implements AdminRepository {
         'hari': hari,
         'jam_mulai': jamMulai,
         'jam_selesai': jamSelesai,
-        'ruangan': ruangan,
+        'ruangan_id': ruanganId,
       });
       return const Right(null);
     } on DioException catch (e) {
@@ -76,7 +79,7 @@ class AdminRepositoryImpl implements AdminRepository {
     String hari,
     String jamMulai,
     String jamSelesai,
-    String ruangan,
+    int ruanganId,
   ) async {
     try {
       final dummyDate = '2000-01-01';
@@ -87,7 +90,7 @@ class AdminRepositoryImpl implements AdminRepository {
         'hari': hari,
         'jam_mulai': formattedJamMulai,
         'jam_selesai': formattedJamSelesai,
-        'ruangan': ruangan,
+        'ruangan_id': ruanganId,
       });
       return const Right(null);
     } on DioException catch (e) {
@@ -177,6 +180,121 @@ class AdminRepositoryImpl implements AdminRepository {
     try {
       await remoteDataSource.cancelPertemuan(pertemuanId);
       return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  // ========== RUANGAN MANAGEMENT ==========
+
+  @override
+  Future<Either<Failure, List<RuanganDetailModel>>> getAllRuangan({bool? activeOnly}) async {
+    try {
+      final response = await remoteDataSource.getAllRuangan(activeOnly: activeOnly);
+      return Right(response.data ?? []);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<RuanganModel>>> getAvailableRuangan() async {
+    try {
+      final response = await remoteDataSource.getAvailableRuangan();
+      return Right(response.data ?? []);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> createRuangan({
+    required String kodeRuangan,
+    required String namaRuangan,
+    int? kapasitas,
+    String? gedung,
+    int? lantai,
+    String? fasilitas,
+  }) async {
+    try {
+      await remoteDataSource.createRuangan({
+        'kode_ruangan': kodeRuangan,
+        'nama_ruangan': namaRuangan,
+        if (kapasitas != null) 'kapasitas': kapasitas,
+        if (gedung != null && gedung.isNotEmpty) 'gedung': gedung,
+        if (lantai != null) 'lantai': lantai,
+        if (fasilitas != null && fasilitas.isNotEmpty) 'fasilitas': fasilitas,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateRuangan(
+    int ruanganId, {
+    String? namaRuangan,
+    int? kapasitas,
+    String? gedung,
+    int? lantai,
+    String? fasilitas,
+    bool? isActive,
+  }) async {
+    try {
+      await remoteDataSource.updateRuangan(ruanganId, {
+        if (namaRuangan != null) 'nama_ruangan': namaRuangan,
+        if (kapasitas != null) 'kapasitas': kapasitas,
+        if (gedung != null) 'gedung': gedung,
+        if (lantai != null) 'lantai': lantai,
+        if (fasilitas != null) 'fasilitas': fasilitas,
+        if (isActive != null) 'is_active': isActive,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteRuangan(int ruanganId) async {
+    try {
+      await remoteDataSource.deleteRuangan(ruanganId);
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, ConflictCheckModel>> checkRuanganConflict(
+    int ruanganId,
+    String hari,
+    String jamMulai,
+    String jamSelesai, {
+    int? excludeJadwalId,
+  }) async {
+    try {
+      final response = await remoteDataSource.checkRuanganConflict({
+        'ruangan_id': ruanganId,
+        'hari': hari,
+        'jam_mulai': jamMulai,
+        'jam_selesai': jamSelesai,
+        if (excludeJadwalId != null) 'exclude_jadwal_id': excludeJadwalId,
+      });
+      return Right(response.data!);
     } on DioException catch (e) {
       return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
     } catch (e) {

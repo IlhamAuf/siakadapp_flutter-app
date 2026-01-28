@@ -5,6 +5,9 @@ import '../../../../core/network/api_response.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../models/admin_pertemuan_model.dart';
 import '../models/admin_jadwal_model.dart';
+import '../models/ruangan_model.dart';
+import '../models/ruangan_detail_model.dart';
+import '../models/conflict_check_model.dart';
 
 part 'admin_remote_datasource.g.dart';
 
@@ -53,4 +56,26 @@ abstract class AdminRemoteDataSource {
 
   @DELETE('/pertemuan/{id}')
   Future<void> cancelPertemuan(@Path('id') int id);
+
+  // ========== RUANGAN MANAGEMENT ==========
+
+  @GET('/ruangan')
+  Future<ApiResponse<List<RuanganDetailModel>>> getAllRuangan({
+    @Query('active_only') bool? activeOnly,
+  });
+
+  @GET('/ruangan/available')
+  Future<ApiResponse<List<RuanganModel>>> getAvailableRuangan();
+
+  @POST('/ruangan')
+  Future<ApiResponse<dynamic>> createRuangan(@Body() Map<String, dynamic> body);
+
+  @PUT('/ruangan/{id}')
+  Future<ApiResponse<dynamic>> updateRuangan(@Path('id') int id, @Body() Map<String, dynamic> body);
+
+  @DELETE('/ruangan/{id}')
+  Future<void> deleteRuangan(@Path('id') int id);
+
+  @POST('/ruangan/check-conflict')
+  Future<ApiResponse<ConflictCheckModel>> checkRuanganConflict(@Body() Map<String, dynamic> body);
 }

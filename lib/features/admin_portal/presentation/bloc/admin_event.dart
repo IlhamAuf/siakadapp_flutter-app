@@ -33,18 +33,18 @@ class CreateJadwal extends AdminEvent {
   final String hari;
   final String jamMulai;
   final String jamSelesai;
-  final String ruangan;
+  final int ruanganId;
 
   const CreateJadwal({
     required this.kelasId,
     required this.hari,
     required this.jamMulai,
     required this.jamSelesai,
-    required this.ruangan,
+    required this.ruanganId,
   });
 
   @override
-  List<Object> get props => [kelasId, hari, jamMulai, jamSelesai, ruangan];
+  List<Object> get props => [kelasId, hari, jamMulai, jamSelesai, ruanganId];
 }
 
 class UpdateJadwal extends AdminEvent {
@@ -53,7 +53,7 @@ class UpdateJadwal extends AdminEvent {
   final String hari;
   final String jamMulai;
   final String jamSelesai;
-  final String ruangan;
+  final int ruanganId;
 
   const UpdateJadwal({
     required this.jadwalId,
@@ -61,11 +61,11 @@ class UpdateJadwal extends AdminEvent {
     required this.hari,
     required this.jamMulai,
     required this.jamSelesai,
-    required this.ruangan,
+    required this.ruanganId,
   });
 
   @override
-  List<Object> get props => [jadwalId, kelasId, hari, jamMulai, jamSelesai, ruangan];
+  List<Object> get props => [jadwalId, kelasId, hari, jamMulai, jamSelesai, ruanganId];
 }
 
 class DeleteJadwal extends AdminEvent {
@@ -130,4 +130,72 @@ class CancelPertemuan extends AdminEvent {
 
   @override
   List<Object> get props => [pertemuanId];
+}
+
+// ========== RUANGAN EVENTS ==========
+
+class LoadAvailableRuangan extends AdminEvent {
+  const LoadAvailableRuangan();
+}
+
+class LoadAllRuangan extends AdminEvent {
+  final bool? activeOnly;
+
+  const LoadAllRuangan({this.activeOnly});
+
+  @override
+  List<Object?> get props => [activeOnly];
+}
+
+class CreateRuangan extends AdminEvent {
+  final String kodeRuangan;
+  final String namaRuangan;
+  final int? kapasitas;
+  final String? gedung;
+  final int? lantai;
+  final String? fasilitas;
+
+  const CreateRuangan({
+    required this.kodeRuangan,
+    required this.namaRuangan,
+    this.kapasitas,
+    this.gedung,
+    this.lantai,
+    this.fasilitas,
+  });
+
+  @override
+  List<Object?> get props => [kodeRuangan, namaRuangan, kapasitas, gedung, lantai, fasilitas];
+}
+
+class UpdateRuangan extends AdminEvent {
+  final int ruanganId;
+  final String? namaRuangan;
+  final int? kapasitas;
+  final String? gedung;
+  final int? lantai;
+  final String? fasilitas;
+  final bool? isActive;
+
+  const UpdateRuangan({
+    required this.ruanganId,
+    this.namaRuangan,
+    this.kapasitas,
+    this.gedung,
+    this.lantai,
+    this.fasilitas,
+    this.isActive,
+  });
+
+  @override
+  List<Object?> get props => [ruanganId, namaRuangan, kapasitas, gedung, lantai, fasilitas, isActive];
+}
+
+class DeleteRuangan extends AdminEvent {
+  final int ruanganId;
+
+  const DeleteRuangan(this.ruanganId);
+
+  @override
+  List<Object> get props => [ruanganId];
 }
