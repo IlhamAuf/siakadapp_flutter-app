@@ -34,7 +34,6 @@ import '../../features/student_portal/presentation/pages/student_main_page.dart'
 import '../../features/dosen_portal/presentation/pages/dosen_main_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_dashboard_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_jadwal_page.dart';
-import '../../features/dosen_portal/presentation/pages/dosen_jadwal_form_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_tugas_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_tugas_list_page.dart';
 import '../../features/dosen_portal/presentation/pages/dosen_tugas_form_page.dart';
@@ -66,6 +65,8 @@ import '../../features/absensi/data/models/pertemuan_model.dart';
 import '../../features/student_portal/presentation/pages/student_profile_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
 import '../../features/tugas/domain/entities/tugas.dart';
+import '../../features/admin_portal/presentation/pages/admin_jadwal_page.dart';
+import '../../features/admin_portal/presentation/pages/admin_pertemuan_page.dart';
 
 
 
@@ -382,10 +383,6 @@ class AppRouter {
       ),
       // Dosen routes WITHOUT bottom navigation (separate routes)
       GoRoute(
-        path: '/dosen/jadwal/create',
-        builder: (context, state) => const DosenJadwalFormPage(),
-      ),
-      GoRoute(
         path: '/dosen/tugas',
         builder: (context, state) => const DosenTugasPage(),
         routes: [
@@ -467,6 +464,11 @@ class AppRouter {
             pertemuanKe: extra?['pertemuanKe'] ?? 0,
           );
         },
+      ),
+      // Admin Portal Routes
+      GoRoute(
+        path: '/admin/jadwal',
+        builder: (context, state) => const AdminJadwalPage(),
       ),
     ],
   );

@@ -27,11 +27,8 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
     on<LoadDosenProfile>(_onLoadDosenProfile);
     on<LoadAllKrs>(_onLoadAllKrs);
     on<ApproveKrs>(_onApproveKrs);
-    on<CreateJadwal>(_onCreateJadwal);
     on<CreateTugas>(_onCreateTugas);
-    // NEW v2.0
-    on<UpdateJadwal>(_onUpdateJadwal);
-    on<DeleteJadwal>(_onDeleteJadwal);
+    // Tugas CRUD
     on<UpdateTugas>(_onUpdateTugas);
     on<DeleteTugas>(_onDeleteTugas);
     on<UpdateDosenProfile>(_onUpdateDosenProfile);
@@ -43,6 +40,7 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
     on<ValidateSingleAbsensi>(_onValidateSingleAbsensi);
     on<BulkValidateAbsensi>(_onBulkValidateAbsensi);
   }
+
 
 
   Future<void> _onLoadDosenKelas(
@@ -182,24 +180,6 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
     );
   }
 
-  Future<void> _onCreateJadwal(CreateJadwal event, Emitter<DosenState> emit) async {
-    emit(state.copyWith(status: DosenStatus.loading));
-    final result = await repository.createJadwal(
-      event.kelasId,
-      event.hari,
-      event.jamMulai,
-      event.jamSelesai,
-      event.ruangan,
-    );
-    result.fold(
-      (failure) => emit(state.copyWith(status: DosenStatus.failure, message: failure.message)),
-      (_) {
-        emit(state.copyWith(status: DosenStatus.success, message: 'Jadwal berhasil dibuat'));
-        add(LoadJadwalKelas(event.kelasId));
-      },
-    );
-  }
-
   Future<void> _onCreateTugas(CreateTugas event, Emitter<DosenState> emit) async {
     emit(state.copyWith(status: DosenStatus.loading));
     final result = await repository.createTugas(
@@ -220,37 +200,6 @@ class DosenPortalBloc extends Bloc<DosenEvent, DosenState> {
     );
   }
 
-  // ========== NEW HANDLERS v2.0 ==========
-
-  Future<void> _onUpdateJadwal(UpdateJadwal event, Emitter<DosenState> emit) async {
-    emit(state.copyWith(status: DosenStatus.loading));
-    final result = await repository.updateJadwal(
-      event.jadwalId,
-      event.hari,
-      event.jamMulai,
-      event.jamSelesai,
-      event.ruangan,
-    );
-    result.fold(
-      (failure) => emit(state.copyWith(status: DosenStatus.failure, message: failure.message)),
-      (_) {
-        emit(state.copyWith(status: DosenStatus.success, message: 'Jadwal berhasil diupdate'));
-        add(LoadJadwalKelas(event.kelasId)); // Refresh the jadwal list
-      },
-    );
-  }
-
-  Future<void> _onDeleteJadwal(DeleteJadwal event, Emitter<DosenState> emit) async {
-    emit(state.copyWith(status: DosenStatus.loading));
-    final result = await repository.deleteJadwal(event.jadwalId);
-    result.fold(
-      (failure) => emit(state.copyWith(status: DosenStatus.failure, message: failure.message)),
-      (_) {
-        emit(state.copyWith(status: DosenStatus.success, message: 'Jadwal berhasil dihapus'));
-        add(LoadJadwalKelas(event.kelasId)); // Refresh list
-      },
-    );
-  }
 
   Future<void> _onUpdateTugas(UpdateTugas event, Emitter<DosenState> emit) async {
     emit(state.copyWith(status: DosenStatus.loading));
