@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../core/di/injection.dart';
 import '../../data/models/ruangan_detail_model.dart';
 import '../bloc/admin_bloc.dart';
 import '../bloc/admin_event.dart';
@@ -15,110 +16,111 @@ class AdminRuanganPage extends StatefulWidget {
 
 class _AdminRuanganPageState extends State<AdminRuanganPage> {
   @override
-  void initState() {
-    super.initState();
-    context.read<AdminPortalBloc>().add(const LoadAllRuangan());
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    
-    return Scaffold(
-      backgroundColor: isDarkMode ? const Color(0xFF121212) : const Color(0xFFF5F5F5),
-      appBar: AppBar(
-        title: Text(
-          'Kelola Ruangan',
-          style: TextStyle(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
-        elevation: 0,
-      ),
-      body: BlocConsumer<AdminPortalBloc, AdminState>(
-        listener: (context, state) {
-          if (state.status == AdminStatus.failure && state.message != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message!),
-                backgroundColor: Colors.red,
+    return BlocProvider(
+      create: (context) => getIt<AdminPortalBloc>()..add(const LoadAllRuangan()),
+      child: Builder(
+        builder: (context) {
+          final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+          
+          return Scaffold(
+            backgroundColor: isDarkMode ? const Color(0xFF121212) : const Color(0xFFF5F5F5),
+            appBar: AppBar(
+              title: Text(
+                'Kelola Ruangan',
+                style: TextStyle(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            );
-          }
-          if (state.status == AdminStatus.success && state.message != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message!),
-                backgroundColor: Colors.green,
-              ),
-            );
-          }
-        },
-        builder: (context, state) {
-          if (state.status == AdminStatus.loading && state.allRuanganList.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
+              backgroundColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+              elevation: 0,
+            ),
+            body: BlocConsumer<AdminPortalBloc, AdminState>(
+              listener: (context, state) {
+                if (state.status == AdminStatus.failure && state.message != null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(state.message!),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+                if (state.status == AdminStatus.success && state.message != null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(state.message!),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                }
+              },
+              builder: (context, state) {
+                if (state.status == AdminStatus.loading && state.allRuanganList.isEmpty) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-          if (state.allRuanganList.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.meeting_room_outlined,
-                    size: 80.sp,
-                    color: Colors.grey,
-                  ),
-                  SizedBox(height: 16.h),
-                  Text(
-                    'Belum ada ruangan',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      color: Colors.grey,
+                if (state.allRuanganList.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.meeting_room_outlined,
+                          size: 80.sp,
+                          color: Colors.grey,
+                        ),
+                        SizedBox(height: 16.h),
+                        Text(
+                          'Belum ada ruangan',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        SizedBox(height: 24.h),
+                        ElevatedButton.icon(
+                          onPressed: () => _showRuanganDialog(context),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Tambah Ruangan'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF6366F1),
+                            foregroundColor: Colors.white,
+                            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    context.read<AdminPortalBloc>().add(const LoadAllRuangan());
+                  },
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.all(16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHeader(context, state),
+                        SizedBox(height: 16.h),
+                        _buildRuanganTable(context, state, isDarkMode),
+                      ],
                     ),
                   ),
-                  SizedBox(height: 24.h),
-                  ElevatedButton.icon(
-                    onPressed: () => _showRuanganDialog(context),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tambah Ruangan'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              context.read<AdminPortalBloc>().add(const LoadAllRuangan());
-            },
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.all(16.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeader(context, state),
-                  SizedBox(height: 16.h),
-                  _buildRuanganTable(context, state, isDarkMode),
-                ],
-              ),
+                );
+              },
+            ),
+            floatingActionButton: FloatingActionButton.extended(
+              onPressed: () => _showRuanganDialog(context),
+              backgroundColor: const Color(0xFF6366F1),
+              icon: const Icon(Icons.add, color: Colors.white),
+              label: const Text('Tambah Ruangan', style: TextStyle(color: Colors.white)),
             ),
           );
-        },
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showRuanganDialog(context),
-        backgroundColor: const Color(0xFF6366F1),
-        icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text('Tambah Ruangan', style: TextStyle(color: Colors.white)),
+        }
       ),
     );
   }
@@ -161,94 +163,101 @@ class _AdminRuanganPageState extends State<AdminRuanganPage> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12.r),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            headingRowColor: WidgetStateProperty.all(
-              isDarkMode ? const Color(0xFF2D2D2D) : const Color(0xFFF5F5F5),
-            ),
-            columns: [
-              DataColumn(
-                label: Text(
-                  'Kode',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
-                ),
+        child: Scrollbar(
+          thumbVisibility: true,
+          trackVisibility: true,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.only(bottom: 16.h),
+            child: DataTable(
+              headingRowColor: WidgetStateProperty.all(
+                isDarkMode ? const Color(0xFF2D2D2D) : const Color(0xFFF5F5F5),
               ),
-              DataColumn(
-                label: Text(
-                  'Nama Ruangan',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+              showCheckboxColumn: false,
+              columns: [
+                DataColumn(
+                  label: Text(
+                    'Kode',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                  ),
                 ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Kapasitas',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                DataColumn(
+                  label: Text(
+                    'Nama Ruangan',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                  ),
                 ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Lokasi',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                DataColumn(
+                  label: Text(
+                    'Kapasitas',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                  ),
                 ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Fasilitas',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                DataColumn(
+                  label: Text(
+                    'Lokasi',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                  ),
                 ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Status',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                DataColumn(
+                  label: Text(
+                    'Fasilitas',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                  ),
                 ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Aksi',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                DataColumn(
+                  label: Text(
+                    'Status',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                  ),
                 ),
-              ),
-            ],
-            rows: state.allRuanganList.map((ruangan) {
-              return DataRow(
-                cells: [
-                  DataCell(Text(ruangan.kodeRuangan, style: TextStyle(fontSize: 14.sp))),
-                  DataCell(Text(ruangan.namaRuangan, style: TextStyle(fontSize: 14.sp))),
-                  DataCell(Text('${ruangan.kapasitas ?? '-'}', style: TextStyle(fontSize: 14.sp))),
-                  DataCell(Text(ruangan.lokasi, style: TextStyle(fontSize: 14.sp))),
-                  DataCell(
-                    SizedBox(
-                      width: 150.w,
-                      child: Text(
-                        ruangan.fasilitas ?? '-',
-                        style: TextStyle(fontSize: 14.sp),
-                        overflow: TextOverflow.ellipsis,
+                DataColumn(
+                  label: Text(
+                    'Aksi',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                  ),
+                ),
+              ],
+              rows: state.allRuanganList.map((ruangan) {
+                return DataRow(
+                  onSelectChanged: (_) => _showRuanganDialog(context, ruangan: ruangan),
+                  cells: [
+                    DataCell(Text(ruangan.kodeRuangan, style: TextStyle(fontSize: 14.sp))),
+                    DataCell(Text(ruangan.namaRuangan, style: TextStyle(fontSize: 14.sp))),
+                    DataCell(Text('${ruangan.kapasitas ?? '-'}', style: TextStyle(fontSize: 14.sp))),
+                    DataCell(Text(ruangan.lokasi, style: TextStyle(fontSize: 14.sp))),
+                    DataCell(
+                      SizedBox(
+                        width: 150.w,
+                        child: Text(
+                          ruangan.fasilitas ?? '-',
+                          style: TextStyle(fontSize: 14.sp),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
-                  ),
-                  DataCell(_buildStatusChip(ruangan.isActive)),
-                  DataCell(
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: Icon(Icons.edit, size: 20.sp, color: Colors.blue),
-                          onPressed: () => _showRuanganDialog(context, ruangan: ruangan),
-                          tooltip: 'Edit',
-                        ),
-                        IconButton(
-                          icon: Icon(Icons.delete, size: 20.sp, color: Colors.red),
-                          onPressed: () => _showDeleteConfirmation(context, ruangan),
-                          tooltip: 'Hapus',
-                        ),
-                      ],
+                    DataCell(_buildStatusChip(ruangan.isActive)),
+                    DataCell(
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: Icon(Icons.edit, size: 20.sp, color: Colors.blue),
+                            onPressed: () => _showRuanganDialog(context, ruangan: ruangan),
+                            tooltip: 'Edit',
+                          ),
+                          IconButton(
+                            icon: Icon(Icons.delete, size: 20.sp, color: Colors.red),
+                            onPressed: () => _showDeleteConfirmation(context, ruangan),
+                            tooltip: 'Hapus',
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              );
-            }).toList(),
+                  ],
+                );
+              }).toList(),
+            ),
           ),
         ),
       ),
@@ -277,6 +286,9 @@ class _AdminRuanganPageState extends State<AdminRuanganPage> {
     final isEdit = ruangan != null;
     final formKey = GlobalKey<FormState>();
     
+    // Capture bloc from context (must be passed from the builder usage of context)
+    final bloc = context.read<AdminPortalBloc>();
+
     final kodeController = TextEditingController(text: ruangan?.kodeRuangan ?? '');
     final namaController = TextEditingController(text: ruangan?.namaRuangan ?? '');
     final kapasitasController = TextEditingController(text: ruangan?.kapasitas?.toString() ?? '');
@@ -404,8 +416,6 @@ class _AdminRuanganPageState extends State<AdminRuanganPage> {
             ElevatedButton(
               onPressed: () {
                 if (formKey.currentState!.validate()) {
-                  final bloc = this.context.read<AdminPortalBloc>();
-                  
                   if (isEdit) {
                     bloc.add(UpdateRuangan(
                       ruanganId: ruangan!.ruanganId,
@@ -443,6 +453,9 @@ class _AdminRuanganPageState extends State<AdminRuanganPage> {
   }
 
   void _showDeleteConfirmation(BuildContext context, RuanganDetailModel ruangan) {
+    // Capture bloc
+    final bloc = context.read<AdminPortalBloc>();
+    
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -458,7 +471,7 @@ class _AdminRuanganPageState extends State<AdminRuanganPage> {
           ),
           ElevatedButton(
             onPressed: () {
-              this.context.read<AdminPortalBloc>().add(DeleteRuangan(ruangan.ruanganId));
+              bloc.add(DeleteRuangan(ruangan.ruanganId));
               Navigator.pop(dialogContext);
             },
             style: ElevatedButton.styleFrom(
@@ -472,3 +485,4 @@ class _AdminRuanganPageState extends State<AdminRuanganPage> {
     );
   }
 }
+

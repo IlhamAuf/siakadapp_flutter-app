@@ -385,6 +385,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                         ),
                         SizedBox(height: 12.h),
                         _HamburgerMenuItem(
+                          icon: Icons.meeting_room,
+                          title: 'Ruangan',
+                          subtitle: 'Kelola Data Ruangan',
+                          onTap: () => context.go('/admin/ruangan'),
+                          gradientColors: const [Color(0xFF8B5CF6), Color(0xFF7C3AED)],
+                        ),
+                        SizedBox(height: 12.h),
+                        _HamburgerMenuItem(
                           icon: Icons.assignment,
                           title: AppStrings.krs,
                           subtitle: 'Kelola KRS Mahasiswa',
