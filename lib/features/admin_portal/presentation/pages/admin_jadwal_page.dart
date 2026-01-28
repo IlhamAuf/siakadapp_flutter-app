@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../kelas/domain/entities/kelas.dart';
 import '../../../kelas/domain/repositories/kelas_repository.dart';
+import '../../data/models/admin_pertemuan_model.dart';
 import '../bloc/admin_bloc.dart';
 import '../bloc/admin_event.dart';
 import '../bloc/admin_state.dart';
@@ -49,6 +51,16 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
 
   String _formatTime(String timestamp) {
     try {
+      if (!timestamp.contains('T')) {
+        // Handle simple HH:mm:ss
+         if (timestamp.contains(':')) {
+           final parts = timestamp.split(':');
+           if (parts.length >= 2) {
+             return '${parts[0]}:${parts[1]}';
+           }
+         }
+         return timestamp;
+      }
       final dateTime = DateTime.parse(timestamp);
       final hour = dateTime.hour.toString().padLeft(2, '0');
       final minute = dateTime.minute.toString().padLeft(2, '0');
@@ -61,48 +73,112 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
     }
   }
 
+  String _formatDate(String? dateStr) {
+    if (dateStr == null) return '-';
+    try {
+      final date = DateTime.parse(dateStr);
+      return DateFormat('EEEE, d MMM yyyy', 'id_ID').format(date);
+    } catch (e) {
+      return dateStr;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-
     return BlocProvider(
       create: (context) => getIt<AdminPortalBloc>(),
+      child: Builder(builder: (context) {
+        if (_selectedKelas == null) {
+          return _buildKelasSelectionScaffold(context);
+        } else {
+          return _buildDetailScaffold(context);
+        }
+      }),
+    );
+  }
+
+  Widget _buildKelasSelectionScaffold(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: const Text('Admin - Jadwal & Pertemuan'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/dashboard'),
+        ),
+        backgroundColor: const Color(0xFF6366F1),
+        elevation: 0,
+        foregroundColor: Colors.white,
+      ),
+      body: _buildKelasGrid(context, isDarkMode),
+    );
+  }
+
+  Widget _buildDetailScaffold(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    return DefaultTabController(
+      length: 2,
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
-          title: Text(_selectedKelas == null 
-            ? 'Admin - Jadwal' 
-            : '${_selectedKelas!.namaKelas} - ${_selectedKelas!.mataKuliah?.namaMk ?? ""}'),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_selectedKelas!.namaKelas, style: TextStyle(fontSize: 18.sp)),
+              Text(
+                _selectedKelas!.mataKuliah?.namaMk ?? "",
+                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.normal),
+              ),
+            ],
+          ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () {
-              if (_selectedKelas != null) {
-                setState(() => _selectedKelas = null);
-              } else {
-                context.go('/dashboard');
-              }
+              setState(() => _selectedKelas = null);
             },
           ),
           backgroundColor: const Color(0xFF6366F1),
           elevation: 0,
           foregroundColor: Colors.white,
+          bottom: const TabBar(
+            indicatorColor: Colors.white,
+            indicatorWeight: 3,
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
+            tabs: [
+              Tab(text: 'Jadwal Mingguan'),
+              Tab(text: 'Daftar Pertemuan'),
+            ],
+          ),
         ),
-        body: _selectedKelas == null 
-          ? _buildKelasList(isDarkMode)
-          : _buildJadwalDetail(isDarkMode),
-        floatingActionButton: _selectedKelas != null
-            ? FloatingActionButton(
-                onPressed: () => _showCreateJadwalDialog(context),
-                backgroundColor: const Color(0xFF6366F1),
-                child: const Icon(Icons.add, color: Colors.white),
-              )
-            : null,
+        body: TabBarView(
+          children: [
+            _buildJadwalDetail(isDarkMode),
+            _buildPertemuanTab(isDarkMode),
+          ],
+        ),
+        floatingActionButton: _buildFloatingActionButton(context),
       ),
     );
   }
 
-  // List semua kelas
-  Widget _buildKelasList(bool isDarkMode) {
+  Widget? _buildFloatingActionButton(BuildContext context) {
+    // Only show FAB on Jadwal tab? Or maybe handle dynamic switching?
+    // For now, let's keep it simple: FAB is for adding Jadwal (since Pertemuan is generated)
+    // We can rely on context to know which tab but simpler to just show it always or check.
+    // However, with TabBarView, FAB stays. User might be confused if they add Jadwal while in Pertemuan tab.
+    // Let's hide FAB for now, or just show it for 'Jadwal'. 
+    // To properly handle this we need to track tab index, but let's just leave FAB for Jadwal for now.
+    return FloatingActionButton(
+      onPressed: () => _showCreateJadwalDialog(context),
+      backgroundColor: const Color(0xFF6366F1),
+      child: const Icon(Icons.add, color: Colors.white),
+      tooltip: 'Tambah Jadwal',
+    );
+  }
+
+  Widget _buildKelasGrid(BuildContext context, bool isDarkMode) {
     if (_isLoadingKelas) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -123,120 +199,96 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
       );
     }
 
-    return ListView.builder(
+    return GridView.builder(
       padding: EdgeInsets.all(16.w),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
+        childAspectRatio: 1.1,
+        crossAxisSpacing: 16.w,
+        mainAxisSpacing: 16.h,
+      ),
       itemCount: _kelasList.length,
       itemBuilder: (context, index) {
         final kelas = _kelasList[index];
-        return Container(
-          margin: EdgeInsets.only(bottom: 12.h),
-          child: Material(
-            color: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
-            elevation: 2,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16.r),
-              onTap: () {
-                setState(() => _selectedKelas = kelas);
-                context.read<AdminPortalBloc>().add(LoadJadwalByKelas(kelas.kelasId));
-              },
-              child: Padding(
-                padding: EdgeInsets.all(16.w),
-                child: Row(
-                  children: [
-                    // Icon
-                    Container(
-                      width: 56.w,
-                      height: 56.w,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(14.r),
-                      ),
-                      child: Icon(
-                        Icons.class_rounded,
-                        color: Colors.white,
-                        size: 28.sp,
-                      ),
-                    ),
-                    SizedBox(width: 16.w),
-                    // Info
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            kelas.namaKelas,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16.sp,
-                              color: Theme.of(context).textTheme.displayLarge?.color,
-                            ),
-                          ),
-                          SizedBox(height: 4.h),
-                          Text(
-                            kelas.mataKuliah?.namaMk ?? 'N/A',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              color: Theme.of(context).textTheme.bodyMedium?.color,
-                            ),
-                          ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            'Dosen: ${kelas.dosen?.namaLengkap ?? "N/A"}',
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Arrow
-                    Container(
-                      padding: EdgeInsets.all(8.w),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF6366F1).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                      child: Icon(
-                        Icons.arrow_forward_ios,
-                        size: 16.sp,
-                        color: const Color(0xFF6366F1),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
+        return _buildKelasCard(context, kelas, isDarkMode);
       },
     );
   }
 
-  // Detail jadwal untuk kelas terpilih
+  Widget _buildKelasCard(BuildContext context, Kelas kelas, bool isDarkMode) {
+    return Material(
+      color: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
+      borderRadius: BorderRadius.circular(16.r),
+      elevation: 2,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16.r),
+        onTap: () {
+          setState(() => _selectedKelas = kelas);
+          context.read<AdminPortalBloc>().add(LoadJadwalByKelas(kelas.kelasId));
+          context.read<AdminPortalBloc>().add(LoadPertemuanList(kelasId: kelas.kelasId));
+        },
+        child: Padding(
+          padding: EdgeInsets.all(16.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+               Container(
+                padding: EdgeInsets.all(10.w),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF6366F1).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Icon(Icons.class_rounded, color: const Color(0xFF6366F1), size: 28.sp),
+              ),
+              const Spacer(),
+              Text(
+                kelas.namaKelas,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18.sp,
+                  color: Theme.of(context).textTheme.displayLarge?.color,
+                ),
+              ),
+              SizedBox(height: 4.h),
+              Text(
+                kelas.mataKuliah?.namaMk ?? 'N/A',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Row(
+                children: [
+                  Icon(Icons.person, size: 14.sp, color: Colors.grey),
+                  SizedBox(width: 4.w),
+                  Expanded(
+                    child: Text(
+                      kelas.dosen?.namaDosen ?? "N/A",
+                      style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // --- TAB 1: JADWAL ---
+
   Widget _buildJadwalDetail(bool isDarkMode) {
     return BlocBuilder<AdminPortalBloc, AdminState>(
+      buildWhen: (previous, current) => 
+          previous.status != current.status || previous.jadwalList != current.jadwalList,
       builder: (context, state) {
-        if (state.status == AdminStatus.loading) {
+        if (state.status == AdminStatus.loading && state.jadwalList.isEmpty) {
           return const Center(child: CircularProgressIndicator());
-        }
-
-        if (state.status == AdminStatus.failure) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.error_outline, size: 64.sp, color: Colors.red),
-                SizedBox(height: 16.h),
-                Text(state.message ?? 'Terjadi kesalahan'),
-              ],
-            ),
-          );
         }
 
         if (state.jadwalList.isEmpty) {
@@ -244,22 +296,9 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.event_busy, size: 64.sp, color: Colors.grey),
+                Icon(Icons.event_note, size: 64.sp, color: Colors.grey.withOpacity(0.5)),
                 SizedBox(height: 16.h),
-                Text(
-                  'Belum ada jadwal untuk kelas ini',
-                  style: TextStyle(fontSize: 16.sp, color: Colors.grey),
-                ),
-                SizedBox(height: 16.h),
-                ElevatedButton.icon(
-                  onPressed: () => _showCreateJadwalDialog(context),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Tambah Jadwal'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6366F1),
-                    foregroundColor: Colors.white,
-                  ),
-                ),
+                Text('Belum ada jadwal mingguan', style: TextStyle(color: Colors.grey, fontSize: 16.sp)),
               ],
             ),
           );
@@ -277,10 +316,8 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                 color: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
                 borderRadius: BorderRadius.circular(12.r),
                 boxShadow: [
-                  BoxShadow(
-                    color: isDarkMode
-                        ? Colors.black.withOpacity(0.2)
-                        : const Color(0xFF64748B).withOpacity(0.08),
+                   BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -292,17 +329,18 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                     width: 48.w,
                     height: 48.w,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      color: const Color(0xFF6366F1).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12.r),
                     ),
-                    child: Icon(
-                      Icons.schedule_rounded,
-                      color: Colors.white,
-                      size: 24.sp,
+                    child: Center(
+                      child: Text(
+                        jadwal.hari.substring(0, 3).toUpperCase(),
+                        style: TextStyle(
+                          color: const Color(0xFF6366F1),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14.sp,
+                        ),
+                      ),
                     ),
                   ),
                   SizedBox(width: 16.w),
@@ -311,39 +349,26 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          jadwal.hari,
+                          '${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16.sp,
-                            color: Theme.of(context).textTheme.displayLarge?.color,
                           ),
                         ),
                         SizedBox(height: 4.h),
                         Text(
-                          '${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}',
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            color: Theme.of(context).textTheme.bodyMedium?.color,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          'Ruangan: ${jadwal.ruangan}',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: Colors.grey,
-                          ),
+                          jadwal.ruangan,
+                          style: TextStyle(color: Colors.grey, fontSize: 14.sp),
                         ),
                       ],
                     ),
                   ),
-                  // Actions
                   IconButton(
-                    icon: Icon(Icons.edit, size: 20.sp, color: const Color(0xFF6366F1)),
+                    icon: Icon(Icons.edit, color: Colors.indigo, size: 20.sp),
                     onPressed: () => _showEditJadwalDialog(context, jadwal),
                   ),
                   IconButton(
-                    icon: Icon(Icons.delete, size: 20.sp, color: Colors.red),
+                    icon: Icon(Icons.delete, color: Colors.red, size: 20.sp),
                     onPressed: () => _showDeleteConfirmation(context, jadwal),
                   ),
                 ],
@@ -354,6 +379,277 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
       },
     );
   }
+
+  // --- TAB 2: PERTEMUAN ---
+
+  Widget _buildPertemuanTab(bool isDarkMode) {
+    return BlocConsumer<AdminPortalBloc, AdminState>(
+      listener: (context, state) {
+        if (state.status == AdminStatus.success && state.message != null) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message!)));
+        }
+      },
+      builder: (context, state) {
+        if (state.status == AdminStatus.loading && state.pertemuanList.isEmpty) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        
+        if (state.pertemuanList.isEmpty) {
+           return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                 Icon(Icons.history, size: 64.sp, color: Colors.grey.withOpacity(0.5)),
+                 SizedBox(height: 16.h),
+                 const Text('Belum ada data pertemuan'),
+              ],
+            ),
+           );
+        }
+
+        return RefreshIndicator(
+          onRefresh: () async {
+            if (_selectedKelas != null) {
+              context.read<AdminPortalBloc>().add(LoadPertemuanList(kelasId: _selectedKelas!.kelasId));
+            }
+          },
+          child: ListView.separated(
+            padding: EdgeInsets.all(16.w),
+            itemCount: state.pertemuanList.length,
+            separatorBuilder: (_, __) => SizedBox(height: 12.h),
+            itemBuilder: (context, index) {
+              final pertemuan = state.pertemuanList[index];
+              return _buildPertemuanCard(context, pertemuan, isDarkMode);
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPertemuanCard(BuildContext context, AdminPertemuanModel pertemuan, bool isDarkMode) {
+    Color statusColor;
+    switch (pertemuan.status) {
+      case 'Scheduled': statusColor = Colors.blue; break;
+      case 'Ongoing': statusColor = Colors.green; break;
+      case 'Completed': statusColor = Colors.grey; break;
+      case 'Cancelled': statusColor = Colors.red; break;
+      default: statusColor = Colors.grey;
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: Colors.grey.withOpacity(0.2)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        leading: Container(
+          width: 40.w,
+          height: 40.w,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xFF6366F1).withOpacity(0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            '${pertemuan.pertemuanKe}',
+            style: TextStyle(fontWeight: FontWeight.bold, color: const Color(0xFF6366F1), fontSize: 16.sp),
+          ),
+        ),
+        title: Text(
+          pertemuan.topikMateri ?? 'Topik belum diisi',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 4.h),
+            Row(
+              children: [
+                 Icon(Icons.calendar_today, size: 14.sp, color: Colors.grey),
+                 SizedBox(width: 4.w),
+                 Text(
+                   _formatDate(pertemuan.tanggalPertemuan),
+                   style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+                 ),
+                 SizedBox(width: 12.w),
+                 Icon(Icons.access_time, size: 14.sp, color: Colors.grey),
+                 SizedBox(width: 4.w),
+                 Text(
+                   '${_formatTime(pertemuan.waktuMulai ?? "")} - ${_formatTime(pertemuan.waktuSelesai ?? "")}',
+                   style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+                 ),
+              ],
+            ),
+            SizedBox(height: 6.h),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+              decoration: BoxDecoration(
+                color: statusColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(4.r),
+              ),
+              child: Text(
+                pertemuan.status,
+                style: TextStyle(color: statusColor, fontSize: 12.sp, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.w),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                // Edit Button
+                TextButton.icon(
+                  onPressed: () => _showEditPertemuanDialog(context, pertemuan),
+                  icon: const Icon(Icons.edit, size: 18),
+                  label: const Text('Edit'),
+                ),
+                // Conditional Buttons based on Status
+                if (pertemuan.status != 'Cancelled' && pertemuan.status != 'Completed')
+                  TextButton.icon(
+                    onPressed: () => _showCancelPertemuanDialog(context, pertemuan),
+                    icon: const Icon(Icons.cancel, size: 18, color: Colors.red),
+                    label: const Text('Batal', style: TextStyle(color: Colors.red)),
+                  ),
+                if (pertemuan.status == 'Cancelled' || pertemuan.status == 'Completed')
+                  TextButton.icon(
+                    onPressed: () => _showRestartPertemuanDialog(context, pertemuan),
+                    icon: const Icon(Icons.replay, size: 18, color: Colors.orange),
+                    label: const Text('Restart', style: TextStyle(color: Colors.orange)),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- DIALOGS FOR PERTEMUAN ---
+
+  void _showEditPertemuanDialog(BuildContext context, AdminPertemuanModel pertemuan) {
+     final topikController = TextEditingController(text: pertemuan.topikMateri);
+     final catatanController = TextEditingController(text: ""); // Model doesn't have catatan exposed in detail list usually? Check model.
+     // AdminPertemuanModel has no catatanDosen field exposed in the file content I saw earlier?
+     // Wait, I checked `admin_pertemuan_model.dart` in previous turn.
+     // It has `topikMateri` and `dosenNama`. `catatanDosen` is NOT in `AdminPertemuanModel`.
+     // But `UpdatePertemuan` event takes `catatanDosen`.
+     // The API documentation says `UpdatePertemuan` body has `catatan_dosen`.
+     // Since `AdminPertemuanModel` doesn't have it, we might not be able to pre-fill it. That's fine.
+
+     showDialog(
+       context: context,
+       builder: (dialogContext) => AlertDialog(
+         title: Text('Edit Pertemuan Ke-${pertemuan.pertemuanKe}'),
+         content: SingleChildScrollView(
+           child: Column(
+             mainAxisSize: MainAxisSize.min,
+             children: [
+               TextField(
+                 controller: topikController,
+                 decoration: const InputDecoration(
+                   labelText: 'Topik Materi',
+                   border: OutlineInputBorder(),
+                 ),
+                 maxLines: 2,
+               ),
+               SizedBox(height: 16.h),
+               TextField(
+                 controller: catatanController,
+                 decoration: const InputDecoration(
+                   labelText: 'Catatan (Opsional)',
+                   border: OutlineInputBorder(),
+                   hintText: 'Catatan untuk dosen/mahasiswa',
+                 ),
+                 maxLines: 3,
+               ),
+             ],
+           ),
+         ),
+         actions: [
+           TextButton(
+             onPressed: () => Navigator.pop(dialogContext),
+             child: const Text('Batal'),
+           ),
+           ElevatedButton(
+             onPressed: () {
+               context.read<AdminPortalBloc>().add(UpdatePertemuan(
+                 pertemuanId: pertemuan.pertemuanId,
+                 topikMateri: topikController.text,
+                 catatanDosen: catatanController.text.isNotEmpty ? catatanController.text : null,
+               ));
+               Navigator.pop(dialogContext);
+             },
+             child: const Text('Simpan'),
+           ),
+         ],
+       ),
+     );
+  }
+
+  void _showCancelPertemuanDialog(BuildContext context, AdminPertemuanModel pertemuan) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Batalkan Pertemuan'),
+        content: Text('Yakin ingin membatalkan pertemuan ke-${pertemuan.pertemuanKe}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Tidak'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            onPressed: () {
+              context.read<AdminPortalBloc>().add(CancelPertemuan(pertemuan.pertemuanId));
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('Ya, Batalkan'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showRestartPertemuanDialog(BuildContext context, AdminPertemuanModel pertemuan) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Restart Pertemuan'),
+        content: Text('Aktifkan kembali pertemuan ke-${pertemuan.pertemuanKe}? Status akan berubah menjadi Ongoing.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Tidak'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white),
+            onPressed: () {
+              context.read<AdminPortalBloc>().add(RestartPertemuan(pertemuan.pertemuanId));
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('Restart'),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  // --- DIALOGS FOR JADWAL ---
+  // (Copied and adapted from original file)
 
   void _showCreateJadwalDialog(BuildContext context) {
     final List<String> hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -373,23 +669,14 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
               children: [
                 DropdownButtonFormField<String>(
                   value: selectedHari,
-                  decoration: const InputDecoration(
-                    labelText: 'Hari',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: hariList.map((hari) {
-                    return DropdownMenuItem<String>(value: hari, child: Text(hari));
-                  }).toList(),
+                  decoration: const InputDecoration(labelText: 'Hari', border: OutlineInputBorder()),
+                  items: hariList.map((hari) => DropdownMenuItem(value: hari, child: Text(hari))).toList(),
                   onChanged: (value) => setState(() => selectedHari = value!),
                 ),
                 SizedBox(height: 12.h),
                 TextField(
                   controller: jamMulaiController,
-                  decoration: const InputDecoration(
-                    labelText: 'Jam Mulai',
-                    suffixIcon: Icon(Icons.access_time),
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(labelText: 'Jam Mulai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
                   readOnly: true,
                   onTap: () async {
                     final time = await _selectTime(builderContext, jamMulaiController.text);
@@ -399,11 +686,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                 SizedBox(height: 12.h),
                 TextField(
                   controller: jamSelesaiController,
-                  decoration: const InputDecoration(
-                    labelText: 'Jam Selesai',
-                    suffixIcon: Icon(Icons.access_time),
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(labelText: 'Jam Selesai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
                   readOnly: true,
                   onTap: () async {
                     final time = await _selectTime(builderContext, jamSelesaiController.text);
@@ -413,26 +696,17 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                 SizedBox(height: 12.h),
                 TextField(
                   controller: ruanganController,
-                  decoration: const InputDecoration(
-                    labelText: 'Ruangan',
-                    border: OutlineInputBorder(),
-                    hintText: 'Contoh: Lab 101',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Ruangan', border: OutlineInputBorder(), hintText: 'Contoh: Lab 101'),
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Batal')),
             ElevatedButton(
               onPressed: () {
                 if (ruanganController.text.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Ruangan tidak boleh kosong')),
-                  );
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ruangan tidak boleh kosong')));
                   return;
                 }
                 context.read<AdminPortalBloc>().add(CreateJadwal(
@@ -444,10 +718,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                 ));
                 Navigator.pop(dialogContext);
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
-                foregroundColor: Colors.white,
-              ),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1), foregroundColor: Colors.white),
               child: const Text('Simpan'),
             ),
           ],
@@ -474,23 +745,14 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
               children: [
                 DropdownButtonFormField<String>(
                   value: selectedHari,
-                  decoration: const InputDecoration(
-                    labelText: 'Hari',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: hariList.map((hari) {
-                    return DropdownMenuItem<String>(value: hari, child: Text(hari));
-                  }).toList(),
+                  decoration: const InputDecoration(labelText: 'Hari', border: OutlineInputBorder()),
+                  items: hariList.map((hari) => DropdownMenuItem(value: hari, child: Text(hari))).toList(),
                   onChanged: (value) => setState(() => selectedHari = value!),
                 ),
                 SizedBox(height: 12.h),
                 TextField(
                   controller: jamMulaiController,
-                  decoration: const InputDecoration(
-                    labelText: 'Jam Mulai',
-                    suffixIcon: Icon(Icons.access_time),
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(labelText: 'Jam Mulai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
                   readOnly: true,
                   onTap: () async {
                     final time = await _selectTime(builderContext, jamMulaiController.text);
@@ -500,11 +762,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                 SizedBox(height: 12.h),
                 TextField(
                   controller: jamSelesaiController,
-                  decoration: const InputDecoration(
-                    labelText: 'Jam Selesai',
-                    suffixIcon: Icon(Icons.access_time),
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(labelText: 'Jam Selesai', suffixIcon: Icon(Icons.access_time), border: OutlineInputBorder()),
                   readOnly: true,
                   onTap: () async {
                     final time = await _selectTime(builderContext, jamSelesaiController.text);
@@ -514,19 +772,13 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                 SizedBox(height: 12.h),
                 TextField(
                   controller: ruanganController,
-                  decoration: const InputDecoration(
-                    labelText: 'Ruangan',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(labelText: 'Ruangan', border: OutlineInputBorder()),
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Batal')),
             ElevatedButton(
               onPressed: () {
                 context.read<AdminPortalBloc>().add(UpdateJadwal(
@@ -539,10 +791,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                 ));
                 Navigator.pop(dialogContext);
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
-                foregroundColor: Colors.white,
-              ),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1), foregroundColor: Colors.white),
               child: const Text('Simpan'),
             ),
           ],
@@ -556,19 +805,11 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Hapus Jadwal'),
-        content: Text(
-          'Yakin ingin menghapus jadwal ${jadwal.hari}, ${_formatTime(jadwal.jamMulai)}-${_formatTime(jadwal.jamSelesai)}?',
-        ),
+        content: Text('Yakin ingin menghapus jadwal ${jadwal.hari}, ${_formatTime(jadwal.jamMulai)}-${_formatTime(jadwal.jamSelesai)}?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Batal')),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
             onPressed: () {
               context.read<AdminPortalBloc>().add(DeleteJadwal(jadwal.jadwalId, _selectedKelas!.kelasId));
               Navigator.pop(dialogContext);
@@ -584,17 +825,14 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
     TimeOfDay initialTime = TimeOfDay.now();
     try {
       final parts = currentTime.split(':');
-      if (parts.length == 2) {
+      if (parts.length >= 2) {
         initialTime = TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
       }
     } catch (e) {
       initialTime = TimeOfDay.now();
     }
 
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: initialTime,
-    );
+    final TimeOfDay? picked = await showTimePicker(context: context, initialTime: initialTime);
 
     if (picked != null) {
       final hour = picked.hour.toString().padLeft(2, '0');

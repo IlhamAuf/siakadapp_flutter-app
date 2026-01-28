@@ -36,13 +36,7 @@ class AdminMainPage extends StatelessWidget {
                   route: '/admin/jadwal',
                   isDarkMode: isDarkMode,
                 ),
-                _buildNavItem(
-                  context,
-                  icon: Icons.groups_rounded,
-                  label: 'Pertemuan',
-                  route: '/admin/pertemuan',
-                  isDarkMode: isDarkMode,
-                ),
+
                 _buildNavItem(
                   context,
                   icon: Icons.dashboard_rounded,
