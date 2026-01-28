@@ -39,7 +39,7 @@ class _AdminRemoteDataSource implements AdminRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/admin/jadwal',
+              '/jadwal',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -75,7 +75,7 @@ class _AdminRemoteDataSource implements AdminRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/admin/jadwal',
+              '/jadwal',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -105,7 +105,7 @@ class _AdminRemoteDataSource implements AdminRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/admin/jadwal/kelas/${kelasId}',
+              '/jadwal/kelas/${kelasId}',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -144,7 +144,7 @@ class _AdminRemoteDataSource implements AdminRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/admin/jadwal/${id}',
+              '/jadwal/${id}',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -173,7 +173,7 @@ class _AdminRemoteDataSource implements AdminRemoteDataSource {
     )
         .compose(
           _dio.options,
-          '/admin/jadwal/${id}',
+          '/jadwal/${id}',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -205,7 +205,7 @@ class _AdminRemoteDataSource implements AdminRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/admin/pertemuan',
+              '/pertemuan',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -240,7 +240,7 @@ class _AdminRemoteDataSource implements AdminRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/admin/pertemuan/${id}',
+              '/pertemuan/${id}',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -274,7 +274,7 @@ class _AdminRemoteDataSource implements AdminRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/admin/pertemuan/${id}',
+              '/pertemuan/${id}',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -304,7 +304,7 @@ class _AdminRemoteDataSource implements AdminRemoteDataSource {
     )
             .compose(
               _dio.options,
-              '/admin/pertemuan/${id}/restart',
+              '/pertemuan/${id}/restart',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -333,7 +333,7 @@ class _AdminRemoteDataSource implements AdminRemoteDataSource {
     )
         .compose(
           _dio.options,
-          '/admin/pertemuan/${id}',
+          '/pertemuan/${id}',
           queryParameters: queryParameters,
           data: _data,
         )
