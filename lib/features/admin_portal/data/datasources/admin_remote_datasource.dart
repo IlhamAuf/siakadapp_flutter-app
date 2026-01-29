@@ -19,48 +19,48 @@ abstract class AdminRemoteDataSource {
 
   // ========== JADWAL MANAGEMENT ==========
 
-  @GET('/admin/jadwal')
+  @GET('/jadwal')
   Future<ApiResponse<List<AdminJadwalModel>>> getAllJadwal({
     @Query('tahun_akademik_id') int? tahunAkademikId,
     @Query('hari') String? hari,
   });
   
-  @POST('/admin/jadwal')
+  @POST('/jadwal')
   Future<ApiResponse<dynamic>> createJadwal(@Body() Map<String, dynamic> body);
 
-  @GET('/admin/jadwal/kelas/{kelasId}')
+  @GET('/jadwal/kelas/{kelasId}')
   Future<ApiResponse<List<JadwalModel>>> getJadwalByKelas(@Path('kelasId') int kelasId);
 
-  @PUT('/admin/jadwal/{id}')
+  @PUT('/jadwal/{id}')
   Future<ApiResponse<dynamic>> updateJadwal(@Path('id') int id, @Body() Map<String, dynamic> body);
 
-  @DELETE('/admin/jadwal/{id}')
+  @DELETE('/jadwal/{id}')
   Future<void> deleteJadwal(@Path('id') int id);
 
   // ========== PERTEMUAN MANAGEMENT ==========
 
-  @GET('/admin/pertemuan')
+  @GET('/pertemuan')
   Future<ApiResponse<List<AdminPertemuanModel>>> getPertemuanList({
     @Query('kelas_id') int? kelasId,
     @Query('tahun_akademik_id') int? tahunAkademikId,
   });
 
-  @GET('/admin/pertemuan/{id}')
+  @GET('/pertemuan/{id}')
   Future<ApiResponse<AdminPertemuanModel>> getPertemuanDetail(@Path('id') int id);
 
-  @PUT('/admin/pertemuan/{id}')
+  @PUT('/pertemuan/{id}')
   Future<ApiResponse<dynamic>> updatePertemuan(@Path('id') int id, @Body() Map<String, dynamic> body);
 
-  @POST('/admin/pertemuan')
+  @POST('/pertemuan')
   Future<ApiResponse<dynamic>> createPertemuan(@Body() Map<String, dynamic> body);
 
-  @POST('/admin/pertemuan/bulk')
+  @POST('/pertemuan/bulk')
   Future<ApiResponse<dynamic>> generatePertemuanBulk(@Body() Map<String, dynamic> body);
 
-  @POST('/admin/pertemuan/{id}/restart')
+  @POST('/pertemuan/{id}/restart')
   Future<ApiResponse<dynamic>> restartPertemuan(@Path('id') int id);
 
-  @DELETE('/admin/pertemuan/{id}')
+  @DELETE('/pertemuan/{id}')
   Future<void> cancelPertemuan(@Path('id') int id);
 
   // ========== RUANGAN MANAGEMENT ==========
