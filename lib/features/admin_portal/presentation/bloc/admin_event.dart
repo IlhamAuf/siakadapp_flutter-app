@@ -176,17 +176,39 @@ class GeneratePertemuanBulk extends AdminEvent {
 
 class UpdatePertemuan extends AdminEvent {
   final int pertemuanId;
-  final String topikMateri;
+  final int? pertemuanKe;
+  final String? tanggalPertemuan;
+  final String? status;
+  final String? topikMateri;
   final String? catatanDosen;
+  final int? ruanganId;
+  final String? jamMulai;
+  final String? jamSelesai;
 
   const UpdatePertemuan({
     required this.pertemuanId,
-    required this.topikMateri,
+    this.pertemuanKe,
+    this.tanggalPertemuan,
+    this.status,
+    this.topikMateri,
     this.catatanDosen,
+    this.ruanganId,
+    this.jamMulai,
+    this.jamSelesai,
   });
 
   @override
-  List<Object?> get props => [pertemuanId, topikMateri, catatanDosen];
+  List<Object?> get props => [
+        pertemuanId,
+        pertemuanKe,
+        tanggalPertemuan,
+        status,
+        topikMateri,
+        catatanDosen,
+        ruanganId,
+        jamMulai,
+        jamSelesai,
+      ];
 }
 
 class RestartPertemuan extends AdminEvent {

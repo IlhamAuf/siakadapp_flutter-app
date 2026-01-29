@@ -72,10 +72,16 @@ abstract class AdminRepository {
   });
 
   Future<Either<Failure, void>> updatePertemuan(
-    int pertemuanId,
-    String topikMateri,
+    int pertemuanId, {
+    int? pertemuanKe,
+    String? tanggalPertemuan,
+    String? status,
+    String? topikMateri,
     String? catatanDosen,
-  );
+    int? ruanganId,
+    String? jamMulai,
+    String? jamSelesai,
+  });
 
   Future<Either<Failure, void>> restartPertemuan(int pertemuanId);
 

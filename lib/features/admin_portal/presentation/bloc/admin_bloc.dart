@@ -178,8 +178,14 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
     emit(state.copyWith(status: AdminStatus.loading));
     final result = await repository.updatePertemuan(
       event.pertemuanId,
-      event.topikMateri,
-      event.catatanDosen,
+      pertemuanKe: event.pertemuanKe,
+      tanggalPertemuan: event.tanggalPertemuan,
+      status: event.status,
+      topikMateri: event.topikMateri,
+      catatanDosen: event.catatanDosen,
+      ruanganId: event.ruanganId,
+      jamMulai: event.jamMulai,
+      jamSelesai: event.jamSelesai,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),

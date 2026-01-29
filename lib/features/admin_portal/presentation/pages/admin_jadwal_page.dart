@@ -9,6 +9,7 @@ import '../../../kelas/domain/repositories/kelas_repository.dart';
 import '../../data/models/admin_pertemuan_model.dart';
 import '../../data/models/admin_jadwal_model.dart';
 import '../../data/models/ruangan_model.dart';
+import '../../data/models/ruangan_detail_model.dart';
 import '../bloc/admin_bloc.dart';
 import '../bloc/admin_event.dart';
 import '../bloc/admin_state.dart';
@@ -863,66 +864,265 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
   // --- DIALOGS FOR PERTEMUAN ---
 
   void _showEditPertemuanDialog(BuildContext context, AdminPertemuanModel pertemuan) {
+     // Capture the bloc from the parent context
+     final bloc = context.read<AdminPortalBloc>();
+     
+     // Load rooms for dropdown
+     bloc.add(const LoadAllRuangan(activeOnly: true));
+
      final topikController = TextEditingController(text: pertemuan.topikMateri);
-     final catatanController = TextEditingController(text: ""); // Model doesn't have catatan exposed in detail list usually? Check model.
-     // AdminPertemuanModel has no catatanDosen field exposed in the file content I saw earlier?
-     // Wait, I checked `admin_pertemuan_model.dart` in previous turn.
-     // It has `topikMateri` and `dosenNama`. `catatanDosen` is NOT in `AdminPertemuanModel`.
-     // But `UpdatePertemuan` event takes `catatanDosen`.
-     // The API documentation says `UpdatePertemuan` body has `catatan_dosen`.
-     // Since `AdminPertemuanModel` doesn't have it, we might not be able to pre-fill it. That's fine.
+     final catatanController = TextEditingController(text: ""); // Model doesn't expose it yet, keep empty or bind if available
+     final pertemuanKeController = TextEditingController(text: pertemuan.pertemuanKe.toString());
+     
+     // Parse Date
+     DateTime? selectedDate;
+     if (pertemuan.tanggalPertemuan != null) {
+       try {
+         selectedDate = DateFormat('yyyy-MM-dd').parse(pertemuan.tanggalPertemuan!);
+       } catch (_) {}
+     }
+     
+     // Parse Time
+     TimeOfDay? startTime;
+     TimeOfDay? endTime;
+
+     if (pertemuan.waktuMulai != null) {
+        try {
+          startTime = TimeOfDay.fromDateTime(DateTime.parse(pertemuan.waktuMulai!));
+        } catch (_) {}
+     } else if (pertemuan.jamTerjadwal != null && pertemuan.jamTerjadwal!.contains('-')) {
+        try {
+          final parts = pertemuan.jamTerjadwal!.split('-');
+          final startParts = parts[0].trim().split(':');
+          startTime = TimeOfDay(hour: int.parse(startParts[0]), minute: int.parse(startParts[1]));
+        } catch (_) {}
+     }
+
+     if (pertemuan.waktuSelesai != null) {
+        try {
+          endTime = TimeOfDay.fromDateTime(DateTime.parse(pertemuan.waktuSelesai!));
+        } catch (_) {}
+     } else if (pertemuan.jamTerjadwal != null && pertemuan.jamTerjadwal!.contains('-')) {
+        try {
+          final parts = pertemuan.jamTerjadwal!.split('-');
+          final endParts = parts[1].trim().split(':');
+          endTime = TimeOfDay(hour: int.parse(endParts[0]), minute: int.parse(endParts[1]));
+        } catch (_) {}
+     }
+
+     String selectedStatus = pertemuan.status;
+     int? selectedRuanganId = pertemuan.ruanganId;
+
+     final List<String> statusOptions = ['Scheduled', 'Ongoing', 'Completed', 'Cancelled'];
 
      showDialog(
        context: context,
-       builder: (dialogContext) => AlertDialog(
-         title: Text('Edit Pertemuan Ke-${pertemuan.pertemuanKe}'),
-         content: SingleChildScrollView(
-           child: Column(
-             mainAxisSize: MainAxisSize.min,
-             children: [
-               TextField(
-                 controller: topikController,
-                 decoration: const InputDecoration(
-                   labelText: 'Topik Materi',
-                   border: OutlineInputBorder(),
+       builder: (dialogContext) => BlocProvider.value(
+         value: bloc,
+         child: StatefulBuilder(
+           builder: (context, setState) {
+             return AlertDialog(
+               title: Text('Edit Pertemuan Ke-${pertemuan.pertemuanKe}'),
+               content: SingleChildScrollView(
+                 child: Column(
+                   mainAxisSize: MainAxisSize.min,
+                   crossAxisAlignment: CrossAxisAlignment.start,
+                   children: [
+                     // Pertemuan Ke
+                     TextField(
+                       controller: pertemuanKeController,
+                       keyboardType: TextInputType.number,
+                       decoration: const InputDecoration(
+                         labelText: 'Pertemuan Ke',
+                         border: OutlineInputBorder(),
+                       ),
+                     ),
+                     SizedBox(height: 16.h),
+                     
+                     // Date Picker
+                     InkWell(
+                       onTap: () async {
+                         final picked = await showDatePicker(
+                           context: context,
+                           initialDate: selectedDate ?? DateTime.now(),
+                           firstDate: DateTime(2020),
+                           lastDate: DateTime(2030),
+                         );
+                         if (picked != null) {
+                           setState(() => selectedDate = picked);
+                         }
+                       },
+                       child: InputDecorator(
+                         decoration: const InputDecoration(
+                           labelText: 'Tanggal Pertemuan',
+                           border: OutlineInputBorder(),
+                           suffixIcon: Icon(Icons.calendar_today),
+                         ),
+                         child: Text(
+                           selectedDate != null 
+                             ? DateFormat('yyyy-MM-dd').format(selectedDate!) 
+                             : 'Pilih Tanggal',
+                         ),
+                       ),
+                     ),
+                     SizedBox(height: 16.h),
+
+                     // Time Pickers
+                     Row(
+                       children: [
+                         Expanded(
+                           child: InkWell(
+                             onTap: () async {
+                               final picked = await showTimePicker(
+                                 context: context,
+                                 initialTime: startTime ?? const TimeOfDay(hour: 8, minute: 0),
+                               );
+                               if (picked != null) {
+                                 setState(() => startTime = picked);
+                               }
+                             },
+                             child: InputDecorator(
+                               decoration: const InputDecoration(
+                                 labelText: 'Mulai',
+                                 border: OutlineInputBorder(),
+                               ),
+                               child: Text(startTime?.format(context) ?? '--:--'),
+                             ),
+                           ),
+                         ),
+                         SizedBox(width: 8.w),
+                         Expanded(
+                           child: InkWell(
+                             onTap: () async {
+                               final picked = await showTimePicker(
+                                 context: context,
+                                 initialTime: endTime ?? const TimeOfDay(hour: 10, minute: 0),
+                               );
+                               if (picked != null) {
+                                 setState(() => endTime = picked);
+                               }
+                             },
+                             child: InputDecorator(
+                               decoration: const InputDecoration(
+                                 labelText: 'Selesai',
+                                 border: OutlineInputBorder(),
+                               ),
+                               child: Text(endTime?.format(context) ?? '--:--'),
+                             ),
+                           ),
+                         ),
+                       ],
+                     ),
+                     SizedBox(height: 16.h),
+
+                     // Status Dropdown
+                     DropdownButtonFormField<String>(
+                       value: statusOptions.contains(selectedStatus) ? selectedStatus : null,
+                       decoration: const InputDecoration(
+                         labelText: 'Status',
+                         border: OutlineInputBorder(),
+                       ),
+                       items: statusOptions.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                       onChanged: (val) {
+                         if (val != null) setState(() => selectedStatus = val);
+                       },
+                     ),
+                     SizedBox(height: 16.h),
+
+                     // Ruangan Dropdown (BlocBuilder)
+                     BlocBuilder<AdminPortalBloc, AdminState>(
+                       builder: (context, state) {
+                         if (state.status == AdminStatus.loading && state.allRuanganList == null) {
+                           return const Center(child: CircularProgressIndicator());
+                         }
+                         
+                         final ruanganItems = state.allRuanganList ?? [];
+                         // Ensure selectedRuanganId exists in list or add placeholder if needed?
+                         // If list is empty, maybe fetch failed or still loading.
+                         
+                         return DropdownButtonFormField<int>(
+                           value: selectedRuanganId,
+                           decoration: const InputDecoration(
+                             labelText: 'Ruangan',
+                             border: OutlineInputBorder(),
+                           ),
+                           items: [
+                             const DropdownMenuItem<int>(value: null, child: Text('Default / Tidak ada')),
+                             ...ruanganItems.map((r) => DropdownMenuItem(
+                               value: r.ruanganId,
+                               child: Text('${r.namaRuangan} (${r.kodeRuangan})'),
+                             )),
+                           ],
+                           onChanged: (val) {
+                             setState(() => selectedRuanganId = val);
+                           },
+                         );
+                       },
+                     ),
+                     SizedBox(height: 16.h),
+
+                     // Topik & Catatan
+                     TextField(
+                       controller: topikController,
+                       decoration: const InputDecoration(
+                         labelText: 'Topik Materi',
+                         border: OutlineInputBorder(),
+                       ),
+                       maxLines: 2,
+                     ),
+                     SizedBox(height: 16.h),
+                     TextField(
+                       controller: catatanController,
+                       decoration: const InputDecoration(
+                         labelText: 'Catatan (Opsional)',
+                         border: OutlineInputBorder(),
+                       ),
+                       maxLines: 2,
+                     ),
+                   ],
                  ),
-                 maxLines: 2,
                ),
-               SizedBox(height: 16.h),
-               TextField(
-                 controller: catatanController,
-                 decoration: const InputDecoration(
-                   labelText: 'Catatan (Opsional)',
-                   border: OutlineInputBorder(),
-                   hintText: 'Catatan untuk dosen/mahasiswa',
+               actions: [
+                 TextButton(
+                   onPressed: () => Navigator.pop(dialogContext),
+                   child: const Text('Batal'),
                  ),
-                 maxLines: 3,
-               ),
-             ],
-           ),
+                 ElevatedButton(
+                   onPressed: () {
+                     // Helper to format TimeOfDay to HH:MM
+                     String formatTime(TimeOfDay t) {
+                       final h = t.hour.toString().padLeft(2, '0');
+                       final m = t.minute.toString().padLeft(2, '0');
+                       return '$h:$m';
+                     }
+
+                     bloc.add(UpdatePertemuan(
+                       pertemuanId: pertemuan.pertemuanId,
+                       pertemuanKe: int.tryParse(pertemuanKeController.text),
+                       tanggalPertemuan: selectedDate != null 
+                          ? DateFormat('yyyy-MM-dd').format(selectedDate!) 
+                          : null,
+                       status: selectedStatus,
+                       topikMateri: topikController.text,
+                       catatanDosen: catatanController.text.isNotEmpty ? catatanController.text : null,
+                       ruanganId: selectedRuanganId,
+                       jamMulai: startTime != null ? formatTime(startTime!) : null,
+                       jamSelesai: endTime != null ? formatTime(endTime!) : null,
+                     ));
+                     Navigator.pop(dialogContext);
+                   },
+                   child: const Text('Simpan'),
+                 ),
+               ],
+             );
+           },
          ),
-         actions: [
-           TextButton(
-             onPressed: () => Navigator.pop(dialogContext),
-             child: const Text('Batal'),
-           ),
-           ElevatedButton(
-             onPressed: () {
-               context.read<AdminPortalBloc>().add(UpdatePertemuan(
-                 pertemuanId: pertemuan.pertemuanId,
-                 topikMateri: topikController.text,
-                 catatanDosen: catatanController.text.isNotEmpty ? catatanController.text : null,
-               ));
-               Navigator.pop(dialogContext);
-             },
-             child: const Text('Simpan'),
-           ),
-         ],
        ),
      );
   }
 
   void _showCancelPertemuanDialog(BuildContext context, AdminPertemuanModel pertemuan) {
+    final bloc = context.read<AdminPortalBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -936,7 +1136,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
             onPressed: () {
-              context.read<AdminPortalBloc>().add(CancelPertemuan(pertemuan.pertemuanId));
+              bloc.add(CancelPertemuan(pertemuan.pertemuanId));
               Navigator.pop(dialogContext);
             },
             child: const Text('Ya, Batalkan'),
@@ -947,6 +1147,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
   }
 
   void _showRestartPertemuanDialog(BuildContext context, AdminPertemuanModel pertemuan) {
+    final bloc = context.read<AdminPortalBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -960,7 +1161,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white),
             onPressed: () {
-              context.read<AdminPortalBloc>().add(RestartPertemuan(pertemuan.pertemuanId));
+              bloc.add(RestartPertemuan(pertemuan.pertemuanId));
               Navigator.pop(dialogContext);
             },
             child: const Text('Mulai Ulang'),

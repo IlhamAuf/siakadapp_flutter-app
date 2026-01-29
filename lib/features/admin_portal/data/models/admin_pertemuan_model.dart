@@ -46,6 +46,12 @@ class AdminPertemuanModel extends Equatable {
   @JsonKey(name: 'dosen_nama')
   final String? dosenNama;
 
+  @JsonKey(name: 'ruangan_id')
+  final int? ruanganId;
+
+  @JsonKey(name: 'ruangan_nama')
+  final String? ruanganNama;
+
   const AdminPertemuanModel({
     required this.pertemuanId,
     required this.pertemuanKe,
@@ -61,6 +67,8 @@ class AdminPertemuanModel extends Equatable {
     this.isAutoStarted = false,
     this.topikMateri,
     this.dosenNama,
+    this.ruanganId,
+    this.ruanganNama,
   });
 
   factory AdminPertemuanModel.fromJson(Map<String, dynamic> json) =>
@@ -83,7 +91,10 @@ class AdminPertemuanModel extends Equatable {
         status,
         isAutoStarted,
         topikMateri,
+        topikMateri,
         dosenNama,
+        ruanganId,
+        ruanganNama,
       ];
 }
 

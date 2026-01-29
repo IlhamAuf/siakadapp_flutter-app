@@ -22,6 +22,8 @@ AdminPertemuanModel _$AdminPertemuanModelFromJson(Map<String, dynamic> json) =>
       isAutoStarted: json['is_auto_started'] as bool? ?? false,
       topikMateri: json['topik_materi'] as String?,
       dosenNama: json['dosen_nama'] as String?,
+      ruanganId: (json['ruangan_id'] as num?)?.toInt(),
+      ruanganNama: json['ruangan_nama'] as String?,
     );
 
 Map<String, dynamic> _$AdminPertemuanModelToJson(
@@ -41,6 +43,8 @@ Map<String, dynamic> _$AdminPertemuanModelToJson(
       'is_auto_started': instance.isAutoStarted,
       'topik_materi': instance.topikMateri,
       'dosen_nama': instance.dosenNama,
+      'ruangan_id': instance.ruanganId,
+      'ruangan_nama': instance.ruanganNama,
     };
 
 AdminPertemuanListResponse _$AdminPertemuanListResponseFromJson(

@@ -54,7 +54,9 @@ GET /api/v1/pertemuan
       "status": "Completed",
       "is_auto_started": true,
       "topik_materi": "Pengenalan HTML",
-      "dosen_nama": "Dr. John Doe"
+      "dosen_nama": "Dr. John Doe",
+      "ruangan_id": 3,
+      "ruangan_nama": "Lab Komputer 1"
     }
   ],
   "count": 1
@@ -135,7 +137,10 @@ PUT /api/v1/pertemuan/:id
   "tanggal_pertemuan": "2026-01-30",
   "status": "Cancelled",
   "topik_materi": "Updated Topic",
-  "catatan_dosen": "Catatan admin"
+  "catatan_dosen": "Catatan admin",
+  "ruangan_id": 4,           // Optional Override
+  "jam_mulai": "08:00",      // Optional Override
+  "jam_selesai": "10:00"     // Optional Override
 }
 ```
 

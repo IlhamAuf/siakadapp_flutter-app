@@ -139,13 +139,6 @@ class AdminRepositoryImpl implements AdminRepository {
       
       var resultList = response.data ?? [];
       
-      // DEBUG LOG
-      print('DEBUG: getPertemuanList raw count: ${resultList.length}');
-      if (resultList.isNotEmpty) {
-         print('DEBUG: First item kelasId: ${resultList.first.kelasId} (Type: ${resultList.first.kelasId.runtimeType})');
-         print('DEBUG: Requested kelasId: $kelasId (Type: ${kelasId.runtimeType})');
-      }
-
       if (resultList.isEmpty) {
         // If no meetings found and we have a kelasId, try the jadwal endpoint as suggested by user
         if (kelasId != null) {
@@ -175,7 +168,6 @@ class AdminRepositoryImpl implements AdminRepository {
       // Client-side filtering
       if (kelasId != null) {
         resultList = resultList.where((p) => p.kelasId == kelasId).toList();
-        print('DEBUG: getPertemuanList after filter count: ${resultList.length}');
       }
 
       return Right(resultList);
@@ -337,15 +329,29 @@ class AdminRepositoryImpl implements AdminRepository {
 
   @override
   Future<Either<Failure, void>> updatePertemuan(
-    int pertemuanId,
-    String topikMateri,
+    int pertemuanId, {
+    int? pertemuanKe,
+    String? tanggalPertemuan,
+    String? status,
+    String? topikMateri,
     String? catatanDosen,
-  ) async {
+    int? ruanganId,
+    String? jamMulai,
+    String? jamSelesai,
+  }) async {
     try {
-      await remoteDataSource.updatePertemuan(pertemuanId, {
-        'topik_materi': topikMateri,
+      final body = <String, dynamic>{
+        if (pertemuanKe != null) 'pertemuan_ke': pertemuanKe,
+        if (tanggalPertemuan != null) 'tanggal_pertemuan': tanggalPertemuan,
+        if (status != null) 'status': status,
+        if (topikMateri != null) 'topik_materi': topikMateri,
         if (catatanDosen != null) 'catatan_dosen': catatanDosen,
-      });
+        if (ruanganId != null) 'ruangan_id': ruanganId,
+        if (jamMulai != null) 'jam_mulai': jamMulai,
+        if (jamSelesai != null) 'jam_selesai': jamSelesai,
+      };
+
+      await remoteDataSource.updatePertemuan(pertemuanId, body);
       return const Right(null);
     } on DioException catch (e) {
       return Left(ServerFailure(_extractError(e)));
