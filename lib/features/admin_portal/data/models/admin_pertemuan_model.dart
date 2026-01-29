@@ -32,6 +32,9 @@ class AdminPertemuanModel extends Equatable {
   @JsonKey(name: 'waktu_selesai')
   final String? waktuSelesai;
 
+  @JsonKey(name: 'jam_terjadwal')
+  final String? jamTerjadwal;
+
   final String status; // Berlangsung, Selesai, Dibatalkan
 
   @JsonKey(name: 'is_auto_started')
@@ -53,6 +56,7 @@ class AdminPertemuanModel extends Equatable {
     this.tanggalPertemuan,
     this.waktuMulai,
     this.waktuSelesai,
+    this.jamTerjadwal,
     required this.status,
     this.isAutoStarted = false,
     this.topikMateri,
@@ -75,6 +79,7 @@ class AdminPertemuanModel extends Equatable {
         tanggalPertemuan,
         waktuMulai,
         waktuSelesai,
+        jamTerjadwal,
         status,
         isAutoStarted,
         topikMateri,

@@ -47,12 +47,17 @@ abstract class AdminRepository {
 
   Future<Either<Failure, void>> createPertemuan({
     required int kelasId,
-    required int tahunAkademikId,
+    int? tahunAkademikId, // Make optional
     required int pertemuanKe,
     required String tanggalPertemuan,
-    required String waktuMulai,
-    required String waktuSelesai,
-    required int ruanganId,
+    String? waktuMulai, // Make optional
+    String? waktuSelesai, // Make optional
+    String? jamMulai, // Add optional HH:MM overrides
+    String? jamSelesai, // Add optional HH:MM overrides
+    int? ruanganId, // Make optional
+    String? status, // Add optional status
+    String? topikMateri, // Add optional topik
+    String? catatanDosen, // Add optional catatan
   });
 
   Future<Either<Failure, void>> generatePertemuanBulk({
