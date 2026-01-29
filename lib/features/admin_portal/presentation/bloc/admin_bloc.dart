@@ -137,7 +137,12 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       tanggalPertemuan: event.tanggalPertemuan,
       waktuMulai: event.waktuMulai,
       waktuSelesai: event.waktuSelesai,
+      jamMulai: event.jamMulai,
+      jamSelesai: event.jamSelesai,
       ruanganId: event.ruanganId,
+      status: event.status,
+      topikMateri: event.topikMateri,
+      catatanDosen: event.catatanDosen,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),

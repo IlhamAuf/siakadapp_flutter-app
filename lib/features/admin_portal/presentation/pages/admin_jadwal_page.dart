@@ -730,7 +730,11 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                     Icon(Icons.access_time, size: 14.sp, color: Colors.grey),
                     SizedBox(width: 4.w),
                     Text(
-                      '${_formatTime(pertemuan.waktuMulai ?? "")} - ${_formatTime(pertemuan.waktuSelesai ?? "")}',
+                      (pertemuan.waktuMulai != null && pertemuan.waktuSelesai != null)
+                          ? '${_formatTime(pertemuan.waktuMulai!)} - ${_formatTime(pertemuan.waktuSelesai!)}'
+                          : (pertemuan.jamTerjadwal != null && pertemuan.jamTerjadwal!.contains(' - '))
+                              ? '${_formatTime(pertemuan.jamTerjadwal!.split(' - ')[0])} - ${_formatTime(pertemuan.jamTerjadwal!.split(' - ')[1])}'
+                              : pertemuan.jamTerjadwal ?? '-',
                       style: TextStyle(fontSize: 12.sp, color: Colors.grey),
                     ),
                   ],

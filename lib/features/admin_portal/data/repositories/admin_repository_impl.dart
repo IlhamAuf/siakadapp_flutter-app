@@ -155,27 +155,99 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<Either<Failure, void>> createPertemuan({
     required int kelasId,
-    required int tahunAkademikId,
+    int? tahunAkademikId,
     required int pertemuanKe,
     required String tanggalPertemuan,
-    required String waktuMulai,
-    required String waktuSelesai,
-    required int ruanganId,
+    String? waktuMulai,
+    String? waktuSelesai,
+    String? jamMulai,
+    String? jamSelesai,
+    int? ruanganId,
+    String? status,
+    String? topikMateri,
+    String? catatanDosen,
   }) async {
     try {
-      // Use ISO8601 format: YYYY-MM-DDTHH:mm:ss+07:00
-      final formattedWaktuMulai = '${tanggalPertemuan}T$waktuMulai:00+07:00';
-      final formattedWaktuSelesai = '${tanggalPertemuan}T$waktuSelesai:00+07:00';
-
-      await remoteDataSource.createPertemuan({
+      final body = {
         'kelas_id': kelasId,
-        'tahun_akademik_id': tahunAkademikId,
         'pertemuan_ke': pertemuanKe,
         'tanggal_pertemuan': tanggalPertemuan,
-        'waktu_mulai': formattedWaktuMulai,
-        'waktu_selesai': formattedWaktuSelesai,
-        'ruangan_id': ruanganId,
-      });
+      };
+
+      if (tahunAkademikId != null) body['tahun_akademik_id'] = tahunAkademikId;
+      if (ruanganId != null) body['ruangan_id'] = ruanganId;
+      if (status != null) body['status'] = status;
+      if (topikMateri != null) body['topik_materi'] = topikMateri;
+      if (catatanDosen != null) body['catatan_dosen'] = catatanDosen;
+      if (jamMulai != null) body['jam_mulai'] = jamMulai;
+      if (jamSelesai != null) body['jam_selesai'] = jamSelesai;
+
+      // Handle legacy full timestamp if provided and no specific HH:MM override
+      if (waktuMulai != null && jamMulai == null) {
+         // If it's already full ISO string, pass as is or extract?
+         // API docs say 'jam_mulai' (HH:MM) is for override.
+         // But legacy internal usage passed 'waktu_mulai' (ISO).
+         // If datasource expects exactly 'waktu_mulai', let's see.
+         // Datasource actually sends map.
+         // Docs say: 
+         // POST /api/v1/pertemuan
+         // fields matches body.
+         // So if we have legacy 'waktu_mulai' (full timestamp), we might need to converting it to HH:MM if API only accepts jam_mulai?
+         // WAIT. Docs say:
+         // jam_mulai: HH:MM (Optional: Override Waktu)
+         // It doesn't explicitly ban 'waktu_mulai'. But let's stick to doc: 
+         // Create Pertemuan (Manual) -> jam_mulai
+         // So we should try to use jam_mulai if possible.
+         // If the user of this repo passes formattedWaktuMulai (full ISO), we might be sending it to 'waktu_mulai' key which MIGHT NOT be in the new spec?
+         // Breaking Changes section didn't mention POST /api/v1/pertemuan changing for admin, but it lists "New Admin Endpoints".
+         // Let's assume we should send what the doc says.
+         // Doc schema: jam_mulai, jam_selesai.
+         // We should map existing usages.
+      }
+      
+      // If we are given full timestamp strings (old way), we might need to send them as is if the backend still supports it, OR extract time.
+      // However, looking at the doc:
+      // Request Body: jam_mulai (HH:MM), jam_selesai (HH:MM).
+      // It DOES NOT list waktu_mulai/waktu_selesai in the request body table for Create Manual at line 88.
+      
+      // So I should stick to what's in the doc.
+      // But wait, the `createPertemuan` in `admin_remote_datasource.dart` signature is:
+      // createPertemuan(@Body() Map<String, dynamic> body)
+      // So I can send whatever key I want.
+      
+      // I will implement logic: if `jamMulai` is provided, use it. If not, and `waktuMulai` is provided, try to extract HH:MM or send it if it was allowed.
+      // Safest bet based on doc: only send `jam_mulai`.
+     
+      // Wait, if I am calling this from `GeneratePertemuanBulk`, it passes `waktuMulai` as full string.
+      // Oh wait, `GeneratePertemuanBulk` is a different endpoint `/pertemuan/bulk`.
+      // `createPertemuan` is for single.
+      
+      // The current code builds `formattedWaktuMulai` = `${tanggalPertemuan}T$waktuMulai:00+07:00`.
+      // This implies `waktuMulai` was passed as `HH:MM` in the `admin_bloc` previously? 
+      // Let's check `admin_bloc.dart` -> `CreatePertemuan` event.
+      // `waktuMulai: event.waktuMulai`.
+      // The frontend UI probably sends HH:MM.
+      
+      // Let's look at `admin_repository_impl` lines 167:
+      // final formattedWaktuMulai = '${tanggalPertemuan}T$waktuMulai:00+07:00';
+      // This confirms `waktuMulai` arg IS `HH:MM`.
+      
+      // So I should rename `waktuMulai` to `jamMulai` to be clear, OR just map it.
+      
+      if (jamMulai != null) {
+          body['jam_mulai'] = jamMulai;
+      } else if (waktuMulai != null) {
+          // Assuming waktuMulai is HH:MM based on previous usage
+          body['jam_mulai'] = waktuMulai;
+      }
+      
+       if (jamSelesai != null) {
+          body['jam_selesai'] = jamSelesai;
+      } else if (waktuSelesai != null) {
+          body['jam_selesai'] = waktuSelesai;
+      }
+
+      await remoteDataSource.createPertemuan(body);
       return const Right(null);
     } on DioException catch (e) {
       return Left(ServerFailure(_extractError(e)));

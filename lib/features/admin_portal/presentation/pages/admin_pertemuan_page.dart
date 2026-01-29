@@ -14,7 +14,9 @@ class AdminPertemuanPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<AdminPortalBloc>()..add(const LoadPertemuanList()),
+      create: (context) => getIt<AdminPortalBloc>()
+        ..add(const LoadPertemuanList())
+        ..add(const LoadAllJadwal()),
       child: const _AdminPertemuanView(),
     );
   }
@@ -38,6 +40,11 @@ class _AdminPertemuanView extends StatelessWidget {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         foregroundColor: Theme.of(context).textTheme.displayLarge?.color,
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showCreateDialog(context),
+        backgroundColor: const Color(0xFF6366F1),
+        child: const Icon(Icons.add),
       ),
       body: BlocBuilder<AdminPortalBloc, AdminState>(
         builder: (context, state) {
@@ -265,6 +272,148 @@ class _AdminPertemuanView extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  void _showCreateDialog(BuildContext context) {
+    int? selectedKelasId;
+    final pertemuanKeController = TextEditingController();
+    final tanggalController = TextEditingController(
+      text: DateTime.now().toIso8601String().split('T')[0]
+    );
+    final topikController = TextEditingController();
+    final catatanController = TextEditingController();
+    final jamMulaiController = TextEditingController();
+    final jamSelesaiController = TextEditingController();
+    String status = 'Scheduled';
+
+    final allJadwal = context.read<AdminPortalBloc>().state.allJadwalList;
+    // Extract unique classes
+    final uniqueClasses = <int, String>{};
+    for (var j in allJadwal) {
+      uniqueClasses[j.kelasId] = '${j.mataKuliah} - ${j.namaKelas}';
+    }
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Buat Pertemuan Manual'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<int>(
+                  value: selectedKelasId,
+                  decoration: const InputDecoration(labelText: 'Pilih Kelas'),
+                  items: uniqueClasses.entries.map((e) {
+                    return DropdownMenuItem(
+                      value: e.key,
+                      child: Text(e.value, overflow: TextOverflow.ellipsis),
+                    );
+                  }).toList(),
+                  onChanged: (val) => setState(() => selectedKelasId = val),
+                  isExpanded: true,
+                ),
+                SizedBox(height: 12.h),
+                TextField(
+                  controller: pertemuanKeController,
+                  decoration: const InputDecoration(labelText: 'Pertemuan Ke'),
+                  keyboardType: TextInputType.number,
+                ),
+                SizedBox(height: 12.h),
+                TextField(
+                  controller: tanggalController,
+                  decoration: const InputDecoration(
+                    labelText: 'Tanggal (YYYY-MM-DD)',
+                    suffixIcon: Icon(Icons.calendar_today),
+                  ),
+                  readOnly: true,
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2030),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        tanggalController.text = picked.toIso8601String().split('T')[0];
+                      });
+                    }
+                  },
+                ),
+                SizedBox(height: 12.h),
+                DropdownButtonFormField<String>(
+                  value: status,
+                  decoration: const InputDecoration(labelText: 'Status'),
+                  items: ['Scheduled', 'Ongoing', 'Completed'].map((s) {
+                    return DropdownMenuItem(value: s, child: Text(s));
+                  }).toList(),
+                  onChanged: (val) => setState(() => status = val!),
+                ),
+                SizedBox(height: 12.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: jamMulaiController,
+                        decoration: const InputDecoration(labelText: 'Jam Mulai (HH:MM)', hintText: '08:00'),
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: TextField(
+                        controller: jamSelesaiController,
+                        decoration: const InputDecoration(labelText: 'Jam Selesai (HH:MM)', hintText: '10:00'),
+                      ),
+                    ),
+                  ],
+                ),
+                 SizedBox(height: 12.h),
+                TextField(
+                  controller: topikController,
+                  decoration: const InputDecoration(labelText: 'Topik Materi'),
+                ),
+                SizedBox(height: 12.h),
+                TextField(
+                  controller: catatanController,
+                  decoration: const InputDecoration(labelText: 'Catatan Dosen'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (selectedKelasId == null || pertemuanKeController.text.isEmpty) {
+                   ScaffoldMessenger.of(context).showSnackBar(
+                     const SnackBar(content: Text('Kelas dan Pertemuan Ke harus diisi')),
+                   );
+                   return; 
+                }
+                
+                context.read<AdminPortalBloc>().add(CreatePertemuan(
+                  kelasId: selectedKelasId!,
+                  pertemuanKe: int.parse(pertemuanKeController.text),
+                  tanggalPertemuan: tanggalController.text,
+                  jamMulai: jamMulaiController.text.isNotEmpty ? jamMulaiController.text : null,
+                  jamSelesai: jamSelesaiController.text.isNotEmpty ? jamSelesaiController.text : null,
+                  status: status,
+                  topikMateri: topikController.text,
+                  catatanDosen: catatanController.text,
+                ));
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Buat'),
+            ),
+          ],
+        ),
       ),
     );
   }
