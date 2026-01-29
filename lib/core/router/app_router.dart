@@ -66,6 +66,7 @@ import '../../features/student_portal/presentation/pages/student_profile_page.da
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
 import '../../features/tugas/domain/entities/tugas.dart';
 import '../../features/admin_portal/presentation/pages/admin_jadwal_page.dart';
+import '../../features/admin_portal/presentation/bloc/admin_bloc.dart';
 import '../../features/admin_portal/presentation/pages/admin_pertemuan_page.dart';
 import '../../features/admin_portal/presentation/pages/admin_ruangan_page.dart';
 
@@ -471,7 +472,15 @@ class AppRouter {
         path: '/admin/jadwal',
         builder: (context, state) {
           final kelas = state.extra as Kelas?;
-          return AdminJadwalPage(initialKelas: kelas);
+          final kelasIdStr = state.uri.queryParameters['kelasId'];
+          final kelasId = kelasIdStr != null ? int.tryParse(kelasIdStr) : null;
+          return BlocProvider(
+            create: (context) => getIt<AdminPortalBloc>(),
+            child: AdminJadwalPage(
+              initialKelas: kelas,
+              initialKelasId: kelasId,
+            ),
+          );
         },
       ),
       GoRoute(

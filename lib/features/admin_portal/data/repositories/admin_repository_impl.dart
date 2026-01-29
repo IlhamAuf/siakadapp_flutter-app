@@ -75,7 +75,10 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<Either<Failure, List<JadwalModel>>> getJadwalByKelas(int kelasId) async {
     try {
       final response = await remoteDataSource.getJadwalByKelas(kelasId);
-      return Right(response.data ?? []);
+      final allJadwal = response.data ?? [];
+      // Filter client-side to be safe
+      final filteredJadwal = allJadwal.where((j) => j.kelasId == kelasId).toList();
+      return Right(filteredJadwal);
     } on DioException catch (e) {
       return Left(ServerFailure(_extractError(e)));
     } catch (e) {
@@ -134,36 +137,48 @@ class AdminRepositoryImpl implements AdminRepository {
         tahunAkademikId: tahunAkademikId,
       );
       
-      if (response.data != null && response.data!.isNotEmpty) {
-        return Right(response.data!);
+      var resultList = response.data ?? [];
+      
+      // DEBUG LOG
+      print('DEBUG: getPertemuanList raw count: ${resultList.length}');
+      if (resultList.isNotEmpty) {
+         print('DEBUG: First item kelasId: ${resultList.first.kelasId} (Type: ${resultList.first.kelasId.runtimeType})');
+         print('DEBUG: Requested kelasId: $kelasId (Type: ${kelasId.runtimeType})');
       }
 
-      // If no meetings found and we have a kelasId, try the jadwal endpoint as suggested by user
-      if (kelasId != null) {
-        final jadwalResponse = await remoteDataSource.getJadwalByKelas(kelasId);
-        if (jadwalResponse.data != null && jadwalResponse.data!.isNotEmpty) {
-          // Map JadwalModel to AdminPertemuanModel as a fallback/template
-          final mappedList = jadwalResponse.data!.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final j = entry.value;
-            return AdminPertemuanModel(
-              pertemuanId: j.jadwalId, // Using jadwalId as placeholder
-              pertemuanKe: idx + 1,
-              kelasId: j.kelasId,
-              namaKelas: j.namaKelas,
-              mataKuliah: j.mataKuliah,
-              kodeMk: j.kodeMk,
-              tanggalPertemuan: null, 
-              jamTerjadwal: '${j.jamMulai} - ${j.jamSelesai}',
-              status: 'Scheduled',
-              dosenNama: j.dosen,
-            );
-          }).toList();
-          return Right(mappedList);
+      if (resultList.isEmpty) {
+        // If no meetings found and we have a kelasId, try the jadwal endpoint as suggested by user
+        if (kelasId != null) {
+          final jadwalResponse = await remoteDataSource.getJadwalByKelas(kelasId);
+          if (jadwalResponse.data != null && jadwalResponse.data!.isNotEmpty) {
+            // Map JadwalModel to AdminPertemuanModel as a fallback/template
+            resultList = jadwalResponse.data!.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final j = entry.value;
+              return AdminPertemuanModel(
+                pertemuanId: j.jadwalId, // Using jadwalId as placeholder
+                pertemuanKe: idx + 1,
+                kelasId: j.kelasId,
+                namaKelas: j.namaKelas,
+                mataKuliah: j.mataKuliah,
+                kodeMk: j.kodeMk,
+                tanggalPertemuan: null, 
+                jamTerjadwal: '${j.jamMulai} - ${j.jamSelesai}',
+                status: 'Scheduled',
+                dosenNama: j.dosen,
+              );
+            }).toList();
+          }
         }
       }
 
-      return Right(response.data ?? []);
+      // Client-side filtering
+      if (kelasId != null) {
+        resultList = resultList.where((p) => p.kelasId == kelasId).toList();
+        print('DEBUG: getPertemuanList after filter count: ${resultList.length}');
+      }
+
+      return Right(resultList);
     } on DioException catch (e) {
       return Left(ServerFailure(_extractError(e)));
     } catch (e) {

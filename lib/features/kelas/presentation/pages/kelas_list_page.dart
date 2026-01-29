@@ -265,7 +265,7 @@ class _KelasCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         onTap: () {
           // Navigate to admin jadwal page with this specific class
-          context.push('/admin/jadwal', extra: kelas);
+          context.push('/admin/jadwal?kelasId=${kelas.kelasId}', extra: kelas);
         },
         child: Padding(
           padding: EdgeInsets.all(16.w),

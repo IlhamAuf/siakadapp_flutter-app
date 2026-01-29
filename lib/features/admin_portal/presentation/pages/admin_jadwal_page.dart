@@ -15,8 +15,13 @@ import '../bloc/admin_state.dart';
 
 class AdminJadwalPage extends StatefulWidget {
   final Kelas? initialKelas;
+  final int? initialKelasId;
   
-  const AdminJadwalPage({super.key, this.initialKelas});
+  const AdminJadwalPage({
+    super.key, 
+    this.initialKelas,
+    this.initialKelasId,
+  });
 
   @override
   State<AdminJadwalPage> createState() => _AdminJadwalPageState();
@@ -28,6 +33,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
   bool _isLoadingKelas = true;
   Kelas? _selectedKelas;
   late final TextEditingController _searchController;
+  bool _isInitializing = false;
 
   @override
   void dispose() {
@@ -45,10 +51,47 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
     // If initial kelas is provided, load its jadwal immediately
     if (widget.initialKelas != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.read<AdminPortalBloc>().add(LoadJadwalByKelas(widget.initialKelas!.kelasId));
-        context.read<AdminPortalBloc>().add(LoadPertemuanList(kelasId: widget.initialKelas!.kelasId));
+        _loadDataForSelectedKelas(widget.initialKelas!.kelasId);
       });
+    } else if (widget.initialKelasId != null) {
+      // If only ID is provided, try to find the class
+      _fetchAndSelectKelas(widget.initialKelasId!);
     }
+  }
+
+  Future<void> _fetchAndSelectKelas(int kelasId) async {
+    setState(() => _isInitializing = true);
+    final repo = getIt<KelasRepository>();
+    // Ideally we should have getKelasById, but getKelas returns all, filtering is okay for now as list is small
+    // Or we wait for _loadKelasList to finish? 
+    // Let's do a quick fetch
+    final result = await repo.getKelas();
+    result.fold(
+      (failure) {
+         setState(() => _isInitializing = false);
+         ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Gagal memuat data kelas: ${failure.message}'))
+         );
+      },
+      (kelasList) {
+        final targetKelas = kelasList.where((k) => k.kelasId == kelasId).firstOrNull;
+        if (targetKelas != null) {
+           setState(() {
+             _selectedKelas = targetKelas;
+             _isInitializing = false;
+           });
+           _loadDataForSelectedKelas(kelasId);
+        } else {
+           setState(() => _isInitializing = false);
+        }
+      },
+    );
+  }
+
+  void _loadDataForSelectedKelas(int kelasId) {
+    if (!mounted) return;
+    context.read<AdminPortalBloc>().add(LoadJadwalByKelas(kelasId));
+    context.read<AdminPortalBloc>().add(LoadPertemuanList(kelasId: kelasId));
   }
 
   Future<void> _loadKelasList() async {
@@ -57,18 +100,20 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
       final result = await repo.getKelas();
       result.fold(
         (failure) {
-          setState(() => _isLoadingKelas = false);
+          if (mounted) setState(() => _isLoadingKelas = false);
         },
         (kelasList) {
-          setState(() {
-            _kelasList = kelasList;
-            _filteredKelasList = kelasList;
-            _isLoadingKelas = false;
-          });
+          if (mounted) {
+            setState(() {
+              _kelasList = kelasList;
+              _filteredKelasList = kelasList;
+              _isLoadingKelas = false;
+            });
+          }
         },
       );
     } catch (e) {
-      setState(() => _isLoadingKelas = false);
+      if (mounted) setState(() => _isLoadingKelas = false);
     }
   }
 
@@ -120,43 +165,40 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => getIt<AdminPortalBloc>(),
-      child: BlocListener<AdminPortalBloc, AdminState>(
-        listener: (context, state) {
-          if (state.status == AdminStatus.failure && state.message != null) {
-            String errorMessage = state.message!;
-            if (errorMessage.contains('500')) {
-              errorMessage = 'Terjadi kesalahan pada server (500). Silakan hubungi admin atau coba lagi nanti.';
-            } else if (errorMessage.contains('404')) {
-              errorMessage = 'Data tidak ditemukan (404).';
-            } else if (errorMessage.contains('403')) {
-              errorMessage = 'Anda tidak memiliki akses (403).';
-            }
-            
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(errorMessage),
-                backgroundColor: Colors.red,
-              ),
-            );
-          } else if (state.status == AdminStatus.success && state.message != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message!),
-                backgroundColor: Colors.green,
-              ),
-            );
+    return BlocListener<AdminPortalBloc, AdminState>(
+      listener: (context, state) {
+        if (state.status == AdminStatus.failure && state.message != null) {
+          String errorMessage = state.message!;
+          if (errorMessage.contains('500')) {
+            errorMessage = 'Terjadi kesalahan pada server (500). Silakan hubungi admin atau coba lagi nanti.';
+          } else if (errorMessage.contains('404')) {
+            errorMessage = 'Data tidak ditemukan (404).';
+          } else if (errorMessage.contains('403')) {
+            errorMessage = 'Anda tidak memiliki akses (403).';
           }
-        },
-        child: Builder(builder: (context) {
-          if (_selectedKelas == null) {
-            return _buildKelasSelectionScaffold(context);
-          } else {
-            return _buildDetailScaffold(context);
-          }
-        }),
-      ),
+          
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMessage),
+              backgroundColor: Colors.red,
+            ),
+          );
+        } else if (state.status == AdminStatus.success && state.message != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message!),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      },
+      child: Builder(builder: (context) {
+        if (_selectedKelas == null) {
+          return _buildKelasSelectionScaffold(context);
+        } else {
+          return _buildDetailScaffold(context);
+        }
+      }),
     );
   }
 
@@ -341,8 +383,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
         borderRadius: BorderRadius.circular(16.r),
         onTap: () {
           setState(() => _selectedKelas = kelas);
-          context.read<AdminPortalBloc>().add(LoadJadwalByKelas(kelas.kelasId));
-          context.read<AdminPortalBloc>().add(LoadPertemuanList(kelasId: kelas.kelasId));
+          _loadDataForSelectedKelas(kelas.kelasId);
         },
         child: Padding(
           padding: EdgeInsets.all(16.w),
