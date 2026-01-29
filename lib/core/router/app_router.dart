@@ -469,7 +469,10 @@ class AppRouter {
       // Admin Portal Routes
       GoRoute(
         path: '/admin/jadwal',
-        builder: (context, state) => const AdminJadwalPage(),
+        builder: (context, state) {
+          final kelas = state.extra as Kelas?;
+          return AdminJadwalPage(initialKelas: kelas);
+        },
       ),
       GoRoute(
         path: '/admin/ruangan',

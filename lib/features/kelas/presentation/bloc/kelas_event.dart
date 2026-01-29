@@ -36,3 +36,12 @@ class DeleteKelasEvent extends KelasEvent {
   @override
   List<Object> get props => [id];
 }
+
+class GetJadwalByKelasEvent extends KelasEvent {
+  final int kelasId;
+
+  const GetJadwalByKelasEvent(this.kelasId);
+
+  @override
+  List<Object> get props => [kelasId];
+}

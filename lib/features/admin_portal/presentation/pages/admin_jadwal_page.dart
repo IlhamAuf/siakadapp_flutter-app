@@ -14,7 +14,9 @@ import '../bloc/admin_event.dart';
 import '../bloc/admin_state.dart';
 
 class AdminJadwalPage extends StatefulWidget {
-  const AdminJadwalPage({super.key});
+  final Kelas? initialKelas;
+  
+  const AdminJadwalPage({super.key, this.initialKelas});
 
   @override
   State<AdminJadwalPage> createState() => _AdminJadwalPageState();
@@ -37,7 +39,16 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
   void initState() {
     super.initState();
     _searchController = TextEditingController();
+    _selectedKelas = widget.initialKelas; // Set initial selected class
     _loadKelasList();
+    
+    // If initial kelas is provided, load its jadwal immediately
+    if (widget.initialKelas != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.read<AdminPortalBloc>().add(LoadJadwalByKelas(widget.initialKelas!.kelasId));
+        context.read<AdminPortalBloc>().add(LoadPertemuanList(kelasId: widget.initialKelas!.kelasId));
+      });
+    }
   }
 
   Future<void> _loadKelasList() async {
@@ -194,7 +205,8 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () {
-              setState(() => _selectedKelas = null);
+              // Navigate back to kelas list
+              context.go('/dashboard/kelas');
             },
           ),
           backgroundColor: const Color(0xFF6366F1),
@@ -750,31 +762,48 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                   runSpacing: 4.h,
                   alignment: WrapAlignment.end,
                   children: [
-                    // Edit Button
-                    TextButton.icon(
-                      onPressed: () => _showEditPertemuanDialog(context, pertemuan),
-                      icon: const Icon(Icons.edit, size: 18),
-                      label: const Text('Edit'),
-                    ),
-                    // Conditional Buttons based on Status
+                    // Edit Button - only show for non-completed pertemuan
+                    if (pertemuan.status != 'Completed')
+                      TextButton.icon(
+                        onPressed: () => _showEditPertemuanDialog(context, pertemuan),
+                        icon: const Icon(Icons.edit, size: 18),
+                        label: const Text('Edit'),
+                      ),
+                    // Readonly indicator for completed
+                    if (pertemuan.status == 'Completed')
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.lock_outline, size: 16.sp, color: Colors.grey),
+                            SizedBox(width: 4.w),
+                            Text(
+                              'Selesai',
+                              style: TextStyle(color: Colors.grey, fontSize: 12.sp),
+                            ),
+                          ],
+                        ),
+                      ),
+                    // Cancel button
                     if (pertemuan.status != 'Cancelled' &&
                         pertemuan.status != 'Completed')
                       TextButton.icon(
-                        onPressed: () =>
-                            _showCancelPertemuanDialog(context, pertemuan),
+                        onPressed: () => _showCancelPertemuanDialog(context, pertemuan),
                         icon: const Icon(Icons.cancel, size: 18, color: Colors.red),
-                        label: const Text('Batal',
-                            style: TextStyle(color: Colors.red)),
+                        label: const Text('Batal', style: TextStyle(color: Colors.red)),
                       ),
+                    // Restart button
                     if (pertemuan.status == 'Cancelled' ||
                         pertemuan.status == 'Completed')
                       TextButton.icon(
-                        onPressed: () =>
-                            _showRestartPertemuanDialog(context, pertemuan),
-                        icon: const Icon(Icons.replay,
-                            size: 18, color: Colors.orange),
-                        label: const Text('Restart',
-                            style: TextStyle(color: Colors.orange)),
+                        onPressed: () => _showRestartPertemuanDialog(context, pertemuan),
+                        icon: const Icon(Icons.replay, size: 18, color: Colors.orange),
+                        label: const Text('Restart', style: TextStyle(color: Colors.orange)),
                       ),
                   ],
                 ),
