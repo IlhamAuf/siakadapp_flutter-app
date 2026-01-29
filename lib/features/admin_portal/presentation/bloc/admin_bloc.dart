@@ -18,6 +18,8 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
     // Pertemuan
     on<LoadPertemuanList>(_onLoadPertemuanList);
     on<LoadPertemuanDetail>(_onLoadPertemuanDetail);
+    on<CreatePertemuan>(_onCreatePertemuan);
+    on<GeneratePertemuanBulk>(_onGeneratePertemuanBulk);
     on<UpdatePertemuan>(_onUpdatePertemuan);
     on<RestartPertemuan>(_onRestartPertemuan);
     on<CancelPertemuan>(_onCancelPertemuan);
@@ -60,6 +62,7 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       event.jamMulai,
       event.jamSelesai,
       event.ruanganId,
+      event.ruangan,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
@@ -78,6 +81,7 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       event.jamMulai,
       event.jamSelesai,
       event.ruanganId,
+      event.ruangan,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
@@ -104,8 +108,9 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
 
   Future<void> _onLoadPertemuanList(LoadPertemuanList event, Emitter<AdminState> emit) async {
     emit(state.copyWith(status: AdminStatus.loading));
+    final kelasId = event.kelasId ?? state.selectedKelasId;
     final result = await repository.getPertemuanList(
-      kelasId: event.kelasId,
+      kelasId: kelasId,
       tahunAkademikId: event.tahunAkademikId,
     );
     result.fold(
@@ -123,6 +128,47 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
     );
   }
 
+  Future<void> _onCreatePertemuan(CreatePertemuan event, Emitter<AdminState> emit) async {
+    emit(state.copyWith(status: AdminStatus.loading));
+    final result = await repository.createPertemuan(
+      kelasId: event.kelasId,
+      tahunAkademikId: event.tahunAkademikId,
+      pertemuanKe: event.pertemuanKe,
+      tanggalPertemuan: event.tanggalPertemuan,
+      waktuMulai: event.waktuMulai,
+      waktuSelesai: event.waktuSelesai,
+      ruanganId: event.ruanganId,
+    );
+    result.fold(
+      (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
+      (_) {
+        emit(state.copyWith(status: AdminStatus.success, message: 'Pertemuan berhasil dibuat'));
+        add(LoadPertemuanList(kelasId: event.kelasId));
+      },
+    );
+  }
+
+  Future<void> _onGeneratePertemuanBulk(GeneratePertemuanBulk event, Emitter<AdminState> emit) async {
+    emit(state.copyWith(status: AdminStatus.loading));
+    final result = await repository.generatePertemuanBulk(
+      kelasId: event.kelasId,
+      tahunAkademikId: event.tahunAkademikId,
+      dariPertemuan: event.dariPertemuan,
+      sampaiPertemuan: event.sampaiPertemuan,
+      tanggalMulai: event.tanggalMulai,
+      waktuMulai: event.waktuMulai,
+      waktuSelesai: event.waktuSelesai,
+      ruanganId: event.ruanganId,
+    );
+    result.fold(
+      (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
+      (_) {
+        emit(state.copyWith(status: AdminStatus.success, message: 'Pertemuan bulk berhasil dibuat'));
+        add(LoadPertemuanList(kelasId: event.kelasId));
+      },
+    );
+  }
+
   Future<void> _onUpdatePertemuan(UpdatePertemuan event, Emitter<AdminState> emit) async {
     emit(state.copyWith(status: AdminStatus.loading));
     final result = await repository.updatePertemuan(
@@ -134,7 +180,7 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
       (_) {
         emit(state.copyWith(status: AdminStatus.success, message: 'Pertemuan berhasil diupdate'));
-        add(const LoadPertemuanList());
+        add(LoadPertemuanList(kelasId: state.selectedKelasId));
       },
     );
   }
@@ -146,7 +192,7 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
       (_) {
         emit(state.copyWith(status: AdminStatus.success, message: 'Pertemuan berhasil di-restart'));
-        add(const LoadPertemuanList());
+        add(LoadPertemuanList(kelasId: state.selectedKelasId));
       },
     );
   }
@@ -158,7 +204,7 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
       (_) {
         emit(state.copyWith(status: AdminStatus.success, message: 'Pertemuan berhasil dibatalkan'));
-        add(const LoadPertemuanList());
+        add(LoadPertemuanList(kelasId: state.selectedKelasId));
       },
     );
   }
