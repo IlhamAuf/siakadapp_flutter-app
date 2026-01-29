@@ -34,6 +34,7 @@ class CreateJadwal extends AdminEvent {
   final String jamMulai;
   final String jamSelesai;
   final int ruanganId;
+  final String ruangan;
 
   const CreateJadwal({
     required this.kelasId,
@@ -41,10 +42,11 @@ class CreateJadwal extends AdminEvent {
     required this.jamMulai,
     required this.jamSelesai,
     required this.ruanganId,
+    required this.ruangan,
   });
 
   @override
-  List<Object> get props => [kelasId, hari, jamMulai, jamSelesai, ruanganId];
+  List<Object> get props => [kelasId, hari, jamMulai, jamSelesai, ruanganId, ruangan];
 }
 
 class UpdateJadwal extends AdminEvent {
@@ -54,6 +56,7 @@ class UpdateJadwal extends AdminEvent {
   final String jamMulai;
   final String jamSelesai;
   final int ruanganId;
+  final String ruangan;
 
   const UpdateJadwal({
     required this.jadwalId,
@@ -62,10 +65,11 @@ class UpdateJadwal extends AdminEvent {
     required this.jamMulai,
     required this.jamSelesai,
     required this.ruanganId,
+    required this.ruangan,
   });
 
   @override
-  List<Object> get props => [jadwalId, kelasId, hari, jamMulai, jamSelesai, ruanganId];
+  List<Object> get props => [jadwalId, kelasId, hari, jamMulai, jamSelesai, ruanganId, ruangan];
 }
 
 class DeleteJadwal extends AdminEvent {
@@ -97,6 +101,54 @@ class LoadPertemuanDetail extends AdminEvent {
 
   @override
   List<Object> get props => [pertemuanId];
+}
+
+class CreatePertemuan extends AdminEvent {
+  final int kelasId;
+  final int tahunAkademikId;
+  final int pertemuanKe;
+  final String tanggalPertemuan;
+  final String waktuMulai;
+  final String waktuSelesai;
+  final int ruanganId;
+
+  const CreatePertemuan({
+    required this.kelasId,
+    required this.tahunAkademikId,
+    required this.pertemuanKe,
+    required this.tanggalPertemuan,
+    required this.waktuMulai,
+    required this.waktuSelesai,
+    required int this.ruanganId,
+  });
+
+  @override
+  List<Object> get props => [kelasId, tahunAkademikId, pertemuanKe, tanggalPertemuan, waktuMulai, waktuSelesai, ruanganId];
+}
+
+class GeneratePertemuanBulk extends AdminEvent {
+  final int kelasId;
+  final int tahunAkademikId;
+  final int dariPertemuan;
+  final int sampaiPertemuan;
+  final String tanggalMulai;
+  final String waktuMulai;
+  final String waktuSelesai;
+  final int ruanganId;
+
+  const GeneratePertemuanBulk({
+    required this.kelasId,
+    required this.tahunAkademikId,
+    required this.dariPertemuan,
+    required this.sampaiPertemuan,
+    required this.tanggalMulai,
+    required this.waktuMulai,
+    required this.waktuSelesai,
+    required this.ruanganId,
+  });
+
+  @override
+  List<Object> get props => [kelasId, tahunAkademikId, dariPertemuan, sampaiPertemuan, tanggalMulai, waktuMulai, waktuSelesai, ruanganId];
 }
 
 class UpdatePertemuan extends AdminEvent {

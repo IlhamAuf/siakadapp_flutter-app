@@ -21,6 +21,7 @@ abstract class AdminRepository {
     String jamMulai,
     String jamSelesai,
     int ruanganId,
+    String ruangan,
   );
 
   Future<Either<Failure, List<JadwalModel>>> getJadwalByKelas(int kelasId);
@@ -31,6 +32,7 @@ abstract class AdminRepository {
     String jamMulai,
     String jamSelesai,
     int ruanganId,
+    String ruangan,
   );
 
   Future<Either<Failure, void>> deleteJadwal(int jadwalId);
@@ -42,6 +44,27 @@ abstract class AdminRepository {
   });
 
   Future<Either<Failure, AdminPertemuanModel>> getPertemuanDetail(int id);
+
+  Future<Either<Failure, void>> createPertemuan({
+    required int kelasId,
+    required int tahunAkademikId,
+    required int pertemuanKe,
+    required String tanggalPertemuan,
+    required String waktuMulai,
+    required String waktuSelesai,
+    required int ruanganId,
+  });
+
+  Future<Either<Failure, void>> generatePertemuanBulk({
+    required int kelasId,
+    required int tahunAkademikId,
+    required int dariPertemuan,
+    required int sampaiPertemuan,
+    required String tanggalMulai,
+    required String waktuMulai,
+    required String waktuSelesai,
+    required int ruanganId,
+  });
 
   Future<Either<Failure, void>> updatePertemuan(
     int pertemuanId,

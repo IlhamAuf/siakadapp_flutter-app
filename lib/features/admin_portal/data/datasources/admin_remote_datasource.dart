@@ -19,42 +19,48 @@ abstract class AdminRemoteDataSource {
 
   // ========== JADWAL MANAGEMENT ==========
 
-  @GET('/jadwal')
+  @GET('/admin/jadwal')
   Future<ApiResponse<List<AdminJadwalModel>>> getAllJadwal({
     @Query('tahun_akademik_id') int? tahunAkademikId,
     @Query('hari') String? hari,
   });
   
-  @POST('/jadwal')
+  @POST('/admin/jadwal')
   Future<ApiResponse<dynamic>> createJadwal(@Body() Map<String, dynamic> body);
 
-  @GET('/jadwal/kelas/{kelasId}')
+  @GET('/admin/jadwal/kelas/{kelasId}')
   Future<ApiResponse<List<JadwalModel>>> getJadwalByKelas(@Path('kelasId') int kelasId);
 
-  @PUT('/jadwal/{id}')
+  @PUT('/admin/jadwal/{id}')
   Future<ApiResponse<dynamic>> updateJadwal(@Path('id') int id, @Body() Map<String, dynamic> body);
 
-  @DELETE('/jadwal/{id}')
+  @DELETE('/admin/jadwal/{id}')
   Future<void> deleteJadwal(@Path('id') int id);
 
   // ========== PERTEMUAN MANAGEMENT ==========
 
-  @GET('/pertemuan')
+  @GET('/admin/pertemuan')
   Future<ApiResponse<List<AdminPertemuanModel>>> getPertemuanList({
     @Query('kelas_id') int? kelasId,
     @Query('tahun_akademik_id') int? tahunAkademikId,
   });
 
-  @GET('/pertemuan/{id}')
+  @GET('/admin/pertemuan/{id}')
   Future<ApiResponse<AdminPertemuanModel>> getPertemuanDetail(@Path('id') int id);
 
-  @PUT('/pertemuan/{id}')
+  @PUT('/admin/pertemuan/{id}')
   Future<ApiResponse<dynamic>> updatePertemuan(@Path('id') int id, @Body() Map<String, dynamic> body);
 
-  @POST('/pertemuan/{id}/restart')
+  @POST('/admin/pertemuan')
+  Future<ApiResponse<dynamic>> createPertemuan(@Body() Map<String, dynamic> body);
+
+  @POST('/admin/pertemuan/bulk')
+  Future<ApiResponse<dynamic>> generatePertemuanBulk(@Body() Map<String, dynamic> body);
+
+  @POST('/admin/pertemuan/{id}/restart')
   Future<ApiResponse<dynamic>> restartPertemuan(@Path('id') int id);
 
-  @DELETE('/pertemuan/{id}')
+  @DELETE('/admin/pertemuan/{id}')
   Future<void> cancelPertemuan(@Path('id') int id);
 
   // ========== RUANGAN MANAGEMENT ==========

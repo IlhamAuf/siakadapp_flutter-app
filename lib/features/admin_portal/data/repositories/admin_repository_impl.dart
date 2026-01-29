@@ -17,6 +17,14 @@ class AdminRepositoryImpl implements AdminRepository {
 
   AdminRepositoryImpl(this.remoteDataSource);
 
+  String _extractError(DioException e) {
+    if (e.response?.data is Map) {
+      final data = e.response?.data as Map<String, dynamic>;
+      return data['message'] ?? data['error'] ?? e.message ?? 'Terjadi kesalahan server';
+    }
+    return e.message ?? 'Terjadi kesalahan server';
+  }
+
   // ========== JADWAL MANAGEMENT ==========
 
   @override
@@ -31,7 +39,7 @@ class AdminRepositoryImpl implements AdminRepository {
       );
       return Right(response.data ?? []);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -44,6 +52,7 @@ class AdminRepositoryImpl implements AdminRepository {
     String jamMulai,
     String jamSelesai,
     int ruanganId,
+    String ruangan,
   ) async {
     try {
       await remoteDataSource.createJadwal({
@@ -52,10 +61,11 @@ class AdminRepositoryImpl implements AdminRepository {
         'jam_mulai': jamMulai,
         'jam_selesai': jamSelesai,
         'ruangan_id': ruanganId,
+        'ruangan': ruangan,
       });
       return const Right(null);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -67,7 +77,7 @@ class AdminRepositoryImpl implements AdminRepository {
       final response = await remoteDataSource.getJadwalByKelas(kelasId);
       return Right(response.data ?? []);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -80,21 +90,19 @@ class AdminRepositoryImpl implements AdminRepository {
     String jamMulai,
     String jamSelesai,
     int ruanganId,
+    String ruangan,
   ) async {
     try {
-      final dummyDate = '2000-01-01';
-      final formattedJamMulai = '$dummyDate $jamMulai:00';
-      final formattedJamSelesai = '$dummyDate $jamSelesai:00';
-
       await remoteDataSource.updateJadwal(jadwalId, {
         'hari': hari,
-        'jam_mulai': formattedJamMulai,
-        'jam_selesai': formattedJamSelesai,
+        'jam_mulai': jamMulai,
+        'jam_selesai': jamSelesai,
         'ruangan_id': ruanganId,
+        'ruangan': ruangan,
       });
       return const Right(null);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -106,7 +114,7 @@ class AdminRepositoryImpl implements AdminRepository {
       await remoteDataSource.deleteJadwal(jadwalId);
       return const Right(null);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -126,7 +134,7 @@ class AdminRepositoryImpl implements AdminRepository {
       );
       return Right(response.data ?? []);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -138,7 +146,72 @@ class AdminRepositoryImpl implements AdminRepository {
       final response = await remoteDataSource.getPertemuanDetail(id);
       return Right(response.data!);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> createPertemuan({
+    required int kelasId,
+    required int tahunAkademikId,
+    required int pertemuanKe,
+    required String tanggalPertemuan,
+    required String waktuMulai,
+    required String waktuSelesai,
+    required int ruanganId,
+  }) async {
+    try {
+      // Use ISO8601 format: YYYY-MM-DDTHH:mm:ss+07:00
+      final formattedWaktuMulai = '${tanggalPertemuan}T$waktuMulai:00+07:00';
+      final formattedWaktuSelesai = '${tanggalPertemuan}T$waktuSelesai:00+07:00';
+
+      await remoteDataSource.createPertemuan({
+        'kelas_id': kelasId,
+        'tahun_akademik_id': tahunAkademikId,
+        'pertemuan_ke': pertemuanKe,
+        'tanggal_pertemuan': tanggalPertemuan,
+        'waktu_mulai': formattedWaktuMulai,
+        'waktu_selesai': formattedWaktuSelesai,
+        'ruangan_id': ruanganId,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(_extractError(e)));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> generatePertemuanBulk({
+    required int kelasId,
+    required int tahunAkademikId,
+    required int dariPertemuan,
+    required int sampaiPertemuan,
+    required String tanggalMulai,
+    required String waktuMulai,
+    required String waktuSelesai,
+    required int ruanganId,
+  }) async {
+    try {
+      final formattedWaktuMulai = '${tanggalMulai}T$waktuMulai:00+07:00';
+      final formattedWaktuSelesai = '${tanggalMulai}T$waktuSelesai:00+07:00';
+
+      await remoteDataSource.generatePertemuanBulk({
+        'kelas_id': kelasId,
+        'tahun_akademik_id': tahunAkademikId,
+        'dari_pertemuan': dariPertemuan,
+        'sampai_pertemuan': sampaiPertemuan,
+        'tanggal_mulai': tanggalMulai,
+        'waktu_mulai': formattedWaktuMulai,
+        'waktu_selesai': formattedWaktuSelesai,
+        'ruangan_id': ruanganId,
+      });
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -157,7 +230,7 @@ class AdminRepositoryImpl implements AdminRepository {
       });
       return const Right(null);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -169,7 +242,7 @@ class AdminRepositoryImpl implements AdminRepository {
       await remoteDataSource.restartPertemuan(pertemuanId);
       return const Right(null);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -181,7 +254,7 @@ class AdminRepositoryImpl implements AdminRepository {
       await remoteDataSource.cancelPertemuan(pertemuanId);
       return const Right(null);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -195,7 +268,7 @@ class AdminRepositoryImpl implements AdminRepository {
       final response = await remoteDataSource.getAllRuangan(activeOnly: activeOnly);
       return Right(response.data ?? []);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -207,7 +280,7 @@ class AdminRepositoryImpl implements AdminRepository {
       final response = await remoteDataSource.getAvailableRuangan();
       return Right(response.data ?? []);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -233,7 +306,7 @@ class AdminRepositoryImpl implements AdminRepository {
       });
       return const Right(null);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -260,7 +333,7 @@ class AdminRepositoryImpl implements AdminRepository {
       });
       return const Right(null);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -272,7 +345,7 @@ class AdminRepositoryImpl implements AdminRepository {
       await remoteDataSource.deleteRuangan(ruanganId);
       return const Right(null);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -296,7 +369,7 @@ class AdminRepositoryImpl implements AdminRepository {
       });
       return Right(response.data!);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+      return Left(ServerFailure(_extractError(e)));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
