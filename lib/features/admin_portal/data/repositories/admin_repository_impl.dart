@@ -128,10 +128,41 @@ class AdminRepositoryImpl implements AdminRepository {
     int? tahunAkademikId,
   }) async {
     try {
+      // Try to get actual meetings first
       final response = await remoteDataSource.getPertemuanList(
         kelasId: kelasId,
         tahunAkademikId: tahunAkademikId,
       );
+      
+      if (response.data != null && response.data!.isNotEmpty) {
+        return Right(response.data!);
+      }
+
+      // If no meetings found and we have a kelasId, try the jadwal endpoint as suggested by user
+      if (kelasId != null) {
+        final jadwalResponse = await remoteDataSource.getJadwalByKelas(kelasId);
+        if (jadwalResponse.data != null && jadwalResponse.data!.isNotEmpty) {
+          // Map JadwalModel to AdminPertemuanModel as a fallback/template
+          final mappedList = jadwalResponse.data!.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final j = entry.value;
+            return AdminPertemuanModel(
+              pertemuanId: j.jadwalId, // Using jadwalId as placeholder
+              pertemuanKe: idx + 1,
+              kelasId: j.kelasId,
+              namaKelas: j.namaKelas,
+              mataKuliah: j.mataKuliah,
+              kodeMk: j.kodeMk,
+              tanggalPertemuan: null, 
+              jamTerjadwal: '${j.jamMulai} - ${j.jamSelesai}',
+              status: 'Scheduled',
+              dosenNama: j.dosen,
+            );
+          }).toList();
+          return Right(mappedList);
+        }
+      }
+
       return Right(response.data ?? []);
     } on DioException catch (e) {
       return Left(ServerFailure(_extractError(e)));

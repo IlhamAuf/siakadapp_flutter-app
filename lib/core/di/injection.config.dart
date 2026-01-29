@@ -225,17 +225,10 @@ extension GetItInjectableX on _i1.GetIt {
         () => _i8.DosenRemoteDataSource(gh<_i7.Dio>(instanceName: 'dio')));
     gh.lazySingleton<_i9.DosenRemoteDataSource>(
         () => _i9.DosenRemoteDataSource(gh<_i7.Dio>(instanceName: 'dio')));
-<<<<<<< HEAD
-    gh.lazySingleton<_i10.DosenRepository>(
-        () => _i11.DosenRepositoryImpl(gh<_i8.DosenRemoteDataSource>()));
-    gh.lazySingleton<_i12.DosenRepository>(() => _i13.DosenRepositoryImpl(
-        remoteDataSource: gh<_i9.DosenRemoteDataSource>()));
-=======
     gh.lazySingleton<_i10.DosenRepository>(() => _i11.DosenRepositoryImpl(
         remoteDataSource: gh<_i9.DosenRemoteDataSource>()));
     gh.lazySingleton<_i12.DosenRepository>(
         () => _i13.DosenRepositoryImpl(gh<_i8.DosenRemoteDataSource>()));
->>>>>>> bdfbaa665896a02094ff3c889e1ca1812dda30d1
     gh.lazySingleton<_i14.FakultasRemoteDataSource>(
         () => _i14.FakultasRemoteDataSource(gh<_i7.Dio>(instanceName: 'dio')));
     gh.lazySingleton<_i15.FakultasRepository>(() => _i16.FakultasRepositoryImpl(
@@ -345,12 +338,8 @@ extension GetItInjectableX on _i1.GetIt {
           updateKelas: gh<_i49.UpdateKelas>(),
           deleteKelas: gh<_i67.DeleteKelas>(),
           mataKuliahRepository: gh<_i31.MataKuliahRepository>(),
-<<<<<<< HEAD
-          dosenRepository: gh<_i12.DosenRepository>(),
-          jadwalRepository: gh<_i18.JadwalRepository>(),
-=======
           dosenRepository: gh<_i10.DosenRepository>(),
->>>>>>> bdfbaa665896a02094ff3c889e1ca1812dda30d1
+          jadwalRepository: gh<_i18.JadwalRepository>(),
         ));
     gh.lazySingleton<_i74.KrsRepository>(() => _i75.KrsRepositoryImpl(
           gh<_i23.KrsRemoteDataSource>(),
