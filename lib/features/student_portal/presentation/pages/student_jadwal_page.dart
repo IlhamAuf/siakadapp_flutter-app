@@ -379,6 +379,49 @@ class _TimelineCalendarItem extends StatelessWidget {
   }
 }
 
+String _formatTime(String timestamp) {
+  try {
+    if (!timestamp.contains('T')) {
+      // Handle simple HH:mm:ss
+      if (timestamp.contains(':')) {
+        final parts = timestamp.split(':');
+        if (parts.length >= 2) {
+          return '${parts[0]}:${parts[1]}';
+        }
+      }
+      return timestamp;
+    }
+    final dateTime = DateTime.parse(timestamp);
+    final hour = dateTime.hour.toString().padLeft(2, '0');
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  } catch (e) {
+    return timestamp;
+  }
+}
+
+DateTime? _parseToDateTime(String timeStr) {
+  try {
+    if (timeStr.contains('T')) {
+      return DateTime.parse(timeStr);
+    }
+    final parts = timeStr.split(':');
+    if (parts.length >= 2) {
+      final now = DateTime.now();
+      return DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.parse(parts[0]),
+        int.parse(parts[1]),
+      );
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
+
 class _TimelineRow extends StatelessWidget {
   final JadwalModel jadwal;
   final bool isLast;
@@ -397,12 +440,11 @@ class _TimelineRow extends StatelessWidget {
   });
 
   String _formatHour(String isoTimestamp) {
-    try {
-      final dateTime = DateTime.parse(isoTimestamp);
-      return hourFormat.format(dateTime);
-    } catch (e) {
-      return '--';
+    final timeStr = _formatTime(isoTimestamp);
+    if (timeStr.contains(':')) {
+      return timeStr.split(':')[0];
     }
+    return timeStr;
   }
 
   @override
@@ -415,18 +457,28 @@ class _TimelineRow extends StatelessWidget {
         children: [
           // Time Column
           SizedBox(
-            width: 40.w,
-            child: Padding(
-              padding: EdgeInsets.only(top: 0.h),
-              child: Text(
-                hour,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w500,
-                  color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6),
+            width: 45.w,
+            child: Column(
+              children: [
+                Text(
+                  '${jadwal.pertemuanKe ?? (index + 1)}',
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).textTheme.displayLarge?.color,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
-              ),
+                Text(
+                  'Pert.',
+                  style: TextStyle(
+                    fontSize: 9.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.5),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
           ),
           
@@ -498,35 +550,25 @@ class _TimelineCard extends StatelessWidget {
     }
 
     // If today, check time
-    try {
-      final start = DateTime.parse(jadwal.jamMulai);
-      final end = DateTime.parse(jadwal.jamSelesai);
-      
-      final startTime = DateTime(now.year, now.month, now.day, start.hour, start.minute);
-      final endTime = DateTime(now.year, now.month, now.day, end.hour, end.minute);
-      
-      if (now.isAfter(startTime) && now.isBefore(endTime)) {
-        return ScheduleStatus.ongoing;
-      } else if (now.isBefore(startTime)) {
-        return ScheduleStatus.upcoming;
-      } else {
-        return ScheduleStatus.finished;
-      }
-    } catch (e) {
+    final start = _parseToDateTime(jadwal.jamMulai);
+    final end = _parseToDateTime(jadwal.jamSelesai);
+
+    if (start == null || end == null) return ScheduleStatus.finished;
+    
+    final startTime = DateTime(now.year, now.month, now.day, start.hour, start.minute);
+    final endTime = DateTime(now.year, now.month, now.day, end.hour, end.minute);
+    
+    if (now.isAfter(startTime) && now.isBefore(endTime)) {
+      return ScheduleStatus.ongoing;
+    } else if (now.isBefore(startTime)) {
+      return ScheduleStatus.upcoming;
+    } else {
       return ScheduleStatus.finished;
     }
   }
 
-  String _formatTimeRange(String startIso, String endIso) {
-    try {
-      final start = DateTime.parse(startIso);
-      final end = DateTime.parse(endIso);
-      final startStr = timeRangeFormat.format(start);
-      final endStr = timeRangeFormat.format(end);
-      return '$startStr - $endStr';
-    } catch (e) {
-      return '-';
-    }
+  String _formatTimeRange(String startStr, String endStr) {
+    return '${_formatTime(startStr)} - ${_formatTime(endStr)}';
   }
 
   Color _getStripColor(int index) {
@@ -587,6 +629,8 @@ class _TimelineCard extends StatelessWidget {
             _buildDetailItem(context, 'Waktu', _formatTimeRange(jadwal.jamMulai, jadwal.jamSelesai)),
             _buildDetailItem(context, 'Ruangan', jadwal.ruangan),
             _buildDetailItem(context, 'Dosen', jadwal.dosen),
+            if (jadwal.pertemuanKe != null)
+              _buildDetailItem(context, 'Pertemuan', 'Ke-${jadwal.pertemuanKe}'),
             SizedBox(height: 24.h),
             SizedBox(
               width: double.infinity,
@@ -728,13 +772,35 @@ class _TimelineCard extends StatelessWidget {
                         
                         SizedBox(height: 16.h),
                         
-                        // Time Range
-                        Text(
-                          _formatTimeRange(jadwal.jamMulai, jadwal.jamSelesai),
-                          style: TextStyle(
-                            fontSize: 11.sp,
-                            color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6),
-                          ),
+                        // Time Range & Meeting Number
+                        Row(
+                          children: [
+                            Text(
+                              _formatTimeRange(jadwal.jamMulai, jadwal.jamSelesai),
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6),
+                              ),
+                            ),
+                            if (jadwal.pertemuanKe != null) ...[
+                              SizedBox(width: 8.w),
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                                decoration: BoxDecoration(
+                                  color: stripColor.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  'Pertemuan ${jadwal.pertemuanKe}',
+                                  style: TextStyle(
+                                    fontSize: 9.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: stripColor,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                         
                         SizedBox(height: 12.h),
