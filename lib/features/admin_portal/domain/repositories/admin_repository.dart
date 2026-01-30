@@ -21,7 +21,6 @@ abstract class AdminRepository {
     String jamMulai,
     String jamSelesai,
     int ruanganId,
-    String ruangan,
   );
 
   Future<Either<Failure, List<JadwalModel>>> getJadwalByKelas(int kelasId);
@@ -32,7 +31,6 @@ abstract class AdminRepository {
     String jamMulai,
     String jamSelesai,
     int ruanganId,
-    String ruangan,
   );
 
   Future<Either<Failure, void>> deleteJadwal(int jadwalId);

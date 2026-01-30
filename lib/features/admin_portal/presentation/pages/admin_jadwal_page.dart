@@ -1385,7 +1385,6 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                           jamMulai: jamMulaiController.text,
                           jamSelesai: jamSelesaiController.text,
                           ruanganId: selectedRuangan!.ruanganId,
-                          ruangan: selectedRuangan!.namaRuangan,
                         ));
                       } else if (selectedType == 'Pertemuan Tunggal') {
                         final pKe = int.tryParse(pertemuanKeController.text);
@@ -1537,7 +1536,6 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                         jamMulai: jamMulaiController.text,
                         jamSelesai: jamSelesaiController.text,
                         ruanganId: selectedRuanganId!,
-                        ruangan: selectedRuangan?.namaRuangan ?? jadwal.ruangan,
                       ));
                       Navigator.pop(dialogContext);
                     },
