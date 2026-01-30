@@ -31,9 +31,9 @@ class AdminMainPage extends StatelessWidget {
               children: [
                 _buildNavItem(
                   context,
-                  icon: Icons.calendar_month_rounded,
-                  label: 'Jadwal',
-                  route: '/admin/jadwal',
+                  icon: Icons.class_outlined,
+                  label: 'Kelas',
+                  route: '/dashboard/kelas',
                   isDarkMode: isDarkMode,
                 ),
 
