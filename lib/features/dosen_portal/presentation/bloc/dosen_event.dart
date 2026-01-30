@@ -1,6 +1,4 @@
 import 'package:equatable/equatable.dart';
-import '../../../kelas/data/models/kelas_model.dart';
-import '../../../jadwal/data/models/jadwal_model.dart';
 
 abstract class DosenEvent extends Equatable {
   const DosenEvent();
@@ -74,25 +72,6 @@ class ApproveKrs extends DosenEvent {
   List<Object?> get props => [krsId, disetujui, catatan];
 }
 
-class CreateJadwal extends DosenEvent {
-  final int kelasId;
-  final String hari;
-  final String jamMulai;
-  final String jamSelesai;
-  final String ruangan;
-
-  const CreateJadwal({
-    required this.kelasId,
-    required this.hari,
-    required this.jamMulai,
-    required this.jamSelesai,
-    required this.ruangan,
-  });
-
-  @override
-  List<Object> get props => [kelasId, hari, jamMulai, jamSelesai, ruangan];
-}
-
 class CreateTugas extends DosenEvent {
   final int kelasId;
   final String judul;
@@ -114,40 +93,6 @@ class CreateTugas extends DosenEvent {
 
   @override
   List<Object> get props => [kelasId, judul, deskripsi, jenis, deadline, fileSoal, dibuatOleh];
-}
-
-// ========== NEW EVENTS v2.0 ==========
-
-// Jadwal CRUD
-class UpdateJadwal extends DosenEvent {
-  final int jadwalId;
-  final int kelasId; // Added for refreshing list
-  final String hari;
-  final String jamMulai;
-  final String jamSelesai;
-  final String ruangan;
-
-  const UpdateJadwal({
-    required this.jadwalId,
-    required this.kelasId,
-    required this.hari,
-    required this.jamMulai,
-    required this.jamSelesai,
-    required this.ruangan,
-  });
-
-  @override
-  List<Object> get props => [jadwalId, kelasId, hari, jamMulai, jamSelesai, ruangan];
-}
-
-class DeleteJadwal extends DosenEvent {
-  final int jadwalId;
-  final int kelasId; // For refreshing
-
-  const DeleteJadwal(this.jadwalId, this.kelasId);
-
-  @override
-  List<Object> get props => [jadwalId, kelasId];
 }
 
 // Tugas CRUD

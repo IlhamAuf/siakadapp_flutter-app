@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/kelas.dart';
+import '../../../jadwal/data/models/jadwal_model.dart';
 
 abstract class KelasState extends Equatable {
   const KelasState();
@@ -37,4 +38,23 @@ class KelasError extends KelasState {
 
   @override
   List<Object> get props => [message];
+}
+
+class KelasJadwalLoading extends KelasState {
+  final int kelasId;
+
+  const KelasJadwalLoading(this.kelasId);
+
+  @override
+  List<Object> get props => [kelasId];
+}
+
+class KelasJadwalLoaded extends KelasState {
+  final int kelasId;
+  final List<JadwalModel> jadwalList;
+
+  const KelasJadwalLoaded(this.kelasId, this.jadwalList);
+
+  @override
+  List<Object> get props => [kelasId, jadwalList];
 }

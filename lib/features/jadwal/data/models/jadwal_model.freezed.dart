@@ -23,7 +23,7 @@ mixin _$JadwalModel {
   @JsonKey(name: 'jadwal_id')
   int get jadwalId => throw _privateConstructorUsedError;
   @JsonKey(name: 'krs_id')
-  int get krsId => throw _privateConstructorUsedError;
+  int? get krsId => throw _privateConstructorUsedError;
   @JsonKey(name: 'kelas_id')
   int get kelasId => throw _privateConstructorUsedError;
   @JsonKey(name: 'nama_kelas')
@@ -39,6 +39,8 @@ mixin _$JadwalModel {
   String get jamMulai => throw _privateConstructorUsedError;
   @JsonKey(name: 'jam_selesai')
   String get jamSelesai => throw _privateConstructorUsedError;
+  @JsonKey(name: 'ruangan_id')
+  int? get ruanganId => throw _privateConstructorUsedError;
   String get ruangan => throw _privateConstructorUsedError;
   @JsonKey(name: 'tahun_akademik')
   String get tahunAkademik => throw _privateConstructorUsedError;
@@ -57,7 +59,7 @@ abstract class $JadwalModelCopyWith<$Res> {
   @useResult
   $Res call(
       {@JsonKey(name: 'jadwal_id') int jadwalId,
-      @JsonKey(name: 'krs_id') int krsId,
+      @JsonKey(name: 'krs_id') int? krsId,
       @JsonKey(name: 'kelas_id') int kelasId,
       @JsonKey(name: 'nama_kelas') String namaKelas,
       @JsonKey(name: 'mata_kuliah') String mataKuliah,
@@ -67,6 +69,7 @@ abstract class $JadwalModelCopyWith<$Res> {
       String hari,
       @JsonKey(name: 'jam_mulai') String jamMulai,
       @JsonKey(name: 'jam_selesai') String jamSelesai,
+      @JsonKey(name: 'ruangan_id') int? ruanganId,
       String ruangan,
       @JsonKey(name: 'tahun_akademik') String tahunAkademik});
 }
@@ -85,7 +88,7 @@ class _$JadwalModelCopyWithImpl<$Res, $Val extends JadwalModel>
   @override
   $Res call({
     Object? jadwalId = null,
-    Object? krsId = null,
+    Object? krsId = freezed,
     Object? kelasId = null,
     Object? namaKelas = null,
     Object? mataKuliah = null,
@@ -95,6 +98,7 @@ class _$JadwalModelCopyWithImpl<$Res, $Val extends JadwalModel>
     Object? hari = null,
     Object? jamMulai = null,
     Object? jamSelesai = null,
+    Object? ruanganId = freezed,
     Object? ruangan = null,
     Object? tahunAkademik = null,
   }) {
@@ -103,10 +107,10 @@ class _$JadwalModelCopyWithImpl<$Res, $Val extends JadwalModel>
           ? _value.jadwalId
           : jadwalId // ignore: cast_nullable_to_non_nullable
               as int,
-      krsId: null == krsId
+      krsId: freezed == krsId
           ? _value.krsId
           : krsId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       kelasId: null == kelasId
           ? _value.kelasId
           : kelasId // ignore: cast_nullable_to_non_nullable
@@ -143,6 +147,10 @@ class _$JadwalModelCopyWithImpl<$Res, $Val extends JadwalModel>
           ? _value.jamSelesai
           : jamSelesai // ignore: cast_nullable_to_non_nullable
               as String,
+      ruanganId: freezed == ruanganId
+          ? _value.ruanganId
+          : ruanganId // ignore: cast_nullable_to_non_nullable
+              as int?,
       ruangan: null == ruangan
           ? _value.ruangan
           : ruangan // ignore: cast_nullable_to_non_nullable
@@ -165,7 +173,7 @@ abstract class _$$JadwalModelImplCopyWith<$Res>
   @useResult
   $Res call(
       {@JsonKey(name: 'jadwal_id') int jadwalId,
-      @JsonKey(name: 'krs_id') int krsId,
+      @JsonKey(name: 'krs_id') int? krsId,
       @JsonKey(name: 'kelas_id') int kelasId,
       @JsonKey(name: 'nama_kelas') String namaKelas,
       @JsonKey(name: 'mata_kuliah') String mataKuliah,
@@ -175,6 +183,7 @@ abstract class _$$JadwalModelImplCopyWith<$Res>
       String hari,
       @JsonKey(name: 'jam_mulai') String jamMulai,
       @JsonKey(name: 'jam_selesai') String jamSelesai,
+      @JsonKey(name: 'ruangan_id') int? ruanganId,
       String ruangan,
       @JsonKey(name: 'tahun_akademik') String tahunAkademik});
 }
@@ -191,7 +200,7 @@ class __$$JadwalModelImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? jadwalId = null,
-    Object? krsId = null,
+    Object? krsId = freezed,
     Object? kelasId = null,
     Object? namaKelas = null,
     Object? mataKuliah = null,
@@ -201,6 +210,7 @@ class __$$JadwalModelImplCopyWithImpl<$Res>
     Object? hari = null,
     Object? jamMulai = null,
     Object? jamSelesai = null,
+    Object? ruanganId = freezed,
     Object? ruangan = null,
     Object? tahunAkademik = null,
   }) {
@@ -209,10 +219,10 @@ class __$$JadwalModelImplCopyWithImpl<$Res>
           ? _value.jadwalId
           : jadwalId // ignore: cast_nullable_to_non_nullable
               as int,
-      krsId: null == krsId
+      krsId: freezed == krsId
           ? _value.krsId
           : krsId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       kelasId: null == kelasId
           ? _value.kelasId
           : kelasId // ignore: cast_nullable_to_non_nullable
@@ -249,6 +259,10 @@ class __$$JadwalModelImplCopyWithImpl<$Res>
           ? _value.jamSelesai
           : jamSelesai // ignore: cast_nullable_to_non_nullable
               as String,
+      ruanganId: freezed == ruanganId
+          ? _value.ruanganId
+          : ruanganId // ignore: cast_nullable_to_non_nullable
+              as int?,
       ruangan: null == ruangan
           ? _value.ruangan
           : ruangan // ignore: cast_nullable_to_non_nullable
@@ -266,7 +280,7 @@ class __$$JadwalModelImplCopyWithImpl<$Res>
 class _$JadwalModelImpl implements _JadwalModel {
   const _$JadwalModelImpl(
       {@JsonKey(name: 'jadwal_id') required this.jadwalId,
-      @JsonKey(name: 'krs_id') required this.krsId,
+      @JsonKey(name: 'krs_id') this.krsId,
       @JsonKey(name: 'kelas_id') required this.kelasId,
       @JsonKey(name: 'nama_kelas') required this.namaKelas,
       @JsonKey(name: 'mata_kuliah') required this.mataKuliah,
@@ -276,6 +290,7 @@ class _$JadwalModelImpl implements _JadwalModel {
       required this.hari,
       @JsonKey(name: 'jam_mulai') required this.jamMulai,
       @JsonKey(name: 'jam_selesai') required this.jamSelesai,
+      @JsonKey(name: 'ruangan_id') this.ruanganId,
       required this.ruangan,
       @JsonKey(name: 'tahun_akademik') required this.tahunAkademik});
 
@@ -287,7 +302,7 @@ class _$JadwalModelImpl implements _JadwalModel {
   final int jadwalId;
   @override
   @JsonKey(name: 'krs_id')
-  final int krsId;
+  final int? krsId;
   @override
   @JsonKey(name: 'kelas_id')
   final int kelasId;
@@ -313,6 +328,9 @@ class _$JadwalModelImpl implements _JadwalModel {
   @JsonKey(name: 'jam_selesai')
   final String jamSelesai;
   @override
+  @JsonKey(name: 'ruangan_id')
+  final int? ruanganId;
+  @override
   final String ruangan;
   @override
   @JsonKey(name: 'tahun_akademik')
@@ -320,7 +338,7 @@ class _$JadwalModelImpl implements _JadwalModel {
 
   @override
   String toString() {
-    return 'JadwalModel(jadwalId: $jadwalId, krsId: $krsId, kelasId: $kelasId, namaKelas: $namaKelas, mataKuliah: $mataKuliah, kodeMk: $kodeMk, sks: $sks, dosen: $dosen, hari: $hari, jamMulai: $jamMulai, jamSelesai: $jamSelesai, ruangan: $ruangan, tahunAkademik: $tahunAkademik)';
+    return 'JadwalModel(jadwalId: $jadwalId, krsId: $krsId, kelasId: $kelasId, namaKelas: $namaKelas, mataKuliah: $mataKuliah, kodeMk: $kodeMk, sks: $sks, dosen: $dosen, hari: $hari, jamMulai: $jamMulai, jamSelesai: $jamSelesai, ruanganId: $ruanganId, ruangan: $ruangan, tahunAkademik: $tahunAkademik)';
   }
 
   @override
@@ -344,6 +362,8 @@ class _$JadwalModelImpl implements _JadwalModel {
                 other.jamMulai == jamMulai) &&
             (identical(other.jamSelesai, jamSelesai) ||
                 other.jamSelesai == jamSelesai) &&
+            (identical(other.ruanganId, ruanganId) ||
+                other.ruanganId == ruanganId) &&
             (identical(other.ruangan, ruangan) || other.ruangan == ruangan) &&
             (identical(other.tahunAkademik, tahunAkademik) ||
                 other.tahunAkademik == tahunAkademik));
@@ -364,6 +384,7 @@ class _$JadwalModelImpl implements _JadwalModel {
       hari,
       jamMulai,
       jamSelesai,
+      ruanganId,
       ruangan,
       tahunAkademik);
 
@@ -384,7 +405,7 @@ class _$JadwalModelImpl implements _JadwalModel {
 abstract class _JadwalModel implements JadwalModel {
   const factory _JadwalModel(
       {@JsonKey(name: 'jadwal_id') required final int jadwalId,
-      @JsonKey(name: 'krs_id') required final int krsId,
+      @JsonKey(name: 'krs_id') final int? krsId,
       @JsonKey(name: 'kelas_id') required final int kelasId,
       @JsonKey(name: 'nama_kelas') required final String namaKelas,
       @JsonKey(name: 'mata_kuliah') required final String mataKuliah,
@@ -394,6 +415,7 @@ abstract class _JadwalModel implements JadwalModel {
       required final String hari,
       @JsonKey(name: 'jam_mulai') required final String jamMulai,
       @JsonKey(name: 'jam_selesai') required final String jamSelesai,
+      @JsonKey(name: 'ruangan_id') final int? ruanganId,
       required final String ruangan,
       @JsonKey(name: 'tahun_akademik')
       required final String tahunAkademik}) = _$JadwalModelImpl;
@@ -406,7 +428,7 @@ abstract class _JadwalModel implements JadwalModel {
   int get jadwalId;
   @override
   @JsonKey(name: 'krs_id')
-  int get krsId;
+  int? get krsId;
   @override
   @JsonKey(name: 'kelas_id')
   int get kelasId;
@@ -431,6 +453,9 @@ abstract class _JadwalModel implements JadwalModel {
   @override
   @JsonKey(name: 'jam_selesai')
   String get jamSelesai;
+  @override
+  @JsonKey(name: 'ruangan_id')
+  int? get ruanganId;
   @override
   String get ruangan;
   @override

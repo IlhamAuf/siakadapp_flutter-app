@@ -12,6 +12,7 @@ import '../../../dosen/domain/repositories/dosen_repository.dart';
 import '../../../mata_kuliah/domain/entities/mata_kuliah.dart';
 import '../../../dosen/domain/entities/dosen.dart';
 import '../../data/models/kelas_model.dart';
+import '../../../jadwal/domain/repositories/jadwal_repository.dart';
 
 import 'kelas_event.dart';
 import 'kelas_state.dart';
@@ -25,6 +26,7 @@ class KelasBloc extends Bloc<KelasEvent, KelasState> {
 
   final MataKuliahRepository mataKuliahRepository;
   final DosenRepository dosenRepository;
+  final JadwalRepository jadwalRepository;
 
   KelasBloc({
     required this.getKelas,
@@ -33,11 +35,13 @@ class KelasBloc extends Bloc<KelasEvent, KelasState> {
     required this.deleteKelas,
     required this.mataKuliahRepository,
     required this.dosenRepository,
+    required this.jadwalRepository,
   }) : super(KelasInitial()) {
     on<GetKelasEvent>(_onGetKelas);
     on<CreateKelasEvent>(_onCreateKelas);
     on<UpdateKelasEvent>(_onUpdateKelas);
     on<DeleteKelasEvent>(_onDeleteKelas);
+    on<GetJadwalByKelasEvent>(_onGetJadwalByKelas);
   }
 
   Future<void> _onGetKelas(GetKelasEvent event, Emitter<KelasState> emit) async {
@@ -161,6 +165,15 @@ class KelasBloc extends Bloc<KelasEvent, KelasState> {
         emit(const KelasOperationSuccess('Kelas berhasil dihapus'));
         add(GetKelasEvent());
       },
+    );
+  }
+
+  Future<void> _onGetJadwalByKelas(GetJadwalByKelasEvent event, Emitter<KelasState> emit) async {
+    emit(KelasJadwalLoading(event.kelasId));
+    final result = await jadwalRepository.getJadwalByKelas(event.kelasId);
+    result.fold(
+      (failure) => emit(KelasError(failure.message)),
+      (jadwalList) => emit(KelasJadwalLoaded(event.kelasId, jadwalList)),
     );
   }
 }

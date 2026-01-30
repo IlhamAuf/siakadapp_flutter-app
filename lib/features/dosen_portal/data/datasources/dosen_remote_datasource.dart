@@ -3,9 +3,6 @@ import 'package:injectable/injectable.dart';
 import 'package:retrofit/retrofit.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../kelas/data/models/kelas_model.dart';
-import '../../../kelas/data/models/kelas_model.dart';
-import '../../../jadwal/data/models/jadwal_model.dart';
-import '../../../kelas/data/models/kelas_model.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../dosen/data/models/dosen_model.dart';
 import '../../../krs/data/models/krs_model.dart';
@@ -30,10 +27,10 @@ abstract class DosenRemoteDataSource {
 
   // Tugas Management
   @GET('/dosen/tugas/kelas/{kelasId}')
-  Future<ApiResponse<List<dynamic>>> getTugasByKelas(@Path('kelasId') int kelasId); // Need TugasModel
+  Future<ApiResponse<List<dynamic>>> getTugasByKelas(@Path('kelasId') int kelasId);
 
   @GET('/dosen/tugas/{tugasId}/submissions')
-  Future<ApiResponse<List<dynamic>>> getSubmissionsByTugas(@Path('tugasId') int tugasId); // Need SubmissionModel
+  Future<ApiResponse<List<dynamic>>> getSubmissionsByTugas(@Path('tugasId') int tugasId);
 
   @POST('/dosen/tugas')
   Future<ApiResponse<dynamic>> createTugas(@Body() Map<String, dynamic> body);
@@ -43,22 +40,10 @@ abstract class DosenRemoteDataSource {
 
   // Perwalian
   @GET('/dosen/krs')
-  Future<ApiResponse<List<dynamic>>> getAllKrs(); // Need KrsModel
+  Future<ApiResponse<List<dynamic>>> getAllKrs();
 
   @PUT('/dosen/krs/{id}/approve')
   Future<ApiResponse<dynamic>> approveKrs(@Path('id') int id, @Body() Map<String, dynamic> body);
-
-  @POST('/dosen/jadwal')
-  Future<ApiResponse<dynamic>> createJadwal(@Body() Map<String, dynamic> body);
-
-  // ========== NEW ENDPOINTS v2.0 ==========
-
-  // Jadwal Management (UPDATE/DELETE)
-  @PUT('/dosen/jadwal/{id}')
-  Future<ApiResponse<dynamic>> updateJadwal(@Path('id') int id, @Body() Map<String, dynamic> body);
-
-  @DELETE('/dosen/jadwal/{id}')
-  Future<void> deleteJadwal(@Path('id') int id);
 
   // Tugas Management (Complete CRUD)
   @GET('/dosen/tugas/{id}')

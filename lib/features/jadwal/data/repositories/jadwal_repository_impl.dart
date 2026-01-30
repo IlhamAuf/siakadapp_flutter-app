@@ -23,4 +23,16 @@ class JadwalRepositoryImpl implements JadwalRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, List<JadwalModel>>> getJadwalByKelas(int kelasId) async {
+    try {
+      final response = await remoteDataSource.getJadwalByKelasAdmin(kelasId);
+      return Right(response.data);
+    } on DioException catch (e) {
+      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }

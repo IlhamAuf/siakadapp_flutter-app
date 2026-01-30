@@ -5,8 +5,6 @@ import '../../../../core/error/failures.dart';
 import '../../../kelas/data/models/kelas_model.dart';
 import '../../../jadwal/data/models/jadwal_model.dart';
 import '../../../tugas/data/models/tugas_model.dart';
-import '../../../tugas/data/models/tugas_model.dart';
-import '../../../tugas/data/models/submission_model.dart';
 import '../../../tugas/data/models/submission_model.dart';
 import '../../../dosen/data/models/dosen_model.dart';
 import '../../../krs/data/models/krs_model.dart';
@@ -138,29 +136,6 @@ class DosenRepositoryImpl implements DosenRepository {
   }
 
   @override
-  Future<Either<Failure, void>> createJadwal(int kelasId, String hari, String jamMulai, String jamSelesai, String ruangan) async {
-    try {
-      // Backend expects timestamp, so we prepend a dummy date
-      final dummyDate = '2000-01-01';
-      final formattedJamMulai = '$dummyDate $jamMulai:00';
-      final formattedJamSelesai = '$dummyDate $jamSelesai:00';
-
-      await remoteDataSource.createJadwal({
-        'kelas_id': kelasId,
-        'hari': hari,
-        'jam_mulai': formattedJamMulai,
-        'jam_selesai': formattedJamSelesai,
-        'ruangan': ruangan,
-      });
-      return const Right(null);
-    } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
-
-  @override
   Future<Either<Failure, void>> createTugas(int kelasId, String judul, String deskripsi, String jenis, String deadline, String fileSoal, int dibuatOleh) async {
     try {
       await remoteDataSource.createTugas({
@@ -180,40 +155,6 @@ class DosenRepositoryImpl implements DosenRepository {
     }
   }
 
-  // ========== NEW METHODS IMPLEMENTATION v2.0 ==========
-
-  @override
-  Future<Either<Failure, void>> updateJadwal(int jadwalId, String hari, String jamMulai, String jamSelesai, String ruangan) async {
-    try {
-      final dummyDate = '2000-01-01';
-      final formattedJamMulai = '$dummyDate $jamMulai:00';
-      final formattedJamSelesai = '$dummyDate $jamSelesai:00';
-
-      await remoteDataSource.updateJadwal(jadwalId, {
-        'hari': hari,
-        'jam_mulai': formattedJamMulai,
-        'jam_selesai': formattedJamSelesai,
-        'ruangan': ruangan,
-      });
-      return const Right(null);
-    } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> deleteJadwal(int jadwalId) async {
-    try {
-      await remoteDataSource.deleteJadwal(jadwalId);
-      return const Right(null);
-    } on DioException catch (e) {
-      return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
 
   @override
   Future<Either<Failure, void>> updateTugas(int tugasId, String judul, String deskripsi, String deadline) async {
