@@ -70,9 +70,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
     result.fold(
       (failure) {
          setState(() => _isInitializing = false);
-         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gagal memuat data kelas: ${failure.message}'))
-         );
+         _showModernAlert(
+            context,
+            title: 'Kesalahan',
+            message: 'Gagal memuat data kelas: ${failure.message}',
+            type: 'error',
+          );
       },
       (kelasList) {
         final targetKelas = kelasList.where((k) => k.kelasId == kelasId).firstOrNull;
@@ -178,18 +181,18 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
             errorMessage = 'Anda tidak memiliki akses (403).';
           }
           
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(errorMessage),
-              backgroundColor: Colors.red,
-            ),
+          _showModernAlert(
+            context,
+            title: 'Gagal',
+            message: errorMessage,
+            type: 'error',
           );
         } else if (state.status == AdminStatus.success && state.message != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message!),
-              backgroundColor: Colors.green,
-            ),
+          _showModernAlert(
+            context,
+            title: 'Berhasil',
+            message: state.message!,
+            type: 'success',
           );
         }
       },
@@ -941,7 +944,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
     return BlocConsumer<AdminPortalBloc, AdminState>(
       listener: (context, state) {
         if (state.status == AdminStatus.success && state.message != null) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message!)));
+          // Success handled by main BlocListener
         }
       },
       builder: (context, state) {
@@ -1719,8 +1722,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                 ElevatedButton(
                   onPressed: () {
                     if (selectedRuangan == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Ruangan harus dipilih')));
+                      _showModernAlert(
+                        context,
+                        title: 'Peringatan',
+                        message: 'Ruangan harus dipilih',
+                        type: 'warning',
+                      );
                       return;
                     }
 
@@ -1736,8 +1743,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                       } else if (selectedType == 'Pertemuan Tunggal') {
                         final pKe = int.tryParse(pertemuanKeController.text);
                         if (pKe == null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Nomor pertemuan tidak valid')));
+                          _showModernAlert(
+                            context,
+                            title: 'Peringatan',
+                            message: 'Nomor pertemuan tidak valid',
+                            type: 'warning',
+                          );
                           return;
                         }
                         bloc.add(CreatePertemuan(
@@ -1753,8 +1764,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                         final dari = int.tryParse(dariPertemuanController.text);
                         final sampai = int.tryParse(sampaiPertemuanController.text);
                         if (dari == null || sampai == null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Nomor pertemuan tidak valid')));
+                          _showModernAlert(
+                            context,
+                            title: 'Peringatan',
+                            message: 'Nomor pertemuan tidak valid',
+                            type: 'warning',
+                          );
                           return;
                         }
                         bloc.add(GeneratePertemuanBulk(
@@ -1770,8 +1785,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                       }
                       Navigator.pop(dialogContext);
                     } catch (e) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Terjadi kesalahan: $e')));
+                      _showModernAlert(
+                        context,
+                        title: 'Kesalahan',
+                        message: 'Terjadi kesalahan: $e',
+                        type: 'error',
+                      );
                     }
                   },
                   style: ElevatedButton.styleFrom(
@@ -1873,7 +1892,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                   ElevatedButton(
                     onPressed: () {
                       if (selectedRuanganId == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ruangan harus dipilih')));
+                        _showModernAlert(
+                          context,
+                          title: 'Peringatan',
+                          message: 'Ruangan harus dipilih',
+                          type: 'warning',
+                        );
                         return;
                       }
                       bloc.add(UpdateJadwal(
@@ -1938,6 +1962,103 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
       return '$hour:$minute';
     }
     return null;
+  }
+
+  void _showModernAlert(BuildContext context, {required String title, required String message, required String type}) {
+    Color primaryColor;
+    IconData icon;
+    
+    switch (type) {
+      case 'success':
+        primaryColor = const Color(0xFF10B981);
+        icon = Icons.check_circle_outline_rounded;
+        break;
+      case 'error':
+        primaryColor = const Color(0xFFEF4444);
+        icon = Icons.error_outline_rounded;
+        break;
+      case 'warning':
+        primaryColor = const Color(0xFFF59E0B);
+        icon = Icons.warning_amber_rounded;
+        break;
+      default:
+        primaryColor = const Color(0xFF6366F1);
+        icon = Icons.info_outline_rounded;
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: EdgeInsets.all(24.w),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1E1E2E) : Colors.white,
+            borderRadius: BorderRadius.circular(24.r),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  color: primaryColor.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: primaryColor, size: 40.sp),
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).brightness == Brightness.dark ? Colors.white : const Color(0xFF1F2937),
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: Colors.grey[600],
+                  height: 1.5,
+                ),
+              ),
+              SizedBox(height: 24.h),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'Tutup',
+                    style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

@@ -39,6 +39,7 @@ class AdminState extends Equatable {
   AdminState copyWith({
     AdminStatus? status,
     String? message,
+    bool clearMessage = false,
     List<AdminJadwalModel>? allJadwalList,
     List<JadwalModel>? jadwalList,
     int? selectedKelasId,
@@ -49,7 +50,7 @@ class AdminState extends Equatable {
   }) {
     return AdminState(
       status: status ?? this.status,
-      message: message ?? this.message,
+      message: clearMessage ? null : (message ?? this.message),
       allJadwalList: allJadwalList ?? this.allJadwalList,
       jadwalList: jadwalList ?? this.jadwalList,
       selectedKelasId: selectedKelasId ?? this.selectedKelasId,
