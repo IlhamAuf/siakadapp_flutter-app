@@ -10,6 +10,7 @@ class CombinedDashboardCard extends StatelessWidget {
   final double progress;
   final VoidCallback? onViewTask;
   final VoidCallback? onScheduleTap;
+  final List<Color>? gradientColors;
 
   const CombinedDashboardCard({
     super.key,
@@ -19,307 +20,238 @@ class CombinedDashboardCard extends StatelessWidget {
     required this.progress,
     this.onViewTask,
     this.onScheduleTap,
+    this.gradientColors,
   });
 
   @override
   Widget build(BuildContext context) {
     final nearestJadwal = _findNearestJadwal();
-    
-    // Theme-aware gradient colors
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final List<Color> gradientColors = isDarkMode
-        ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)] // Slate 900 to Blue 800
-        : [const Color(0xFF3B82F6), const Color(0xFFEC4899)]; // Blue to pink (light mode)
-
+    final bool hasGradient = gradientColors != null && gradientColors!.isNotEmpty;
+    
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
-      width: double.infinity,
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: gradientColors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24.r),
+        color: hasGradient ? null : (isDarkMode ? const Color(0xFF1E293B) : Colors.white),
+        gradient: hasGradient 
+            ? LinearGradient(
+                colors: gradientColors!,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              )
+            : null,
+        borderRadius: BorderRadius.circular(28.r),
         boxShadow: [
           BoxShadow(
-            color: gradientColors[0].withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: hasGradient 
+                ? (gradientColors!.last.withOpacity(0.3))
+                : const Color(0xFF64748B).withOpacity(0.06),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
+        border: Border.all(
+          color: hasGradient 
+              ? Colors.white.withOpacity(0.1)
+              : (isDarkMode ? Colors.white.withOpacity(0.05) : const Color(0xFFE2E8F0)),
+          width: 1,
+        ),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24.r),
-        child: Stack(
-          children: [
-            // Decorative Circles
-            Positioned(
-              top: -40,
-              right: -40,
-              child: Container(
-                width: 150.w,
-                height: 150.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.1),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -20,
-              left: -20,
-              child: Container(
-                width: 100.w,
-                height: 100.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.1),
-                ),
-              ),
-            ),
-
-            Padding(
-              padding: EdgeInsets.all(24.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // --- SCHEDULE SECTION ---
-                  if (nearestJadwal != null) ...[
-                    InkWell(
-                      onTap: onScheduleTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. Academic Progress Section
+          Padding(
+            padding: EdgeInsets.all(24.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      padding: EdgeInsets.all(8.w),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(0.2),
-                                        borderRadius: BorderRadius.circular(10.r),
-                                      ),
-                                      child: Icon(
-                                        Icons.access_time_filled,
-                                        color: Colors.white,
-                                        size: 18.sp,
-                                      ),
-                                    ),
-                                    SizedBox(width: 12.w),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Jadwal Terdekat',
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              color: Colors.white.withOpacity(0.9),
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          Row(
-                                            children: [
-                                              Text(
-                                                _formatJadwalTime(nearestJadwal),
-                                                style: TextStyle(
-                                                  fontSize: 14.sp,
-                                                  color: Colors.white,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                              if (nearestJadwal.pertemuanKe != null) ...[
-                                                SizedBox(width: 8.w),
-                                                Container(
-                                                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white.withOpacity(0.2),
-                                                    borderRadius: BorderRadius.circular(12.r),
-                                                  ),
-                                                  child: Text(
-                                                    'Ke-${nearestJadwal.pertemuanKe}',
-                                                    style: TextStyle(
-                                                      fontSize: 10.sp,
-                                                      color: Colors.white,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.2),
-                                  borderRadius: BorderRadius.circular(20.r),
-                                ),
-                                child: Text(
-                                  nearestJadwal.hari,
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 16.h),
                           Text(
-                            nearestJadwal.mataKuliah,
+                            productivityTitle,
                             style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w800,
+                              color: hasGradient ? Colors.white : (isDarkMode ? Colors.white : const Color(0xFF1E293B)),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          SizedBox(height: 8.h),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                size: 16.sp,
-                                color: Colors.white.withOpacity(0.9),
-                              ),
-                              SizedBox(width: 4.w),
-                              Text(
-                                nearestJadwal.ruangan,
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: Colors.white.withOpacity(0.9),
-                                ),
-                              ),
-                              SizedBox(width: 16.w),
-                              Icon(
-                                Icons.person_outline,
-                                size: 16.sp,
-                                color: Colors.white.withOpacity(0.9),
-                              ),
-                              SizedBox(width: 4.w),
-                              Expanded(
-                                child: Text(
-                                  nearestJadwal.dosen,
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: Colors.white.withOpacity(0.9),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
+                          SizedBox(height: 4.h),
+                          Text(
+                            productivitySubtitle,
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              color: hasGradient ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    SizedBox(height: 24.h),
-                    Divider(color: Colors.white.withOpacity(0.2), height: 1),
-                    SizedBox(height: 24.h),
-                  ],
-
-                  // --- PRODUCTIVITY SECTION ---
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              productivitySubtitle,
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.9),
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            SizedBox(height: 8.h),
-                            Text(
-                              productivityTitle,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.bold,
-                                height: 1.3,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            SizedBox(height: 16.h),
-                            if (onViewTask != null)
-                              ElevatedButton(
-                                onPressed: onViewTask,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFF3B82F6),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 20.w,
-                                    vertical: 12.h,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  elevation: 0,
-                                ),
-                                child: Text(
-                                  'Lihat Detail',
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                          ],
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                      decoration: BoxDecoration(
+                        color: hasGradient 
+                            ? Colors.white.withOpacity(0.2)
+                            : const Color(0xFF10B981).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                      child: Text(
+                        '${(progress * 100).toInt()}%',
+                        style: TextStyle(
+                          color: hasGradient ? Colors.white : const Color(0xFF10B981),
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      SizedBox(width: 16.w),
-                      // Circular Progress
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SizedBox(
-                            width: 80.w,
-                            height: 80.w,
-                            child: CircularProgressIndicator(
-                              value: progress,
-                              strokeWidth: 8,
-                              backgroundColor: Colors.white.withOpacity(0.2),
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Colors.white,
-                              ),
-                              strokeCap: StrokeCap.round,
-                            ),
-                          ),
-                          Text(
-                            '${(progress * 100).toInt()}%',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                    ),
+                  ],
+                ),
+                SizedBox(height: 16.h),
+                // Custom Progress Bar
+                Stack(
+                  children: [
+                    Container(
+                      height: 8.h,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: hasGradient 
+                            ? Colors.white.withOpacity(0.2)
+                            : (isDarkMode ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
+                        borderRadius: BorderRadius.circular(4.r),
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: progress.clamp(0.0, 1.0),
+                      child: Container(
+                        height: 8.h,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: hasGradient
+                                ? [Colors.white, Colors.white.withOpacity(0.7)]
+                                : [const Color(0xFF10B981), const Color(0xFF34D399)],
+                          ),
+                          borderRadius: BorderRadius.circular(4.r),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          if (!hasGradient)
+            Divider(height: 1, color: isDarkMode ? Colors.white10 : const Color(0xFFF1F5F9))
+          else
+            SizedBox(height: 8.h),
+
+          // 2. Nearest Schedule Section
+          if (nearestJadwal != null)
+            InkWell(
+              onTap: onScheduleTap,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(28.r)),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(24.w, 4.h, 24.w, 24.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(8.w),
+                          decoration: BoxDecoration(
+                            color: hasGradient 
+                                ? Colors.white.withOpacity(0.15)
+                                : const Color(0xFFF59E0B).withOpacity(0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.schedule_rounded,
+                            color: hasGradient ? Colors.white : const Color(0xFFF59E0B),
+                            size: 16.sp,
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Text(
+                          'JADWAL TERDEKAT',
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                            color: hasGradient ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B),
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                        const Spacer(),
+                        Icon(
+                          Icons.arrow_right_alt_rounded,
+                          color: hasGradient ? Colors.white.withOpacity(0.8) : const Color(0xFF94A3B8),
+                          size: 20.sp,
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      nearestJadwal.mataKuliah,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.bold,
+                        color: hasGradient ? Colors.white : (isDarkMode ? Colors.white : const Color(0xFF1E293B)),
+                        height: 1.2,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 10.h),
+                    Row(
+                      children: [
+                        Icon(Icons.location_on_rounded, color: hasGradient ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B), size: 14.sp),
+                        SizedBox(width: 4.w),
+                        Text(
+                          nearestJadwal.ruangan,
+                          style: TextStyle(fontSize: 11.sp, color: hasGradient ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B), fontWeight: FontWeight.w500),
+                        ),
+                        SizedBox(width: 16.w),
+                        Icon(Icons.access_time_filled_rounded, color: hasGradient ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B), size: 14.sp),
+                        SizedBox(width: 4.w),
+                        Text(
+                          _formatJadwalTime(nearestJadwal),
+                          style: TextStyle(fontSize: 11.sp, color: hasGradient ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B), fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            _buildEmptySchedule(context, hasGradient),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptySchedule(BuildContext context, bool hasGradient) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 30.h),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(Icons.event_busy_rounded, color: hasGradient ? Colors.white.withOpacity(0.5) : const Color(0xFF94A3B8), size: 32.sp),
+            SizedBox(height: 12.h),
+            Text(
+              'Tidak ada jadwal saat ini',
+              style: TextStyle(
+                color: hasGradient ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B),
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -328,7 +260,7 @@ class CombinedDashboardCard extends StatelessWidget {
     );
   }
 
-  // --- Helper Methods from NearestScheduleCard ---
+  // --- Helper Methods ---
 
   JadwalModel? _findNearestJadwal() {
     if (jadwalList.isEmpty) return null;

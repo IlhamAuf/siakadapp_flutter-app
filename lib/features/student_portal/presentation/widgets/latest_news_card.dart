@@ -18,105 +18,101 @@ class LatestNewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Theme-aware gradient colors
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    // Softer, more modern gradient colors
     final List<Color> gradientColors = isDarkMode
-        ? [const Color(0xFF0F172A), const Color(0xFF1E40AF)] // Slate 900 to Blue 800
-        : [const Color(0xFF9C2CF3), const Color(0xFF3A49F9)]; // Purple to blue (light mode)
+        ? [const Color(0xFF1E293B), const Color(0xFF0F172A)] // Slate 800 to 900
+        : [const Color(0xFFF8FAFC), const Color(0xFFF1F5F9)]; // Slate 50 to 100
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: gradientColors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(30.r),
+        color: isDarkMode ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(28.r),
         boxShadow: [
           BoxShadow(
-            color: gradientColors[1].withOpacity(0.4),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: const Color(0xFF64748B).withOpacity(0.06),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
+        border: Border.all(
+          color: isDarkMode ? Colors.white.withOpacity(0.05) : const Color(0xFFE2E8F0),
+          width: 1,
+        ),
       ),
-      child: Padding(
-        padding: EdgeInsets.all(24.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Padding(
+            padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 0),
+            child: Row(
               children: [
-                Row(
+                Container(
+                  width: 36.w,
+                  height: 36.w,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF6366F1).withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.rss_feed_rounded,
+                    color: const Color(0xFF6366F1),
+                    size: 18.sp,
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.newspaper,
-                      color: Colors.white,
-                      size: 24.sp,
-                    ),
-                    SizedBox(width: 12.w),
                     Text(
-                      'Berita Terbaru',
+                      'BERITA TERBARU',
                       style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF64748B),
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    Text(
+                      'Jangan Lewatkan Info Penting',
+                      style: TextStyle(
+                        color: isDarkMode ? Colors.white70 : const Color(0xFF1E293B),
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
-                if (onViewAllTap != null)
-                  GestureDetector(
-                    onTap: onViewAllTap,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(20.r),
-                      ),
-                      child: Text(
-                        'Lihat Semua',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             ),
-            
-            SizedBox(height: 20.h),
-            
-            // News List
-            if (latestNews.isEmpty)
-              Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20.h),
-                  child: Text(
-                    'Belum ada berita terbaru',
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
-                      fontSize: 14.sp,
-                    ),
+          ),
+          
+          // News List
+          if (latestNews.isEmpty)
+            Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 30.h),
+                child: Text(
+                  'Belum ada berita terbaru',
+                  style: TextStyle(
+                    color: const Color(0xFF94A3B8),
+                    fontSize: 13.sp,
                   ),
                 ),
-              )
-            else
-              // Show only the latest news (first item)
-              _buildNewsItem(context, latestNews.first),
-          ],
-        ),
+              ),
+            )
+          else
+            _buildNewsItem(context, latestNews.first),
+        ],
       ),
     );
   }
 
   Widget _buildNewsItem(BuildContext context, Berita berita) {
-    final dateFormat = DateFormat('dd MMM yyyy', 'id_ID');
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final dateFormat = DateFormat('dd MMMM yyyy', 'id_ID');
     String formattedDate = '';
     
     try {
@@ -130,108 +126,67 @@ class LatestNewsCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onViewAllTap,
-        borderRadius: BorderRadius.circular(20.r),
-        child: Container(
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28.r)),
+        child: Padding(
           padding: EdgeInsets.all(20.w),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(20.r),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Category Badge
-              Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.25),
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _getCategoryIcon(berita.kategori),
-                          color: Colors.white,
-                          size: 14.sp,
-                        ),
-                        SizedBox(width: 6.w),
-                        Text(
-                          berita.kategori.toUpperCase(),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.arrow_forward_ios,
-                    color: Colors.white.withOpacity(0.7),
-                    size: 16.sp,
-                  ),
-                ],
-              ),
-              
-              SizedBox(height: 16.h),
-              
               // Title
               Text(
                 berita.judul,
                 style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16.sp,
+                  color: isDarkMode ? Colors.white : const Color(0xFF1E293B),
+                  fontSize: 15.sp,
                   fontWeight: FontWeight.bold,
                   height: 1.4,
-                  letterSpacing: -0.2,
+                  letterSpacing: -0.3,
                 ),
-                maxLines: 3,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               
-              SizedBox(height: 12.h),
+              SizedBox(height: 16.h),
               
-              // Date and Author Row
+              // Bottom Row: Category and Date
               Row(
                 children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF6366F1).withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Text(
+                      berita.kategori.toUpperCase(),
+                      style: TextStyle(
+                        color: const Color(0xFF6366F1),
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
                   Icon(
                     Icons.access_time_rounded,
-                    color: Colors.white.withOpacity(0.8),
+                    color: const Color(0xFF94A3B8),
                     size: 14.sp,
                   ),
-                  SizedBox(width: 6.w),
+                  SizedBox(width: 4.w),
                   Text(
                     formattedDate,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.8),
-                      fontSize: 12.sp,
+                      color: const Color(0xFF64748B),
+                      fontSize: 11.sp,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  SizedBox(width: 16.w),
+                  const Spacer(),
                   Icon(
-                    Icons.person_outline_rounded,
-                    color: Colors.white.withOpacity(0.8),
-                    size: 14.sp,
-                  ),
-                  SizedBox(width: 6.w),
-                  Expanded(
-                    child: Text(
-                      berita.penulis,
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.8),
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    Icons.arrow_forward_rounded,
+                    color: const Color(0xFF6366F1).withOpacity(0.5),
+                    size: 18.sp,
                   ),
                 ],
               ),

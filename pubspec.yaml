@@ -59,3 +59,11 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/icons/ic_jadwal.png
+    - assets/icons/ic_nilai.png
+    - assets/icons/ic_absen.png
+    - assets/icons/ic_tugas.png
+    - assets/icons/ic_tagihan.png
+    - assets/icons/ic_berita.png
+    - assets/icons/ic_info.png
+    - assets/icons/ic_krs.png
