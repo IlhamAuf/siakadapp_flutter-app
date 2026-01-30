@@ -529,18 +529,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
   Widget _buildRingkasanTab(bool isDarkMode) {
     return BlocBuilder<AdminPortalBloc, AdminState>(
       builder: (context, state) {
-        final adminJadwal = state.allJadwalList.firstWhere(
-          (element) => element.kelasId == _selectedKelas!.kelasId,
-          orElse: () => AdminJadwalModel(
-            jadwalId: 0,
-            kelasId: _selectedKelas!.kelasId,
-            hari: '',
-            jamMulai: '',
-            jamSelesai: '',
-            ruangan: '',
-            tahunAkademik: 'N/A',
-          ),
-        );
+        final tahunAkademik = state.jadwalList.firstOrNull?.tahunAkademik ?? 'N/A';
 
         final ruanganUtama = state.jadwalList.firstOrNull?.ruangan ?? 'Belum ditentukan';
 
@@ -646,7 +635,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                 context,
                 isDarkMode,
                 items: [
-                  _InfoItem(Icons.calendar_month_rounded, 'Tahun Akademik', adminJadwal.tahunAkademik ?? 'N/A'),
+                  _InfoItem(Icons.calendar_month_rounded, 'Tahun Akademik', tahunAkademik),
                   _InfoItem(Icons.people_alt_rounded, 'Kapasitas Kelas', '${_selectedKelas!.kuota ?? 0} Mahasiswa'),
                   _InfoItem(Icons.room_preferences_rounded, 'Ruangan Utama', ruanganUtama),
                 ],
