@@ -62,7 +62,6 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       event.jamMulai,
       event.jamSelesai,
       event.ruanganId,
-      event.ruangan,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
@@ -81,7 +80,6 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       event.jamMulai,
       event.jamSelesai,
       event.ruanganId,
-      event.ruangan,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),

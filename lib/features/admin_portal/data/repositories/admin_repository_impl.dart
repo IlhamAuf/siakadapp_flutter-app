@@ -52,7 +52,6 @@ class AdminRepositoryImpl implements AdminRepository {
     String jamMulai,
     String jamSelesai,
     int ruanganId,
-    String ruangan,
   ) async {
     try {
       await remoteDataSource.createJadwal({
@@ -61,7 +60,6 @@ class AdminRepositoryImpl implements AdminRepository {
         'jam_mulai': jamMulai,
         'jam_selesai': jamSelesai,
         'ruangan_id': ruanganId,
-        'ruangan': ruangan,
       });
       return const Right(null);
     } on DioException catch (e) {
@@ -93,7 +91,6 @@ class AdminRepositoryImpl implements AdminRepository {
     String jamMulai,
     String jamSelesai,
     int ruanganId,
-    String ruangan,
   ) async {
     try {
       await remoteDataSource.updateJadwal(jadwalId, {
@@ -101,7 +98,6 @@ class AdminRepositoryImpl implements AdminRepository {
         'jam_mulai': jamMulai,
         'jam_selesai': jamSelesai,
         'ruangan_id': ruanganId,
-        'ruangan': ruangan,
       });
       return const Right(null);
     } on DioException catch (e) {
