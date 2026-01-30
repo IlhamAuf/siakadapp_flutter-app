@@ -54,7 +54,7 @@ class _DosenGradingViewState extends State<_DosenGradingView> {
         title: Text('Penilaian Tugas ${widget.tugasId}'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/dosen/nilai/${widget.kelasId}'),
+          onPressed: () => context.pop(),
         ),
       ),
       body: BlocConsumer<DosenPortalBloc, DosenState>(
@@ -91,9 +91,8 @@ class _DosenGradingViewState extends State<_DosenGradingView> {
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('NIM: ${submission.nim}'),
                       Text('Tanggal: ${submission.tanggalPengumpulan}'),
-                      Text('Status: ${submission.statusPenilaian}'),
+                      Text('Status: ${submission.status}'),
                       if (submission.nilai != null)
                         Text('Nilai: ${submission.nilai}', style: const TextStyle(fontWeight: FontWeight.bold)),
                     ],

@@ -3,12 +3,14 @@ import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
+import '../../domain/entities/pengumpulan.dart';
 import '../../domain/entities/tugas.dart';
 import '../../domain/repositories/tugas_repository.dart';
 import '../../../mahasiswa/domain/repositories/mahasiswa_repository.dart';
 import '../../../krs/domain/entities/krs.dart';
 import '../../../krs/domain/repositories/krs_repository.dart';
 import '../datasources/tugas_remote_datasource.dart';
+import '../models/pengumpulan_model.dart';
 import '../models/tugas_model.dart';
 
 @LazySingleton(as: TugasRepository)
@@ -83,6 +85,30 @@ class TugasRepositoryImpl implements TugasRepository {
   }
 
   @override
+  Future<Either<Failure, Tugas>> getTugasDetail(int id) async {
+    try {
+      final response = await remoteDataSource.getTugasDetail(id);
+      return Right(response.data!.toEntity());
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Pengumpulan>>> getTugasSubmissions(int id) async {
+    try {
+      final response = await remoteDataSource.getTugasSubmissions(id);
+      return Right(response.data!.map((e) => e.toEntity()).toList());
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, List<Krs>>> getStudentClasses() async {
     try {
       final profileResult = await mahasiswaRepository.getProfile();
@@ -119,13 +145,20 @@ class TugasRepositoryImpl implements TugasRepository {
   @override
   Future<Either<Failure, void>> submitTugas(int id, String fileTugas, String catatan) async {
     try {
-      print('REPO: Submitting tugas to remote data source. ID: $id');
-      await remoteDataSource.submitTugas(id, {
-        'file_tugas': fileTugas,
-        'catatan': catatan,
-      });
-      print('REPO: Submission successful');
-      return const Right(null);
+      final profileResult = await mahasiswaRepository.getProfile();
+      return await profileResult.fold(
+        (failure) async => Left(failure),
+        (profile) async {
+          print('REPO: Submitting tugas to remote data source. ID: $id');
+          await remoteDataSource.submitTugas(id, {
+            'mahasiswa_id': profile.mahasiswaId,
+            'file_tugas': fileTugas,
+            'catatan': catatan,
+          });
+          print('REPO: Submission successful');
+          return const Right(null);
+        },
+      );
     } on DioException catch (e) {
       print('REPO: DioException during submission: ${e.message}');
       print('REPO: Response data: ${e.response?.data}');

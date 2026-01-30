@@ -189,7 +189,26 @@ class _DosenTugasListView extends StatelessWidget {
                 // Action menu
                 PopupMenuButton(
                   icon: Icon(Icons.more_vert, size: 20.sp),
+                  onSelected: (value) {
+                    if (value == 'submissions') {
+                      context.push('/dosen/nilai/$kelasId/${tugas.tugasId}');
+                    } else if (value == 'edit') {
+                      _showEditTugasDialog(context, tugas);
+                    } else if (value == 'delete') {
+                      _showDeleteTugasConfirmation(context, tugas);
+                    }
+                  },
                   itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'submissions',
+                      child: Row(
+                        children: [
+                          Icon(Icons.people_alt_outlined, size: 18.sp, color: Colors.blue),
+                          SizedBox(width: 8.w),
+                          const Text('Lihat Pengumpulan'),
+                        ],
+                      ),
+                    ),
                     PopupMenuItem(
                       value: 'edit',
                       child: Row(
@@ -211,13 +230,6 @@ class _DosenTugasListView extends StatelessWidget {
                       ),
                     ),
                   ],
-                  onSelected: (value) {
-                    if (value == 'edit') {
-                      _showEditTugasDialog(context, tugas);
-                    } else if (value == 'delete') {
-                      _showDeleteTugasConfirmation(context, tugas);
-                    }
-                  },
                 ),
                 if (isOverdue)
                   Container(

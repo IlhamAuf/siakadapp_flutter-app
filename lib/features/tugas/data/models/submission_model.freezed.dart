@@ -20,7 +20,7 @@ SubmissionModel _$SubmissionModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$SubmissionModel {
-  @JsonKey(name: 'submission_id')
+  @JsonKey(name: 'pengumpulan_id')
   int get submissionId => throw _privateConstructorUsedError;
   @JsonKey(name: 'tugas_id')
   int get tugasId => throw _privateConstructorUsedError;
@@ -28,17 +28,15 @@ mixin _$SubmissionModel {
   int get mahasiswaId => throw _privateConstructorUsedError;
   @JsonKey(name: 'nama_mahasiswa')
   String get namaMahasiswa => throw _privateConstructorUsedError;
-  @JsonKey(name: 'nim')
-  String get nim => throw _privateConstructorUsedError;
   @JsonKey(name: 'file_tugas')
   String get fileTugas => throw _privateConstructorUsedError;
-  @JsonKey(name: 'tanggal_pengumpulan')
-  String get tanggalPengumpulan => throw _privateConstructorUsedError;
+  String get catatan => throw _privateConstructorUsedError;
   double? get nilai => throw _privateConstructorUsedError;
   @JsonKey(name: 'komentar_dosen')
   String? get komentarDosen => throw _privateConstructorUsedError;
-  @JsonKey(name: 'status_penilaian')
-  String get statusPenilaian => throw _privateConstructorUsedError;
+  @JsonKey(name: 'tanggal_pengumpulan')
+  String get tanggalPengumpulan => throw _privateConstructorUsedError;
+  String get status => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -53,16 +51,16 @@ abstract class $SubmissionModelCopyWith<$Res> {
       _$SubmissionModelCopyWithImpl<$Res, SubmissionModel>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'submission_id') int submissionId,
+      {@JsonKey(name: 'pengumpulan_id') int submissionId,
       @JsonKey(name: 'tugas_id') int tugasId,
       @JsonKey(name: 'mahasiswa_id') int mahasiswaId,
       @JsonKey(name: 'nama_mahasiswa') String namaMahasiswa,
-      @JsonKey(name: 'nim') String nim,
       @JsonKey(name: 'file_tugas') String fileTugas,
-      @JsonKey(name: 'tanggal_pengumpulan') String tanggalPengumpulan,
+      String catatan,
       double? nilai,
       @JsonKey(name: 'komentar_dosen') String? komentarDosen,
-      @JsonKey(name: 'status_penilaian') String statusPenilaian});
+      @JsonKey(name: 'tanggal_pengumpulan') String tanggalPengumpulan,
+      String status});
 }
 
 /// @nodoc
@@ -82,12 +80,12 @@ class _$SubmissionModelCopyWithImpl<$Res, $Val extends SubmissionModel>
     Object? tugasId = null,
     Object? mahasiswaId = null,
     Object? namaMahasiswa = null,
-    Object? nim = null,
     Object? fileTugas = null,
-    Object? tanggalPengumpulan = null,
+    Object? catatan = null,
     Object? nilai = freezed,
     Object? komentarDosen = freezed,
-    Object? statusPenilaian = null,
+    Object? tanggalPengumpulan = null,
+    Object? status = null,
   }) {
     return _then(_value.copyWith(
       submissionId: null == submissionId
@@ -106,17 +104,13 @@ class _$SubmissionModelCopyWithImpl<$Res, $Val extends SubmissionModel>
           ? _value.namaMahasiswa
           : namaMahasiswa // ignore: cast_nullable_to_non_nullable
               as String,
-      nim: null == nim
-          ? _value.nim
-          : nim // ignore: cast_nullable_to_non_nullable
-              as String,
       fileTugas: null == fileTugas
           ? _value.fileTugas
           : fileTugas // ignore: cast_nullable_to_non_nullable
               as String,
-      tanggalPengumpulan: null == tanggalPengumpulan
-          ? _value.tanggalPengumpulan
-          : tanggalPengumpulan // ignore: cast_nullable_to_non_nullable
+      catatan: null == catatan
+          ? _value.catatan
+          : catatan // ignore: cast_nullable_to_non_nullable
               as String,
       nilai: freezed == nilai
           ? _value.nilai
@@ -126,9 +120,13 @@ class _$SubmissionModelCopyWithImpl<$Res, $Val extends SubmissionModel>
           ? _value.komentarDosen
           : komentarDosen // ignore: cast_nullable_to_non_nullable
               as String?,
-      statusPenilaian: null == statusPenilaian
-          ? _value.statusPenilaian
-          : statusPenilaian // ignore: cast_nullable_to_non_nullable
+      tanggalPengumpulan: null == tanggalPengumpulan
+          ? _value.tanggalPengumpulan
+          : tanggalPengumpulan // ignore: cast_nullable_to_non_nullable
+              as String,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
               as String,
     ) as $Val);
   }
@@ -143,16 +141,16 @@ abstract class _$$SubmissionModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'submission_id') int submissionId,
+      {@JsonKey(name: 'pengumpulan_id') int submissionId,
       @JsonKey(name: 'tugas_id') int tugasId,
       @JsonKey(name: 'mahasiswa_id') int mahasiswaId,
       @JsonKey(name: 'nama_mahasiswa') String namaMahasiswa,
-      @JsonKey(name: 'nim') String nim,
       @JsonKey(name: 'file_tugas') String fileTugas,
-      @JsonKey(name: 'tanggal_pengumpulan') String tanggalPengumpulan,
+      String catatan,
       double? nilai,
       @JsonKey(name: 'komentar_dosen') String? komentarDosen,
-      @JsonKey(name: 'status_penilaian') String statusPenilaian});
+      @JsonKey(name: 'tanggal_pengumpulan') String tanggalPengumpulan,
+      String status});
 }
 
 /// @nodoc
@@ -170,12 +168,12 @@ class __$$SubmissionModelImplCopyWithImpl<$Res>
     Object? tugasId = null,
     Object? mahasiswaId = null,
     Object? namaMahasiswa = null,
-    Object? nim = null,
     Object? fileTugas = null,
-    Object? tanggalPengumpulan = null,
+    Object? catatan = null,
     Object? nilai = freezed,
     Object? komentarDosen = freezed,
-    Object? statusPenilaian = null,
+    Object? tanggalPengumpulan = null,
+    Object? status = null,
   }) {
     return _then(_$SubmissionModelImpl(
       submissionId: null == submissionId
@@ -194,17 +192,13 @@ class __$$SubmissionModelImplCopyWithImpl<$Res>
           ? _value.namaMahasiswa
           : namaMahasiswa // ignore: cast_nullable_to_non_nullable
               as String,
-      nim: null == nim
-          ? _value.nim
-          : nim // ignore: cast_nullable_to_non_nullable
-              as String,
       fileTugas: null == fileTugas
           ? _value.fileTugas
           : fileTugas // ignore: cast_nullable_to_non_nullable
               as String,
-      tanggalPengumpulan: null == tanggalPengumpulan
-          ? _value.tanggalPengumpulan
-          : tanggalPengumpulan // ignore: cast_nullable_to_non_nullable
+      catatan: null == catatan
+          ? _value.catatan
+          : catatan // ignore: cast_nullable_to_non_nullable
               as String,
       nilai: freezed == nilai
           ? _value.nilai
@@ -214,9 +208,13 @@ class __$$SubmissionModelImplCopyWithImpl<$Res>
           ? _value.komentarDosen
           : komentarDosen // ignore: cast_nullable_to_non_nullable
               as String?,
-      statusPenilaian: null == statusPenilaian
-          ? _value.statusPenilaian
-          : statusPenilaian // ignore: cast_nullable_to_non_nullable
+      tanggalPengumpulan: null == tanggalPengumpulan
+          ? _value.tanggalPengumpulan
+          : tanggalPengumpulan // ignore: cast_nullable_to_non_nullable
+              as String,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
               as String,
     ));
   }
@@ -226,22 +224,22 @@ class __$$SubmissionModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$SubmissionModelImpl implements _SubmissionModel {
   const _$SubmissionModelImpl(
-      {@JsonKey(name: 'submission_id') required this.submissionId,
+      {@JsonKey(name: 'pengumpulan_id') required this.submissionId,
       @JsonKey(name: 'tugas_id') required this.tugasId,
       @JsonKey(name: 'mahasiswa_id') required this.mahasiswaId,
       @JsonKey(name: 'nama_mahasiswa') required this.namaMahasiswa,
-      @JsonKey(name: 'nim') required this.nim,
       @JsonKey(name: 'file_tugas') required this.fileTugas,
-      @JsonKey(name: 'tanggal_pengumpulan') required this.tanggalPengumpulan,
+      required this.catatan,
       this.nilai,
       @JsonKey(name: 'komentar_dosen') this.komentarDosen,
-      @JsonKey(name: 'status_penilaian') required this.statusPenilaian});
+      @JsonKey(name: 'tanggal_pengumpulan') required this.tanggalPengumpulan,
+      required this.status});
 
   factory _$SubmissionModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$SubmissionModelImplFromJson(json);
 
   @override
-  @JsonKey(name: 'submission_id')
+  @JsonKey(name: 'pengumpulan_id')
   final int submissionId;
   @override
   @JsonKey(name: 'tugas_id')
@@ -253,26 +251,24 @@ class _$SubmissionModelImpl implements _SubmissionModel {
   @JsonKey(name: 'nama_mahasiswa')
   final String namaMahasiswa;
   @override
-  @JsonKey(name: 'nim')
-  final String nim;
-  @override
   @JsonKey(name: 'file_tugas')
   final String fileTugas;
   @override
-  @JsonKey(name: 'tanggal_pengumpulan')
-  final String tanggalPengumpulan;
+  final String catatan;
   @override
   final double? nilai;
   @override
   @JsonKey(name: 'komentar_dosen')
   final String? komentarDosen;
   @override
-  @JsonKey(name: 'status_penilaian')
-  final String statusPenilaian;
+  @JsonKey(name: 'tanggal_pengumpulan')
+  final String tanggalPengumpulan;
+  @override
+  final String status;
 
   @override
   String toString() {
-    return 'SubmissionModel(submissionId: $submissionId, tugasId: $tugasId, mahasiswaId: $mahasiswaId, namaMahasiswa: $namaMahasiswa, nim: $nim, fileTugas: $fileTugas, tanggalPengumpulan: $tanggalPengumpulan, nilai: $nilai, komentarDosen: $komentarDosen, statusPenilaian: $statusPenilaian)';
+    return 'SubmissionModel(submissionId: $submissionId, tugasId: $tugasId, mahasiswaId: $mahasiswaId, namaMahasiswa: $namaMahasiswa, fileTugas: $fileTugas, catatan: $catatan, nilai: $nilai, komentarDosen: $komentarDosen, tanggalPengumpulan: $tanggalPengumpulan, status: $status)';
   }
 
   @override
@@ -287,16 +283,15 @@ class _$SubmissionModelImpl implements _SubmissionModel {
                 other.mahasiswaId == mahasiswaId) &&
             (identical(other.namaMahasiswa, namaMahasiswa) ||
                 other.namaMahasiswa == namaMahasiswa) &&
-            (identical(other.nim, nim) || other.nim == nim) &&
             (identical(other.fileTugas, fileTugas) ||
                 other.fileTugas == fileTugas) &&
-            (identical(other.tanggalPengumpulan, tanggalPengumpulan) ||
-                other.tanggalPengumpulan == tanggalPengumpulan) &&
+            (identical(other.catatan, catatan) || other.catatan == catatan) &&
             (identical(other.nilai, nilai) || other.nilai == nilai) &&
             (identical(other.komentarDosen, komentarDosen) ||
                 other.komentarDosen == komentarDosen) &&
-            (identical(other.statusPenilaian, statusPenilaian) ||
-                other.statusPenilaian == statusPenilaian));
+            (identical(other.tanggalPengumpulan, tanggalPengumpulan) ||
+                other.tanggalPengumpulan == tanggalPengumpulan) &&
+            (identical(other.status, status) || other.status == status));
   }
 
   @JsonKey(ignore: true)
@@ -307,12 +302,12 @@ class _$SubmissionModelImpl implements _SubmissionModel {
       tugasId,
       mahasiswaId,
       namaMahasiswa,
-      nim,
       fileTugas,
-      tanggalPengumpulan,
+      catatan,
       nilai,
       komentarDosen,
-      statusPenilaian);
+      tanggalPengumpulan,
+      status);
 
   @JsonKey(ignore: true)
   @override
@@ -331,24 +326,23 @@ class _$SubmissionModelImpl implements _SubmissionModel {
 
 abstract class _SubmissionModel implements SubmissionModel {
   const factory _SubmissionModel(
-      {@JsonKey(name: 'submission_id') required final int submissionId,
+      {@JsonKey(name: 'pengumpulan_id') required final int submissionId,
       @JsonKey(name: 'tugas_id') required final int tugasId,
       @JsonKey(name: 'mahasiswa_id') required final int mahasiswaId,
       @JsonKey(name: 'nama_mahasiswa') required final String namaMahasiswa,
-      @JsonKey(name: 'nim') required final String nim,
       @JsonKey(name: 'file_tugas') required final String fileTugas,
-      @JsonKey(name: 'tanggal_pengumpulan')
-      required final String tanggalPengumpulan,
+      required final String catatan,
       final double? nilai,
       @JsonKey(name: 'komentar_dosen') final String? komentarDosen,
-      @JsonKey(name: 'status_penilaian')
-      required final String statusPenilaian}) = _$SubmissionModelImpl;
+      @JsonKey(name: 'tanggal_pengumpulan')
+      required final String tanggalPengumpulan,
+      required final String status}) = _$SubmissionModelImpl;
 
   factory _SubmissionModel.fromJson(Map<String, dynamic> json) =
       _$SubmissionModelImpl.fromJson;
 
   @override
-  @JsonKey(name: 'submission_id')
+  @JsonKey(name: 'pengumpulan_id')
   int get submissionId;
   @override
   @JsonKey(name: 'tugas_id')
@@ -360,22 +354,20 @@ abstract class _SubmissionModel implements SubmissionModel {
   @JsonKey(name: 'nama_mahasiswa')
   String get namaMahasiswa;
   @override
-  @JsonKey(name: 'nim')
-  String get nim;
-  @override
   @JsonKey(name: 'file_tugas')
   String get fileTugas;
   @override
-  @JsonKey(name: 'tanggal_pengumpulan')
-  String get tanggalPengumpulan;
+  String get catatan;
   @override
   double? get nilai;
   @override
   @JsonKey(name: 'komentar_dosen')
   String? get komentarDosen;
   @override
-  @JsonKey(name: 'status_penilaian')
-  String get statusPenilaian;
+  @JsonKey(name: 'tanggal_pengumpulan')
+  String get tanggalPengumpulan;
+  @override
+  String get status;
   @override
   @JsonKey(ignore: true)
   _$$SubmissionModelImplCopyWith<_$SubmissionModelImpl> get copyWith =>
