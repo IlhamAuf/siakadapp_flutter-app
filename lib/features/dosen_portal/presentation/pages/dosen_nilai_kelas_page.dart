@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../nilai/domain/repositories/nilai_repository.dart';
+import '../../../nilai/domain/repositories/nilai_repository.dart';
 import '../../../nilai/presentation/bloc/dosen_nilai_bloc.dart';
+import '../../../nilai/data/models/grading_policy_model.dart';
 
 class DosenNilaiKelasPage extends StatefulWidget {
   final int kelasId;
@@ -83,6 +85,7 @@ class _DosenNilaiKelasPageState extends State<DosenNilaiKelasPage> {
             ),
           ),
           actions: [
+
             BlocBuilder<DosenNilaiBloc, DosenNilaiState>(
               builder: (context, state) {
                 return TextButton.icon(
@@ -135,12 +138,13 @@ class _DosenNilaiKelasPageState extends State<DosenNilaiKelasPage> {
                   children: [
                     CircularProgressIndicator(),
                     SizedBox(height: 16),
-                    Text('Menyimpan nilai...'),
+                    Text('Menyimpan...'),
                   ],
                 ),
               );
             } else if (state is DosenNilaiLoaded) {
               return _buildNilaiTable(state.nilaiList);
+
             } else if (state is DosenNilaiError) {
               return Center(
                 child: Column(
@@ -177,77 +181,77 @@ class _DosenNilaiKelasPageState extends State<DosenNilaiKelasPage> {
       child: SingleChildScrollView(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowColor: MaterialStateProperty.all(Colors.blue.shade50),
-          columnSpacing: 24,
-          columns: const [
-            DataColumn(label: Text('No')),
-            DataColumn(label: Text('NIM')),
-            DataColumn(label: Text('Nama Mahasiswa')),
-            DataColumn(label: Text('Tugas')),
-            DataColumn(label: Text('UTS')),
-            DataColumn(label: Text('UAS')),
-            DataColumn(label: Text('Akhir')),
-            DataColumn(label: Text('Huruf')),
-            DataColumn(label: Text('Status')),
-          ],
-          rows: nilaiList.asMap().entries.map((entry) {
-            final index = entry.key;
-            final nilai = entry.value;
-            
-            // Initialize controllers
-            if (!_tugasControllers.containsKey(nilai.krsId)) {
-              _tugasControllers[nilai.krsId] = TextEditingController(
-                text: nilai.nilaiTugas?.toString() ?? '',
-              );
-              _utsControllers[nilai.krsId] = TextEditingController(
-                text: nilai.nilaiUts?.toString() ?? '',
-              );
-              _uasControllers[nilai.krsId] = TextEditingController(
-                text: nilai.nilaiUas?.toString() ?? '',
-              );
-            }
+          child: DataTable(
+            headingRowColor: MaterialStateProperty.all(Colors.blue.shade50),
+            columnSpacing: 24,
+            columns: const [
+              DataColumn(label: Text('No')),
+              DataColumn(label: Text('NIM')),
+              DataColumn(label: Text('Nama Mahasiswa')),
+              DataColumn(label: Text('Tugas')),
+              DataColumn(label: Text('UTS')),
+              DataColumn(label: Text('UAS')),
+              DataColumn(label: Text('Akhir')),
+              DataColumn(label: Text('Huruf')),
+              DataColumn(label: Text('Status')),
+            ],
+            rows: nilaiList.asMap().entries.map((entry) {
+              final index = entry.key;
+              final nilai = entry.value;
+              
+              // Initialize controllers
+              if (!_tugasControllers.containsKey(nilai.krsId)) {
+                _tugasControllers[nilai.krsId] = TextEditingController(
+                  text: nilai.nilaiTugas?.toString() ?? '',
+                );
+                _utsControllers[nilai.krsId] = TextEditingController(
+                  text: nilai.nilaiUts?.toString() ?? '',
+                );
+                _uasControllers[nilai.krsId] = TextEditingController(
+                  text: nilai.nilaiUas?.toString() ?? '',
+                );
+              }
 
-            return DataRow(
-              color: MaterialStateProperty.all(
-                _pendingChanges.any((c) => c.krsId == nilai.krsId)
-                    ? Colors.yellow.shade50
-                    : null,
-              ),
-              cells: [
-                DataCell(Text('${index + 1}')),
-                DataCell(Text(nilai.nim)),
-                DataCell(
-                  SizedBox(
-                    width: 200,
-                    child: Text(
-                      nilai.namaMahasiswa,
-                      overflow: TextOverflow.ellipsis,
+              return DataRow(
+                color: MaterialStateProperty.all(
+                  _pendingChanges.any((c) => c.krsId == nilai.krsId)
+                      ? Colors.yellow.shade50
+                      : null,
+                ),
+                cells: [
+                  DataCell(Text('${index + 1}')),
+                  DataCell(Text(nilai.nim)),
+                  DataCell(
+                    SizedBox(
+                      width: 200,
+                      child: Text(
+                        nilai.namaMahasiswa,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
-                ),
-                DataCell(_buildNilaiField(nilai.krsId, _tugasControllers[nilai.krsId]!)),
-                DataCell(_buildNilaiField(nilai.krsId, _utsControllers[nilai.krsId]!)),
-                DataCell(_buildNilaiField(nilai.krsId, _uasControllers[nilai.krsId]!)),
-                DataCell(Text(nilai.nilaiAkhir?.toStringAsFixed(1) ?? '-')),
-                DataCell(Text(nilai.nilaiHuruf ?? '-')),
-                DataCell(
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: nilai.sudahDiproses ? Colors.green : Colors.orange,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      nilai.sudahDiproses ? 'Sudah' : 'Belum',
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                  DataCell(_buildNilaiField(nilai.krsId, _tugasControllers[nilai.krsId]!)),
+                  DataCell(_buildNilaiField(nilai.krsId, _utsControllers[nilai.krsId]!)),
+                  DataCell(_buildNilaiField(nilai.krsId, _uasControllers[nilai.krsId]!)),
+                  DataCell(Text(nilai.nilaiAkhir?.toStringAsFixed(1) ?? '-')),
+                  DataCell(Text(nilai.nilaiHuruf ?? '-')),
+                  DataCell(
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: nilai.sudahDiproses ? Colors.green : Colors.orange,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        nilai.sudahDiproses ? 'Sudah' : 'Belum',
+                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          }).toList(),
-        ),
+                ],
+              );
+            }).toList(),
+          ),
         ),
       ),
     );
@@ -275,3 +279,5 @@ class _DosenNilaiKelasPageState extends State<DosenNilaiKelasPage> {
     );
   }
 }
+
+

@@ -58,3 +58,25 @@ class BulkInputNilai extends DosenNilaiEvent {
   @override
   List<Object?> get props => [nilaiList];
 }
+
+class LoadGradingPolicy extends DosenNilaiEvent {
+  final int kelasId;
+
+  const LoadGradingPolicy(this.kelasId);
+
+  @override
+  List<Object?> get props => [kelasId];
+}
+
+class UpdateGradingPolicy extends DosenNilaiEvent {
+  final int kelasId;
+  final GradingPolicyModel policy;
+
+  const UpdateGradingPolicy({
+    required this.kelasId,
+    required this.policy,
+  });
+
+  @override
+  List<Object?> get props => [kelasId, policy];
+}

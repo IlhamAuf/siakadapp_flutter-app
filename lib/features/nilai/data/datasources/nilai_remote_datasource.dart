@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:retrofit/retrofit.dart';
 import '../models/nilai_model.dart';
+import '../models/grading_policy_model.dart';
+import '../../../../core/network/api_response.dart';
 
 part 'nilai_remote_datasource.g.dart';
 
@@ -40,4 +42,15 @@ abstract class NilaiRemoteDataSource {
   /// Bulk input nilai untuk multiple mahasiswa sekaligus
   @POST('/dosen/nilai/bulk')
   Future<NilaiBulkResponse> bulkInputNilai(@Body() dynamic body);
+
+  // ========== GRADING POLICY (v2.0) ==========
+  
+  @GET('/dosen/kelas/{kelasId}/grading-policy')
+  Future<ApiResponse<GradingPolicyModel>> getGradingPolicy(@Path('kelasId') int kelasId);
+
+  @PUT('/dosen/kelas/{kelasId}/grading-policy')
+  Future<ApiResponse<GradingPolicyModel>> updateGradingPolicy(
+    @Path('kelasId') int kelasId, 
+    @Body() Map<String, dynamic> body
+  );
 }

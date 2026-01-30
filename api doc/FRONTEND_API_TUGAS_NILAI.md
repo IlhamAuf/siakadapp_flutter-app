@@ -100,6 +100,64 @@ PUT /api/v1/dosen/tugas/submission/:pengumpulan_id/grade
 }
 ```
 
+
+---
+
+### 1.3 Pengaturan Bobot Nilai (Grading Policy)
+
+Dosen dapat mengatur komposisi penilaian untuk kelas tertentu.
+
+#### a. Lihat Pengaturan Saat Ini
+```http
+GET /api/v1/dosen/kelas/:kelas_id/grading-policy
+```
+
+**Response (Success 200):**
+```json
+{
+  "message": "Data pengaturan penilaian",
+  "data": {
+    "kelas_id": 10,
+    "komponen_nilai": {
+      "tugas": 20,
+      "uts": 30,
+      "uas": 30,
+      "presensi": 20
+    },
+    "aturan_presensi": {
+      "sakit_val": 50,      // Sakit dihitung 50% hadir
+      "izin_val": 50,       // Izin dihitung 50% hadir
+      "alpha_val": 0,       // Alpha dihitung 0%
+      "min_kehadiran": 0    // Optional
+    }
+  }
+}
+```
+> **Catatan:** Jika dosen belum pernah mengatur, sistem akan mengembalikan **nilai default** seperti di atas (20/30/30/20).
+
+#### b. Update Pengaturan
+```http
+PUT /api/v1/dosen/kelas/:kelas_id/grading-policy
+```
+
+**Request Body:**
+```json
+{
+  "komponen_nilai": {
+    "tugas": 20,
+    "uts": 30, 
+    "uas": 30,
+    "presensi": 20
+  },
+  "aturan_presensi": {
+    "sakit_val": 50,
+    "izin_val": 50,
+    "alpha_val": 0
+  }
+}
+```
+> **Validasi:** Total `komponen_nilai` harus **100%**.
+
 ---
 
 ## 2. Mahasiswa Endpoints
