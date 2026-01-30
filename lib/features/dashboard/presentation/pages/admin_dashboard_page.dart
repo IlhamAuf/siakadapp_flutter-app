@@ -534,7 +534,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             onPressed: () {
               Navigator.pop(dialogContext);
               context.read<AuthBloc>().add(LogoutRequested());
-              context.go('/login');
             },
             child: Text(
               AppStrings.logout,

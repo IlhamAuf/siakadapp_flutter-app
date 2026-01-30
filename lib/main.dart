@@ -44,6 +44,18 @@ void main() async {
   // Initialize dependency injection
   await configureDependencies();
 
+  // Manual registration of AuthBloc to ensure singleton access for Router
+  if (!getIt.isRegistered<AuthBloc>()) {
+    getIt.registerSingleton<AuthBloc>(
+      AuthBloc(
+        repository: AuthRepositoryImpl(
+          remoteDataSource: getIt<AuthRemoteDataSource>(),
+          localDataSource: getIt<AuthLocalDataSource>(),
+        ),
+      )..add(CheckAuthStatus()),
+    );
+  }
+
   runApp(const MyApp());
 }
 
@@ -65,12 +77,7 @@ class MyApp extends StatelessWidget {
               create: (context) => ThemeCubit(),
             ),
             BlocProvider(
-              create: (context) => AuthBloc(
-                repository: AuthRepositoryImpl(
-                  remoteDataSource: getIt<AuthRemoteDataSource>(),
-                  localDataSource: getIt<AuthLocalDataSource>(),
-                ),
-              )..add(CheckAuthStatus()),
+              create: (context) => getIt<AuthBloc>(),
             ),
             BlocProvider(
               create: (context) => FakultasBloc(

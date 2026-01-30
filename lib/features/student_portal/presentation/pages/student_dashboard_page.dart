@@ -590,7 +590,6 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
             onPressed: () {
               Navigator.pop(dialogContext);
               context.read<AuthBloc>().add(LogoutRequested());
-              context.go('/login');
             },
             child: Text(
               AppStrings.logout,

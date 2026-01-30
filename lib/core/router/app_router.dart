@@ -73,11 +73,14 @@ import '../../features/admin_portal/presentation/pages/admin_ruangan_page.dart';
 
 
 
+import 'go_router_refresh_stream.dart';
+
 class AppRouter {
   static final GoRouter router = GoRouter(
     initialLocation: '/login',
+    refreshListenable: GoRouterRefreshStream(getIt<AuthBloc>().stream),
     redirect: (context, state) {
-      final authBloc = context.read<AuthBloc>();
+      final authBloc = getIt<AuthBloc>();
       final authState = authBloc.state;
       
       final isLoggingIn = state.matchedLocation == '/login';
