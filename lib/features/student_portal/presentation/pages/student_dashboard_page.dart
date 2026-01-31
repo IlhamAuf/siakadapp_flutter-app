@@ -70,6 +70,18 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     });
   }
 
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 11) {
+      return 'Selamat Pagi!';
+    } else if (hour < 15) {
+      return 'Selamat Siang!';
+    } else if (hour < 18) {
+      return 'Selamat Sore!';
+    } else {
+      return 'Selamat Malam!';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +168,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       GestureDetector(
                                         onTap: () => context.push('/student/profile'),
                                         child: Padding(
-                                          padding: EdgeInsets.only(top: 4.h), // Shifted down
+                                          padding: EdgeInsets.only(top: 8.h), // Shifted down
                                           child: Hero(
                                             tag: 'student_profile_photo',
                                             child: Container(
@@ -185,13 +197,13 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       SizedBox(width: 12.w),
                                       Expanded(
                                         child: Padding(
-                                          padding: EdgeInsets.only(top: 4.h), // Shifted down slightly
+                                          padding: EdgeInsets.only(top: 8.h), // Shifted down slightly
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
-                                                'Semangat Pagi!',
+                                                _getGreeting(),
                                                 style: TextStyle(
                                                   fontSize: 10.sp,
                                                   color: const Color(0xFF94A3B8),
@@ -218,7 +230,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                           return GestureDetector(
                                             onTap: () => context.push('/student/notifikasi'),
                                             child: Padding(
-                                              padding: EdgeInsets.only(top: 4.h), // Shifted down
+                                              padding: EdgeInsets.only(top: 8.h), // Shifted down
                                               child: Stack(
                                                 alignment: Alignment.center,
                                                 children: [
@@ -269,7 +281,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                 // --- CONTENT SLIVERS ---
                                 SliverList(
                                   delegate: SliverChildListDelegate([
-                                    SizedBox(height: 2.h),
+                                    SizedBox(height: 0.h),
 
                                     // 1. Organic Fluid Search Bar
                                     Padding(
@@ -307,6 +319,8 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                             color: Theme.of(context).textTheme.bodyLarge?.color,
                                           ),
                                           decoration: InputDecoration(
+                                            border: InputBorder.none,
+                                            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
                                             hintText: 'Mau cari apa hari ini?',
                                             hintStyle: TextStyle(
                                               fontSize: 13.sp,
@@ -355,8 +369,6 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                                     child: Icon(Icons.tune_rounded, color: Colors.white, size: 16.sp),
                                                   ),
                                                 ),
-                                            border: InputBorder.none,
-                                            contentPadding: EdgeInsets.symmetric(vertical: 14.h),
                                           ),
                                         ),
                                       ),

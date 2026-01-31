@@ -64,6 +64,7 @@ import '../../features/student_portal/presentation/pages/student_absensi_form_pa
 import '../../features/absensi/data/models/pertemuan_model.dart';
 import '../../features/student_portal/presentation/pages/student_profile_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
+import '../../features/student_portal/presentation/pages/student_chat_forum_page.dart';
 import '../../features/tugas/domain/entities/tugas.dart';
 import '../../features/admin_portal/presentation/pages/admin_jadwal_page.dart';
 import '../../features/admin_portal/presentation/bloc/admin_bloc.dart';
@@ -273,6 +274,11 @@ class AppRouter {
       GoRoute(
         path: '/student/notifikasi',
         builder: (context, state) => const NotifikasiPage(),
+      ),
+      // Chat Forum route without bottom navigation
+      GoRoute(
+        path: '/student/chat',
+        builder: (context, state) => const StudentChatForumPage(),
       ),
       // Tugas route without bottom navigation
       GoRoute(
