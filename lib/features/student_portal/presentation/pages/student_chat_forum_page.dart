@@ -16,19 +16,19 @@ class _StudentChatForumPageState extends State<StudentChatForumPage> {
 
   // Dummy chat messages for demonstration
   final List<Map<String, dynamic>> _messages = [
-    {'text': 'Halo semuanya!', 'isSent': false, 'avatar': Colors.grey.shade800},
-    {'text': 'Ada yang bisa bantu tugas algoritma?', 'isSent': false, 'avatar': Colors.red},
-    {'text': 'Saya bisa bantu, ada yang bingung di bagian mana?', 'isSent': true, 'avatar': const Color(0xFF6366F1)},
-    {'text': 'Terima kasih banyak!', 'isSent': false, 'avatar': Colors.teal},
-    {'text': 'Sama-sama 😊', 'isSent': false, 'avatar': Colors.lightGreen},
-    {'text': 'Btw, ada yang udah ngerjain UTS?', 'isSent': false, 'avatar': Colors.teal},
-    {'text': 'Udah, lumayan susah ya', 'isSent': false, 'avatar': Colors.lightGreen},
-    {'text': 'Iya nih, tapi bisa dikerjakan kok', 'isSent': false, 'avatar': Colors.red},
-    {'text': 'Semangat semuanya! 💪', 'isSent': true, 'avatar': const Color(0xFF6366F1)},
-    {'text': 'Kalau ada kesulitan bisa tanya di grup ini ya', 'isSent': false, 'avatar': Colors.grey.shade800},
-    {'text': 'Siap, terima kasih!', 'isSent': false, 'avatar': Colors.red},
-    {'text': 'Sama-sama, sukses selalu!', 'isSent': false, 'avatar': Colors.teal},
-    {'text': 'Amin! 🙏', 'isSent': false, 'avatar': Colors.lightGreen},
+    {'text': 'Halo semuanya!', 'isSent': false, 'avatar': Colors.grey.shade800, 'sender': 'Budi Santoso', 'time': '09:00'},
+    {'text': 'Ada yang bisa bantu tugas algoritma?', 'isSent': false, 'avatar': Colors.red, 'sender': 'Siti Aminah', 'time': '09:05'},
+    {'text': 'Saya bisa bantu, ada yang bingung di bagian mana?', 'isSent': true, 'avatar': const Color(0xFF6366F1), 'sender': 'Anda', 'time': '09:10'},
+    {'text': 'Terima kasih banyak!', 'isSent': false, 'avatar': Colors.teal, 'sender': 'Andi Kurniawan', 'time': '09:12'},
+    {'text': 'Sama-sama 😊', 'isSent': false, 'avatar': Colors.lightGreen, 'sender': 'Dewi Lestari', 'time': '09:15'},
+    {'text': 'Btw, ada yang udah ngerjain UTS?', 'isSent': false, 'avatar': Colors.teal, 'sender': 'Andi Kurniawan', 'time': '10:00'},
+    {'text': 'Udah, lumayan susah ya', 'isSent': false, 'avatar': Colors.lightGreen, 'sender': 'Dewi Lestari', 'time': '10:05'},
+    {'text': 'Iya nih, tapi bisa dikerjakan kok', 'isSent': false, 'avatar': Colors.red, 'sender': 'Siti Aminah', 'time': '10:10'},
+    {'text': 'Semangat semuanya! 💪', 'isSent': true, 'avatar': const Color(0xFF6366F1), 'sender': 'Anda', 'time': '10:15'},
+    {'text': 'Kalau ada kesulitan bisa tanya di grup ini ya', 'isSent': false, 'avatar': Colors.grey.shade800, 'sender': 'Budi Santoso', 'time': '10:20'},
+    {'text': 'Siap, terima kasih!', 'isSent': false, 'avatar': Colors.red, 'sender': 'Siti Aminah', 'time': '10:25'},
+    {'text': 'Sama-sama, sukses selalu!', 'isSent': false, 'avatar': Colors.teal, 'sender': 'Andi Kurniawan', 'time': '10:30'},
+    {'text': 'Amin! 🙏', 'isSent': false, 'avatar': Colors.lightGreen, 'sender': 'Dewi Lestari', 'time': '10:35'},
   ];
 
   @override
@@ -45,6 +45,8 @@ class _StudentChatForumPageState extends State<StudentChatForumPage> {
       'text': _messageController.text,
       'isSent': true,
       'avatar': const Color(0xFF6366F1),
+      'sender': 'Anda',
+      'time': '${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')}',
     };
     
     final index = _messages.length;
@@ -78,73 +80,113 @@ class _StudentChatForumPageState extends State<StudentChatForumPage> {
       child: FadeTransition(
         opacity: animation,
         child: Padding(
-          padding: EdgeInsets.only(bottom: 16.h),
-          child: Row(
-            mainAxisAlignment: isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.end,
+          padding: EdgeInsets.only(bottom: 20.h),
+          child: Column(
+            crossAxisAlignment: isSent ? CrossAxisAlignment.end : CrossAxisAlignment.start,
             children: [
-              if (!isSent) ...[
-                Container(
-                  width: 32.w,
-                  height: 32.w,
-                  decoration: BoxDecoration(
-                    color: message['avatar'] as Color,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                SizedBox(width: 8.w),
-              ],
-              
-              Flexible(
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                  decoration: BoxDecoration(
-                    gradient: isSent 
-                        ? const LinearGradient(
-                            colors: [Color(0xFF9C2CF3), Color(0xFF3A49F9)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          )
-                        : null,
-                    color: !isSent 
-                        ? (isDarkMode ? const Color(0xFF262F44) : const Color(0xFFF1F5F9))
-                        : null,
-                    borderRadius: BorderRadius.circular(16.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.03),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
+              // Sender name for other people
+              if (!isSent)
+                Padding(
+                  padding: EdgeInsets.only(left: 44.w, bottom: 4.h),
                   child: Text(
-                    message['text'] as String,
+                    message['sender'] as String,
                     style: TextStyle(
-                      fontSize: 14.sp,
-                      color: isSent ? Colors.white : (isDarkMode ? Colors.white : const Color(0xFF1E293B)),
-                      fontWeight: FontWeight.w400,
-                      height: 1.3,
+                      fontSize: 11.sp,
+                      color: isDarkMode ? Colors.white70 : Colors.black54,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-              ),
               
-              if (isSent) ...[
-                SizedBox(width: 8.w),
-                Container(
-                  width: 32.w,
-                  height: 32.w,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF9C2CF3), Color(0xFF3A49F9)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+              Row(
+                mainAxisAlignment: isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (!isSent) ...[
+                    Container(
+                      width: 32.w,
+                      height: 32.w,
+                      decoration: BoxDecoration(
+                        color: message['avatar'] as Color,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                    shape: BoxShape.circle,
+                    SizedBox(width: 8.w),
+                  ],
+                  
+                  Flexible(
+                    child: Container(
+                      padding: EdgeInsets.fromLTRB(16.w, 10.h, 12.w, 8.h),
+                      decoration: BoxDecoration(
+                        gradient: isSent 
+                            ? const LinearGradient(
+                                colors: [Color(0xFF9C2CF3), Color(0xFF3A49F9)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              )
+                            : null,
+                        color: !isSent 
+                            ? (isDarkMode ? const Color(0xFF262F44) : const Color(0xFFF1F5F9))
+                            : null,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(16.r),
+                          topRight: Radius.circular(16.r),
+                          bottomLeft: isSent ? Radius.circular(16.r) : Radius.circular(4.r),
+                          bottomRight: isSent ? Radius.circular(4.r) : Radius.circular(16.r),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.03),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: isSent ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            message['text'] as String,
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              color: isSent ? Colors.white : (isDarkMode ? Colors.white : const Color(0xFF1E293B)),
+                              fontWeight: FontWeight.w400,
+                              height: 1.3,
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            message['time'] as String,
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              color: isSent 
+                                  ? Colors.white.withOpacity(0.7) 
+                                  : (isDarkMode ? Colors.white38 : Colors.black38),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  
+                  if (isSent) ...[
+                    SizedBox(width: 8.w),
+                    Container(
+                      width: 32.w,
+                      height: 32.w,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF9C2CF3), Color(0xFF3A49F9)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ),
