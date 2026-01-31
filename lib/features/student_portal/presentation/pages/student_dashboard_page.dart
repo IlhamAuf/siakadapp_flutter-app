@@ -34,13 +34,17 @@ class StudentDashboardPage extends StatefulWidget {
 }
 
 class _StudentDashboardPageState extends State<StudentDashboardPage> {
-  final TextEditingController _searchController = TextEditingController();
+  late TextEditingController _searchController;
+  late FocusNode _searchFocusNode;
   bool _isSearching = false;
+  bool _isSearchFieldVisible = false;
   String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
+    _searchController = TextEditingController();
+    _searchFocusNode = FocusNode();
     _searchController.addListener(_onSearchChanged);
     // Fetch student profile data when dashboard loads
     context.read<MahasiswaBloc>().add(LoadMahasiswaProfile());
@@ -60,6 +64,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   void dispose() {
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -137,15 +142,15 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
 
                         // Define menu items for search filtering
                         final menuItems = [
-                          {'imagePath': 'assets/icons/ic_krs.png', 'label': 'KRS', 'route': '/student/krs', 'color': const Color(0xFF6366F1)},
+                          {'imagePath': 'assets/icons/ic_krs.png', 'label': 'KRS', 'route': '/student/krs', 'color': const Color(0xFF9C2CF3)},
                           {'imagePath': 'assets/icons/ic_jadwal.png', 'label': 'Jadwal', 'route': '/student/jadwal', 'color': const Color(0xFFF59E0B)},
                           {'imagePath': 'assets/icons/ic_nilai.png', 'label': 'Nilai', 'route': '/student/nilai', 'color': const Color(0xFF10B981)},
                           {'imagePath': 'assets/icons/ic_absen.png', 'label': 'Absensi', 'route': '/student/absensi', 'color': const Color(0xFF8B5CF6)},
                           {'imagePath': 'assets/icons/ic_tugas.png', 'label': 'Tugas', 'route': '/student/tugas', 'color': const Color(0xFFF43F5E)},
                           {'imagePath': 'assets/icons/ic_tagihan.png', 'label': 'Tagihan', 'route': '/student/tagihan', 'color': const Color(0xFF64748B)},
-                          {'imagePath': 'assets/icons/ic_berita.png', 'label': 'Berita', 'route': '/student/berita', 'color': const Color(0xFF6366F1)},
+                          {'imagePath': 'assets/icons/ic_berita.png', 'label': 'Berita', 'route': '/student/berita', 'color': const Color(0xFF9C2CF3)},
                           {'imagePath': 'assets/icons/ic_info.png', 'label': 'Info', 'route': '/student/notifikasi', 'color': const Color(0xFF8B5CF6)},
-                          {'icon': Icons.person_rounded, 'label': 'Profil', 'route': '/student/profile', 'color': const Color(0xFF6366F1)},
+                          {'icon': Icons.person_rounded, 'label': 'Profil', 'route': '/student/profile', 'color': const Color(0xFF9C2CF3)},
                         ];
 
                         return RepaintBoundary(
@@ -156,7 +161,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                               slivers: [
                                 // --- HEADER SECTION ---
                                 SliverAppBar(
-                                  expandedHeight: 80.h,
+                                  expandedHeight: 60.h,
                                   floating: true,
                                   pinned: true,
                                   elevation: 0,
@@ -168,7 +173,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       GestureDetector(
                                         onTap: () => context.push('/student/profile'),
                                         child: Padding(
-                                          padding: EdgeInsets.only(top: 8.h), // Shifted down
+                                          padding: EdgeInsets.zero,
                                           child: Hero(
                                             tag: 'student_profile_photo',
                                             child: Container(
@@ -177,7 +182,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
                                                 border: Border.all(
-                                                  color: const Color(0xFF6366F1).withOpacity(0.2),
+                                                  color: const Color(0xFF9C2CF3).withOpacity(0.2),
                                                   width: 1.5,
                                                 ),
                                               ),
@@ -187,7 +192,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                                     ? NetworkImage('https://siakad.yusufsoftware.my.id${profile.fotoUrl}')
                                                     : null,
                                                 child: (profile?.fotoUrl == null || profile!.fotoUrl!.isEmpty)
-                                                    ? Icon(Icons.person_rounded, size: 22.sp, color: const Color(0xFF6366F1))
+                                                    ? Icon(Icons.person_rounded, size: 22.sp, color: const Color(0xFF9C2CF3))
                                                     : null,
                                               ),
                                             ),
@@ -197,7 +202,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                       SizedBox(width: 12.w),
                                       Expanded(
                                         child: Padding(
-                                          padding: EdgeInsets.only(top: 8.h), // Shifted down slightly
+                                          padding: EdgeInsets.zero,
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             mainAxisSize: MainAxisSize.min,
@@ -225,51 +230,82 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                           ),
                                         ),
                                       ),
+                                      IconButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            if (_isSearchFieldVisible) {
+                                              // Closing search
+                                              _isSearchFieldVisible = false;
+                                              _searchFocusNode.unfocus();
+                                              _searchController.clear();
+                                            } else {
+                                              // Opening search
+                                              _isSearchFieldVisible = true;
+                                              Future.delayed(const Duration(milliseconds: 300), () {
+                                                _searchFocusNode.requestFocus();
+                                              });
+                                            }
+                                          });
+                                        },
+                                        icon: Container(
+                                          width: 36.w,
+                                          height: 36.w,
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF9C2CF3).withOpacity(0.1),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Icon(
+                                            _isSearchFieldVisible ? Icons.close_rounded : Icons.search_rounded,
+                                            color: const Color(0xFF9C2CF3),
+                                            size: 20.sp,
+                                          ),
+                                        ),
+                                        splashRadius: 24,
+                                      ),
+                                      SizedBox(width: 8.w),
                                       BlocBuilder<NotifikasiBloc, NotifikasiState>(
                                         builder: (context, notifState) {
-                                          return GestureDetector(
-                                            onTap: () => context.push('/student/notifikasi'),
-                                            child: Padding(
-                                              padding: EdgeInsets.only(top: 8.h), // Shifted down
-                                              child: Stack(
-                                                alignment: Alignment.center,
-                                                children: [
-                                                  Container(
-                                                    width: 36.w,
-                                                    height: 36.w,
-                                                    decoration: BoxDecoration(
-                                                      gradient: const LinearGradient(
-                                                        colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                                                        begin: Alignment.topLeft,
-                                                        end: Alignment.bottomRight,
-                                                      ),
-                                                      shape: BoxShape.circle,
+                                          return IconButton(
+                                            onPressed: () => context.push('/student/notifikasi'),
+                                            splashRadius: 24,
+                                            icon: Stack(
+                                              alignment: Alignment.center,
+                                              children: [
+                                                Container(
+                                                  width: 36.w,
+                                                  height: 36.w,
+                                                  decoration: BoxDecoration(
+                                                    gradient: const LinearGradient(
+                                                      colors: [Color(0xFF9C2CF3), Color(0xFF3A49F9)],
+                                                      begin: Alignment.topLeft,
+                                                      end: Alignment.bottomRight,
                                                     ),
-                                                    child: Icon(
-                                                      Icons.notifications_rounded,
-                                                      color: Colors.white,
-                                                      size: 18.sp,
-                                                    ),
+                                                    shape: BoxShape.circle,
                                                   ),
-                                                  if (notifState.unreadCount > 0)
-                                                    Positioned(
-                                                      top: 4.h,
-                                                      right: 4.w,
-                                                      child: Container(
-                                                        width: 8.w,
-                                                        height: 8.w,
-                                                        decoration: BoxDecoration(
-                                                          color: const Color(0xFFF43F5E),
-                                                          shape: BoxShape.circle,
-                                                          border: Border.all(
-                                                            color: isDarkMode ? const Color(0xFF121212) : Colors.white,
-                                                            width: 1.5,
-                                                          ),
+                                                  child: Icon(
+                                                    Icons.notifications_rounded,
+                                                    color: Colors.white,
+                                                    size: 18.sp,
+                                                  ),
+                                                ),
+                                                if (notifState.unreadCount > 0)
+                                                  Positioned(
+                                                    top: 4.h,
+                                                    right: 4.w,
+                                                    child: Container(
+                                                      width: 8.w,
+                                                      height: 8.w,
+                                                      decoration: BoxDecoration(
+                                                        color: const Color(0xFFF43F5E),
+                                                        shape: BoxShape.circle,
+                                                        border: Border.all(
+                                                          color: isDarkMode ? const Color(0xFF121212) : Colors.white,
+                                                          width: 1.5,
                                                         ),
                                                       ),
                                                     ),
-                                                ],
-                                              ),
+                                                  ),
+                                              ],
                                             ),
                                           );
                                         },
@@ -283,95 +319,90 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                   delegate: SliverChildListDelegate([
                                     SizedBox(height: 0.h),
 
-                                    // 1. Organic Fluid Search Bar
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                                      child: Container(
-                                        height: 52.h,
-                                        decoration: BoxDecoration(
-                                          color: isDarkMode ? const Color(0xFF262626) : const Color(0xFFFDFDFF),
-                                          borderRadius: BorderRadius.circular(28.r),
-                                          boxShadow: [
-                                            // Depth Shadow
-                                            BoxShadow(
-                                              color: (isDarkMode ? Colors.black : const Color(0xFF6366F1)).withOpacity(isDarkMode ? 0.3 : 0.04),
-                                              blurRadius: 20,
-                                              offset: const Offset(0, 8),
-                                            ),
-                                            // Soft Ambient Shadow
-                                            BoxShadow(
-                                              color: (isDarkMode ? Colors.black : const Color(0xFF6366F1)).withOpacity(isDarkMode ? 0.2 : 0.03),
-                                              blurRadius: 10,
-                                              spreadRadius: -2,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                          border: Border.all(
-                                            color: isDarkMode ? Colors.white.withOpacity(0.06) : const Color(0xFF6366F1).withOpacity(0.08),
-                                            width: 1.5,
-                                          ),
-                                        ),
-                                        child: TextField(
-                                          controller: _searchController,
-                                          style: TextStyle(
-                                            fontSize: 14.sp,
-                                            fontWeight: FontWeight.w500,
-                                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                                          ),
-                                          decoration: InputDecoration(
-                                            border: InputBorder.none,
-                                            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-                                            hintText: 'Mau cari apa hari ini?',
-                                            hintStyle: TextStyle(
-                                              fontSize: 13.sp,
-                                              color: const Color(0xFF94A3B8),
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                            prefixIcon: Padding(
-                                              padding: EdgeInsets.only(left: 6.w, right: 4.w),
-                                              child: Container(
-                                                padding: EdgeInsets.all(8.w),
-                                                decoration: BoxDecoration(
-                                                  color: const Color(0xFF6366F1).withOpacity(0.05),
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: Icon(
-                                                  Icons.search_rounded,
-                                                  color: const Color(0xFF6366F1),
-                                                  size: 18.sp,
-                                                ),
+                                    // 1. Organic Fluid Search Bar (Animated Reveal)
+                                    AnimatedSize(
+                                      duration: const Duration(milliseconds: 400),
+                                      curve: Curves.easeInOutBack,
+                                      alignment: Alignment.topCenter,
+                                      child: _isSearchFieldVisible 
+                                      ? Padding(
+                                        padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 14.h),
+                                        child: Container(
+                                          height: 52.h,
+                                          decoration: BoxDecoration(
+                                            color: isDarkMode ? const Color(0xFF1E293B).withOpacity(0.7) : Colors.white.withOpacity(0.85),
+                                            borderRadius: BorderRadius.circular(32.r),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: (isDarkMode ? Colors.black.withOpacity(0.3) : const Color(0xFF9C2CF3).withOpacity(0.06)),
+                                                blurRadius: 20,
+                                                offset: const Offset(0, 10),
                                               ),
+                                            ],
+                                          ),
+                                          clipBehavior: Clip.antiAlias, // Fit the inner children to the curves
+                                          child: TextField(
+                                            controller: _searchController,
+                                            focusNode: _searchFocusNode,
+                                            style: TextStyle(
+                                              fontSize: 14.sp,
+                                              fontWeight: FontWeight.w500,
+                                              color: Theme.of(context).textTheme.bodyLarge?.color,
                                             ),
-                                            suffixIcon: _isSearching 
-                                              ? IconButton(
-                                                  icon: Icon(Icons.close_rounded, size: 20.sp, color: const Color(0xFF94A3B8)),
-                                                  onPressed: () => _searchController.clear(),
-                                                )
-                                              : Padding(
+                                            decoration: InputDecoration(
+                                              border: InputBorder.none,
+                                              enabledBorder: InputBorder.none,
+                                              focusedBorder: InputBorder.none,
+                                              errorBorder: InputBorder.none,
+                                              disabledBorder: InputBorder.none,
+                                              contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                                              hintText: 'Mau cari apa hari ini?',
+                                              hintStyle: TextStyle(
+                                                fontSize: 13.sp,
+                                                color: const Color(0xFF94A3B8),
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                              prefixIcon: Padding(
+                                                padding: EdgeInsets.only(left: 6.w, right: 4.w),
+                                                child: Container(
                                                   padding: EdgeInsets.all(8.w),
-                                                  child: Container(
-                                                    width: 36.w,
-                                                    decoration: BoxDecoration(
-                                                      gradient: const LinearGradient(
-                                                        colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                                                        begin: Alignment.topLeft,
-                                                        end: Alignment.bottomRight,
-                                                      ),
-                                                      borderRadius: BorderRadius.circular(18.r),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                          color: const Color(0xFF6366F1).withOpacity(0.2),
-                                                          blurRadius: 8,
-                                                          offset: const Offset(0, 3),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    child: Icon(Icons.tune_rounded, color: Colors.white, size: 16.sp),
+                                                  decoration: const BoxDecoration(
+                                                    color: Colors.transparent,
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  child: Icon(
+                                                    Icons.search_rounded,
+                                                    color: const Color(0xFF9C2CF3).withOpacity(0.8),
+                                                    size: 20.sp,
                                                   ),
                                                 ),
+                                              ),
+                                              suffixIcon: Padding(
+                                              padding: EdgeInsets.all(8.w),
+                                              child: Container(
+                                                width: 36.w,
+                                                decoration: BoxDecoration(
+                                                  gradient: const LinearGradient(
+                                                    colors: [Color(0xFF9C2CF3), Color(0xFF3A49F9)],
+                                                    begin: Alignment.topLeft,
+                                                    end: Alignment.bottomRight,
+                                                  ),
+                                                  borderRadius: BorderRadius.circular(18.r),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: const Color(0xFF9C2CF3).withOpacity(0.2),
+                                                      blurRadius: 8,
+                                                      offset: const Offset(0, 3),
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Icon(Icons.tune_rounded, color: Colors.white, size: 16.sp),
+                                              ),
+                                            ),
+                                            ),
                                           ),
                                         ),
-                                      ),
+                                      ) : const SizedBox.shrink(),
                                     ),
 
                                     if (_isSearching) ...[
@@ -416,7 +447,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                               onTap: () {},
                                               child: Text(
                                                 'Lainnya',
-                                                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF6366F1)),
+                                                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF9C2CF3)),
                                               ),
                                             ),
                                           ],
@@ -437,7 +468,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                               imagePath: 'assets/icons/ic_krs.png',
                                               label: 'KRS',
                                               onTap: () => context.push('/student/krs'),
-                                              color: const Color(0xFF6366F1),
+                                              color: const Color(0xFF9C2CF3),
                                             ),
                                             QuickActionCard(
                                               imagePath: 'assets/icons/ic_jadwal.png',
@@ -478,7 +509,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                               imagePath: 'assets/icons/ic_berita.png',
                                               label: 'Berita',
                                               onTap: () => context.push('/student/berita'),
-                                              color: const Color(0xFF6366F1),
+                                              color: const Color(0xFF9C2CF3),
                                             ),
                                             QuickActionCard(
                                               imagePath: 'assets/icons/ic_info.png',
@@ -507,7 +538,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                                             ),
                                             GestureDetector(
                                               onTap: () => context.push('/student/berita'),
-                                              child: Text('Arsip Berita', style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: const Color(0xFF6366F1))),
+                                              child: Text('Arsip Berita', style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: const Color(0xFF9C2CF3))),
                                             ),
                                           ],
                                         ),
@@ -608,7 +639,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF6366F1),
+        backgroundColor: const Color(0xFF9C2CF3),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.r),
