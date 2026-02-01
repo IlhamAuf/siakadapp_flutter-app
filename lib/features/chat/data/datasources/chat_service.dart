@@ -6,9 +6,10 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 @lazySingleton
 class ChatService {
   WebSocketChannel? _channel;
+  Stream? _broadcastStream;
   
   // Stream to expose incoming messages to UI
-  Stream get stream => _channel?.stream ?? Stream.empty();
+  Stream get stream => _broadcastStream ?? Stream.empty();
 
   /// Connect to the WebSocket Server
   void connect(String jwtToken) {
@@ -21,6 +22,7 @@ class ChatService {
     
     try {
       _channel = WebSocketChannel.connect(uri);
+      _broadcastStream = _channel!.stream.asBroadcastStream();
       print("Chat Service Connected to $wsUrl");
     } catch (e) {
       print("Chat Service Connection Error: $e");
@@ -31,6 +33,7 @@ class ChatService {
   void disconnect() {
     _channel?.sink.close();
     _channel = null;
+    _broadcastStream = null;
   }
 
   /// Join a specific conversation room

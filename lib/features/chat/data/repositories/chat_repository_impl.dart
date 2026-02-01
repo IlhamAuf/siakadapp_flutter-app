@@ -71,7 +71,7 @@ class ChatRepositoryImpl implements ChatRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
-  }
+
 
   @override
   Future<Either<Failure, List<JoinRequest>>> getJoinRequests(int communityId) async {

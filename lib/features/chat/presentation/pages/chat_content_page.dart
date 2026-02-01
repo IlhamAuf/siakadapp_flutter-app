@@ -83,6 +83,7 @@ class _ChatContentViewState extends State<_ChatContentView> {
 
                 // Reverse list view typically for chat
                 return ListView.builder(
+                  reverse: true,
                   controller: _scrollController,
                   padding: EdgeInsets.all(16.w),
                   itemCount: state.messages.length,
