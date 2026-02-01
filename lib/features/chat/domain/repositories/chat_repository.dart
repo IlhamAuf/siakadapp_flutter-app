@@ -1,0 +1,16 @@
+import 'package:dartz/dartz.dart';
+import '../../../../core/error/failures.dart';
+import '../entities/conversation.dart';
+import '../entities/message.dart';
+
+abstract class ChatRepository {
+  Future<Either<Failure, List<Conversation>>> getConversations();
+  Future<Either<Failure, List<Message>>> getMessages(int conversationId, {int? limit, int? cursor});
+  
+  // Real-time methods
+  void connect(String token);
+  void disconnect();
+  void joinConversation(int conversationId);
+  void sendMessage(int conversationId, String content);
+  Stream<dynamic> get messageStream;
+}

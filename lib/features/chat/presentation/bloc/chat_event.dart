@@ -1,0 +1,14 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../domain/entities/message.dart';
+
+part 'chat_event.freezed.dart';
+
+@freezed
+class ChatEvent with _$ChatEvent {
+  const factory ChatEvent.connect(String token) = ConnectChat;
+  const factory ChatEvent.disconnect() = DisconnectChat;
+  const factory ChatEvent.loadConversations() = LoadConversations;
+  const factory ChatEvent.loadMessages(int conversationId) = LoadMessages;
+  const factory ChatEvent.sendMessage(int conversationId, String content) = SendMessage;
+  const factory ChatEvent.receiveMessage(Message message) = ReceiveMessage;
+}

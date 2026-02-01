@@ -70,6 +70,8 @@ import '../../features/admin_portal/presentation/pages/admin_jadwal_page.dart';
 import '../../features/admin_portal/presentation/bloc/admin_bloc.dart';
 import '../../features/admin_portal/presentation/pages/admin_pertemuan_page.dart';
 import '../../features/admin_portal/presentation/pages/admin_ruangan_page.dart';
+import '../../features/chat/presentation/pages/chat_list_page.dart';
+import '../../features/chat/presentation/pages/chat_content_page.dart';
 
 
 
@@ -278,7 +280,16 @@ class AppRouter {
       // Chat Forum route without bottom navigation
       GoRoute(
         path: '/student/chat',
-        builder: (context, state) => const StudentChatForumPage(),
+        builder: (context, state) => const ChatListPage(),
+        routes: [
+          GoRoute(
+            path: ':conversationId',
+            builder: (context, state) {
+              final conversationId = int.parse(state.pathParameters['conversationId']!);
+              return ChatContentPage(conversationId: conversationId);
+            },
+          ),
+        ],
       ),
       // Tugas route without bottom navigation
       GoRoute(
