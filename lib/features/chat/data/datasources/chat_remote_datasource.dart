@@ -25,7 +25,13 @@ abstract class ChatRemoteDataSource {
 
   @POST('/conversations')
   Future<ChatResponseModel<ConversationModel>> createConversation(@Body() Map<String, dynamic> body);
-  
-  // Note: Sending messages is done via WebSocket, but we might have a fallback or initial create via REST?
-  // The guide says "Send a text message... _send({...})" via WebSocket.
+
+  @GET('/communities')
+  Future<ChatResponseModel<List<ConversationModel>>> getCommunities();
+
+  @POST('/communities/{communityId}/join')
+  Future<ChatResponseModel<ConversationModel>> joinCommunity(
+    @Path('communityId') int communityId,
+    @Body() Map<String, dynamic> body,
+  );
 }

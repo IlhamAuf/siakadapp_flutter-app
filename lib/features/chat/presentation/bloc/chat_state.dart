@@ -11,6 +11,8 @@ class ChatState with _$ChatState {
     @Default(false) bool isLoadingConversations,
     @Default(false) bool isLoadingMessages,
     @Default([]) List<Conversation> conversations,
+    @Default([]) List<Conversation> communities,
+    @Default(false) bool isLoadingCommunities,
     @Default([]) List<Message> messages,
     @Default(null) int? currentConversationId,
     @Default(null) String? failure,

@@ -35,14 +35,35 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Future<Either<Failure, Conversation>> createConversation(String name, List<int> participantIds) async {
+  Future<Either<Failure, Conversation>> createConversation(String name, List<int> participantIds, String type) async {
     try {
       final response = await _remoteDataSource.createConversation({
         'name': name,
-        'participant_ids': participantIds,
-        'type': 'group',
+        'participants': participantIds,
+        'type': type,
       });
       if (response.data == null) throw const ServerFailure('Failed to create conversation: No data returned');
+      return Right(response.data!.toEntity());
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Conversation>>> getCommunities() async {
+    try {
+      final response = await _remoteDataSource.getCommunities();
+      return Right(response.data?.map((m) => m.toEntity()).toList() ?? []);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Conversation>> joinCommunity(int communityId) async {
+    try {
+      final response = await _remoteDataSource.joinCommunity(communityId, {'message': 'Saya ingin bergabung'});
+      if (response.data == null) throw const ServerFailure('Failed to join community: No data returned');
       return Right(response.data!.toEntity());
     } catch (e) {
       return Left(ServerFailure(e.toString()));

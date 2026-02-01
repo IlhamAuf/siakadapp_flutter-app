@@ -31,17 +31,27 @@ class ChatListView extends StatelessWidget {
          backgroundColor: Colors.white,
          foregroundColor: Colors.black,
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          context.read<ChatBloc>().add(const ChatEvent.loadConversations());
+      body: BlocListener<ChatBloc, ChatState>(
+        listener: (context, state) {
+          if (state.failure != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.failure!), backgroundColor: Colors.red),
+            );
+          }
+          // Optional: Show success message if we could distinguish it? 
+          // For now, failure handling is most critical.
         },
-        child: BlocBuilder<ChatBloc, ChatState>(
-          builder: (context, state) {
-            if (state.isLoadingConversations && state.conversations.isEmpty) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            
-            if (state.conversations.isEmpty) {
+        child: RefreshIndicator(
+          onRefresh: () async {
+            context.read<ChatBloc>().add(const ChatEvent.loadConversations());
+          },
+          child: BlocBuilder<ChatBloc, ChatState>(
+            builder: (context, state) {
+              if (state.isLoadingConversations && state.conversations.isEmpty) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              
+              if (state.conversations.isEmpty) {
               return Stack(
                 children: [
                   ListView(), // Ensures RefreshIndicator works even when empty
@@ -90,45 +100,201 @@ class ChatListView extends StatelessWidget {
           },
         ),
       ),
+      ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _showCreateChatDialog(context),
+        onPressed: () => _showAddOptions(context),
         child: const Icon(Icons.add),
       ),
     );
   }
 
+  void _showAddOptions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.group_add),
+              title: const Text('Buat Grup Baru'),
+              onTap: () {
+                Navigator.pop(context);
+                _showCreateChatDialog(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.public),
+              title: const Text('Gabung Komunitas'),
+              onTap: () {
+                Navigator.pop(context);
+                _showJoinCommunityDialog(context);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showCreateChatDialog(BuildContext context) {
+    String selectedType = 'private'; // private, group, community
     final TextEditingController nameController = TextEditingController();
+    final TextEditingController idController = TextEditingController();
+    
+    // Capture the bloc from the parent context
+    final chatBloc = context.read<ChatBloc>();
+
     showDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Buat Percakapan Baru'),
-        content: TextField(
-          controller: nameController,
-          decoration: const InputDecoration(
-            labelText: 'Nama Grup / Komunitas',
-            hintText: 'Contoh: Diskusi Kelas A',
+      builder: (dialogContext) => BlocProvider.value(
+        value: chatBloc,
+        child: StatefulBuilder(
+          builder: (context, setState) {
+            // Note: Use 'context' here which now has the BlocProvider.value
+            return AlertDialog(
+            title: const Text('Buat Percakapan Baru'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    value: selectedType,
+                    decoration: const InputDecoration(labelText: 'Tipe Chat'),
+                    items: const [
+                       DropdownMenuItem(value: 'private', child: Text('Private (Personal)')),
+                       DropdownMenuItem(value: 'group', child: Text('Grup (Diskusi)')),
+                       DropdownMenuItem(value: 'community', child: Text('Komunitas (Publik)')),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) setState(() => selectedType = value);
+                    },
+                  ),
+                  SizedBox(height: 16.h),
+                  
+                  if (selectedType == 'private') ...[
+                    TextField(
+                      controller: idController,
+                      decoration: const InputDecoration(
+                        labelText: 'ID User Tujuan',
+                        hintText: 'Masukkan ID Mahasiswa/Dosen',
+                      ),
+                      keyboardType: TextInputType.number,
+                    ),
+                  ] else ...[
+                    TextField(
+                      controller: nameController,
+                      decoration: InputDecoration(
+                        labelText: selectedType == 'community' ? 'Nama Komunitas' : 'Nama Grup',
+                        hintText: 'Contoh: Belajar Flutter',
+                      ),
+                    ),
+                    if (selectedType == 'group') ...[
+                       SizedBox(height: 16.h),
+                       TextField(
+                        controller: idController,
+                         decoration: const InputDecoration(
+                           labelText: 'ID Anggota (Opsional)',
+                           hintText: 'Contoh: 101, 102 (Pisahkan koma)',
+                         ),
+                       ),
+                    ]
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Batal'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  final name = nameController.text.trim();
+                  final idText = idController.text.trim();
+                  
+                  // Validation
+                  if (selectedType == 'private' && idText.isEmpty) return;
+                  if (selectedType != 'private' && name.isEmpty) return;
+                  
+                  List<int> participants = [];
+                  if (idText.isNotEmpty) {
+                    try {
+                       participants = idText.split(',').map((e) => int.parse(e.trim())).toList();
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ID peserta harus angka')));
+                      return;
+                    }
+                  }
+
+                  context.read<ChatBloc>().add(
+                    ChatEvent.createConversation(name, participants, selectedType),
+                  );
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text('Buat'),
+              ),
+            ],
+          );
+        },
+      ),
+      ),
+    );
+  }
+
+  void _showJoinCommunityDialog(BuildContext context) {
+    // Trigger load when dialog opens
+    context.read<ChatBloc>().add(const ChatEvent.loadCommunities());
+    final chatBloc = context.read<ChatBloc>();
+    
+    showDialog(
+      context: context,
+      builder: (dialogContext) => BlocProvider.value(
+        value: chatBloc,
+        child: AlertDialog(
+          title: const Text('Gabung Komunitas'),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: 400.h,
+            child: BlocBuilder<ChatBloc, ChatState>(
+            builder: (context, state) {
+              if (state.isLoadingCommunities) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state.communities.isEmpty) {
+                 return const Center(child: Text('Tidak ada komunitas tersedia'));
+              }
+              return ListView.builder(
+                shrinkWrap: true,
+                itemCount: state.communities.length,
+                itemBuilder: (context, index) {
+                   final community = state.communities[index];
+                   return ListTile(
+                     leading: CircleAvatar(child: Text(community.name[0])),
+                     title: Text(community.name),
+                     trailing: ElevatedButton(
+                       onPressed: () {
+                          context.read<ChatBloc>().add(ChatEvent.joinCommunity(community.id));
+                          Navigator.pop(dialogContext);
+                          // Maybe show snackbar?
+                       },
+                       child: const Text('Gabung'),
+                     ),
+                   );
+                },
+              );
+            },
           ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (nameController.text.isNotEmpty) {
-                // TODO: Add participant selection. For now, just create with name.
-                // Assuming backend handles adding creator automatically.
-                context.read<ChatBloc>().add(
-                  ChatEvent.createConversation(nameController.text, []),
-                );
-                Navigator.pop(dialogContext);
-              }
-            },
-            child: const Text('Buat'),
-          ),
+             onPressed: () => Navigator.pop(dialogContext),
+             child: const Text('Tutup'),
+          )
         ],
+      ),
       ),
     );
   }

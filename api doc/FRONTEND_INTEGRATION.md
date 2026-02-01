@@ -227,6 +227,117 @@ URL: `wss://chat.yusufsoftware.my.id/ws?token=JWT_TOKEN`
 | **`leave`** | Keluar dari pantauan room | `{type: "leave", conversation_id: 1}` |
 | **`message`** | **KIRIM PESAN** | `{type: "message", conversation_id: 1, content: "Halo"}` |
 
+### JSON Data Examples
+
+**1. Response `GET /conversations`** (List Chat)
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 101,
+      "type": "class",
+      "name": "Pemrograman Mobile - TI 2024",
+      "unread_count": 2,
+      "last_message": {
+        "content": "Halo mahasiswa semua",
+        "sender_name": "Pak Dosen",
+        "created_at": "2026-02-01T10:00:00Z"
+      }
+    },
+    {
+      "id": 205,
+      "type": "private",
+      "name": "Budi Santoso",
+      "unread_count": 0,
+      "last_message": null
+    }
+  ]
+}
+```
+
+**2. Response `GET /conversations/:id/messages`** (Chat History)
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 5055,
+      "conversation_id": 101,
+      "content": "Besok kita quiz ya",
+      "message_type": "text",
+      "sender_id": 10,
+      "sender_name": "Pak Dosen",
+      "sender_role": "dosen",
+      "sender_avatar": "https://example.com/avatar.jpg",
+      "created_at": "2026-02-01T10:05:00Z"
+    }
+  ],
+  "meta": {
+    "next_cursor": 5040,
+    "has_more": true
+  }
+}
+```
+
+**3. Request `POST /conversations`** (Mulai Chat Private)
+```json
+{
+  "type": "private",
+  "participants": [123] 
+}
+// Note: [123] adalah ID user lawan bicara (Target User ID)
+```
+
+**4. Response `GET /conversations/:id/participants`** (Member Chat)
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "conversation_id": 101,
+      "user_id": 10,
+      "participant_role": "admin",
+      "user_name": "Pak Dosen",
+      "user_role": "dosen",
+      "user_avatar": "https://...",
+      "joined_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "conversation_id": 101,
+      "user_id": 123,
+      "participant_role": "member",
+      "user_name": "Mahasiswa A",
+      "user_role": "mahasiswa",
+      "joined_at": "2026-01-02T00:00:00Z"
+    }
+  ]
+}
+```
+
+**5. Response `GET /communities`** (List Komunitas Publik)
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 501,
+      "type": "community",
+      "name": "Komunitas Coding",
+      "description": "Tempat belajar coding bareng",
+      "participant_count": 150
+    }
+  ]
+}
+```
+
+**6. Request `POST /communities/:id/join`** (Gabung Komunitas)
+```json
+{
+  "message": "Saya ingin bergabung untuk belajar Golang"
+}
+```
+
 ## 6. Konsep "Optimistic UI" vs Server Broadcast
 
 Di screenshot yang kamu kirim ada istilah **"Optimistic UI"**. Ini maksudnya:

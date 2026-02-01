@@ -65,7 +65,30 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
     on<CreateConversation>((event, emit) async {
       emit(state.copyWith(isLoadingConversations: true));
-      final result = await _repository.createConversation(event.name, event.participantIds);
+      final result = await _repository.createConversation(event.name, event.participantIds, event.type);
+      result.fold(
+        (failure) => emit(state.copyWith(isLoadingConversations: false, failure: failure.message)),
+        (conversation) {
+           final updatedList = List<Conversation>.from(state.conversations)..insert(0, conversation);
+           emit(state.copyWith(isLoadingConversations: false, conversations: updatedList));
+        },
+      );
+    });
+
+
+
+    on<LoadCommunities>((event, emit) async {
+      emit(state.copyWith(isLoadingCommunities: true));
+      final result = await _repository.getCommunities();
+      result.fold(
+        (failure) => emit(state.copyWith(isLoadingCommunities: false, failure: failure.message)),
+        (communities) => emit(state.copyWith(isLoadingCommunities: false, communities: communities)),
+      );
+    });
+
+    on<JoinCommunity>((event, emit) async {
+      emit(state.copyWith(isLoadingConversations: true)); // Loading on main list as we'll add it there
+      final result = await _repository.joinCommunity(event.communityId);
       result.fold(
         (failure) => emit(state.copyWith(isLoadingConversations: false, failure: failure.message)),
         (conversation) {

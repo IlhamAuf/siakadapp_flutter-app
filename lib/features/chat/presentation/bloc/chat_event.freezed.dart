@@ -23,8 +23,11 @@ mixin _$ChatEvent {
     required TResult Function() loadConversations,
     required TResult Function(int conversationId) loadMessages,
     required TResult Function(int conversationId, String content) sendMessage,
-    required TResult Function(String name, List<int> participantIds)
+    required TResult Function(
+            String name, List<int> participantIds, String type)
         createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
     required TResult Function(Message message) receiveMessage,
   }) =>
       throw _privateConstructorUsedError;
@@ -35,8 +38,10 @@ mixin _$ChatEvent {
     TResult? Function()? loadConversations,
     TResult? Function(int conversationId)? loadMessages,
     TResult? Function(int conversationId, String content)? sendMessage,
-    TResult? Function(String name, List<int> participantIds)?
+    TResult? Function(String name, List<int> participantIds, String type)?
         createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
     TResult? Function(Message message)? receiveMessage,
   }) =>
       throw _privateConstructorUsedError;
@@ -47,7 +52,10 @@ mixin _$ChatEvent {
     TResult Function()? loadConversations,
     TResult Function(int conversationId)? loadMessages,
     TResult Function(int conversationId, String content)? sendMessage,
-    TResult Function(String name, List<int> participantIds)? createConversation,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) =>
@@ -60,6 +68,8 @@ mixin _$ChatEvent {
     required TResult Function(LoadMessages value) loadMessages,
     required TResult Function(SendMessage value) sendMessage,
     required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) =>
       throw _privateConstructorUsedError;
@@ -71,6 +81,8 @@ mixin _$ChatEvent {
     TResult? Function(LoadMessages value)? loadMessages,
     TResult? Function(SendMessage value)? sendMessage,
     TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) =>
       throw _privateConstructorUsedError;
@@ -82,6 +94,8 @@ mixin _$ChatEvent {
     TResult Function(LoadMessages value)? loadMessages,
     TResult Function(SendMessage value)? sendMessage,
     TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) =>
@@ -174,8 +188,11 @@ class _$ConnectChatImpl implements ConnectChat {
     required TResult Function() loadConversations,
     required TResult Function(int conversationId) loadMessages,
     required TResult Function(int conversationId, String content) sendMessage,
-    required TResult Function(String name, List<int> participantIds)
+    required TResult Function(
+            String name, List<int> participantIds, String type)
         createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
     required TResult Function(Message message) receiveMessage,
   }) {
     return connect(token);
@@ -189,8 +206,10 @@ class _$ConnectChatImpl implements ConnectChat {
     TResult? Function()? loadConversations,
     TResult? Function(int conversationId)? loadMessages,
     TResult? Function(int conversationId, String content)? sendMessage,
-    TResult? Function(String name, List<int> participantIds)?
+    TResult? Function(String name, List<int> participantIds, String type)?
         createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return connect?.call(token);
@@ -204,7 +223,10 @@ class _$ConnectChatImpl implements ConnectChat {
     TResult Function()? loadConversations,
     TResult Function(int conversationId)? loadMessages,
     TResult Function(int conversationId, String content)? sendMessage,
-    TResult Function(String name, List<int> participantIds)? createConversation,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -223,6 +245,8 @@ class _$ConnectChatImpl implements ConnectChat {
     required TResult Function(LoadMessages value) loadMessages,
     required TResult Function(SendMessage value) sendMessage,
     required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return connect(this);
@@ -237,6 +261,8 @@ class _$ConnectChatImpl implements ConnectChat {
     TResult? Function(LoadMessages value)? loadMessages,
     TResult? Function(SendMessage value)? sendMessage,
     TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return connect?.call(this);
@@ -251,6 +277,8 @@ class _$ConnectChatImpl implements ConnectChat {
     TResult Function(LoadMessages value)? loadMessages,
     TResult Function(SendMessage value)? sendMessage,
     TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -313,8 +341,11 @@ class _$DisconnectChatImpl implements DisconnectChat {
     required TResult Function() loadConversations,
     required TResult Function(int conversationId) loadMessages,
     required TResult Function(int conversationId, String content) sendMessage,
-    required TResult Function(String name, List<int> participantIds)
+    required TResult Function(
+            String name, List<int> participantIds, String type)
         createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
     required TResult Function(Message message) receiveMessage,
   }) {
     return disconnect();
@@ -328,8 +359,10 @@ class _$DisconnectChatImpl implements DisconnectChat {
     TResult? Function()? loadConversations,
     TResult? Function(int conversationId)? loadMessages,
     TResult? Function(int conversationId, String content)? sendMessage,
-    TResult? Function(String name, List<int> participantIds)?
+    TResult? Function(String name, List<int> participantIds, String type)?
         createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return disconnect?.call();
@@ -343,7 +376,10 @@ class _$DisconnectChatImpl implements DisconnectChat {
     TResult Function()? loadConversations,
     TResult Function(int conversationId)? loadMessages,
     TResult Function(int conversationId, String content)? sendMessage,
-    TResult Function(String name, List<int> participantIds)? createConversation,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -362,6 +398,8 @@ class _$DisconnectChatImpl implements DisconnectChat {
     required TResult Function(LoadMessages value) loadMessages,
     required TResult Function(SendMessage value) sendMessage,
     required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return disconnect(this);
@@ -376,6 +414,8 @@ class _$DisconnectChatImpl implements DisconnectChat {
     TResult? Function(LoadMessages value)? loadMessages,
     TResult? Function(SendMessage value)? sendMessage,
     TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return disconnect?.call(this);
@@ -390,6 +430,8 @@ class _$DisconnectChatImpl implements DisconnectChat {
     TResult Function(LoadMessages value)? loadMessages,
     TResult Function(SendMessage value)? sendMessage,
     TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -447,8 +489,11 @@ class _$LoadConversationsImpl implements LoadConversations {
     required TResult Function() loadConversations,
     required TResult Function(int conversationId) loadMessages,
     required TResult Function(int conversationId, String content) sendMessage,
-    required TResult Function(String name, List<int> participantIds)
+    required TResult Function(
+            String name, List<int> participantIds, String type)
         createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
     required TResult Function(Message message) receiveMessage,
   }) {
     return loadConversations();
@@ -462,8 +507,10 @@ class _$LoadConversationsImpl implements LoadConversations {
     TResult? Function()? loadConversations,
     TResult? Function(int conversationId)? loadMessages,
     TResult? Function(int conversationId, String content)? sendMessage,
-    TResult? Function(String name, List<int> participantIds)?
+    TResult? Function(String name, List<int> participantIds, String type)?
         createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return loadConversations?.call();
@@ -477,7 +524,10 @@ class _$LoadConversationsImpl implements LoadConversations {
     TResult Function()? loadConversations,
     TResult Function(int conversationId)? loadMessages,
     TResult Function(int conversationId, String content)? sendMessage,
-    TResult Function(String name, List<int> participantIds)? createConversation,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -496,6 +546,8 @@ class _$LoadConversationsImpl implements LoadConversations {
     required TResult Function(LoadMessages value) loadMessages,
     required TResult Function(SendMessage value) sendMessage,
     required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return loadConversations(this);
@@ -510,6 +562,8 @@ class _$LoadConversationsImpl implements LoadConversations {
     TResult? Function(LoadMessages value)? loadMessages,
     TResult? Function(SendMessage value)? sendMessage,
     TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return loadConversations?.call(this);
@@ -524,6 +578,8 @@ class _$LoadConversationsImpl implements LoadConversations {
     TResult Function(LoadMessages value)? loadMessages,
     TResult Function(SendMessage value)? sendMessage,
     TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -608,8 +664,11 @@ class _$LoadMessagesImpl implements LoadMessages {
     required TResult Function() loadConversations,
     required TResult Function(int conversationId) loadMessages,
     required TResult Function(int conversationId, String content) sendMessage,
-    required TResult Function(String name, List<int> participantIds)
+    required TResult Function(
+            String name, List<int> participantIds, String type)
         createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
     required TResult Function(Message message) receiveMessage,
   }) {
     return loadMessages(conversationId);
@@ -623,8 +682,10 @@ class _$LoadMessagesImpl implements LoadMessages {
     TResult? Function()? loadConversations,
     TResult? Function(int conversationId)? loadMessages,
     TResult? Function(int conversationId, String content)? sendMessage,
-    TResult? Function(String name, List<int> participantIds)?
+    TResult? Function(String name, List<int> participantIds, String type)?
         createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return loadMessages?.call(conversationId);
@@ -638,7 +699,10 @@ class _$LoadMessagesImpl implements LoadMessages {
     TResult Function()? loadConversations,
     TResult Function(int conversationId)? loadMessages,
     TResult Function(int conversationId, String content)? sendMessage,
-    TResult Function(String name, List<int> participantIds)? createConversation,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -657,6 +721,8 @@ class _$LoadMessagesImpl implements LoadMessages {
     required TResult Function(LoadMessages value) loadMessages,
     required TResult Function(SendMessage value) sendMessage,
     required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return loadMessages(this);
@@ -671,6 +737,8 @@ class _$LoadMessagesImpl implements LoadMessages {
     TResult? Function(LoadMessages value)? loadMessages,
     TResult? Function(SendMessage value)? sendMessage,
     TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return loadMessages?.call(this);
@@ -685,6 +753,8 @@ class _$LoadMessagesImpl implements LoadMessages {
     TResult Function(LoadMessages value)? loadMessages,
     TResult Function(SendMessage value)? sendMessage,
     TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -782,8 +852,11 @@ class _$SendMessageImpl implements SendMessage {
     required TResult Function() loadConversations,
     required TResult Function(int conversationId) loadMessages,
     required TResult Function(int conversationId, String content) sendMessage,
-    required TResult Function(String name, List<int> participantIds)
+    required TResult Function(
+            String name, List<int> participantIds, String type)
         createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
     required TResult Function(Message message) receiveMessage,
   }) {
     return sendMessage(conversationId, content);
@@ -797,8 +870,10 @@ class _$SendMessageImpl implements SendMessage {
     TResult? Function()? loadConversations,
     TResult? Function(int conversationId)? loadMessages,
     TResult? Function(int conversationId, String content)? sendMessage,
-    TResult? Function(String name, List<int> participantIds)?
+    TResult? Function(String name, List<int> participantIds, String type)?
         createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return sendMessage?.call(conversationId, content);
@@ -812,7 +887,10 @@ class _$SendMessageImpl implements SendMessage {
     TResult Function()? loadConversations,
     TResult Function(int conversationId)? loadMessages,
     TResult Function(int conversationId, String content)? sendMessage,
-    TResult Function(String name, List<int> participantIds)? createConversation,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -831,6 +909,8 @@ class _$SendMessageImpl implements SendMessage {
     required TResult Function(LoadMessages value) loadMessages,
     required TResult Function(SendMessage value) sendMessage,
     required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return sendMessage(this);
@@ -845,6 +925,8 @@ class _$SendMessageImpl implements SendMessage {
     TResult? Function(LoadMessages value)? loadMessages,
     TResult? Function(SendMessage value)? sendMessage,
     TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return sendMessage?.call(this);
@@ -859,6 +941,8 @@ class _$SendMessageImpl implements SendMessage {
     TResult Function(LoadMessages value)? loadMessages,
     TResult Function(SendMessage value)? sendMessage,
     TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -886,7 +970,7 @@ abstract class _$$CreateConversationImplCopyWith<$Res> {
           $Res Function(_$CreateConversationImpl) then) =
       __$$CreateConversationImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({String name, List<int> participantIds});
+  $Res call({String name, List<int> participantIds, String type});
 }
 
 /// @nodoc
@@ -902,6 +986,7 @@ class __$$CreateConversationImplCopyWithImpl<$Res>
   $Res call({
     Object? name = null,
     Object? participantIds = null,
+    Object? type = null,
   }) {
     return _then(_$CreateConversationImpl(
       null == name
@@ -912,6 +997,10 @@ class __$$CreateConversationImplCopyWithImpl<$Res>
           ? _value._participantIds
           : participantIds // ignore: cast_nullable_to_non_nullable
               as List<int>,
+      null == type
+          ? _value.type
+          : type // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -919,7 +1008,8 @@ class __$$CreateConversationImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$CreateConversationImpl implements CreateConversation {
-  const _$CreateConversationImpl(this.name, final List<int> participantIds)
+  const _$CreateConversationImpl(
+      this.name, final List<int> participantIds, this.type)
       : _participantIds = participantIds;
 
   @override
@@ -933,8 +1023,11 @@ class _$CreateConversationImpl implements CreateConversation {
   }
 
   @override
+  final String type;
+
+  @override
   String toString() {
-    return 'ChatEvent.createConversation(name: $name, participantIds: $participantIds)';
+    return 'ChatEvent.createConversation(name: $name, participantIds: $participantIds, type: $type)';
   }
 
   @override
@@ -944,12 +1037,13 @@ class _$CreateConversationImpl implements CreateConversation {
             other is _$CreateConversationImpl &&
             (identical(other.name, name) || other.name == name) &&
             const DeepCollectionEquality()
-                .equals(other._participantIds, _participantIds));
+                .equals(other._participantIds, _participantIds) &&
+            (identical(other.type, type) || other.type == type));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, name, const DeepCollectionEquality().hash(_participantIds));
+  int get hashCode => Object.hash(runtimeType, name,
+      const DeepCollectionEquality().hash(_participantIds), type);
 
   @JsonKey(ignore: true)
   @override
@@ -966,11 +1060,14 @@ class _$CreateConversationImpl implements CreateConversation {
     required TResult Function() loadConversations,
     required TResult Function(int conversationId) loadMessages,
     required TResult Function(int conversationId, String content) sendMessage,
-    required TResult Function(String name, List<int> participantIds)
+    required TResult Function(
+            String name, List<int> participantIds, String type)
         createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
     required TResult Function(Message message) receiveMessage,
   }) {
-    return createConversation(name, participantIds);
+    return createConversation(name, participantIds, type);
   }
 
   @override
@@ -981,11 +1078,13 @@ class _$CreateConversationImpl implements CreateConversation {
     TResult? Function()? loadConversations,
     TResult? Function(int conversationId)? loadMessages,
     TResult? Function(int conversationId, String content)? sendMessage,
-    TResult? Function(String name, List<int> participantIds)?
+    TResult? Function(String name, List<int> participantIds, String type)?
         createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
     TResult? Function(Message message)? receiveMessage,
   }) {
-    return createConversation?.call(name, participantIds);
+    return createConversation?.call(name, participantIds, type);
   }
 
   @override
@@ -996,12 +1095,15 @@ class _$CreateConversationImpl implements CreateConversation {
     TResult Function()? loadConversations,
     TResult Function(int conversationId)? loadMessages,
     TResult Function(int conversationId, String content)? sendMessage,
-    TResult Function(String name, List<int> participantIds)? createConversation,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
     if (createConversation != null) {
-      return createConversation(name, participantIds);
+      return createConversation(name, participantIds, type);
     }
     return orElse();
   }
@@ -1015,6 +1117,8 @@ class _$CreateConversationImpl implements CreateConversation {
     required TResult Function(LoadMessages value) loadMessages,
     required TResult Function(SendMessage value) sendMessage,
     required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return createConversation(this);
@@ -1029,6 +1133,8 @@ class _$CreateConversationImpl implements CreateConversation {
     TResult? Function(LoadMessages value)? loadMessages,
     TResult? Function(SendMessage value)? sendMessage,
     TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return createConversation?.call(this);
@@ -1043,6 +1149,8 @@ class _$CreateConversationImpl implements CreateConversation {
     TResult Function(LoadMessages value)? loadMessages,
     TResult Function(SendMessage value)? sendMessage,
     TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -1055,13 +1163,343 @@ class _$CreateConversationImpl implements CreateConversation {
 
 abstract class CreateConversation implements ChatEvent {
   const factory CreateConversation(
-          final String name, final List<int> participantIds) =
-      _$CreateConversationImpl;
+      final String name,
+      final List<int> participantIds,
+      final String type) = _$CreateConversationImpl;
 
   String get name;
   List<int> get participantIds;
+  String get type;
   @JsonKey(ignore: true)
   _$$CreateConversationImplCopyWith<_$CreateConversationImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class _$$LoadCommunitiesImplCopyWith<$Res> {
+  factory _$$LoadCommunitiesImplCopyWith(_$LoadCommunitiesImpl value,
+          $Res Function(_$LoadCommunitiesImpl) then) =
+      __$$LoadCommunitiesImplCopyWithImpl<$Res>;
+}
+
+/// @nodoc
+class __$$LoadCommunitiesImplCopyWithImpl<$Res>
+    extends _$ChatEventCopyWithImpl<$Res, _$LoadCommunitiesImpl>
+    implements _$$LoadCommunitiesImplCopyWith<$Res> {
+  __$$LoadCommunitiesImplCopyWithImpl(
+      _$LoadCommunitiesImpl _value, $Res Function(_$LoadCommunitiesImpl) _then)
+      : super(_value, _then);
+}
+
+/// @nodoc
+
+class _$LoadCommunitiesImpl implements LoadCommunities {
+  const _$LoadCommunitiesImpl();
+
+  @override
+  String toString() {
+    return 'ChatEvent.loadCommunities()';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _$LoadCommunitiesImpl);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function(String token) connect,
+    required TResult Function() disconnect,
+    required TResult Function() loadConversations,
+    required TResult Function(int conversationId) loadMessages,
+    required TResult Function(int conversationId, String content) sendMessage,
+    required TResult Function(
+            String name, List<int> participantIds, String type)
+        createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
+    required TResult Function(Message message) receiveMessage,
+  }) {
+    return loadCommunities();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function(String token)? connect,
+    TResult? Function()? disconnect,
+    TResult? Function()? loadConversations,
+    TResult? Function(int conversationId)? loadMessages,
+    TResult? Function(int conversationId, String content)? sendMessage,
+    TResult? Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(Message message)? receiveMessage,
+  }) {
+    return loadCommunities?.call();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function(String token)? connect,
+    TResult Function()? disconnect,
+    TResult Function()? loadConversations,
+    TResult Function(int conversationId)? loadMessages,
+    TResult Function(int conversationId, String content)? sendMessage,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
+    TResult Function(Message message)? receiveMessage,
+    required TResult orElse(),
+  }) {
+    if (loadCommunities != null) {
+      return loadCommunities();
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(ConnectChat value) connect,
+    required TResult Function(DisconnectChat value) disconnect,
+    required TResult Function(LoadConversations value) loadConversations,
+    required TResult Function(LoadMessages value) loadMessages,
+    required TResult Function(SendMessage value) sendMessage,
+    required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(ReceiveMessage value) receiveMessage,
+  }) {
+    return loadCommunities(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(ConnectChat value)? connect,
+    TResult? Function(DisconnectChat value)? disconnect,
+    TResult? Function(LoadConversations value)? loadConversations,
+    TResult? Function(LoadMessages value)? loadMessages,
+    TResult? Function(SendMessage value)? sendMessage,
+    TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(ReceiveMessage value)? receiveMessage,
+  }) {
+    return loadCommunities?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(ConnectChat value)? connect,
+    TResult Function(DisconnectChat value)? disconnect,
+    TResult Function(LoadConversations value)? loadConversations,
+    TResult Function(LoadMessages value)? loadMessages,
+    TResult Function(SendMessage value)? sendMessage,
+    TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(ReceiveMessage value)? receiveMessage,
+    required TResult orElse(),
+  }) {
+    if (loadCommunities != null) {
+      return loadCommunities(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class LoadCommunities implements ChatEvent {
+  const factory LoadCommunities() = _$LoadCommunitiesImpl;
+}
+
+/// @nodoc
+abstract class _$$JoinCommunityImplCopyWith<$Res> {
+  factory _$$JoinCommunityImplCopyWith(
+          _$JoinCommunityImpl value, $Res Function(_$JoinCommunityImpl) then) =
+      __$$JoinCommunityImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({int communityId});
+}
+
+/// @nodoc
+class __$$JoinCommunityImplCopyWithImpl<$Res>
+    extends _$ChatEventCopyWithImpl<$Res, _$JoinCommunityImpl>
+    implements _$$JoinCommunityImplCopyWith<$Res> {
+  __$$JoinCommunityImplCopyWithImpl(
+      _$JoinCommunityImpl _value, $Res Function(_$JoinCommunityImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? communityId = null,
+  }) {
+    return _then(_$JoinCommunityImpl(
+      null == communityId
+          ? _value.communityId
+          : communityId // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$JoinCommunityImpl implements JoinCommunity {
+  const _$JoinCommunityImpl(this.communityId);
+
+  @override
+  final int communityId;
+
+  @override
+  String toString() {
+    return 'ChatEvent.joinCommunity(communityId: $communityId)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$JoinCommunityImpl &&
+            (identical(other.communityId, communityId) ||
+                other.communityId == communityId));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, communityId);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$JoinCommunityImplCopyWith<_$JoinCommunityImpl> get copyWith =>
+      __$$JoinCommunityImplCopyWithImpl<_$JoinCommunityImpl>(this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function(String token) connect,
+    required TResult Function() disconnect,
+    required TResult Function() loadConversations,
+    required TResult Function(int conversationId) loadMessages,
+    required TResult Function(int conversationId, String content) sendMessage,
+    required TResult Function(
+            String name, List<int> participantIds, String type)
+        createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
+    required TResult Function(Message message) receiveMessage,
+  }) {
+    return joinCommunity(communityId);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function(String token)? connect,
+    TResult? Function()? disconnect,
+    TResult? Function()? loadConversations,
+    TResult? Function(int conversationId)? loadMessages,
+    TResult? Function(int conversationId, String content)? sendMessage,
+    TResult? Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(Message message)? receiveMessage,
+  }) {
+    return joinCommunity?.call(communityId);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function(String token)? connect,
+    TResult Function()? disconnect,
+    TResult Function()? loadConversations,
+    TResult Function(int conversationId)? loadMessages,
+    TResult Function(int conversationId, String content)? sendMessage,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
+    TResult Function(Message message)? receiveMessage,
+    required TResult orElse(),
+  }) {
+    if (joinCommunity != null) {
+      return joinCommunity(communityId);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(ConnectChat value) connect,
+    required TResult Function(DisconnectChat value) disconnect,
+    required TResult Function(LoadConversations value) loadConversations,
+    required TResult Function(LoadMessages value) loadMessages,
+    required TResult Function(SendMessage value) sendMessage,
+    required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(ReceiveMessage value) receiveMessage,
+  }) {
+    return joinCommunity(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(ConnectChat value)? connect,
+    TResult? Function(DisconnectChat value)? disconnect,
+    TResult? Function(LoadConversations value)? loadConversations,
+    TResult? Function(LoadMessages value)? loadMessages,
+    TResult? Function(SendMessage value)? sendMessage,
+    TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(ReceiveMessage value)? receiveMessage,
+  }) {
+    return joinCommunity?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(ConnectChat value)? connect,
+    TResult Function(DisconnectChat value)? disconnect,
+    TResult Function(LoadConversations value)? loadConversations,
+    TResult Function(LoadMessages value)? loadMessages,
+    TResult Function(SendMessage value)? sendMessage,
+    TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(ReceiveMessage value)? receiveMessage,
+    required TResult orElse(),
+  }) {
+    if (joinCommunity != null) {
+      return joinCommunity(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class JoinCommunity implements ChatEvent {
+  const factory JoinCommunity(final int communityId) = _$JoinCommunityImpl;
+
+  int get communityId;
+  @JsonKey(ignore: true)
+  _$$JoinCommunityImplCopyWith<_$JoinCommunityImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
@@ -1135,8 +1573,11 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
     required TResult Function() loadConversations,
     required TResult Function(int conversationId) loadMessages,
     required TResult Function(int conversationId, String content) sendMessage,
-    required TResult Function(String name, List<int> participantIds)
+    required TResult Function(
+            String name, List<int> participantIds, String type)
         createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
     required TResult Function(Message message) receiveMessage,
   }) {
     return receiveMessage(message);
@@ -1150,8 +1591,10 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
     TResult? Function()? loadConversations,
     TResult? Function(int conversationId)? loadMessages,
     TResult? Function(int conversationId, String content)? sendMessage,
-    TResult? Function(String name, List<int> participantIds)?
+    TResult? Function(String name, List<int> participantIds, String type)?
         createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return receiveMessage?.call(message);
@@ -1165,7 +1608,10 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
     TResult Function()? loadConversations,
     TResult Function(int conversationId)? loadMessages,
     TResult Function(int conversationId, String content)? sendMessage,
-    TResult Function(String name, List<int> participantIds)? createConversation,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -1184,6 +1630,8 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
     required TResult Function(LoadMessages value) loadMessages,
     required TResult Function(SendMessage value) sendMessage,
     required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return receiveMessage(this);
@@ -1198,6 +1646,8 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
     TResult? Function(LoadMessages value)? loadMessages,
     TResult? Function(SendMessage value)? sendMessage,
     TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return receiveMessage?.call(this);
@@ -1212,6 +1662,8 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
     TResult Function(LoadMessages value)? loadMessages,
     TResult Function(SendMessage value)? sendMessage,
     TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
