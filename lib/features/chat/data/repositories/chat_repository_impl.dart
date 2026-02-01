@@ -5,6 +5,8 @@ import '../../data/datasources/chat_remote_datasource.dart';
 import '../../data/datasources/chat_service.dart';
 import '../../domain/entities/conversation.dart';
 import '../../domain/entities/message.dart';
+import '../../domain/entities/join_request.dart';
+import '../../data/models/join_request_model.dart';
 import '../../domain/repositories/chat_repository.dart';
 
 @LazySingleton(as: ChatRepository)
@@ -65,6 +67,37 @@ class ChatRepositoryImpl implements ChatRepository {
       final response = await _remoteDataSource.joinCommunity(communityId, {'message': 'Saya ingin bergabung'});
       if (response.data == null) throw const ServerFailure('Failed to join community: No data returned');
       return Right(response.data!.toEntity());
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+  }
+
+  @override
+  Future<Either<Failure, List<JoinRequest>>> getJoinRequests(int communityId) async {
+    try {
+      final response = await _remoteDataSource.getJoinRequests(communityId);
+      return Right(response.data?.map((m) => m.toEntity()).toList() ?? []);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> approveJoinRequest(int communityId, int userId) async {
+    try {
+      await _remoteDataSource.approveJoinRequest(communityId, userId);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> rejectJoinRequest(int communityId, int userId) async {
+    try {
+      await _remoteDataSource.rejectJoinRequest(communityId, userId);
+      return const Right(null);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }

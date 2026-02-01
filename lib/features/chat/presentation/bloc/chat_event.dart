@@ -13,5 +13,8 @@ class ChatEvent with _$ChatEvent {
   const factory ChatEvent.createConversation(String name, List<int> participantIds, String type) = CreateConversation;
   const factory ChatEvent.loadCommunities() = LoadCommunities;
   const factory ChatEvent.joinCommunity(int communityId) = JoinCommunity;
+  const factory ChatEvent.loadJoinRequests(int communityId) = LoadJoinRequests;
+  const factory ChatEvent.approveJoinRequest(int communityId, int userId) = ApproveJoinRequest;
+  const factory ChatEvent.rejectJoinRequest(int communityId, int userId) = RejectJoinRequest;
   const factory ChatEvent.receiveMessage(Message message) = ReceiveMessage;
 }

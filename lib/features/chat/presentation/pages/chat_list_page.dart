@@ -114,14 +114,14 @@ class ChatListView extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (context) => SafeArea(
+      builder: (sheetContext) => SafeArea(
         child: Wrap(
           children: [
             ListTile(
               leading: const Icon(Icons.group_add),
               title: const Text('Buat Grup Baru'),
               onTap: () {
-                Navigator.pop(context);
+                Navigator.pop(sheetContext);
                 _showCreateChatDialog(context);
               },
             ),
@@ -129,7 +129,7 @@ class ChatListView extends StatelessWidget {
               leading: const Icon(Icons.public),
               title: const Text('Gabung Komunitas'),
               onTap: () {
-                Navigator.pop(context);
+                Navigator.pop(sheetContext);
                 _showJoinCommunityDialog(context);
               },
             ),

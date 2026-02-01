@@ -28,6 +28,9 @@ mixin _$ChatEvent {
         createConversation,
     required TResult Function() loadCommunities,
     required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
     required TResult Function(Message message) receiveMessage,
   }) =>
       throw _privateConstructorUsedError;
@@ -42,6 +45,9 @@ mixin _$ChatEvent {
         createConversation,
     TResult? Function()? loadCommunities,
     TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
     TResult? Function(Message message)? receiveMessage,
   }) =>
       throw _privateConstructorUsedError;
@@ -56,6 +62,9 @@ mixin _$ChatEvent {
         createConversation,
     TResult Function()? loadCommunities,
     TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) =>
@@ -70,6 +79,9 @@ mixin _$ChatEvent {
     required TResult Function(CreateConversation value) createConversation,
     required TResult Function(LoadCommunities value) loadCommunities,
     required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) =>
       throw _privateConstructorUsedError;
@@ -83,6 +95,9 @@ mixin _$ChatEvent {
     TResult? Function(CreateConversation value)? createConversation,
     TResult? Function(LoadCommunities value)? loadCommunities,
     TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) =>
       throw _privateConstructorUsedError;
@@ -96,6 +111,9 @@ mixin _$ChatEvent {
     TResult Function(CreateConversation value)? createConversation,
     TResult Function(LoadCommunities value)? loadCommunities,
     TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) =>
@@ -193,6 +211,9 @@ class _$ConnectChatImpl implements ConnectChat {
         createConversation,
     required TResult Function() loadCommunities,
     required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
     required TResult Function(Message message) receiveMessage,
   }) {
     return connect(token);
@@ -210,6 +231,9 @@ class _$ConnectChatImpl implements ConnectChat {
         createConversation,
     TResult? Function()? loadCommunities,
     TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return connect?.call(token);
@@ -227,6 +251,9 @@ class _$ConnectChatImpl implements ConnectChat {
         createConversation,
     TResult Function()? loadCommunities,
     TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -247,6 +274,9 @@ class _$ConnectChatImpl implements ConnectChat {
     required TResult Function(CreateConversation value) createConversation,
     required TResult Function(LoadCommunities value) loadCommunities,
     required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return connect(this);
@@ -263,6 +293,9 @@ class _$ConnectChatImpl implements ConnectChat {
     TResult? Function(CreateConversation value)? createConversation,
     TResult? Function(LoadCommunities value)? loadCommunities,
     TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return connect?.call(this);
@@ -279,6 +312,9 @@ class _$ConnectChatImpl implements ConnectChat {
     TResult Function(CreateConversation value)? createConversation,
     TResult Function(LoadCommunities value)? loadCommunities,
     TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -346,6 +382,9 @@ class _$DisconnectChatImpl implements DisconnectChat {
         createConversation,
     required TResult Function() loadCommunities,
     required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
     required TResult Function(Message message) receiveMessage,
   }) {
     return disconnect();
@@ -363,6 +402,9 @@ class _$DisconnectChatImpl implements DisconnectChat {
         createConversation,
     TResult? Function()? loadCommunities,
     TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return disconnect?.call();
@@ -380,6 +422,9 @@ class _$DisconnectChatImpl implements DisconnectChat {
         createConversation,
     TResult Function()? loadCommunities,
     TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -400,6 +445,9 @@ class _$DisconnectChatImpl implements DisconnectChat {
     required TResult Function(CreateConversation value) createConversation,
     required TResult Function(LoadCommunities value) loadCommunities,
     required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return disconnect(this);
@@ -416,6 +464,9 @@ class _$DisconnectChatImpl implements DisconnectChat {
     TResult? Function(CreateConversation value)? createConversation,
     TResult? Function(LoadCommunities value)? loadCommunities,
     TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return disconnect?.call(this);
@@ -432,6 +483,9 @@ class _$DisconnectChatImpl implements DisconnectChat {
     TResult Function(CreateConversation value)? createConversation,
     TResult Function(LoadCommunities value)? loadCommunities,
     TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -494,6 +548,9 @@ class _$LoadConversationsImpl implements LoadConversations {
         createConversation,
     required TResult Function() loadCommunities,
     required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
     required TResult Function(Message message) receiveMessage,
   }) {
     return loadConversations();
@@ -511,6 +568,9 @@ class _$LoadConversationsImpl implements LoadConversations {
         createConversation,
     TResult? Function()? loadCommunities,
     TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return loadConversations?.call();
@@ -528,6 +588,9 @@ class _$LoadConversationsImpl implements LoadConversations {
         createConversation,
     TResult Function()? loadCommunities,
     TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -548,6 +611,9 @@ class _$LoadConversationsImpl implements LoadConversations {
     required TResult Function(CreateConversation value) createConversation,
     required TResult Function(LoadCommunities value) loadCommunities,
     required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return loadConversations(this);
@@ -564,6 +630,9 @@ class _$LoadConversationsImpl implements LoadConversations {
     TResult? Function(CreateConversation value)? createConversation,
     TResult? Function(LoadCommunities value)? loadCommunities,
     TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return loadConversations?.call(this);
@@ -580,6 +649,9 @@ class _$LoadConversationsImpl implements LoadConversations {
     TResult Function(CreateConversation value)? createConversation,
     TResult Function(LoadCommunities value)? loadCommunities,
     TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -669,6 +741,9 @@ class _$LoadMessagesImpl implements LoadMessages {
         createConversation,
     required TResult Function() loadCommunities,
     required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
     required TResult Function(Message message) receiveMessage,
   }) {
     return loadMessages(conversationId);
@@ -686,6 +761,9 @@ class _$LoadMessagesImpl implements LoadMessages {
         createConversation,
     TResult? Function()? loadCommunities,
     TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return loadMessages?.call(conversationId);
@@ -703,6 +781,9 @@ class _$LoadMessagesImpl implements LoadMessages {
         createConversation,
     TResult Function()? loadCommunities,
     TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -723,6 +804,9 @@ class _$LoadMessagesImpl implements LoadMessages {
     required TResult Function(CreateConversation value) createConversation,
     required TResult Function(LoadCommunities value) loadCommunities,
     required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return loadMessages(this);
@@ -739,6 +823,9 @@ class _$LoadMessagesImpl implements LoadMessages {
     TResult? Function(CreateConversation value)? createConversation,
     TResult? Function(LoadCommunities value)? loadCommunities,
     TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return loadMessages?.call(this);
@@ -755,6 +842,9 @@ class _$LoadMessagesImpl implements LoadMessages {
     TResult Function(CreateConversation value)? createConversation,
     TResult Function(LoadCommunities value)? loadCommunities,
     TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -857,6 +947,9 @@ class _$SendMessageImpl implements SendMessage {
         createConversation,
     required TResult Function() loadCommunities,
     required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
     required TResult Function(Message message) receiveMessage,
   }) {
     return sendMessage(conversationId, content);
@@ -874,6 +967,9 @@ class _$SendMessageImpl implements SendMessage {
         createConversation,
     TResult? Function()? loadCommunities,
     TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return sendMessage?.call(conversationId, content);
@@ -891,6 +987,9 @@ class _$SendMessageImpl implements SendMessage {
         createConversation,
     TResult Function()? loadCommunities,
     TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -911,6 +1010,9 @@ class _$SendMessageImpl implements SendMessage {
     required TResult Function(CreateConversation value) createConversation,
     required TResult Function(LoadCommunities value) loadCommunities,
     required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return sendMessage(this);
@@ -927,6 +1029,9 @@ class _$SendMessageImpl implements SendMessage {
     TResult? Function(CreateConversation value)? createConversation,
     TResult? Function(LoadCommunities value)? loadCommunities,
     TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return sendMessage?.call(this);
@@ -943,6 +1048,9 @@ class _$SendMessageImpl implements SendMessage {
     TResult Function(CreateConversation value)? createConversation,
     TResult Function(LoadCommunities value)? loadCommunities,
     TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -1065,6 +1173,9 @@ class _$CreateConversationImpl implements CreateConversation {
         createConversation,
     required TResult Function() loadCommunities,
     required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
     required TResult Function(Message message) receiveMessage,
   }) {
     return createConversation(name, participantIds, type);
@@ -1082,6 +1193,9 @@ class _$CreateConversationImpl implements CreateConversation {
         createConversation,
     TResult? Function()? loadCommunities,
     TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return createConversation?.call(name, participantIds, type);
@@ -1099,6 +1213,9 @@ class _$CreateConversationImpl implements CreateConversation {
         createConversation,
     TResult Function()? loadCommunities,
     TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -1119,6 +1236,9 @@ class _$CreateConversationImpl implements CreateConversation {
     required TResult Function(CreateConversation value) createConversation,
     required TResult Function(LoadCommunities value) loadCommunities,
     required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return createConversation(this);
@@ -1135,6 +1255,9 @@ class _$CreateConversationImpl implements CreateConversation {
     TResult? Function(CreateConversation value)? createConversation,
     TResult? Function(LoadCommunities value)? loadCommunities,
     TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return createConversation?.call(this);
@@ -1151,6 +1274,9 @@ class _$CreateConversationImpl implements CreateConversation {
     TResult Function(CreateConversation value)? createConversation,
     TResult Function(LoadCommunities value)? loadCommunities,
     TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -1223,6 +1349,9 @@ class _$LoadCommunitiesImpl implements LoadCommunities {
         createConversation,
     required TResult Function() loadCommunities,
     required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
     required TResult Function(Message message) receiveMessage,
   }) {
     return loadCommunities();
@@ -1240,6 +1369,9 @@ class _$LoadCommunitiesImpl implements LoadCommunities {
         createConversation,
     TResult? Function()? loadCommunities,
     TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return loadCommunities?.call();
@@ -1257,6 +1389,9 @@ class _$LoadCommunitiesImpl implements LoadCommunities {
         createConversation,
     TResult Function()? loadCommunities,
     TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -1277,6 +1412,9 @@ class _$LoadCommunitiesImpl implements LoadCommunities {
     required TResult Function(CreateConversation value) createConversation,
     required TResult Function(LoadCommunities value) loadCommunities,
     required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return loadCommunities(this);
@@ -1293,6 +1431,9 @@ class _$LoadCommunitiesImpl implements LoadCommunities {
     TResult? Function(CreateConversation value)? createConversation,
     TResult? Function(LoadCommunities value)? loadCommunities,
     TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return loadCommunities?.call(this);
@@ -1309,6 +1450,9 @@ class _$LoadCommunitiesImpl implements LoadCommunities {
     TResult Function(CreateConversation value)? createConversation,
     TResult Function(LoadCommunities value)? loadCommunities,
     TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -1398,6 +1542,9 @@ class _$JoinCommunityImpl implements JoinCommunity {
         createConversation,
     required TResult Function() loadCommunities,
     required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
     required TResult Function(Message message) receiveMessage,
   }) {
     return joinCommunity(communityId);
@@ -1415,6 +1562,9 @@ class _$JoinCommunityImpl implements JoinCommunity {
         createConversation,
     TResult? Function()? loadCommunities,
     TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return joinCommunity?.call(communityId);
@@ -1432,6 +1582,9 @@ class _$JoinCommunityImpl implements JoinCommunity {
         createConversation,
     TResult Function()? loadCommunities,
     TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -1452,6 +1605,9 @@ class _$JoinCommunityImpl implements JoinCommunity {
     required TResult Function(CreateConversation value) createConversation,
     required TResult Function(LoadCommunities value) loadCommunities,
     required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return joinCommunity(this);
@@ -1468,6 +1624,9 @@ class _$JoinCommunityImpl implements JoinCommunity {
     TResult? Function(CreateConversation value)? createConversation,
     TResult? Function(LoadCommunities value)? loadCommunities,
     TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return joinCommunity?.call(this);
@@ -1484,6 +1643,9 @@ class _$JoinCommunityImpl implements JoinCommunity {
     TResult Function(CreateConversation value)? createConversation,
     TResult Function(LoadCommunities value)? loadCommunities,
     TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -1500,6 +1662,624 @@ abstract class JoinCommunity implements ChatEvent {
   int get communityId;
   @JsonKey(ignore: true)
   _$$JoinCommunityImplCopyWith<_$JoinCommunityImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class _$$LoadJoinRequestsImplCopyWith<$Res> {
+  factory _$$LoadJoinRequestsImplCopyWith(_$LoadJoinRequestsImpl value,
+          $Res Function(_$LoadJoinRequestsImpl) then) =
+      __$$LoadJoinRequestsImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({int communityId});
+}
+
+/// @nodoc
+class __$$LoadJoinRequestsImplCopyWithImpl<$Res>
+    extends _$ChatEventCopyWithImpl<$Res, _$LoadJoinRequestsImpl>
+    implements _$$LoadJoinRequestsImplCopyWith<$Res> {
+  __$$LoadJoinRequestsImplCopyWithImpl(_$LoadJoinRequestsImpl _value,
+      $Res Function(_$LoadJoinRequestsImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? communityId = null,
+  }) {
+    return _then(_$LoadJoinRequestsImpl(
+      null == communityId
+          ? _value.communityId
+          : communityId // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$LoadJoinRequestsImpl implements LoadJoinRequests {
+  const _$LoadJoinRequestsImpl(this.communityId);
+
+  @override
+  final int communityId;
+
+  @override
+  String toString() {
+    return 'ChatEvent.loadJoinRequests(communityId: $communityId)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$LoadJoinRequestsImpl &&
+            (identical(other.communityId, communityId) ||
+                other.communityId == communityId));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, communityId);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$LoadJoinRequestsImplCopyWith<_$LoadJoinRequestsImpl> get copyWith =>
+      __$$LoadJoinRequestsImplCopyWithImpl<_$LoadJoinRequestsImpl>(
+          this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function(String token) connect,
+    required TResult Function() disconnect,
+    required TResult Function() loadConversations,
+    required TResult Function(int conversationId) loadMessages,
+    required TResult Function(int conversationId, String content) sendMessage,
+    required TResult Function(
+            String name, List<int> participantIds, String type)
+        createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
+    required TResult Function(Message message) receiveMessage,
+  }) {
+    return loadJoinRequests(communityId);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function(String token)? connect,
+    TResult? Function()? disconnect,
+    TResult? Function()? loadConversations,
+    TResult? Function(int conversationId)? loadMessages,
+    TResult? Function(int conversationId, String content)? sendMessage,
+    TResult? Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
+    TResult? Function(Message message)? receiveMessage,
+  }) {
+    return loadJoinRequests?.call(communityId);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function(String token)? connect,
+    TResult Function()? disconnect,
+    TResult Function()? loadConversations,
+    TResult Function(int conversationId)? loadMessages,
+    TResult Function(int conversationId, String content)? sendMessage,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
+    TResult Function(Message message)? receiveMessage,
+    required TResult orElse(),
+  }) {
+    if (loadJoinRequests != null) {
+      return loadJoinRequests(communityId);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(ConnectChat value) connect,
+    required TResult Function(DisconnectChat value) disconnect,
+    required TResult Function(LoadConversations value) loadConversations,
+    required TResult Function(LoadMessages value) loadMessages,
+    required TResult Function(SendMessage value) sendMessage,
+    required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
+    required TResult Function(ReceiveMessage value) receiveMessage,
+  }) {
+    return loadJoinRequests(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(ConnectChat value)? connect,
+    TResult? Function(DisconnectChat value)? disconnect,
+    TResult? Function(LoadConversations value)? loadConversations,
+    TResult? Function(LoadMessages value)? loadMessages,
+    TResult? Function(SendMessage value)? sendMessage,
+    TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
+    TResult? Function(ReceiveMessage value)? receiveMessage,
+  }) {
+    return loadJoinRequests?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(ConnectChat value)? connect,
+    TResult Function(DisconnectChat value)? disconnect,
+    TResult Function(LoadConversations value)? loadConversations,
+    TResult Function(LoadMessages value)? loadMessages,
+    TResult Function(SendMessage value)? sendMessage,
+    TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
+    TResult Function(ReceiveMessage value)? receiveMessage,
+    required TResult orElse(),
+  }) {
+    if (loadJoinRequests != null) {
+      return loadJoinRequests(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class LoadJoinRequests implements ChatEvent {
+  const factory LoadJoinRequests(final int communityId) =
+      _$LoadJoinRequestsImpl;
+
+  int get communityId;
+  @JsonKey(ignore: true)
+  _$$LoadJoinRequestsImplCopyWith<_$LoadJoinRequestsImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class _$$ApproveJoinRequestImplCopyWith<$Res> {
+  factory _$$ApproveJoinRequestImplCopyWith(_$ApproveJoinRequestImpl value,
+          $Res Function(_$ApproveJoinRequestImpl) then) =
+      __$$ApproveJoinRequestImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({int communityId, int userId});
+}
+
+/// @nodoc
+class __$$ApproveJoinRequestImplCopyWithImpl<$Res>
+    extends _$ChatEventCopyWithImpl<$Res, _$ApproveJoinRequestImpl>
+    implements _$$ApproveJoinRequestImplCopyWith<$Res> {
+  __$$ApproveJoinRequestImplCopyWithImpl(_$ApproveJoinRequestImpl _value,
+      $Res Function(_$ApproveJoinRequestImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? communityId = null,
+    Object? userId = null,
+  }) {
+    return _then(_$ApproveJoinRequestImpl(
+      null == communityId
+          ? _value.communityId
+          : communityId // ignore: cast_nullable_to_non_nullable
+              as int,
+      null == userId
+          ? _value.userId
+          : userId // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$ApproveJoinRequestImpl implements ApproveJoinRequest {
+  const _$ApproveJoinRequestImpl(this.communityId, this.userId);
+
+  @override
+  final int communityId;
+  @override
+  final int userId;
+
+  @override
+  String toString() {
+    return 'ChatEvent.approveJoinRequest(communityId: $communityId, userId: $userId)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$ApproveJoinRequestImpl &&
+            (identical(other.communityId, communityId) ||
+                other.communityId == communityId) &&
+            (identical(other.userId, userId) || other.userId == userId));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, communityId, userId);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$ApproveJoinRequestImplCopyWith<_$ApproveJoinRequestImpl> get copyWith =>
+      __$$ApproveJoinRequestImplCopyWithImpl<_$ApproveJoinRequestImpl>(
+          this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function(String token) connect,
+    required TResult Function() disconnect,
+    required TResult Function() loadConversations,
+    required TResult Function(int conversationId) loadMessages,
+    required TResult Function(int conversationId, String content) sendMessage,
+    required TResult Function(
+            String name, List<int> participantIds, String type)
+        createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
+    required TResult Function(Message message) receiveMessage,
+  }) {
+    return approveJoinRequest(communityId, userId);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function(String token)? connect,
+    TResult? Function()? disconnect,
+    TResult? Function()? loadConversations,
+    TResult? Function(int conversationId)? loadMessages,
+    TResult? Function(int conversationId, String content)? sendMessage,
+    TResult? Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
+    TResult? Function(Message message)? receiveMessage,
+  }) {
+    return approveJoinRequest?.call(communityId, userId);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function(String token)? connect,
+    TResult Function()? disconnect,
+    TResult Function()? loadConversations,
+    TResult Function(int conversationId)? loadMessages,
+    TResult Function(int conversationId, String content)? sendMessage,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
+    TResult Function(Message message)? receiveMessage,
+    required TResult orElse(),
+  }) {
+    if (approveJoinRequest != null) {
+      return approveJoinRequest(communityId, userId);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(ConnectChat value) connect,
+    required TResult Function(DisconnectChat value) disconnect,
+    required TResult Function(LoadConversations value) loadConversations,
+    required TResult Function(LoadMessages value) loadMessages,
+    required TResult Function(SendMessage value) sendMessage,
+    required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
+    required TResult Function(ReceiveMessage value) receiveMessage,
+  }) {
+    return approveJoinRequest(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(ConnectChat value)? connect,
+    TResult? Function(DisconnectChat value)? disconnect,
+    TResult? Function(LoadConversations value)? loadConversations,
+    TResult? Function(LoadMessages value)? loadMessages,
+    TResult? Function(SendMessage value)? sendMessage,
+    TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
+    TResult? Function(ReceiveMessage value)? receiveMessage,
+  }) {
+    return approveJoinRequest?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(ConnectChat value)? connect,
+    TResult Function(DisconnectChat value)? disconnect,
+    TResult Function(LoadConversations value)? loadConversations,
+    TResult Function(LoadMessages value)? loadMessages,
+    TResult Function(SendMessage value)? sendMessage,
+    TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
+    TResult Function(ReceiveMessage value)? receiveMessage,
+    required TResult orElse(),
+  }) {
+    if (approveJoinRequest != null) {
+      return approveJoinRequest(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class ApproveJoinRequest implements ChatEvent {
+  const factory ApproveJoinRequest(final int communityId, final int userId) =
+      _$ApproveJoinRequestImpl;
+
+  int get communityId;
+  int get userId;
+  @JsonKey(ignore: true)
+  _$$ApproveJoinRequestImplCopyWith<_$ApproveJoinRequestImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class _$$RejectJoinRequestImplCopyWith<$Res> {
+  factory _$$RejectJoinRequestImplCopyWith(_$RejectJoinRequestImpl value,
+          $Res Function(_$RejectJoinRequestImpl) then) =
+      __$$RejectJoinRequestImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({int communityId, int userId});
+}
+
+/// @nodoc
+class __$$RejectJoinRequestImplCopyWithImpl<$Res>
+    extends _$ChatEventCopyWithImpl<$Res, _$RejectJoinRequestImpl>
+    implements _$$RejectJoinRequestImplCopyWith<$Res> {
+  __$$RejectJoinRequestImplCopyWithImpl(_$RejectJoinRequestImpl _value,
+      $Res Function(_$RejectJoinRequestImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? communityId = null,
+    Object? userId = null,
+  }) {
+    return _then(_$RejectJoinRequestImpl(
+      null == communityId
+          ? _value.communityId
+          : communityId // ignore: cast_nullable_to_non_nullable
+              as int,
+      null == userId
+          ? _value.userId
+          : userId // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$RejectJoinRequestImpl implements RejectJoinRequest {
+  const _$RejectJoinRequestImpl(this.communityId, this.userId);
+
+  @override
+  final int communityId;
+  @override
+  final int userId;
+
+  @override
+  String toString() {
+    return 'ChatEvent.rejectJoinRequest(communityId: $communityId, userId: $userId)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$RejectJoinRequestImpl &&
+            (identical(other.communityId, communityId) ||
+                other.communityId == communityId) &&
+            (identical(other.userId, userId) || other.userId == userId));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, communityId, userId);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$RejectJoinRequestImplCopyWith<_$RejectJoinRequestImpl> get copyWith =>
+      __$$RejectJoinRequestImplCopyWithImpl<_$RejectJoinRequestImpl>(
+          this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function(String token) connect,
+    required TResult Function() disconnect,
+    required TResult Function() loadConversations,
+    required TResult Function(int conversationId) loadMessages,
+    required TResult Function(int conversationId, String content) sendMessage,
+    required TResult Function(
+            String name, List<int> participantIds, String type)
+        createConversation,
+    required TResult Function() loadCommunities,
+    required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
+    required TResult Function(Message message) receiveMessage,
+  }) {
+    return rejectJoinRequest(communityId, userId);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function(String token)? connect,
+    TResult? Function()? disconnect,
+    TResult? Function()? loadConversations,
+    TResult? Function(int conversationId)? loadMessages,
+    TResult? Function(int conversationId, String content)? sendMessage,
+    TResult? Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult? Function()? loadCommunities,
+    TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
+    TResult? Function(Message message)? receiveMessage,
+  }) {
+    return rejectJoinRequest?.call(communityId, userId);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function(String token)? connect,
+    TResult Function()? disconnect,
+    TResult Function()? loadConversations,
+    TResult Function(int conversationId)? loadMessages,
+    TResult Function(int conversationId, String content)? sendMessage,
+    TResult Function(String name, List<int> participantIds, String type)?
+        createConversation,
+    TResult Function()? loadCommunities,
+    TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
+    TResult Function(Message message)? receiveMessage,
+    required TResult orElse(),
+  }) {
+    if (rejectJoinRequest != null) {
+      return rejectJoinRequest(communityId, userId);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(ConnectChat value) connect,
+    required TResult Function(DisconnectChat value) disconnect,
+    required TResult Function(LoadConversations value) loadConversations,
+    required TResult Function(LoadMessages value) loadMessages,
+    required TResult Function(SendMessage value) sendMessage,
+    required TResult Function(CreateConversation value) createConversation,
+    required TResult Function(LoadCommunities value) loadCommunities,
+    required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
+    required TResult Function(ReceiveMessage value) receiveMessage,
+  }) {
+    return rejectJoinRequest(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(ConnectChat value)? connect,
+    TResult? Function(DisconnectChat value)? disconnect,
+    TResult? Function(LoadConversations value)? loadConversations,
+    TResult? Function(LoadMessages value)? loadMessages,
+    TResult? Function(SendMessage value)? sendMessage,
+    TResult? Function(CreateConversation value)? createConversation,
+    TResult? Function(LoadCommunities value)? loadCommunities,
+    TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
+    TResult? Function(ReceiveMessage value)? receiveMessage,
+  }) {
+    return rejectJoinRequest?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(ConnectChat value)? connect,
+    TResult Function(DisconnectChat value)? disconnect,
+    TResult Function(LoadConversations value)? loadConversations,
+    TResult Function(LoadMessages value)? loadMessages,
+    TResult Function(SendMessage value)? sendMessage,
+    TResult Function(CreateConversation value)? createConversation,
+    TResult Function(LoadCommunities value)? loadCommunities,
+    TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
+    TResult Function(ReceiveMessage value)? receiveMessage,
+    required TResult orElse(),
+  }) {
+    if (rejectJoinRequest != null) {
+      return rejectJoinRequest(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class RejectJoinRequest implements ChatEvent {
+  const factory RejectJoinRequest(final int communityId, final int userId) =
+      _$RejectJoinRequestImpl;
+
+  int get communityId;
+  int get userId;
+  @JsonKey(ignore: true)
+  _$$RejectJoinRequestImplCopyWith<_$RejectJoinRequestImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
@@ -1578,6 +2358,9 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
         createConversation,
     required TResult Function() loadCommunities,
     required TResult Function(int communityId) joinCommunity,
+    required TResult Function(int communityId) loadJoinRequests,
+    required TResult Function(int communityId, int userId) approveJoinRequest,
+    required TResult Function(int communityId, int userId) rejectJoinRequest,
     required TResult Function(Message message) receiveMessage,
   }) {
     return receiveMessage(message);
@@ -1595,6 +2378,9 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
         createConversation,
     TResult? Function()? loadCommunities,
     TResult? Function(int communityId)? joinCommunity,
+    TResult? Function(int communityId)? loadJoinRequests,
+    TResult? Function(int communityId, int userId)? approveJoinRequest,
+    TResult? Function(int communityId, int userId)? rejectJoinRequest,
     TResult? Function(Message message)? receiveMessage,
   }) {
     return receiveMessage?.call(message);
@@ -1612,6 +2398,9 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
         createConversation,
     TResult Function()? loadCommunities,
     TResult Function(int communityId)? joinCommunity,
+    TResult Function(int communityId)? loadJoinRequests,
+    TResult Function(int communityId, int userId)? approveJoinRequest,
+    TResult Function(int communityId, int userId)? rejectJoinRequest,
     TResult Function(Message message)? receiveMessage,
     required TResult orElse(),
   }) {
@@ -1632,6 +2421,9 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
     required TResult Function(CreateConversation value) createConversation,
     required TResult Function(LoadCommunities value) loadCommunities,
     required TResult Function(JoinCommunity value) joinCommunity,
+    required TResult Function(LoadJoinRequests value) loadJoinRequests,
+    required TResult Function(ApproveJoinRequest value) approveJoinRequest,
+    required TResult Function(RejectJoinRequest value) rejectJoinRequest,
     required TResult Function(ReceiveMessage value) receiveMessage,
   }) {
     return receiveMessage(this);
@@ -1648,6 +2440,9 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
     TResult? Function(CreateConversation value)? createConversation,
     TResult? Function(LoadCommunities value)? loadCommunities,
     TResult? Function(JoinCommunity value)? joinCommunity,
+    TResult? Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult? Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult? Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult? Function(ReceiveMessage value)? receiveMessage,
   }) {
     return receiveMessage?.call(this);
@@ -1664,6 +2459,9 @@ class _$ReceiveMessageImpl implements ReceiveMessage {
     TResult Function(CreateConversation value)? createConversation,
     TResult Function(LoadCommunities value)? loadCommunities,
     TResult Function(JoinCommunity value)? joinCommunity,
+    TResult Function(LoadJoinRequests value)? loadJoinRequests,
+    TResult Function(ApproveJoinRequest value)? approveJoinRequest,
+    TResult Function(RejectJoinRequest value)? rejectJoinRequest,
     TResult Function(ReceiveMessage value)? receiveMessage,
     required TResult orElse(),
   }) {

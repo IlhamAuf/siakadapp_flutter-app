@@ -22,6 +22,8 @@ mixin _$ChatState {
   List<Conversation> get conversations => throw _privateConstructorUsedError;
   List<Conversation> get communities => throw _privateConstructorUsedError;
   bool get isLoadingCommunities => throw _privateConstructorUsedError;
+  List<JoinRequest> get joinRequests => throw _privateConstructorUsedError;
+  bool get isLoadingRequests => throw _privateConstructorUsedError;
   List<Message> get messages => throw _privateConstructorUsedError;
   int? get currentConversationId => throw _privateConstructorUsedError;
   String? get failure => throw _privateConstructorUsedError;
@@ -43,6 +45,8 @@ abstract class $ChatStateCopyWith<$Res> {
       List<Conversation> conversations,
       List<Conversation> communities,
       bool isLoadingCommunities,
+      List<JoinRequest> joinRequests,
+      bool isLoadingRequests,
       List<Message> messages,
       int? currentConversationId,
       String? failure});
@@ -67,6 +71,8 @@ class _$ChatStateCopyWithImpl<$Res, $Val extends ChatState>
     Object? conversations = null,
     Object? communities = null,
     Object? isLoadingCommunities = null,
+    Object? joinRequests = null,
+    Object? isLoadingRequests = null,
     Object? messages = null,
     Object? currentConversationId = freezed,
     Object? failure = freezed,
@@ -95,6 +101,14 @@ class _$ChatStateCopyWithImpl<$Res, $Val extends ChatState>
       isLoadingCommunities: null == isLoadingCommunities
           ? _value.isLoadingCommunities
           : isLoadingCommunities // ignore: cast_nullable_to_non_nullable
+              as bool,
+      joinRequests: null == joinRequests
+          ? _value.joinRequests
+          : joinRequests // ignore: cast_nullable_to_non_nullable
+              as List<JoinRequest>,
+      isLoadingRequests: null == isLoadingRequests
+          ? _value.isLoadingRequests
+          : isLoadingRequests // ignore: cast_nullable_to_non_nullable
               as bool,
       messages: null == messages
           ? _value.messages
@@ -127,6 +141,8 @@ abstract class _$$ChatStateImplCopyWith<$Res>
       List<Conversation> conversations,
       List<Conversation> communities,
       bool isLoadingCommunities,
+      List<JoinRequest> joinRequests,
+      bool isLoadingRequests,
       List<Message> messages,
       int? currentConversationId,
       String? failure});
@@ -149,6 +165,8 @@ class __$$ChatStateImplCopyWithImpl<$Res>
     Object? conversations = null,
     Object? communities = null,
     Object? isLoadingCommunities = null,
+    Object? joinRequests = null,
+    Object? isLoadingRequests = null,
     Object? messages = null,
     Object? currentConversationId = freezed,
     Object? failure = freezed,
@@ -178,6 +196,14 @@ class __$$ChatStateImplCopyWithImpl<$Res>
           ? _value.isLoadingCommunities
           : isLoadingCommunities // ignore: cast_nullable_to_non_nullable
               as bool,
+      joinRequests: null == joinRequests
+          ? _value._joinRequests
+          : joinRequests // ignore: cast_nullable_to_non_nullable
+              as List<JoinRequest>,
+      isLoadingRequests: null == isLoadingRequests
+          ? _value.isLoadingRequests
+          : isLoadingRequests // ignore: cast_nullable_to_non_nullable
+              as bool,
       messages: null == messages
           ? _value._messages
           : messages // ignore: cast_nullable_to_non_nullable
@@ -204,11 +230,14 @@ class _$ChatStateImpl implements _ChatState {
       final List<Conversation> conversations = const [],
       final List<Conversation> communities = const [],
       this.isLoadingCommunities = false,
+      final List<JoinRequest> joinRequests = const [],
+      this.isLoadingRequests = false,
       final List<Message> messages = const [],
       this.currentConversationId = null,
       this.failure = null})
       : _conversations = conversations,
         _communities = communities,
+        _joinRequests = joinRequests,
         _messages = messages;
 
   @override
@@ -241,6 +270,18 @@ class _$ChatStateImpl implements _ChatState {
   @override
   @JsonKey()
   final bool isLoadingCommunities;
+  final List<JoinRequest> _joinRequests;
+  @override
+  @JsonKey()
+  List<JoinRequest> get joinRequests {
+    if (_joinRequests is EqualUnmodifiableListView) return _joinRequests;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_joinRequests);
+  }
+
+  @override
+  @JsonKey()
+  final bool isLoadingRequests;
   final List<Message> _messages;
   @override
   @JsonKey()
@@ -259,7 +300,7 @@ class _$ChatStateImpl implements _ChatState {
 
   @override
   String toString() {
-    return 'ChatState(isConnected: $isConnected, isLoadingConversations: $isLoadingConversations, isLoadingMessages: $isLoadingMessages, conversations: $conversations, communities: $communities, isLoadingCommunities: $isLoadingCommunities, messages: $messages, currentConversationId: $currentConversationId, failure: $failure)';
+    return 'ChatState(isConnected: $isConnected, isLoadingConversations: $isLoadingConversations, isLoadingMessages: $isLoadingMessages, conversations: $conversations, communities: $communities, isLoadingCommunities: $isLoadingCommunities, joinRequests: $joinRequests, isLoadingRequests: $isLoadingRequests, messages: $messages, currentConversationId: $currentConversationId, failure: $failure)';
   }
 
   @override
@@ -279,6 +320,10 @@ class _$ChatStateImpl implements _ChatState {
                 .equals(other._communities, _communities) &&
             (identical(other.isLoadingCommunities, isLoadingCommunities) ||
                 other.isLoadingCommunities == isLoadingCommunities) &&
+            const DeepCollectionEquality()
+                .equals(other._joinRequests, _joinRequests) &&
+            (identical(other.isLoadingRequests, isLoadingRequests) ||
+                other.isLoadingRequests == isLoadingRequests) &&
             const DeepCollectionEquality().equals(other._messages, _messages) &&
             (identical(other.currentConversationId, currentConversationId) ||
                 other.currentConversationId == currentConversationId) &&
@@ -294,6 +339,8 @@ class _$ChatStateImpl implements _ChatState {
       const DeepCollectionEquality().hash(_conversations),
       const DeepCollectionEquality().hash(_communities),
       isLoadingCommunities,
+      const DeepCollectionEquality().hash(_joinRequests),
+      isLoadingRequests,
       const DeepCollectionEquality().hash(_messages),
       currentConversationId,
       failure);
@@ -313,6 +360,8 @@ abstract class _ChatState implements ChatState {
       final List<Conversation> conversations,
       final List<Conversation> communities,
       final bool isLoadingCommunities,
+      final List<JoinRequest> joinRequests,
+      final bool isLoadingRequests,
       final List<Message> messages,
       final int? currentConversationId,
       final String? failure}) = _$ChatStateImpl;
@@ -329,6 +378,10 @@ abstract class _ChatState implements ChatState {
   List<Conversation> get communities;
   @override
   bool get isLoadingCommunities;
+  @override
+  List<JoinRequest> get joinRequests;
+  @override
+  bool get isLoadingRequests;
   @override
   List<Message> get messages;
   @override

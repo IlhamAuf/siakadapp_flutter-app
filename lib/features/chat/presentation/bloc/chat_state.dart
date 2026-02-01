@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../domain/entities/conversation.dart';
 import '../../domain/entities/message.dart';
+import '../../domain/entities/join_request.dart';
 
 part 'chat_state.freezed.dart';
 
@@ -13,6 +14,8 @@ class ChatState with _$ChatState {
     @Default([]) List<Conversation> conversations,
     @Default([]) List<Conversation> communities,
     @Default(false) bool isLoadingCommunities,
+    @Default([]) List<JoinRequest> joinRequests,
+    @Default(false) bool isLoadingRequests,
     @Default([]) List<Message> messages,
     @Default(null) int? currentConversationId,
     @Default(null) String? failure,

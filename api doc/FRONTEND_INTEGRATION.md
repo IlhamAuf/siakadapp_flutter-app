@@ -352,3 +352,50 @@ Di screenshot yang kamu kirim ada istilah **"Optimistic UI"**. Ini maksudnya:
     *   Kalau error: Tampilkan "Gagal Kirim" (tanda seru).
 
 Server kita pakai sistem **Broadcast**. Jadi kalau kamu kirim pesan, kamu juga akan dapat balikan pesan itu via WebSocket sebagai konfirmasi.
+
+## 7. Managing Community Requests (Admin/Creator)
+
+Jika user adalah pembuat komunitas (atau admin), mereka bisa melihat dan memproses permintaan gabung.
+
+### Endpoints (REST)
+
+| Method | Endpoint | Fungsi | Payload/Params |
+|:---:|:---|:---|:---|
+| **GET** | `/communities/:id/requests` | List permintaan gabung yang pending | - |
+| **POST** | `/communities/:id/requests/:user_id/approve` | **Terima** user masuk community | - |
+| **POST** | `/communities/:id/requests/:user_id/reject` | **Tolak** user | - |
+
+### JSON Data Examples
+
+**1. Response `GET /communities/:id/requests`** (List Pending)
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "user_id": 105,
+      "user_name": "Maba 2024",
+      "user_role": "mahasiswa",
+      "message": "Saya ingin bergabung",
+      "requested_at": "2026-02-01T12:00:00Z"
+    }
+  ]
+}
+```
+
+**2. Response `POST .../approve` atau `.../reject`**
+```json
+{
+  "success": true,
+  "message": "Request approved successfully"
+}
+```
+
+### UI Flow Suggestion
+1.  Di halaman detail komunitas (untuk Admin), tampilkan badge/icon jika ada pending request.
+2.  Buat screen khusus "Join Requests".
+3.  List semua request user.
+4.  Ada tombol "Accept" dan "Reject" di tiap item.
+5.  Saat tombol ditekan, panggil API `approve`/`reject`, lalu hapus item dari list lokal.
+

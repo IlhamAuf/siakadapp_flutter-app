@@ -98,6 +98,39 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       );
     });
 
+    on<LoadJoinRequests>((event, emit) async {
+      emit(state.copyWith(isLoadingRequests: true));
+      final result = await _repository.getJoinRequests(event.communityId);
+      result.fold(
+        (failure) => emit(state.copyWith(isLoadingRequests: false, failure: failure.message)),
+        (requests) => emit(state.copyWith(isLoadingRequests: false, joinRequests: requests)),
+      );
+    });
+
+    on<ApproveJoinRequest>((event, emit) async {
+      final result = await _repository.approveJoinRequest(event.communityId, event.userId);
+      result.fold(
+        (failure) => emit(state.copyWith(failure: failure.message)),
+        (_) {
+          // Remove from list
+          final updatedList = state.joinRequests.where((r) => r.userId != event.userId).toList();
+          emit(state.copyWith(joinRequests: updatedList));
+        },
+      );
+    });
+
+    on<RejectJoinRequest>((event, emit) async {
+      final result = await _repository.rejectJoinRequest(event.communityId, event.userId);
+      result.fold(
+        (failure) => emit(state.copyWith(failure: failure.message)),
+        (_) {
+          // Remove from list
+          final updatedList = state.joinRequests.where((r) => r.userId != event.userId).toList();
+          emit(state.copyWith(joinRequests: updatedList));
+        },
+      );
+    });
+
     on<ReceiveMessage>((event, emit) {
         if (state.currentConversationId == event.message.conversationId) {
              final updatedMessages = List<Message>.from(state.messages)..add(event.message);

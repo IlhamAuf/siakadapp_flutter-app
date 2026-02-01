@@ -4,6 +4,7 @@ import 'package:retrofit/retrofit.dart';
 import '../models/conversation_model.dart';
 import '../models/message_model.dart';
 import '../models/chat_response_model.dart';
+import '../models/join_request_model.dart';
 
 part 'chat_remote_datasource.g.dart';
 
@@ -33,5 +34,22 @@ abstract class ChatRemoteDataSource {
   Future<ChatResponseModel<ConversationModel>> joinCommunity(
     @Path('communityId') int communityId,
     @Body() Map<String, dynamic> body,
+  );
+
+  @GET('/communities/{communityId}/requests')
+  Future<ChatResponseModel<List<JoinRequestModel>>> getJoinRequests(
+    @Path('communityId') int communityId,
+  );
+
+  @POST('/communities/{communityId}/requests/{userId}/approve')
+  Future<ChatResponseModel<dynamic>> approveJoinRequest(
+    @Path('communityId') int communityId,
+    @Path('userId') int userId,
+  );
+
+  @POST('/communities/{communityId}/requests/{userId}/reject')
+  Future<ChatResponseModel<dynamic>> rejectJoinRequest(
+    @Path('communityId') int communityId,
+    @Path('userId') int userId,
   );
 }

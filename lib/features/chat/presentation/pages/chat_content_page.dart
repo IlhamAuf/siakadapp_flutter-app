@@ -64,7 +64,13 @@ class _ChatContentViewState extends State<_ChatContentView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Percakapan'), // TODO: Get conversation name
+        title: const Text('Percakapan'), 
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => _showChatInfo(context),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -152,6 +158,100 @@ class _ChatContentViewState extends State<_ChatContentView> {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  void _showChatInfo(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.group),
+                title: const Text('Info Anggota'),
+                onTap: () {
+                   Navigator.pop(sheetContext);
+                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Fitur Info Anggota belum tersedia')));
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.person_add),
+                title: const Text('Kelola Permintaan Gabung'),
+                onTap: () {
+                   Navigator.pop(sheetContext);
+                   _showManageRequestsDialog(context);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showManageRequestsDialog(BuildContext context) {
+    final chatBloc = context.read<ChatBloc>();
+    chatBloc.add(ChatEvent.loadJoinRequests(widget.conversationId));
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => BlocProvider.value(
+        value: chatBloc,
+        child: AlertDialog(
+          title: const Text('Permintaan Gabung'),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: 400.h,
+            child: BlocBuilder<ChatBloc, ChatState>(
+              builder: (context, state) {
+                if (state.isLoadingRequests) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (state.joinRequests.isEmpty) {
+                  return const Center(child: Text('Tidak ada permintaan baru'));
+                }
+                return ListView.builder(
+                  itemCount: state.joinRequests.length,
+                  itemBuilder: (context, index) {
+                    final request = state.joinRequests[index];
+                    return ListTile(
+                      title: Text(request.userName),
+                      subtitle: Text(request.message),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.check, color: Colors.green),
+                            onPressed: () {
+                              context.read<ChatBloc>().add(ChatEvent.approveJoinRequest(widget.conversationId, request.userId));
+                            },
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close, color: Colors.red),
+                            onPressed: () {
+                              context.read<ChatBloc>().add(ChatEvent.rejectJoinRequest(widget.conversationId, request.userId));
+                            },
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Tutup'),
+            )
+          ],
+        ),
       ),
     );
   }
