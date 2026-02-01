@@ -6,6 +6,7 @@ import '../bloc/chat_bloc.dart';
 import '../bloc/chat_event.dart';
 import '../bloc/chat_state.dart';
 import '../../domain/entities/message.dart';
+import '../../../auth/data/datasources/auth_local_datasource.dart';
 
 class ChatContentPage extends StatelessWidget {
   final int conversationId;
@@ -14,18 +15,42 @@ class ChatContentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => GetIt.I<ChatBloc>()
-        ..add(ChatEvent.loadMessages(conversationId))
-        ..add(ChatEvent.connect("DUMMY_TOKEN")), // TODO: Get real token
-      child: _ChatContentView(conversationId: conversationId),
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _initData(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final token = snapshot.data!['token'] as String;
+        final userId = snapshot.data!['userId'] as int;
+        
+        return BlocProvider(
+          create: (context) => GetIt.I<ChatBloc>()
+            ..add(ChatEvent.connect(token))
+            ..add(ChatEvent.loadMessages(conversationId)),
+          child: _ChatContentView(conversationId: conversationId, currentUserId: userId),
+        );
+      },
     );
+  }
+
+  Future<Map<String, dynamic>> _initData() async {
+    final auth = GetIt.I<AuthLocalDataSource>();
+    final token = await auth.getToken();
+    final user = await auth.getUser();
+    
+    // Fallback if no user data found, though ideally shouldn't happen if token exists
+    return {
+      'token': token ?? '', 
+      'userId': user?.userId ?? 0
+    };
   }
 }
 
 class _ChatContentView extends StatefulWidget {
   final int conversationId;
-  const _ChatContentView({required this.conversationId});
+  final int currentUserId;
+  const _ChatContentView({required this.conversationId, required this.currentUserId});
 
   @override
   State<_ChatContentView> createState() => _ChatContentViewState();
@@ -57,7 +82,7 @@ class _ChatContentViewState extends State<_ChatContentView> {
                   itemCount: state.messages.length,
                   itemBuilder: (context, index) {
                     final message = state.messages[index];
-                    final isMe = message.senderId == 123; // TODO: Get current user ID
+                    final isMe = message.senderId == widget.currentUserId || message.senderId == 0;
                     return _buildMessageBubble(message, isMe);
                   },
                 );

@@ -19,13 +19,13 @@ class _ChatRemoteDataSource implements ChatRemoteDataSource {
   String? baseUrl;
 
   @override
-  Future<List<ConversationModel>> getConversations() async {
+  Future<ChatResponseModel<List<ConversationModel>>> getConversations() async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
-    final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<ConversationModel>>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<ChatResponseModel<List<ConversationModel>>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -41,15 +41,20 @@ class _ChatRemoteDataSource implements ChatRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) =>
-            ConversationModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = ChatResponseModel<List<ConversationModel>>.fromJson(
+      _result.data!,
+      (json) => json is List<dynamic>
+          ? json
+              .map<ConversationModel>(
+                  (i) => ConversationModel.fromJson(i as Map<String, dynamic>))
+              .toList()
+          : List.empty(),
+    );
     return value;
   }
 
   @override
-  Future<List<MessageModel>> getMessages(
+  Future<ChatResponseModel<List<MessageModel>>> getMessages(
     int conversationId,
     int limit,
     int? cursor,
@@ -62,8 +67,8 @@ class _ChatRemoteDataSource implements ChatRemoteDataSource {
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
-    final _result = await _dio
-        .fetch<List<dynamic>>(_setStreamType<List<MessageModel>>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<ChatResponseModel<List<MessageModel>>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -79,9 +84,47 @@ class _ChatRemoteDataSource implements ChatRemoteDataSource {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    var value = _result.data!
-        .map((dynamic i) => MessageModel.fromJson(i as Map<String, dynamic>))
-        .toList();
+    final value = ChatResponseModel<List<MessageModel>>.fromJson(
+      _result.data!,
+      (json) => json is List<dynamic>
+          ? json
+              .map<MessageModel>(
+                  (i) => MessageModel.fromJson(i as Map<String, dynamic>))
+              .toList()
+          : List.empty(),
+    );
+    return value;
+  }
+
+  @override
+  Future<ChatResponseModel<ConversationModel>> createConversation(
+      Map<String, dynamic> body) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(body);
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<ChatResponseModel<ConversationModel>>(Options(
+      method: 'POST',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/conversations',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            ))));
+    final value = ChatResponseModel<ConversationModel>.fromJson(
+      _result.data!,
+      (json) => ConversationModel.fromJson(json as Map<String, dynamic>),
+    );
     return value;
   }
 

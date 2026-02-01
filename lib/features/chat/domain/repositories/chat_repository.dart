@@ -6,6 +6,7 @@ import '../entities/message.dart';
 abstract class ChatRepository {
   Future<Either<Failure, List<Conversation>>> getConversations();
   Future<Either<Failure, List<Message>>> getMessages(int conversationId, {int? limit, int? cursor});
+  Future<Either<Failure, Conversation>> createConversation(String name, List<int> participantIds);
   
   // Real-time methods
   void connect(String token);

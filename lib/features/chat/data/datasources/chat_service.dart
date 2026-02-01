@@ -43,6 +43,7 @@ class ChatService {
 
   /// Send a text message
   void sendMessage(int conversationId, String content) {
+    print('ChatService: Sending message to $conversationId: $content');
     _send({
       "type": "message",
       "conversation_id": conversationId,
@@ -52,9 +53,15 @@ class ChatService {
 
   void _send(Map<String, dynamic> data) {
     if (_channel == null) {
-      print("Error: WebSocket not connected");
+      print("ChatService Error: WebSocket not connected. Cannot send: $data");
       return;
     }
-    _channel!.sink.add(jsonEncode(data));
+    try {
+      final jsonPayload = jsonEncode(data);
+      _channel!.sink.add(jsonPayload);
+      print("ChatService: Sent payload: $jsonPayload");
+    } catch (e) {
+      print("ChatService Error: Failed to send data: $e");
+    }
   }
 }

@@ -87,6 +87,41 @@ class ChatService {
     _channel!.sink.add(jsonEncode(data));
   }
 }
+
+// ==========================================
+// EXAMPLE UI USAGE (ChatScreenState)
+// ==========================================
+/*
+  final TextEditingController _controller = TextEditingController();
+
+  void _handleSend() {
+    if (_controller.text.isEmpty) return;
+    
+    // 1. Send via WebSocket (Instant)
+    chatService.sendMessage(widget.conversationId, _controller.text);
+    
+    // 2. Clear Input
+    _controller.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(child: MessageList()), // Your list view
+        Row(
+          children: [
+            Expanded(child: TextField(controller: _controller)),
+            IconButton(
+              icon: Icon(Icons.send),
+              onPressed: _handleSend, // <--- Call send here
+            ),
+          ],
+        )
+      ],
+    );
+  }
+*/
 ```
 
 ## 2. Conversation Interface (UI Logic)
@@ -166,3 +201,43 @@ void main() {
 }
 ```
 > **WARNING:** Remove `HttpOverrides` before building for production release!
+
+## 5. API Reference Summary
+
+Bingung endpoint mana buat apa? Ini cheat sheet-nya:
+
+### HTTP Endpoints (REST)
+Base URL: `https://chat.yusufsoftware.my.id`
+
+| Method | Endpoint | Fungsi | Payload/Params |
+|:---:|:---|:---|:---|
+| **GET** | `/conversations` | List semua chat room user | - |
+| **POST** | `/conversations` | Buat chat room baru (Private/Group/Community) | `{type: "private", participants: [id]}` |
+| **GET** | `/conversations/:id/messages` | Load history chat | `?cursor=0&limit=20` |
+| **GET** | `/conversations/:id/participants` | List member chat room | - |
+| **GET** | `/communities` | List komunitas publik | - |
+| **POST** | `/communities/:id/join` | Gabung komunitas | `{message: "Halo"}` |
+
+### WebSocket Events
+URL: `wss://chat.yusufsoftware.my.id/ws?token=JWT_TOKEN`
+
+| Tipe Event (Kirim) | Fungsi | Payload |
+|:---|:---|:---|
+| **`join`** | Masuk ke specific room (untuk listen real-time) | `{type: "join", conversation_id: 1}` |
+| **`leave`** | Keluar dari pantauan room | `{type: "leave", conversation_id: 1}` |
+| **`message`** | **KIRIM PESAN** | `{type: "message", conversation_id: 1, content: "Halo"}` |
+
+## 6. Konsep "Optimistic UI" vs Server Broadcast
+
+Di screenshot yang kamu kirim ada istilah **"Optimistic UI"**. Ini maksudnya:
+
+1.  **User Ketik Pesan** -> Klik Send.
+2.  **Optimistic UI (Frontend)**: Langsung tempel pesan itu di layar (seolah-olah sukses) *sebelum* dapet balasan server. Biar terasa instant.
+    *   *Tips:* Tandai statusnya "Sending..." (jam pasir).
+3.  **Kirim via WebSocket**: `chatService.sendMessage(...)`.
+4.  **Server Terima**: Simpan ke DB -> Broadcast balik ke semua member (termasuk pengirim).
+5.  **Frontend Terima Balikan**:
+    *   Kalau sukses: Update status pesan jadi "Sent" (centang).
+    *   Kalau error: Tampilkan "Gagal Kirim" (tanda seru).
+
+Server kita pakai sistem **Broadcast**. Jadi kalau kamu kirim pesan, kamu juga akan dapat balikan pesan itu via WebSocket sebagai konfirmasi.

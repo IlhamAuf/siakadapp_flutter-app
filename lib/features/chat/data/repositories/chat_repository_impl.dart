@@ -17,8 +17,8 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Future<Either<Failure, List<Conversation>>> getConversations() async {
     try {
-      final models = await _remoteDataSource.getConversations();
-      return Right(models.map((m) => m.toEntity()).toList());
+      final response = await _remoteDataSource.getConversations();
+      return Right(response.data?.map((m) => m.toEntity()).toList() ?? []);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -27,8 +27,23 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Future<Either<Failure, List<Message>>> getMessages(int conversationId, {int? limit, int? cursor}) async {
     try {
-      final models = await _remoteDataSource.getMessages(conversationId, limit ?? 20, cursor);
-      return Right(models.map((m) => m.toEntity()).toList());
+      final response = await _remoteDataSource.getMessages(conversationId, limit ?? 20, cursor);
+      return Right(response.data?.map((m) => m.toEntity()).toList() ?? []);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Conversation>> createConversation(String name, List<int> participantIds) async {
+    try {
+      final response = await _remoteDataSource.createConversation({
+        'name': name,
+        'participant_ids': participantIds,
+        'type': 'group',
+      });
+      if (response.data == null) throw const ServerFailure('Failed to create conversation: No data returned');
+      return Right(response.data!.toEntity());
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }

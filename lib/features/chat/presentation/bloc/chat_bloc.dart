@@ -1,9 +1,13 @@
+import 'dart:async';
+import 'dart:convert';
 import 'package:bloc/bloc.dart';
 import 'package:injectable/injectable.dart';
+import '../../data/models/message_model.dart';
 import '../../domain/repositories/chat_repository.dart';
 import 'chat_event.dart';
 import 'chat_state.dart';
-import '../../domain/entities/message.dart'; // Ensure Message is imported
+import '../../domain/entities/message.dart';
+import '../../domain/entities/conversation.dart';
 
 @injectable
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
@@ -13,7 +17,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<ConnectChat>((event, emit) async {
       _repository.connect(event.token);
       emit(state.copyWith(isConnected: true));
-      await _subscribeToMessages(emit);
     });
     
     on<DisconnectChat>((event, emit) {
@@ -32,6 +35,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
     on<LoadMessages>((event, emit) async {
       emit(state.copyWith(isLoadingMessages: true, currentConversationId: event.conversationId));
+      
+      // Join the conversation via WebSocket to listen for real-time updates
+      _repository.joinConversation(event.conversationId);
+      
       final result = await _repository.getMessages(event.conversationId);
       result.fold(
         (failure) => emit(state.copyWith(isLoadingMessages: false, failure: failure.message)),
@@ -40,7 +47,32 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     });
 
     on<SendMessage>((event, emit) {
+      // Optimistic Update
+      final tempMessage = Message(
+        id: DateTime.now().millisecondsSinceEpoch, // Temporary ID
+        conversationId: event.conversationId,
+        senderId: 0, // Placeholder, assuming UI handles "me" check via external logic or we need to inject User
+        content: event.content,
+        createdAt: DateTime.now(),
+        senderName: 'Me', // Placeholder
+      );
+      
+      final updatedMessages = List<Message>.from(state.messages)..add(tempMessage);
+      emit(state.copyWith(messages: updatedMessages));
+
       _repository.sendMessage(event.conversationId, event.content);
+    });
+
+    on<CreateConversation>((event, emit) async {
+      emit(state.copyWith(isLoadingConversations: true));
+      final result = await _repository.createConversation(event.name, event.participantIds);
+      result.fold(
+        (failure) => emit(state.copyWith(isLoadingConversations: false, failure: failure.message)),
+        (conversation) {
+           final updatedList = List<Conversation>.from(state.conversations)..insert(0, conversation);
+           emit(state.copyWith(isLoadingConversations: false, conversations: updatedList));
+        },
+      );
     });
 
     on<ReceiveMessage>((event, emit) {
@@ -49,16 +81,27 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
              emit(state.copyWith(messages: updatedMessages));
         }
     });
+
+    _messageSubscription = _repository.messageStream.listen((data) {
+      try {
+        final json = jsonDecode(data);
+        if (json['type'] == 'message' && json['message'] != null) {
+          final messageModel = MessageModel.fromJson(json['message']);
+          add(ChatEvent.receiveMessage(messageModel.toEntity()));
+        }
+      } catch (e) {
+        // print('Error parsing message: $e');
+      }
+    });
+  }
+
+  StreamSubscription? _messageSubscription;
+
+  @override
+  Future<void> close() {
+    _messageSubscription?.cancel();
+    return super.close();
   }
   
-  Future<void> _subscribeToMessages(Emitter<ChatState> emit) async {
-     await emit.forEach(
-       _repository.messageStream,
-       onData: (data) {
-          // TODO: Parse incoming JSON to Message entity and add ReceiveMessage event
-          // For now, this is a placeholder
-          return state; 
-       },
-     );
-  }
+
 }
