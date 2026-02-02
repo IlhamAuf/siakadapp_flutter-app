@@ -12,7 +12,8 @@ class ConversationModel with _$ConversationModel {
     required String name,
     @JsonKey(name: 'last_message') MessageModel? lastMessage,
     @JsonKey(name: 'unread_count') @Default(0) int unreadCount,
-    // Add other fields as necessary based on API
+    @Default('private') String type,
+    String? description,
   }) = _ConversationModel;
 
   factory ConversationModel.fromJson(Map<String, dynamic> json) =>
@@ -26,6 +27,8 @@ class ConversationModel with _$ConversationModel {
       name: name,
       lastMessage: lastMessage?.toEntity(),
       unreadCount: unreadCount,
+      type: type,
+      description: description,
     );
   }
 }

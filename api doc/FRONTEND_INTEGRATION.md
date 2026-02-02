@@ -399,3 +399,96 @@ Jika user adalah pembuat komunitas (atau admin), mereka bisa melihat dan mempros
 4.  Ada tombol "Accept" dan "Reject" di tiap item.
 5.  Saat tombol ditekan, panggil API `approve`/`reject`, lalu hapus item dari list lokal.
 
+## 8. Community Settings & Member Management (Admin Only)
+
+Fitur tambahan untuk admin komunitas: kick member, ubah role, dan update info komunitas.
+
+### Endpoints
+
+| Method | Endpoint | Fungsi | Payload |
+|:---:|:---|:---|:---|
+| **PUT** | `/communities/:id` | Update nama/deskripsi | `{name: "Baru", description: "..."}` |
+| **DELETE** | `/communities/:id/members/:user_id` | Kick member | - |
+| **PATCH** | `/communities/:id/members/:user_id/role` | Ubah role member | `{role: "admin" \| "moderator" \| "member"}` |
+
+### JSON Data Examples
+
+**1. Request `PUT /communities/:id`**
+```json
+{
+  "name": "Komunitas Golang Indonesia",
+  "description": "Diskusi seputar Go programming language"
+}
+```
+
+**2. Request `PATCH .../role`**
+```json
+{
+  "role": "moderator"
+}
+```
+
+**3. Response (Success)**
+```json
+  }
+}
+```
+
+## 9. Additional Features & Missing Endpoints
+
+Berikut adalah endpoint tambahan yang mungkin belum tercover di atas.
+
+### Endpoints
+
+| Method | Endpoint | Fungsi | Payload/Params |
+|:---:|:---|:---|:---|
+| **POST** | `/communities/:id/leave` | Keluar dari komunitas | - |
+| **DELETE** | `/communities/:id/join` | Batalkan request join (Cancel) | - |
+| **GET** | `/me/requests` | List join request saya (User) | - |
+| **GET** | `/conversations/:id/sync` | Get sync metadata (Last Msg ID) | - |
+| **GET** | `/conversations/:id/sync/messages` | Sync pesan offline/missed | `?since_id=100&limit=50` |
+
+### JSON Data Examples
+
+**1. Response `GET /me/requests`** (Cek status join saya)
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "conversation_id": 501,
+      "status": "pending",
+      "requested_at": "2026-02-01T12:00:00Z"
+    }
+  ]
+}
+```
+
+**2. Response `GET /conversations/:id/sync`** (Cek last ID di server)
+```json
+{
+  "success": true,
+  "data": {
+    "last_message_id": 6050,
+    "total_messages": 150
+  }
+}
+```
+*Gunakan ini untuk dibandingkan dengan last_message_id di local database HP.*
+
+**3. Response `GET /conversations/:id/sync/messages?since_id=5000`**
+*Mengambil pesan yang ID-nya > 5000 (pesan baru yang belum masuk HP)*.
+```json
+{
+  "success": true,
+  "data": [
+    { "id": 5001, "content": "..." },
+    { "id": 5002, "content": "..." }
+  ],
+  "meta": {
+    "has_more": false
+  }
+}
+```
+

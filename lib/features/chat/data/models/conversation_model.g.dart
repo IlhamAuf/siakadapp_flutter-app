@@ -15,6 +15,8 @@ _$ConversationModelImpl _$$ConversationModelImplFromJson(
           ? null
           : MessageModel.fromJson(json['last_message'] as Map<String, dynamic>),
       unreadCount: (json['unread_count'] as num?)?.toInt() ?? 0,
+      type: json['type'] as String? ?? 'private',
+      description: json['description'] as String?,
     );
 
 Map<String, dynamic> _$$ConversationModelImplToJson(
@@ -24,4 +26,6 @@ Map<String, dynamic> _$$ConversationModelImplToJson(
       'name': instance.name,
       'last_message': instance.lastMessage,
       'unread_count': instance.unreadCount,
+      'type': instance.type,
+      'description': instance.description,
     };

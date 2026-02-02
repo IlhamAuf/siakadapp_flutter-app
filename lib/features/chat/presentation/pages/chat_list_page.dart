@@ -133,6 +133,15 @@ class ChatListView extends StatelessWidget {
                 _showJoinCommunityDialog(context);
               },
             ),
+             ListTile(
+              leading: const Icon(Icons.pending_actions),
+              title: const Text('Permintaan Gabung Saya'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                // /student/chat/join-requests
+                context.push('/student/chat/join-requests');
+              },
+            ),
           ],
         ),
       ),

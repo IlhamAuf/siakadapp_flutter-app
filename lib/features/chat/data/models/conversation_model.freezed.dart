@@ -26,6 +26,8 @@ mixin _$ConversationModel {
   MessageModel? get lastMessage => throw _privateConstructorUsedError;
   @JsonKey(name: 'unread_count')
   int get unreadCount => throw _privateConstructorUsedError;
+  String get type => throw _privateConstructorUsedError;
+  String? get description => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -43,7 +45,9 @@ abstract class $ConversationModelCopyWith<$Res> {
       {int id,
       String name,
       @JsonKey(name: 'last_message') MessageModel? lastMessage,
-      @JsonKey(name: 'unread_count') int unreadCount});
+      @JsonKey(name: 'unread_count') int unreadCount,
+      String type,
+      String? description});
 
   $MessageModelCopyWith<$Res>? get lastMessage;
 }
@@ -65,6 +69,8 @@ class _$ConversationModelCopyWithImpl<$Res, $Val extends ConversationModel>
     Object? name = null,
     Object? lastMessage = freezed,
     Object? unreadCount = null,
+    Object? type = null,
+    Object? description = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -83,6 +89,14 @@ class _$ConversationModelCopyWithImpl<$Res, $Val extends ConversationModel>
           ? _value.unreadCount
           : unreadCount // ignore: cast_nullable_to_non_nullable
               as int,
+      type: null == type
+          ? _value.type
+          : type // ignore: cast_nullable_to_non_nullable
+              as String,
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 
@@ -111,7 +125,9 @@ abstract class _$$ConversationModelImplCopyWith<$Res>
       {int id,
       String name,
       @JsonKey(name: 'last_message') MessageModel? lastMessage,
-      @JsonKey(name: 'unread_count') int unreadCount});
+      @JsonKey(name: 'unread_count') int unreadCount,
+      String type,
+      String? description});
 
   @override
   $MessageModelCopyWith<$Res>? get lastMessage;
@@ -132,6 +148,8 @@ class __$$ConversationModelImplCopyWithImpl<$Res>
     Object? name = null,
     Object? lastMessage = freezed,
     Object? unreadCount = null,
+    Object? type = null,
+    Object? description = freezed,
   }) {
     return _then(_$ConversationModelImpl(
       id: null == id
@@ -150,6 +168,14 @@ class __$$ConversationModelImplCopyWithImpl<$Res>
           ? _value.unreadCount
           : unreadCount // ignore: cast_nullable_to_non_nullable
               as int,
+      type: null == type
+          ? _value.type
+          : type // ignore: cast_nullable_to_non_nullable
+              as String,
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -161,7 +187,9 @@ class _$ConversationModelImpl extends _ConversationModel {
       {required this.id,
       required this.name,
       @JsonKey(name: 'last_message') this.lastMessage,
-      @JsonKey(name: 'unread_count') this.unreadCount = 0})
+      @JsonKey(name: 'unread_count') this.unreadCount = 0,
+      this.type = 'private',
+      this.description})
       : super._();
 
   factory _$ConversationModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -177,10 +205,15 @@ class _$ConversationModelImpl extends _ConversationModel {
   @override
   @JsonKey(name: 'unread_count')
   final int unreadCount;
+  @override
+  @JsonKey()
+  final String type;
+  @override
+  final String? description;
 
   @override
   String toString() {
-    return 'ConversationModel(id: $id, name: $name, lastMessage: $lastMessage, unreadCount: $unreadCount)';
+    return 'ConversationModel(id: $id, name: $name, lastMessage: $lastMessage, unreadCount: $unreadCount, type: $type, description: $description)';
   }
 
   @override
@@ -193,13 +226,16 @@ class _$ConversationModelImpl extends _ConversationModel {
             (identical(other.lastMessage, lastMessage) ||
                 other.lastMessage == lastMessage) &&
             (identical(other.unreadCount, unreadCount) ||
-                other.unreadCount == unreadCount));
+                other.unreadCount == unreadCount) &&
+            (identical(other.type, type) || other.type == type) &&
+            (identical(other.description, description) ||
+                other.description == description));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, name, lastMessage, unreadCount);
+  int get hashCode => Object.hash(
+      runtimeType, id, name, lastMessage, unreadCount, type, description);
 
   @JsonKey(ignore: true)
   @override
@@ -218,11 +254,12 @@ class _$ConversationModelImpl extends _ConversationModel {
 
 abstract class _ConversationModel extends ConversationModel {
   const factory _ConversationModel(
-          {required final int id,
-          required final String name,
-          @JsonKey(name: 'last_message') final MessageModel? lastMessage,
-          @JsonKey(name: 'unread_count') final int unreadCount}) =
-      _$ConversationModelImpl;
+      {required final int id,
+      required final String name,
+      @JsonKey(name: 'last_message') final MessageModel? lastMessage,
+      @JsonKey(name: 'unread_count') final int unreadCount,
+      final String type,
+      final String? description}) = _$ConversationModelImpl;
   const _ConversationModel._() : super._();
 
   factory _ConversationModel.fromJson(Map<String, dynamic> json) =
@@ -238,6 +275,10 @@ abstract class _ConversationModel extends ConversationModel {
   @override
   @JsonKey(name: 'unread_count')
   int get unreadCount;
+  @override
+  String get type;
+  @override
+  String? get description;
   @override
   @JsonKey(ignore: true)
   _$$ConversationModelImplCopyWith<_$ConversationModelImpl> get copyWith =>

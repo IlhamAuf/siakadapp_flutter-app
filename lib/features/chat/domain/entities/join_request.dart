@@ -13,5 +13,10 @@ class JoinRequest {
     required this.userRole,
     required this.message,
     required this.requestedAt,
+    this.conversationId = 0, // Default for backward compatibility or when not needed
+    this.status = 'pending',
   });
+  
+  final int conversationId;
+  final String status;
 }

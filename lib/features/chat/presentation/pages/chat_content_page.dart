@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:get_it/get_it.dart'; 
 import '../bloc/chat_bloc.dart';
 import '../bloc/chat_event.dart';
 import '../bloc/chat_state.dart';
 import '../../domain/entities/message.dart';
+import '../../domain/repositories/chat_repository.dart';
 import '../../../auth/data/datasources/auth_local_datasource.dart';
 
 class ChatContentPage extends StatelessWidget {
@@ -169,29 +171,89 @@ class _ChatContentViewState extends State<_ChatContentView> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (sheetContext) {
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.group),
-                title: const Text('Info Anggota'),
-                onTap: () {
-                   Navigator.pop(sheetContext);
-                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Fitur Info Anggota belum tersedia')));
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.person_add),
-                title: const Text('Kelola Permintaan Gabung'),
-                onTap: () {
-                   Navigator.pop(sheetContext);
-                   _showManageRequestsDialog(context);
-                },
-              ),
-            ],
+          child: FutureBuilder<List<Map<String, dynamic>>>(
+            future: GetIt.I<ChatRepository>().getParticipants(widget.conversationId).then((result) => result.getOrElse(() => [])),
+            builder: (snapshotContext, snapshot) {
+               if (!snapshot.hasData) return const Center(child: Padding(padding: EdgeInsets.all(16.0), child: CircularProgressIndicator()));
+               
+               final participants = snapshot.data!;
+               final myId = widget.currentUserId;
+               final me = participants.firstWhere((p) => p['user_id'] == myId, orElse: () => {});
+               final isAdmin = me['participant_role'] == 'admin';
+               final isMember = me.isNotEmpty;
+
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                   ListTile(
+                    leading: const Icon(Icons.group),
+                    title: const Text('Anggota Komunitas'),
+                    onTap: () {
+                       Navigator.pop(sheetContext);
+                       // /student/chat/:id/members
+                       context.push('/student/chat/${widget.conversationId}/members', extra: {'isAdmin': isAdmin});
+                    },
+                  ),
+                  if (isAdmin)
+                    ListTile(
+                      leading: const Icon(Icons.settings),
+                      title: const Text('Pengaturan Komunitas'),
+                      onTap: () {
+                         Navigator.pop(sheetContext);
+                         // /student/chat/:id/settings
+                         context.push('/student/chat/${widget.conversationId}/settings');
+                      },
+                    ),
+                  ListTile(
+                    leading: const Icon(Icons.person_add),
+                    title: const Text('Kelola Permintaan Gabung'),
+                    onTap: () {
+                       Navigator.pop(sheetContext);
+                       _showManageRequestsDialog(context);
+                    },
+                  ),
+                  if (isMember)
+                    ListTile(
+                      leading: const Icon(Icons.exit_to_app, color: Colors.red),
+                      title: const Text('Keluar Komunitas', style: TextStyle(color: Colors.red)),
+                      onTap: () {
+                         Navigator.pop(sheetContext);
+                         _confirmLeave(context);
+                      },
+                    ),
+                ],
+              );
+            },
           ),
         );
       },
+    );
+  }
+
+  void _confirmLeave(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Keluar Komunitas?'),
+        content: const Text('Anda yakin ingin keluar dari komunitas ini?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              final result = await GetIt.I<ChatRepository>().leaveCommunity(widget.conversationId);
+              result.fold(
+                (l) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.message))),
+                (r) {
+                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Berhasil keluar')));
+                   context.pop(); // Go back to list
+                },
+              );
+            },
+             child: const Text('Keluar', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
     );
   }
 

@@ -13,6 +13,8 @@ class JoinRequestModel with _$JoinRequestModel {
     @JsonKey(name: 'user_role') required String userRole,
     required String message,
     @JsonKey(name: 'requested_at') required DateTime requestedAt,
+    @JsonKey(name: 'conversation_id') @Default(0) int conversationId,
+    @Default('pending') String status,
   }) = _JoinRequestModel;
 
   factory JoinRequestModel.fromJson(Map<String, dynamic> json) => _$JoinRequestModelFromJson(json);
@@ -27,6 +29,8 @@ extension JoinRequestModelX on JoinRequestModel {
       userRole: userRole,
       message: message,
       requestedAt: requestedAt,
+      conversationId: conversationId,
+      status: status,
     );
   }
 }

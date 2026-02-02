@@ -37,6 +37,18 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
+  Future<Either<Failure, List<Map<String, dynamic>>>> getParticipants(int conversationId) async {
+    try {
+      final response = await _remoteDataSource.getParticipants(conversationId);
+      final List<Map<String, dynamic>> participants =
+          (response.data as List?)?.map((e) => e as Map<String, dynamic>).toList() ?? [];
+      return Right(participants);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, Conversation>> createConversation(String name, List<int> participantIds, String type) async {
     try {
       final response = await _remoteDataSource.createConversation({
@@ -98,6 +110,70 @@ class ChatRepositoryImpl implements ChatRepository {
     try {
       await _remoteDataSource.rejectJoinRequest(communityId, userId);
       return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateCommunity(int communityId, String name, String description) async {
+    try {
+      final response = await _remoteDataSource.updateCommunity(communityId, {
+        'name': name,
+        'description': description,
+      });
+      // We don't check for data here because it just returns a message
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> kickMember(int communityId, int userId) async {
+    try {
+      await _remoteDataSource.kickMember(communityId, userId);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateMemberRole(int communityId, int userId, String role) async {
+    try {
+      await _remoteDataSource.updateMemberRole(communityId, userId, {'role': role});
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> leaveCommunity(int communityId) async {
+    try {
+      await _remoteDataSource.leaveCommunity(communityId);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> cancelJoinRequest(int communityId) async {
+    try {
+      await _remoteDataSource.cancelJoinRequest(communityId);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<JoinRequest>>> getUserJoinRequests() async {
+    try {
+      final response = await _remoteDataSource.getUserJoinRequests();
+      return Right(response.data?.map((m) => m.toEntity()).toList() ?? []);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }

@@ -23,6 +23,10 @@ abstract class ChatRemoteDataSource {
     @Query('limit') int limit,
     @Query('cursor') int? cursor,
   );
+  @GET('/conversations/{conversationId}/participants')
+  Future<ChatResponseModel<List<dynamic>>> getParticipants(
+    @Path('conversationId') int conversationId,
+  );
 
   @POST('/conversations')
   Future<ChatResponseModel<ConversationModel>> createConversation(@Body() Map<String, dynamic> body);
@@ -52,4 +56,36 @@ abstract class ChatRemoteDataSource {
     @Path('communityId') int communityId,
     @Path('userId') int userId,
   );
+
+  @PUT('/communities/{communityId}')
+  Future<ChatResponseModel<dynamic>> updateCommunity(
+    @Path('communityId') int communityId,
+    @Body() Map<String, dynamic> body,
+  );
+
+  @DELETE('/communities/{communityId}/members/{userId}')
+  Future<ChatResponseModel<dynamic>> kickMember(
+    @Path('communityId') int communityId,
+    @Path('userId') int userId,
+  );
+
+  @PATCH('/communities/{communityId}/members/{userId}/role')
+  Future<ChatResponseModel<dynamic>> updateMemberRole(
+    @Path('communityId') int communityId,
+    @Path('userId') int userId,
+    @Body() Map<String, dynamic> body,
+  );
+
+  @POST('/communities/{communityId}/leave')
+  Future<ChatResponseModel<dynamic>> leaveCommunity(
+    @Path('communityId') int communityId,
+  );
+
+  @DELETE('/communities/{communityId}/join')
+  Future<ChatResponseModel<dynamic>> cancelJoinRequest(
+    @Path('communityId') int communityId,
+  );
+
+  @GET('/me/requests')
+  Future<ChatResponseModel<List<JoinRequestModel>>> getUserJoinRequests();
 }

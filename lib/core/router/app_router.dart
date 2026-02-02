@@ -72,6 +72,9 @@ import '../../features/admin_portal/presentation/pages/admin_pertemuan_page.dart
 import '../../features/admin_portal/presentation/pages/admin_ruangan_page.dart';
 import '../../features/chat/presentation/pages/chat_list_page.dart';
 import '../../features/chat/presentation/pages/chat_content_page.dart';
+import '../../features/chat/presentation/pages/community_settings_page.dart';
+import '../../features/chat/presentation/pages/community_members_page.dart';
+import '../../features/chat/presentation/pages/my_join_requests_page.dart';
 
 
 
@@ -283,11 +286,33 @@ class AppRouter {
         builder: (context, state) => const ChatListPage(),
         routes: [
           GoRoute(
+            path: 'join-requests', // /student/chat/join-requests
+            builder: (context, state) => const MyJoinRequestsPage(),
+          ),
+          GoRoute(
             path: ':conversationId',
             builder: (context, state) {
               final conversationId = int.parse(state.pathParameters['conversationId']!);
               return ChatContentPage(conversationId: conversationId);
             },
+            routes: [
+              GoRoute(
+                path: 'settings', // /student/chat/:id/settings
+                builder: (context, state) {
+                  final conversationId = int.parse(state.pathParameters['conversationId']!);
+                  return CommunitySettingsPage(communityId: conversationId);
+                },
+              ),
+              GoRoute(
+                path: 'members', // /student/chat/:id/members
+                builder: (context, state) {
+                  final conversationId = int.parse(state.pathParameters['conversationId']!);
+                  final extra = state.extra as Map<String, dynamic>?;
+                  final isAdmin = extra?['isAdmin'] as bool? ?? false;
+                  return CommunityMembersPage(communityId: conversationId, isAdmin: isAdmin);
+                },
+              ),
+            ],
           ),
         ],
       ),

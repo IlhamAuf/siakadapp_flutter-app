@@ -30,6 +30,9 @@ mixin _$JoinRequestModel {
   String get message => throw _privateConstructorUsedError;
   @JsonKey(name: 'requested_at')
   DateTime get requestedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'conversation_id')
+  int get conversationId => throw _privateConstructorUsedError;
+  String get status => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -49,7 +52,9 @@ abstract class $JoinRequestModelCopyWith<$Res> {
       @JsonKey(name: 'user_name') String userName,
       @JsonKey(name: 'user_role') String userRole,
       String message,
-      @JsonKey(name: 'requested_at') DateTime requestedAt});
+      @JsonKey(name: 'requested_at') DateTime requestedAt,
+      @JsonKey(name: 'conversation_id') int conversationId,
+      String status});
 }
 
 /// @nodoc
@@ -71,6 +76,8 @@ class _$JoinRequestModelCopyWithImpl<$Res, $Val extends JoinRequestModel>
     Object? userRole = null,
     Object? message = null,
     Object? requestedAt = null,
+    Object? conversationId = null,
+    Object? status = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -97,6 +104,14 @@ class _$JoinRequestModelCopyWithImpl<$Res, $Val extends JoinRequestModel>
           ? _value.requestedAt
           : requestedAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      conversationId: null == conversationId
+          ? _value.conversationId
+          : conversationId // ignore: cast_nullable_to_non_nullable
+              as int,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as String,
     ) as $Val);
   }
 }
@@ -115,7 +130,9 @@ abstract class _$$JoinRequestModelImplCopyWith<$Res>
       @JsonKey(name: 'user_name') String userName,
       @JsonKey(name: 'user_role') String userRole,
       String message,
-      @JsonKey(name: 'requested_at') DateTime requestedAt});
+      @JsonKey(name: 'requested_at') DateTime requestedAt,
+      @JsonKey(name: 'conversation_id') int conversationId,
+      String status});
 }
 
 /// @nodoc
@@ -135,6 +152,8 @@ class __$$JoinRequestModelImplCopyWithImpl<$Res>
     Object? userRole = null,
     Object? message = null,
     Object? requestedAt = null,
+    Object? conversationId = null,
+    Object? status = null,
   }) {
     return _then(_$JoinRequestModelImpl(
       id: null == id
@@ -161,6 +180,14 @@ class __$$JoinRequestModelImplCopyWithImpl<$Res>
           ? _value.requestedAt
           : requestedAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      conversationId: null == conversationId
+          ? _value.conversationId
+          : conversationId // ignore: cast_nullable_to_non_nullable
+              as int,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -174,7 +201,9 @@ class _$JoinRequestModelImpl implements _JoinRequestModel {
       @JsonKey(name: 'user_name') required this.userName,
       @JsonKey(name: 'user_role') required this.userRole,
       required this.message,
-      @JsonKey(name: 'requested_at') required this.requestedAt});
+      @JsonKey(name: 'requested_at') required this.requestedAt,
+      @JsonKey(name: 'conversation_id') this.conversationId = 0,
+      this.status = 'pending'});
 
   factory _$JoinRequestModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$JoinRequestModelImplFromJson(json);
@@ -195,10 +224,16 @@ class _$JoinRequestModelImpl implements _JoinRequestModel {
   @override
   @JsonKey(name: 'requested_at')
   final DateTime requestedAt;
+  @override
+  @JsonKey(name: 'conversation_id')
+  final int conversationId;
+  @override
+  @JsonKey()
+  final String status;
 
   @override
   String toString() {
-    return 'JoinRequestModel(id: $id, userId: $userId, userName: $userName, userRole: $userRole, message: $message, requestedAt: $requestedAt)';
+    return 'JoinRequestModel(id: $id, userId: $userId, userName: $userName, userRole: $userRole, message: $message, requestedAt: $requestedAt, conversationId: $conversationId, status: $status)';
   }
 
   @override
@@ -214,13 +249,16 @@ class _$JoinRequestModelImpl implements _JoinRequestModel {
                 other.userRole == userRole) &&
             (identical(other.message, message) || other.message == message) &&
             (identical(other.requestedAt, requestedAt) ||
-                other.requestedAt == requestedAt));
+                other.requestedAt == requestedAt) &&
+            (identical(other.conversationId, conversationId) ||
+                other.conversationId == conversationId) &&
+            (identical(other.status, status) || other.status == status));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, id, userId, userName, userRole, message, requestedAt);
+  int get hashCode => Object.hash(runtimeType, id, userId, userName, userRole,
+      message, requestedAt, conversationId, status);
 
   @JsonKey(ignore: true)
   @override
@@ -239,13 +277,14 @@ class _$JoinRequestModelImpl implements _JoinRequestModel {
 
 abstract class _JoinRequestModel implements JoinRequestModel {
   const factory _JoinRequestModel(
-          {required final int id,
-          @JsonKey(name: 'user_id') required final int userId,
-          @JsonKey(name: 'user_name') required final String userName,
-          @JsonKey(name: 'user_role') required final String userRole,
-          required final String message,
-          @JsonKey(name: 'requested_at') required final DateTime requestedAt}) =
-      _$JoinRequestModelImpl;
+      {required final int id,
+      @JsonKey(name: 'user_id') required final int userId,
+      @JsonKey(name: 'user_name') required final String userName,
+      @JsonKey(name: 'user_role') required final String userRole,
+      required final String message,
+      @JsonKey(name: 'requested_at') required final DateTime requestedAt,
+      @JsonKey(name: 'conversation_id') final int conversationId,
+      final String status}) = _$JoinRequestModelImpl;
 
   factory _JoinRequestModel.fromJson(Map<String, dynamic> json) =
       _$JoinRequestModelImpl.fromJson;
@@ -266,6 +305,11 @@ abstract class _JoinRequestModel implements JoinRequestModel {
   @override
   @JsonKey(name: 'requested_at')
   DateTime get requestedAt;
+  @override
+  @JsonKey(name: 'conversation_id')
+  int get conversationId;
+  @override
+  String get status;
   @override
   @JsonKey(ignore: true)
   _$$JoinRequestModelImplCopyWith<_$JoinRequestModelImpl> get copyWith =>

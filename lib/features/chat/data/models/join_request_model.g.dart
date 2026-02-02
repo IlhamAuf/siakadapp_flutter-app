@@ -15,6 +15,8 @@ _$JoinRequestModelImpl _$$JoinRequestModelImplFromJson(
       userRole: json['user_role'] as String,
       message: json['message'] as String,
       requestedAt: DateTime.parse(json['requested_at'] as String),
+      conversationId: (json['conversation_id'] as num?)?.toInt() ?? 0,
+      status: json['status'] as String? ?? 'pending',
     );
 
 Map<String, dynamic> _$$JoinRequestModelImplToJson(
@@ -26,4 +28,6 @@ Map<String, dynamic> _$$JoinRequestModelImplToJson(
       'user_role': instance.userRole,
       'message': instance.message,
       'requested_at': instance.requestedAt.toIso8601String(),
+      'conversation_id': instance.conversationId,
+      'status': instance.status,
     };
