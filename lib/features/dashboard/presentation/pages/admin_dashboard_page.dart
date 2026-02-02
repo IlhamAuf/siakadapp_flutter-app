@@ -375,14 +375,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                           onTap: () => context.go('/dashboard/kelas'),
                           gradientColors: const [Color(0xFF14B8A6), Color(0xFF0D9488)],
                         ),
-                        SizedBox(height: 12.h),
-                        _HamburgerMenuItem(
-                          icon: Icons.schedule,
-                          title: 'Jadwal',
-                          subtitle: 'Kelola Jadwal & Pertemuan',
-                          onTap: () => context.go('/admin/jadwal'),
-                          gradientColors: const [Color(0xFF6366F1), Color(0xFF4F46E5)],
-                        ),
+
                         SizedBox(height: 12.h),
                         _HamburgerMenuItem(
                           icon: Icons.meeting_room,
@@ -534,7 +527,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             onPressed: () {
               Navigator.pop(dialogContext);
               context.read<AuthBloc>().add(LogoutRequested());
-              context.go('/login');
             },
             child: Text(
               AppStrings.logout,

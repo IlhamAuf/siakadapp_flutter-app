@@ -64,20 +64,29 @@ import '../../features/student_portal/presentation/pages/student_absensi_form_pa
 import '../../features/absensi/data/models/pertemuan_model.dart';
 import '../../features/student_portal/presentation/pages/student_profile_page.dart';
 import '../../features/student_portal/presentation/pages/student_profile_edit_page.dart';
+import '../../features/student_portal/presentation/pages/student_chat_forum_page.dart';
 import '../../features/tugas/domain/entities/tugas.dart';
 import '../../features/admin_portal/presentation/pages/admin_jadwal_page.dart';
 import '../../features/admin_portal/presentation/bloc/admin_bloc.dart';
 import '../../features/admin_portal/presentation/pages/admin_pertemuan_page.dart';
 import '../../features/admin_portal/presentation/pages/admin_ruangan_page.dart';
+import '../../features/chat/presentation/pages/chat_list_page.dart';
+import '../../features/chat/presentation/pages/chat_content_page.dart';
+import '../../features/chat/presentation/pages/community_settings_page.dart';
+import '../../features/chat/presentation/pages/community_members_page.dart';
+import '../../features/chat/presentation/pages/my_join_requests_page.dart';
 
 
 
+
+import 'go_router_refresh_stream.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
     initialLocation: '/login',
+    refreshListenable: GoRouterRefreshStream(getIt<AuthBloc>().stream),
     redirect: (context, state) {
-      final authBloc = context.read<AuthBloc>();
+      final authBloc = getIt<AuthBloc>();
       final authState = authBloc.state;
       
       final isLoggingIn = state.matchedLocation == '/login';
@@ -270,6 +279,42 @@ class AppRouter {
       GoRoute(
         path: '/student/notifikasi',
         builder: (context, state) => const NotifikasiPage(),
+      ),
+      // Chat Forum route without bottom navigation
+      GoRoute(
+        path: '/student/chat',
+        builder: (context, state) => const ChatListPage(),
+        routes: [
+          GoRoute(
+            path: 'join-requests', // /student/chat/join-requests
+            builder: (context, state) => const MyJoinRequestsPage(),
+          ),
+          GoRoute(
+            path: ':conversationId',
+            builder: (context, state) {
+              final conversationId = int.parse(state.pathParameters['conversationId']!);
+              return ChatContentPage(conversationId: conversationId);
+            },
+            routes: [
+              GoRoute(
+                path: 'settings', // /student/chat/:id/settings
+                builder: (context, state) {
+                  final conversationId = int.parse(state.pathParameters['conversationId']!);
+                  return CommunitySettingsPage(communityId: conversationId);
+                },
+              ),
+              GoRoute(
+                path: 'members', // /student/chat/:id/members
+                builder: (context, state) {
+                  final conversationId = int.parse(state.pathParameters['conversationId']!);
+                  final extra = state.extra as Map<String, dynamic>?;
+                  final isAdmin = extra?['isAdmin'] as bool? ?? false;
+                  return CommunityMembersPage(communityId: conversationId, isAdmin: isAdmin);
+                },
+              ),
+            ],
+          ),
+        ],
       ),
       // Tugas route without bottom navigation
       GoRoute(

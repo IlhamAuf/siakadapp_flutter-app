@@ -43,6 +43,8 @@ dependencies:
   shimmer: ^3.0.0
   gal: ^2.3.0
   url_launcher: ^6.3.1
+  web_socket_channel: ^3.0.3
+  flutter_hooks: ^0.21.3+1
 
 dev_dependencies:
   flutter_test:
@@ -59,3 +61,11 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/icons/ic_jadwal.png
+    - assets/icons/ic_nilai.png
+    - assets/icons/ic_absen.png
+    - assets/icons/ic_tugas.png
+    - assets/icons/ic_tagihan.png
+    - assets/icons/ic_berita.png
+    - assets/icons/ic_info.png
+    - assets/icons/ic_krs.png

@@ -20,6 +20,7 @@ class JadwalModel with _$JadwalModel {
     @JsonKey(name: 'ruangan_id') int? ruanganId,
     required String ruangan,
     @JsonKey(name: 'tahun_akademik') required String tahunAkademik,
+    @JsonKey(name: 'pertemuan_ke') int? pertemuanKe,
   }) = _JadwalModel;
 
   factory JadwalModel.fromJson(Map<String, dynamic> json) =>

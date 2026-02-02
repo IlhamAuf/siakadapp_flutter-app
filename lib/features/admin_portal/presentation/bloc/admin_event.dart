@@ -34,7 +34,6 @@ class CreateJadwal extends AdminEvent {
   final String jamMulai;
   final String jamSelesai;
   final int ruanganId;
-  final String ruangan;
 
   const CreateJadwal({
     required this.kelasId,
@@ -42,11 +41,10 @@ class CreateJadwal extends AdminEvent {
     required this.jamMulai,
     required this.jamSelesai,
     required this.ruanganId,
-    required this.ruangan,
   });
 
   @override
-  List<Object> get props => [kelasId, hari, jamMulai, jamSelesai, ruanganId, ruangan];
+  List<Object> get props => [kelasId, hari, jamMulai, jamSelesai, ruanganId];
 }
 
 class UpdateJadwal extends AdminEvent {
@@ -56,7 +54,6 @@ class UpdateJadwal extends AdminEvent {
   final String jamMulai;
   final String jamSelesai;
   final int ruanganId;
-  final String ruangan;
 
   const UpdateJadwal({
     required this.jadwalId,
@@ -65,11 +62,10 @@ class UpdateJadwal extends AdminEvent {
     required this.jamMulai,
     required this.jamSelesai,
     required this.ruanganId,
-    required this.ruangan,
   });
 
   @override
-  List<Object> get props => [jadwalId, kelasId, hari, jamMulai, jamSelesai, ruanganId, ruangan];
+  List<Object> get props => [jadwalId, kelasId, hari, jamMulai, jamSelesai, ruanganId];
 }
 
 class DeleteJadwal extends AdminEvent {

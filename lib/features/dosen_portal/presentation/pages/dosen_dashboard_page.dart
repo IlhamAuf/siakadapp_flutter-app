@@ -331,7 +331,6 @@ class _DosenDashboardPageState extends State<DosenDashboardPage> {
               onPressed: () {
                 Navigator.of(dialogContext).pop();
                 context.read<AuthBloc>().add(LogoutRequested());
-                context.go('/login');
               },
               child: const Text('Logout'),
             ),

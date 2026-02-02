@@ -70,9 +70,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
     result.fold(
       (failure) {
          setState(() => _isInitializing = false);
-         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gagal memuat data kelas: ${failure.message}'))
-         );
+         _showModernAlert(
+            context,
+            title: 'Kesalahan',
+            message: 'Gagal memuat data kelas: ${failure.message}',
+            type: 'error',
+          );
       },
       (kelasList) {
         final targetKelas = kelasList.where((k) => k.kelasId == kelasId).firstOrNull;
@@ -178,18 +181,18 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
             errorMessage = 'Anda tidak memiliki akses (403).';
           }
           
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(errorMessage),
-              backgroundColor: Colors.red,
-            ),
+          _showModernAlert(
+            context,
+            title: 'Gagal',
+            message: errorMessage,
+            type: 'error',
           );
         } else if (state.status == AdminStatus.success && state.message != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message!),
-              backgroundColor: Colors.green,
-            ),
+          _showModernAlert(
+            context,
+            title: 'Berhasil',
+            message: state.message!,
+            type: 'success',
           );
         }
       },
@@ -226,46 +229,104 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        backgroundColor: isDarkMode ? const Color(0xFF121212) : const Color(0xFFF8F9FD),
         appBar: AppBar(
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _selectedKelas!.namaKelas,
-                style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
-              ),
-              Text(
-                '${_selectedKelas!.mataKuliah?.namaMk ?? ""} - ${_selectedKelas!.dosen?.namaDosen ?? ""}',
-                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.normal, color: Colors.white.withOpacity(0.8)),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
-              ),
-            ],
-          ),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              // Navigate back to kelas list
-              context.go('/dashboard/kelas');
-            },
-          ),
-          backgroundColor: const Color(0xFF6366F1),
+          toolbarHeight: 90.h,
+          backgroundColor: Colors.transparent,
           elevation: 0,
-          foregroundColor: Colors.white,
-          bottom: const TabBar(
-            indicatorColor: Colors.white,
-            indicatorWeight: 3,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            isScrollable: true,
-            tabs: [
-              Tab(text: 'Ringkasan'),
-              Tab(text: 'Jadwal Mingguan'),
-              Tab(text: 'Daftar Pertemuan'),
-            ],
+          surfaceTintColor: Colors.transparent,
+          title: Padding(
+            padding: EdgeInsets.only(top: 12.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _selectedKelas!.namaKelas,
+                  style: TextStyle(
+                    fontSize: 22.sp,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    color: Colors.white,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+                SizedBox(height: 4.h),
+                Row(
+                  children: [
+                     Icon(Icons.person_pin_rounded, size: 16.sp, color: Colors.white70),
+                     SizedBox(width: 6.w),
+                     Expanded(
+                       child: Text(
+                        _selectedKelas!.dosen?.namaDosen ?? "Dosen N/A",
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withOpacity(0.9),
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                     ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          leading: Padding(
+            padding: EdgeInsets.only(top: 12.h, left: 8.w),
+            child: IconButton(
+              icon: Icon(Icons.arrow_back_ios_new_rounded, size: 22.sp, color: Colors.white),
+              onPressed: () => context.go('/dashboard/kelas'),
+            ),
+          ),
+          flexibleSpace: Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(32.r),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF4F46E5).withOpacity(0.3),
+                  blurRadius: 15,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+          ),
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(60.h),
+            child: Container(
+              margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, 16.h),
+              height: 44.h,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(15.r),
+              ),
+              child: TabBar(
+                indicator: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12.r),
+                  color: Colors.white,
+                ),
+                indicatorPadding: EdgeInsets.all(3.w),
+                indicatorSize: TabBarIndicatorSize.tab,
+                dividerColor: Colors.transparent,
+                labelColor: const Color(0xFF4F46E5),
+                unselectedLabelColor: Colors.white.withOpacity(0.9),
+                labelStyle: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),
+                unselectedLabelStyle: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.normal),
+                tabs: const [
+                  Tab(text: 'Ringkasan'),
+                  Tab(text: 'Jadwal'),
+                  Tab(text: 'Pertemuan'),
+                ],
+              ),
+            ),
           ),
         ),
         body: TabBarView(
@@ -275,23 +336,45 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
             _buildPertemuanTab(isDarkMode),
           ],
         ),
-        floatingActionButton: _buildFloatingActionButton(context),
+        floatingActionButton: Padding(
+          padding: EdgeInsets.only(bottom: 12.h), // Extra padding to avoid cut-off
+          child: _buildFloatingActionButton(context),
+        ),
       ),
     );
   }
 
   Widget? _buildFloatingActionButton(BuildContext context) {
-    // Only show FAB on Jadwal tab? Or maybe handle dynamic switching?
-    // For now, let's keep it simple: FAB is for adding Jadwal (since Pertemuan is generated)
-    // We can rely on context to know which tab but simpler to just show it always or check.
-    // However, with TabBarView, FAB stays. User might be confused if they add Jadwal while in Pertemuan tab.
-    // Let's hide FAB for now, or just show it for 'Jadwal'. 
-    // To properly handle this we need to track tab index, but let's just leave FAB for Jadwal for now.
-    return FloatingActionButton(
-      onPressed: () => _showCreateJadwalDialog(context),
-      backgroundColor: const Color(0xFF6366F1),
-      child: const Icon(Icons.add, color: Colors.white),
-      tooltip: 'Tambah Jadwal',
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF6366F1), Color(0xFFA855F7)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(14.r),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF6366F1).withOpacity(0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: FloatingActionButton.extended(
+        onPressed: () => _showCreateJadwalDialog(context),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        icon: Icon(Icons.add_rounded, color: Colors.white, size: 22.sp),
+        label: Text(
+          'Tambah Jadwal',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 13.sp,
+          ),
+        ),
+      ),
     );
   }
 
@@ -446,18 +529,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
   Widget _buildRingkasanTab(bool isDarkMode) {
     return BlocBuilder<AdminPortalBloc, AdminState>(
       builder: (context, state) {
-        final adminJadwal = state.allJadwalList.firstWhere(
-          (element) => element.kelasId == _selectedKelas!.kelasId,
-          orElse: () => AdminJadwalModel(
-            jadwalId: 0,
-            kelasId: _selectedKelas!.kelasId,
-            hari: '',
-            jamMulai: '',
-            jamSelesai: '',
-            ruangan: '',
-            tahunAkademik: 'N/A',
-          ),
-        );
+        final tahunAkademik = state.jadwalList.firstOrNull?.tahunAkademik ?? 'N/A';
 
         final ruanganUtama = state.jadwalList.firstOrNull?.ruangan ?? 'Belum ditentukan';
 
@@ -466,28 +538,110 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildInfoCard(
-                context,
-                isDarkMode,
-                title: 'Informasi Kelas',
-                items: [
-                  _InfoItem(Icons.class_rounded, 'Nama Kelas', _selectedKelas!.namaKelas),
-                  _InfoItem(Icons.book, 'Mata Kuliah', _selectedKelas!.mataKuliah?.namaMk ?? 'N/A'),
-                  _InfoItem(Icons.code, 'Kode MK', _selectedKelas!.mataKuliah?.kodeMk ?? 'N/A'),
-                  _InfoItem(Icons.person, 'Dosen Pengajar', _selectedKelas!.dosen?.namaDosen ?? 'N/A'),
-                ],
+              // Top Lecturer Card
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(20.w),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: isDarkMode 
+                      ? [const Color(0xFF1E1E2E), const Color(0xFF2D2D44)]
+                      : [Colors.white, const Color(0xFFF0F2F5)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(24.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 64.w,
+                      height: 64.w,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF6366F1), Color(0xFFA855F7)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                      child: Center(
+                        child: Icon(Icons.person, color: Colors.white, size: 32.sp),
+                      ),
+                    ),
+                    SizedBox(width: 16.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _selectedKelas!.dosen?.namaDosen ?? 'Dosen N/A',
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.bold,
+                              color: isDarkMode ? Colors.white : const Color(0xFF1F2937),
+                            ),
+                          ),
+                          SizedBox(height: 4.h),
+                          Text(
+                            'Dosen Pengampu',
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              
               SizedBox(height: 16.h),
+              
+              // Course Section
+              _buildModernSectionTitle('Detail Mata Kuliah', isDarkMode),
+              SizedBox(height: 10.h),
+              GridView.count(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 2,
+                childAspectRatio: 1.8,
+                mainAxisSpacing: 10.w,
+                crossAxisSpacing: 10.w,
+                children: [
+                   _buildInfoTile('Kode MK', _selectedKelas!.mataKuliah?.kodeMk ?? 'N/A', Icons.qr_code_rounded, const Color(0xFF6366F1), isDarkMode),
+                   _buildInfoTile('Nama MK', _selectedKelas!.mataKuliah?.namaMk ?? 'N/A', Icons.book_rounded, const Color(0xFF10B981), isDarkMode),
+                   _buildInfoTile('SKS', '${_selectedKelas!.mataKuliah?.sks ?? 0} SKS', Icons.auto_awesome_rounded, const Color(0xFFF59E0B), isDarkMode),
+                   _buildInfoTile('Jenis', _selectedKelas!.mataKuliah?.tipeMk ?? 'Wajib', Icons.category_rounded, const Color(0xFFEC4899), isDarkMode),
+                ],
+              ),
+
+              SizedBox(height: 16.h),
+              
+              // Academic Section
+              _buildModernSectionTitle('Informasi Akademik', isDarkMode),
+              SizedBox(height: 10.h),
               _buildInfoCard(
                 context,
                 isDarkMode,
-                title: 'Detail Akademik',
                 items: [
-                  _InfoItem(Icons.calendar_today, 'Tahun Akademik', adminJadwal.tahunAkademik ?? 'N/A'),
-                  _InfoItem(Icons.people, 'Kapasitas', '${_selectedKelas!.kuota ?? 0} Mahasiswa'),
-                  _InfoItem(Icons.room, 'Ruangan Utama', ruanganUtama),
+                  _InfoItem(Icons.calendar_month_rounded, 'Tahun Akademik', tahunAkademik),
+                  _InfoItem(Icons.people_alt_rounded, 'Kapasitas Kelas', '${_selectedKelas!.kuota ?? 0} Mahasiswa'),
+                  _InfoItem(Icons.room_preferences_rounded, 'Ruangan Utama', ruanganUtama),
                 ],
               ),
+              
+              SizedBox(height: 100.h), // Provide space for FAB
             ],
           ),
         );
@@ -495,16 +649,39 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
     );
   }
 
-  Widget _buildInfoCard(BuildContext context, bool isDarkMode, {required String title, required List<_InfoItem> items}) {
+  Widget _buildModernSectionTitle(String title, bool isDarkMode) {
+    return Row(
+      children: [
+        Container(
+          width: 4.w,
+          height: 16.h,
+          decoration: BoxDecoration(
+            color: const Color(0xFF6366F1),
+            borderRadius: BorderRadius.circular(2.r),
+          ),
+        ),
+        SizedBox(width: 8.w),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 15.sp,
+            fontWeight: FontWeight.bold,
+            color: isDarkMode ? Colors.grey[300] : const Color(0xFF374151),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInfoTile(String label, String value, IconData icon, Color color, bool isDarkMode) {
     return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
+        color: isDarkMode ? const Color(0xFF1E1E2E) : Colors.white,
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -512,48 +689,100 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF6366F1),
-            ),
+          Row(
+            children: [
+              Icon(icon, size: 14.sp, color: color),
+              SizedBox(width: 6.w),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: isDarkMode ? Colors.grey[500] : Colors.grey[500],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: 16.h),
-          ...items.map((item) => Padding(
-            padding: EdgeInsets.only(bottom: 12.h),
-            child: Row(
-              children: [
-                Container(
-                  padding: EdgeInsets.all(8.w),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1).withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(item.icon, size: 16.sp, color: const Color(0xFF6366F1)),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.label,
-                        style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-                      ),
-                      Text(
-                        item.value,
-                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+          SizedBox(height: 4.h),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.bold,
+              color: isDarkMode ? Colors.white : const Color(0xFF1F2937),
             ),
-          )).toList(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(BuildContext context, bool isDarkMode, {required List<_InfoItem> items}) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF1E1E2E) : Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: items.asMap().entries.map((entry) {
+          final index = entry.key;
+          final item = entry.value;
+          return Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 6.h),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(10.w),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF6366F1).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Icon(item.icon, size: 20.sp, color: const Color(0xFF6366F1)),
+                    ),
+                    SizedBox(width: 16.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.label,
+                            style: TextStyle(fontSize: 12.sp, color: Colors.grey[500]),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            item.value,
+                            style: TextStyle(
+                              fontSize: 14.sp, 
+                              fontWeight: FontWeight.bold,
+                              color: isDarkMode ? Colors.white : const Color(0xFF1F2937),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (index < items.length - 1)
+                Divider(height: 1, color: isDarkMode ? Colors.grey[800] : Colors.grey[100]),
+            ],
+          );
+        }).toList(),
       ),
     );
   }
@@ -570,91 +799,131 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
         }
 
         if (state.jadwalList.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.event_note, size: 64.sp, color: Colors.grey.withOpacity(0.5)),
-                SizedBox(height: 16.h),
-                Text('Belum ada jadwal mingguan', style: TextStyle(color: Colors.grey, fontSize: 16.sp)),
-              ],
-            ),
+          return _buildEmptyState(
+            'Belum ada jadwal mingguan',
+            'Tambahkan jadwal rutin untuk kelas ini.',
+            Icons.calendar_month_rounded,
           );
         }
 
         return ListView.builder(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 80.h),
           itemCount: state.jadwalList.length,
           itemBuilder: (context, index) {
             final jadwal = state.jadwalList[index];
             return Container(
-              margin: EdgeInsets.only(bottom: 12.h),
-              padding: EdgeInsets.all(16.w),
+              margin: EdgeInsets.only(bottom: 10.h),
               decoration: BoxDecoration(
-                color: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
-                borderRadius: BorderRadius.circular(12.r),
+                color: isDarkMode ? const Color(0xFF1E1E2E) : Colors.white,
+                borderRadius: BorderRadius.circular(20.r),
                 boxShadow: [
-                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48.w,
-                    height: 48.w,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: Center(
-                      child: Text(
-                        jadwal.hari.substring(0, 3).toUpperCase(),
-                        style: TextStyle(
-                          color: const Color(0xFF6366F1),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14.sp,
-                        ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20.r),
+                child: IntrinsicHeight(
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6.w,
+                        color: const Color(0xFF6366F1),
                       ),
-                    ),
-                  ),
-                  SizedBox(width: 16.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16.sp,
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.all(16.w),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      jadwal.hari,
+                                      style: TextStyle(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: isDarkMode ? Colors.white : const Color(0xFF1F2937),
+                                      ),
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    Row(
+                                      children: [
+                                        Icon(Icons.access_time_rounded, size: 14.sp, color: Colors.grey),
+                                        SizedBox(width: 4.w),
+                                        Text(
+                                          '${_formatTime(jadwal.jamMulai)} - ${_formatTime(jadwal.jamSelesai)}',
+                                          style: TextStyle(fontSize: 13.sp, color: Colors.grey[600]),
+                                        ),
+                                        SizedBox(width: 12.w),
+                                        Icon(Icons.room_rounded, size: 14.sp, color: Colors.grey),
+                                        SizedBox(width: 4.w),
+                                        Text(
+                                          jadwal.ruangan,
+                                          style: TextStyle(fontSize: 13.sp, color: Colors.grey[600]),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  IconButton(
+                                    icon: Icon(Icons.edit_rounded, size: 20.sp, color: const Color(0xFF6366F1)),
+                                    onPressed: () => _showEditJadwalDialog(context, jadwal),
+                                  ),
+                                  IconButton(
+                                    icon: Icon(Icons.delete_outline_rounded, size: 20.sp, color: Colors.red),
+                                    onPressed: () => _showDeleteConfirmation(context, jadwal),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
-                        SizedBox(height: 4.h),
-                        Text(
-                          jadwal.ruangan,
-                          style: TextStyle(color: Colors.grey, fontSize: 14.sp),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    icon: Icon(Icons.edit, color: Colors.indigo, size: 20.sp),
-                    onPressed: () => _showEditJadwalDialog(context, jadwal),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.delete, color: Colors.red, size: 20.sp),
-                    onPressed: () => _showDeleteConfirmation(context, jadwal),
-                  ),
-                ],
+                ),
               ),
             );
           },
         );
       },
+    );
+  }
+
+  Widget _buildEmptyState(String title, String subtitle, IconData icon) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: EdgeInsets.all(24.w),
+            decoration: BoxDecoration(
+              color: const Color(0xFF6366F1).withOpacity(0.05),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 48.sp, color: const Color(0xFF6366F1).withOpacity(0.5)),
+          ),
+          SizedBox(height: 16.h),
+          Text(
+            title,
+            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.grey[700]),
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13.sp, color: Colors.grey[500]),
+          ),
+        ],
+      ),
     );
   }
 
@@ -664,7 +933,7 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
     return BlocConsumer<AdminPortalBloc, AdminState>(
       listener: (context, state) {
         if (state.status == AdminStatus.success && state.message != null) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message!)));
+          // Success handled by main BlocListener
         }
       },
       builder: (context, state) {
@@ -673,15 +942,10 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
         }
         
         if (state.pertemuanList.isEmpty) {
-           return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                 Icon(Icons.history, size: 64.sp, color: Colors.grey.withOpacity(0.5)),
-                 SizedBox(height: 16.h),
-                 const Text('Belum ada data pertemuan'),
-              ],
-            ),
+           return _buildEmptyState(
+            'Belum ada data pertemuan',
+            'Gunakan bulk generate untuk membuat pertemuan semester.',
+            Icons.history,
            );
         }
 
@@ -692,9 +956,9 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
             }
           },
           child: ListView.separated(
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 80.h),
             itemCount: state.pertemuanList.length,
-            separatorBuilder: (_, __) => SizedBox(height: 12.h),
+            separatorBuilder: (_, __) => SizedBox(height: 10.h),
             itemBuilder: (context, index) {
               final pertemuan = state.pertemuanList[index];
               return _buildPertemuanCard(context, pertemuan, isDarkMode);
@@ -707,159 +971,234 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
 
   Widget _buildPertemuanCard(BuildContext context, AdminPertemuanModel pertemuan, bool isDarkMode) {
     Color statusColor;
+    IconData statusIcon;
     switch (pertemuan.status) {
-      case 'Scheduled': statusColor = Colors.blue; break;
-      case 'Ongoing': statusColor = Colors.green; break;
-      case 'Completed': statusColor = Colors.grey; break;
-      case 'Cancelled': statusColor = Colors.red; break;
-      default: statusColor = Colors.grey;
+      case 'Scheduled': statusColor = const Color(0xFF6366F1); statusIcon = Icons.schedule_rounded; break;
+      case 'Ongoing': statusColor = const Color(0xFF10B981); statusIcon = Icons.play_circle_outline_rounded; break;
+      case 'Completed': statusColor = const Color(0xFF6B7280); statusIcon = Icons.check_circle_outline_rounded; break;
+      case 'Cancelled': statusColor = const Color(0xFFEF4444); statusIcon = Icons.cancel_outlined; break;
+      default: statusColor = Colors.grey; statusIcon = Icons.help_outline_rounded;
     }
 
     return Container(
       decoration: BoxDecoration(
-        color: isDarkMode ? const Color(0xFF2B2A2A) : Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: Colors.grey.withOpacity(0.2)),
+        color: isDarkMode ? const Color(0xFF1E1E2E) : Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-        leading: Container(
-          width: 40.w,
-          height: 40.w,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: const Color(0xFF6366F1).withOpacity(0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Text(
-            '${pertemuan.pertemuanKe}',
-            style: TextStyle(fontWeight: FontWeight.bold, color: const Color(0xFF6366F1), fontSize: 16.sp),
-          ),
-        ),
-        title: Text(
-          pertemuan.topikMateri ?? 'Topik belum diisi',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 4.h),
-            Wrap(
-              spacing: 12.w,
-              runSpacing: 4.h,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.calendar_today, size: 14.sp, color: Colors.grey),
-                    SizedBox(width: 4.w),
-                    Text(
-                      _formatDate(pertemuan.tanggalPertemuan),
-                      style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-                    ),
-                  ],
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.access_time, size: 14.sp, color: Colors.grey),
-                    SizedBox(width: 4.w),
-                    Text(
-                      (pertemuan.waktuMulai != null && pertemuan.waktuSelesai != null)
-                          ? '${_formatTime(pertemuan.waktuMulai!)} - ${_formatTime(pertemuan.waktuSelesai!)}'
-                          : (pertemuan.jamTerjadwal != null && pertemuan.jamTerjadwal!.contains(' - '))
-                              ? '${_formatTime(pertemuan.jamTerjadwal!.split(' - ')[0])} - ${_formatTime(pertemuan.jamTerjadwal!.split(' - ')[1])}'
-                              : pertemuan.jamTerjadwal ?? '-',
-                      style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            SizedBox(height: 6.h),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20.r),
+        child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+            leading: Container(
+              width: 44.w,
+              height: 44.w,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: statusColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(4.r),
+                gradient: LinearGradient(
+                  colors: [statusColor.withOpacity(0.2), statusColor.withOpacity(0.05)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
               ),
               child: Text(
-                pertemuan.status,
-                style: TextStyle(color: statusColor, fontSize: 12.sp, fontWeight: FontWeight.bold),
+                '${pertemuan.pertemuanKe}',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold, 
+                  color: statusColor, 
+                  fontSize: 16.sp,
+                ),
               ),
             ),
-          ],
-        ),
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.w),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Wrap(
-                  spacing: 8.w,
-                  runSpacing: 4.h,
-                  alignment: WrapAlignment.end,
+            title: Text(
+              pertemuan.topikMateri ?? 'Topik belum diisi',
+              style: TextStyle(
+                fontWeight: FontWeight.bold, 
+                fontSize: 15.sp,
+                color: isDarkMode ? Colors.white : const Color(0xFF1F2937),
+              ),
+            ),
+            subtitle: Padding(
+              padding: EdgeInsets.only(top: 4.h),
+              child: Wrap(
+                spacing: 12.w,
+                runSpacing: 4.h,
+                children: [
+                  _buildMeetingInfoItem(
+                    icon: Icons.calendar_today_rounded,
+                    text: _formatDate(pertemuan.tanggalPertemuan),
+                    isDarkMode: isDarkMode,
+                  ),
+                  _buildMeetingStatusBadge(
+                    text: pertemuan.status,
+                    color: statusColor,
+                    icon: statusIcon,
+                  ),
+                ],
+              ),
+            ),
+            children: [
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(12.w),
+                decoration: BoxDecoration(
+                  color: isDarkMode ? Colors.black.withOpacity(0.1) : Colors.grey[50],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Edit Button - only show for non-completed pertemuan
-                    if (pertemuan.status != 'Completed')
-                      TextButton.icon(
-                        onPressed: () => _showEditPertemuanDialog(context, pertemuan),
-                        icon: const Icon(Icons.edit, size: 18),
-                        label: const Text('Edit'),
-                      ),
-                    // Readonly indicator for completed
-                    if (pertemuan.status == 'Completed')
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8.r),
+                    Row(
+                      children: [
+                        _buildMeetingDetailItem(
+                          icon: Icons.access_time_rounded,
+                          label: 'Waktu',
+                          value: (pertemuan.waktuMulai != null && pertemuan.waktuSelesai != null)
+                              ? '${_formatTime(pertemuan.waktuMulai!)} - ${_formatTime(pertemuan.waktuSelesai!)}'
+                              : (pertemuan.jamTerjadwal != null && pertemuan.jamTerjadwal!.contains(' - '))
+                                  ? '${_formatTime(pertemuan.jamTerjadwal!.split(' - ')[0])} - ${_formatTime(pertemuan.jamTerjadwal!.split(' - ')[1])}'
+                                  : pertemuan.jamTerjadwal ?? '-',
+                          isDarkMode: isDarkMode,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.lock_outline, size: 16.sp, color: Colors.grey),
-                            SizedBox(width: 4.w),
-                            Text(
-                              'Selesai',
-                              style: TextStyle(color: Colors.grey, fontSize: 12.sp),
-                            ),
-                          ],
+                        SizedBox(width: 24.w),
+                        _buildMeetingDetailItem(
+                          icon: Icons.room_rounded,
+                          label: 'Ruangan',
+                          value: pertemuan.ruanganNama ?? '-',
+                          isDarkMode: isDarkMode,
                         ),
-                      ),
-                    // Cancel button
-                    if (pertemuan.status != 'Cancelled' &&
-                        pertemuan.status != 'Completed')
-                      TextButton.icon(
-                        onPressed: () => _showCancelPertemuanDialog(context, pertemuan),
-                        icon: const Icon(Icons.cancel, size: 18, color: Colors.red),
-                        label: const Text('Batal', style: TextStyle(color: Colors.red)),
-                      ),
-                    // Restart button
-                    if (pertemuan.status == 'Cancelled' ||
-                        pertemuan.status == 'Completed')
-                      TextButton.icon(
-                        onPressed: () => _showRestartPertemuanDialog(context, pertemuan),
-                        icon: const Icon(Icons.replay, size: 18, color: Colors.orange),
-                        label: const Text('Restart', style: TextStyle(color: Colors.orange)),
-                      ),
+                      ],
+                    ),
+
+                    SizedBox(height: 16.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                         // Actions... (using same logic but better styling)
+                         _buildMeetingActions(context, pertemuan),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMeetingInfoItem({required IconData icon, required String text, required bool isDarkMode}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14.sp, color: Colors.grey[500]),
+        SizedBox(width: 4.w),
+        Text(
+          text,
+          style: TextStyle(fontSize: 12.sp, color: isDarkMode ? Colors.grey[400] : Colors.grey[600]),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMeetingStatusBadge({required String text, required Color color, required IconData icon}) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(6.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12.sp, color: color),
+          SizedBox(width: 4.w),
+          Text(
+            text,
+            style: TextStyle(color: color, fontSize: 11.sp, fontWeight: FontWeight.bold),
           ),
         ],
       ),
     );
   }
+
+  Widget _buildMeetingDetailItem({required IconData icon, required String label, required String value, required bool isDarkMode}) {
+    return Expanded(
+      child: Row(
+        children: [
+          Icon(icon, size: 18.sp, color: const Color(0xFF6366F1).withOpacity(0.7)),
+          SizedBox(width: 12.w),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: TextStyle(fontSize: 11.sp, color: Colors.grey[500])),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 13.sp, 
+                  fontWeight: FontWeight.w600,
+                  color: isDarkMode ? Colors.white : const Color(0xFF374151),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMeetingActions(BuildContext context, AdminPertemuanModel pertemuan) {
+    return Wrap(
+      spacing: 8.w,
+      children: [
+        if (pertemuan.status != 'Completed')
+          _buildActionButton(
+            label: 'Edit',
+            icon: Icons.edit_rounded,
+            color: const Color(0xFF6366F1),
+            onPressed: () => _showEditPertemuanDialog(context, pertemuan),
+          ),
+        if (pertemuan.status != 'Cancelled' && pertemuan.status != 'Completed')
+          _buildActionButton(
+            label: 'Batal',
+            icon: Icons.cancel_rounded,
+            color: Colors.red,
+            onPressed: () => _showCancelPertemuanDialog(context, pertemuan),
+          ),
+        if (pertemuan.status == 'Cancelled' || pertemuan.status == 'Completed')
+          _buildActionButton(
+            label: 'Mulai Ulang',
+            icon: Icons.refresh_rounded,
+            color: Colors.orange,
+            onPressed: () => _showRestartPertemuanDialog(context, pertemuan),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildActionButton({required String label, required IconData icon, required Color color, required VoidCallback onPressed}) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: color,
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+        backgroundColor: color.withOpacity(0.1),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+      ),
+      icon: Icon(icon, size: 16.sp),
+      label: Text(label, style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold)),
+    );
+  }
+
 
   // --- DIALOGS FOR PERTEMUAN ---
 
@@ -1372,8 +1711,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                 ElevatedButton(
                   onPressed: () {
                     if (selectedRuangan == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Ruangan harus dipilih')));
+                      _showModernAlert(
+                        context,
+                        title: 'Peringatan',
+                        message: 'Ruangan harus dipilih',
+                        type: 'warning',
+                      );
                       return;
                     }
 
@@ -1385,13 +1728,16 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                           jamMulai: jamMulaiController.text,
                           jamSelesai: jamSelesaiController.text,
                           ruanganId: selectedRuangan!.ruanganId,
-                          ruangan: selectedRuangan!.namaRuangan,
                         ));
                       } else if (selectedType == 'Pertemuan Tunggal') {
                         final pKe = int.tryParse(pertemuanKeController.text);
                         if (pKe == null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Nomor pertemuan tidak valid')));
+                          _showModernAlert(
+                            context,
+                            title: 'Peringatan',
+                            message: 'Nomor pertemuan tidak valid',
+                            type: 'warning',
+                          );
                           return;
                         }
                         bloc.add(CreatePertemuan(
@@ -1407,8 +1753,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                         final dari = int.tryParse(dariPertemuanController.text);
                         final sampai = int.tryParse(sampaiPertemuanController.text);
                         if (dari == null || sampai == null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Nomor pertemuan tidak valid')));
+                          _showModernAlert(
+                            context,
+                            title: 'Peringatan',
+                            message: 'Nomor pertemuan tidak valid',
+                            type: 'warning',
+                          );
                           return;
                         }
                         bloc.add(GeneratePertemuanBulk(
@@ -1424,8 +1774,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                       }
                       Navigator.pop(dialogContext);
                     } catch (e) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Terjadi kesalahan: $e')));
+                      _showModernAlert(
+                        context,
+                        title: 'Kesalahan',
+                        message: 'Terjadi kesalahan: $e',
+                        type: 'error',
+                      );
                     }
                   },
                   style: ElevatedButton.styleFrom(
@@ -1527,7 +1881,12 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                   ElevatedButton(
                     onPressed: () {
                       if (selectedRuanganId == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ruangan harus dipilih')));
+                        _showModernAlert(
+                          context,
+                          title: 'Peringatan',
+                          message: 'Ruangan harus dipilih',
+                          type: 'warning',
+                        );
                         return;
                       }
                       bloc.add(UpdateJadwal(
@@ -1537,7 +1896,6 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
                         jamMulai: jamMulaiController.text,
                         jamSelesai: jamSelesaiController.text,
                         ruanganId: selectedRuanganId!,
-                        ruangan: selectedRuangan?.namaRuangan ?? jadwal.ruangan,
                       ));
                       Navigator.pop(dialogContext);
                     },
@@ -1593,6 +1951,103 @@ class _AdminJadwalPageState extends State<AdminJadwalPage> {
       return '$hour:$minute';
     }
     return null;
+  }
+
+  void _showModernAlert(BuildContext context, {required String title, required String message, required String type}) {
+    Color primaryColor;
+    IconData icon;
+    
+    switch (type) {
+      case 'success':
+        primaryColor = const Color(0xFF10B981);
+        icon = Icons.check_circle_outline_rounded;
+        break;
+      case 'error':
+        primaryColor = const Color(0xFFEF4444);
+        icon = Icons.error_outline_rounded;
+        break;
+      case 'warning':
+        primaryColor = const Color(0xFFF59E0B);
+        icon = Icons.warning_amber_rounded;
+        break;
+      default:
+        primaryColor = const Color(0xFF6366F1);
+        icon = Icons.info_outline_rounded;
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: EdgeInsets.all(24.w),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1E1E2E) : Colors.white,
+            borderRadius: BorderRadius.circular(24.r),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  color: primaryColor.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: primaryColor, size: 40.sp),
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).brightness == Brightness.dark ? Colors.white : const Color(0xFF1F2937),
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: Colors.grey[600],
+                  height: 1.5,
+                ),
+              ),
+              SizedBox(height: 24.h),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'Tutup',
+                    style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

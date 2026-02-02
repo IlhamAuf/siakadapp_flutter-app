@@ -73,16 +73,18 @@ GET /api/v1/jadwal?tahun_akademik_id=1&hari=Senin
 POST /api/v1/jadwal
 ```
 
-**Request Body:**
+**Request Body (Recommended):**
 ```json
 {
   "kelas_id": 5,
   "hari": "Senin",
   "jam_mulai": "08:00",
   "jam_selesai": "10:00",
-  "ruangan": "Lab Komputer 1"
+  "ruangan_id": 1
 }
 ```
+
+> **Note:** Gunakan `ruangan_id` yang didapat dari `GET /api/v1/ruangan/available`.
 
 **Field Validation:**
 | Field | Type | Required | Description |
@@ -91,7 +93,12 @@ POST /api/v1/jadwal
 | `hari` | string | ✅ | Senin, Selasa, Rabu, Kamis, Jumat, Sabtu, Minggu |
 | `jam_mulai` | string | ✅ | Format `HH:mm` (24 jam) |
 | `jam_selesai` | string | ✅ | Format `HH:mm` (24 jam) |
-| `ruangan` | string | ✅ | Nama ruangan/lab |
+| `ruangan_id` | int | ✅ | ID Ruangan (Wajib untuk fitur anti-bentrok) |
+| `ruangan` | string | ❌ | **DEPRECATED** (Legacy support only) |
+
+**Workflow Cek Bentrok:**
+Frontend disarankan mengecek bentrok sebelum submit: `POST /api/v1/ruangan/check-conflict`.
+Lihat [FRONTEND_API_RUANGAN.md](./FRONTEND_API_RUANGAN.md).
 
 **Success Response (201):**
 ```json
@@ -108,15 +115,24 @@ POST /api/v1/jadwal
     "hari": "Senin",
     "jam_mulai": "08:00",
     "jam_selesai": "10:00",
+    "ruangan_id": 1,
     "ruangan": "Lab Komputer 1",
+    "ruangan_kode": "LAB-1",
     "tahun_akademik": "2025/2026 Ganjil"
   }
 }
 ```
 
+**Error Response (400 - Conflict):**
+```json
+{
+  "error": "ruangan sudah digunakan oleh Kelas B (Basis Data) pada Senin 08:00-10:00"
+}
+```
+
 ---
 
-## 2. Get Jadwal by Kelas
+## 3. Get Jadwal by Kelas
 
 ```http
 GET /api/v1/jadwal/kelas/:kelas_id
@@ -143,7 +159,9 @@ GET /api/v1/jadwal/kelas/:kelas_id
       "hari": "Senin",
       "jam_mulai": "08:00",
       "jam_selesai": "10:00",
+      "ruangan_id": 1,
       "ruangan": "Lab Komputer 1",
+      "ruangan_kode": "LAB-1",
       "tahun_akademik": "2025/2026 Ganjil"
     }
   ]
@@ -152,7 +170,7 @@ GET /api/v1/jadwal/kelas/:kelas_id
 
 ---
 
-## 3. Update Jadwal
+## 4. Update Jadwal
 
 ```http
 PUT /api/v1/jadwal/:id
@@ -163,13 +181,13 @@ PUT /api/v1/jadwal/:id
 |-----------|------|-------------|
 | `id` | int | ID jadwal |
 
-**Request Body (semua field optional):**
+**Request Body:**
 ```json
 {
   "hari": "Selasa",
   "jam_mulai": "10:00",
   "jam_selesai": "12:00",
-  "ruangan": "Ruang 201"
+  "ruangan_id": 2
 }
 ```
 
@@ -183,7 +201,7 @@ PUT /api/v1/jadwal/:id
 
 ---
 
-## 4. Delete Jadwal
+## 5. Delete Jadwal
 
 ```http
 DELETE /api/v1/jadwal/:id

@@ -22,6 +22,7 @@ _$JadwalModelImpl _$$JadwalModelImplFromJson(Map<String, dynamic> json) =>
       ruanganId: (json['ruangan_id'] as num?)?.toInt(),
       ruangan: json['ruangan'] as String,
       tahunAkademik: json['tahun_akademik'] as String,
+      pertemuanKe: (json['pertemuan_ke'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$$JadwalModelImplToJson(_$JadwalModelImpl instance) =>
@@ -40,6 +41,7 @@ Map<String, dynamic> _$$JadwalModelImplToJson(_$JadwalModelImpl instance) =>
       'ruangan_id': instance.ruanganId,
       'ruangan': instance.ruangan,
       'tahun_akademik': instance.tahunAkademik,
+      'pertemuan_ke': instance.pertemuanKe,
     };
 
 _$JadwalResponseImpl _$$JadwalResponseImplFromJson(Map<String, dynamic> json) =>

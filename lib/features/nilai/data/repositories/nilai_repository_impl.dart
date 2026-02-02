@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/nilai.dart';
 import '../../domain/repositories/nilai_repository.dart';
+import '../../data/models/grading_policy_model.dart';
 import '../datasources/nilai_remote_datasource.dart';
 
 @LazySingleton(as: NilaiRepository)
@@ -179,6 +180,36 @@ class NilaiRepositoryImpl implements NilaiRepository {
     }
 
     return NetworkFailure('Koneksi gagal');
+  }
+
+  @override
+  Future<Either<Failure, GradingPolicyModel>> getGradingPolicy(int kelasId) async {
+    try {
+      final response = await remoteDataSource.getGradingPolicy(kelasId);
+      if (response.data == null) {
+        return Left(NotFoundFailure('Data tidak ditemukan'));
+      }
+      return Right(response.data!);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, GradingPolicyModel>> updateGradingPolicy({required int kelasId, required GradingPolicyModel policy}) async {
+    try {
+      final response = await remoteDataSource.updateGradingPolicy(kelasId, policy.toJson());
+      if (response.data == null) {
+         return Left(ServerFailure('Gagal menyimpan data'));
+      }
+      return Right(response.data!);
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
   }
 }
 

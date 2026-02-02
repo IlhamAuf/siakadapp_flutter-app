@@ -59,6 +59,41 @@ class _StudentMainPageState extends State<StudentMainPage> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: RepaintBoundary(child: widget.child),
       extendBody: true,
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: 0.h, right: 10.w),
+        child: Container(
+          width: 45.w,
+          height: 45.w,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF6366F1).withOpacity(0.4),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => context.push('/student/chat'),
+              borderRadius: BorderRadius.circular(28.w),
+              child: Icon(
+                Icons.chat_bubble_rounded,
+                color: Colors.white,
+                size: 23.sp,
+              ),
+            ),
+          ),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: RepaintBoundary(
         child: Container(
           margin: EdgeInsets.fromLTRB(24.w, 0, 24.w, 24.h),

@@ -34,23 +34,23 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
   // ========== JADWAL HANDLERS ==========
 
   Future<void> _onLoadAllJadwal(LoadAllJadwal event, Emitter<AdminState> emit) async {
-    emit(state.copyWith(status: AdminStatus.loading));
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final result = await repository.getAllJadwal(
       tahunAkademikId: event.tahunAkademikId,
       hari: event.hari,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
-      (allJadwalList) => emit(state.copyWith(status: AdminStatus.success, allJadwalList: allJadwalList)),
+      (allJadwalList) => emit(state.copyWith(status: AdminStatus.success, allJadwalList: allJadwalList, clearMessage: true)),
     );
   }
 
   Future<void> _onLoadJadwalByKelas(LoadJadwalByKelas event, Emitter<AdminState> emit) async {
-    emit(state.copyWith(status: AdminStatus.loading, selectedKelasId: event.kelasId));
+    emit(state.copyWith(status: AdminStatus.loading, selectedKelasId: event.kelasId, clearMessage: true));
     final result = await repository.getJadwalByKelas(event.kelasId);
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
-      (jadwalList) => emit(state.copyWith(status: AdminStatus.success, jadwalList: jadwalList)),
+      (jadwalList) => emit(state.copyWith(status: AdminStatus.success, jadwalList: jadwalList, clearMessage: true)),
     );
   }
 
@@ -62,7 +62,6 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       event.jamMulai,
       event.jamSelesai,
       event.ruanganId,
-      event.ruangan,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
@@ -81,7 +80,6 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
       event.jamMulai,
       event.jamSelesai,
       event.ruanganId,
-      event.ruangan,
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
@@ -107,7 +105,7 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
   // ========== PERTEMUAN HANDLERS ==========
 
   Future<void> _onLoadPertemuanList(LoadPertemuanList event, Emitter<AdminState> emit) async {
-    emit(state.copyWith(status: AdminStatus.loading));
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final kelasId = event.kelasId ?? state.selectedKelasId;
     final result = await repository.getPertemuanList(
       kelasId: kelasId,
@@ -115,16 +113,16 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
     );
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
-      (pertemuanList) => emit(state.copyWith(status: AdminStatus.success, pertemuanList: pertemuanList)),
+      (pertemuanList) => emit(state.copyWith(status: AdminStatus.success, pertemuanList: pertemuanList, clearMessage: true)),
     );
   }
 
   Future<void> _onLoadPertemuanDetail(LoadPertemuanDetail event, Emitter<AdminState> emit) async {
-    emit(state.copyWith(status: AdminStatus.loading));
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final result = await repository.getPertemuanDetail(event.pertemuanId);
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
-      (pertemuan) => emit(state.copyWith(status: AdminStatus.success, selectedPertemuan: pertemuan)),
+      (pertemuan) => emit(state.copyWith(status: AdminStatus.success, selectedPertemuan: pertemuan, clearMessage: true)),
     );
   }
 
@@ -226,16 +224,16 @@ class AdminPortalBloc extends Bloc<AdminEvent, AdminState> {
     final result = await repository.getAvailableRuangan();
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
-      (ruanganList) => emit(state.copyWith(ruanganList: ruanganList)),
+      (ruanganList) => emit(state.copyWith(ruanganList: ruanganList, clearMessage: true)),
     );
   }
 
   Future<void> _onLoadAllRuangan(LoadAllRuangan event, Emitter<AdminState> emit) async {
-    emit(state.copyWith(status: AdminStatus.loading));
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final result = await repository.getAllRuangan(activeOnly: event.activeOnly);
     result.fold(
       (failure) => emit(state.copyWith(status: AdminStatus.failure, message: failure.message)),
-      (allRuanganList) => emit(state.copyWith(status: AdminStatus.success, allRuanganList: allRuanganList)),
+      (allRuanganList) => emit(state.copyWith(status: AdminStatus.success, allRuanganList: allRuanganList, clearMessage: true)),
     );
   }
 

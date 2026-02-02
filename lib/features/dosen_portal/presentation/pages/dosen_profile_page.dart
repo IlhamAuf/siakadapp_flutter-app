@@ -250,7 +250,6 @@ class _DosenProfileViewState extends State<_DosenProfileView> {
             onPressed: () {
               Navigator.pop(dialogContext);
               context.read<AuthBloc>().add(LogoutRequested());
-              context.go('/login');
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,

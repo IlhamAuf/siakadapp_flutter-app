@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/error/failures.dart';
 import '../entities/nilai.dart';
+import '../../data/models/grading_policy_model.dart';
 
 abstract class NilaiRepository {
   Future<Either<Failure, List<Nilai>>> getNilai({int? tahunAkademikId});
@@ -31,6 +32,15 @@ abstract class NilaiRepository {
   /// Bulk input nilai untuk multiple mahasiswa
   Future<Either<Failure, BulkNilaiResult>> bulkInputNilai({
     required List<NilaiInputData> nilaiList,
+  });
+
+  /// Get grading policy (settings) for a class
+  Future<Either<Failure, GradingPolicyModel>> getGradingPolicy(int kelasId);
+
+  /// Update grading policy for a class
+  Future<Either<Failure, GradingPolicyModel>> updateGradingPolicy({
+    required int kelasId,
+    required GradingPolicyModel policy,
   });
 }
 

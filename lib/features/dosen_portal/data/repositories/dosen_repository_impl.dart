@@ -66,9 +66,10 @@ class DosenRepositoryImpl implements DosenRepository {
   Future<Either<Failure, List<SubmissionModel>>> getSubmissionsByTugas(int tugasId) async {
     try {
       final response = await remoteDataSource.getSubmissionsByTugas(tugasId);
-      final List<SubmissionModel> list = (response.data as List)
-          .map((e) => SubmissionModel.fromJson(e as Map<String, dynamic>))
-          .toList();
+      final List<SubmissionModel> list = (response.data as List?)
+              ?.map((e) => SubmissionModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [];
       return Right(list);
     } on DioException catch (e) {
       return Left(ServerFailure(e.message ?? 'Terjadi kesalahan server'));

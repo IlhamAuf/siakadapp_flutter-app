@@ -50,3 +50,13 @@ class DosenNilaiError extends DosenNilaiState {
   @override
   List<Object?> get props => [message];
 }
+
+class GradingPolicyState extends DosenNilaiState {
+  final GradingPolicyModel policy;
+  final String? message;
+
+  const GradingPolicyState(this.policy, {this.message});
+
+  @override
+  List<Object?> get props => [policy, message];
+}

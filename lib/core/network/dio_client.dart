@@ -13,10 +13,10 @@ class DioClient {
 
   final AuthLocalDataSource _authLocalDataSource;
 
-  DioClient(this._authLocalDataSource) {
+  DioClient(this._authLocalDataSource, {String? baseUrl}) {
     _dio = Dio(
       BaseOptions(
-        baseUrl: dotenv.get(AppConstants.envBaseUrl),
+        baseUrl: baseUrl ?? dotenv.get(AppConstants.envBaseUrl),
         connectTimeout: Duration(
           milliseconds: int.tryParse(
                 dotenv.get(AppConstants.envApiTimeout,
